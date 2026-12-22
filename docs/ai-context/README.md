@@ -10,6 +10,7 @@ Dieser Ordner enthält dauerhaft relevante Projekt- und Gesprächskontexte für 
 - [`pwnd/live-playtest-2026-10-02/conversation.md`](pwnd/live-playtest-2026-10-02/conversation.md) und [`pwnd/live-playtest-2026-10-02/report.md`](pwnd/live-playtest-2026-10-02/report.md) — Gesprächsarchiv und vollständiger historischer Live-Testbericht zu freiem Quiz, Fuchsduell, Teich und Speichern; getestet gegen Commit `6188851`, daher nicht ungeprüft auf den heutigen Neuaufbau übertragen.
 - [`tauben-vs-kraehen/2026-10-10-conversation.md`](tauben-vs-kraehen/2026-10-10-conversation.md) — vollständiger sichtbarer Kontext zur Prüfung, Fehleranalyse und Synchronisierung von „Pigeons & Crows“.
 - [`fishroyale/2026-10-10-conversation.md`](fishroyale/2026-10-10-conversation.md) — übernommener Fish-Royale-/pwnd-Kontext mit den wörtlich erhaltenen Anforderungen und der aktuellen Fokuskorrektur.
+- [`fishroyale/2026-12-22-echtzeit-drei-bahnen.md`](fishroyale/2026-12-22-echtzeit-drei-bahnen.md) — Umbau zum Echtzeit-Kartenduell mit drei Bahnen: Entscheidungen, Aufbau, Balance, Quellen. Gilt vor dem älteren Fish-Royale-Kontext.
 - [`fishroyale/2026-10-10-conversation.json`](fishroyale/2026-10-10-conversation.json) — maschinenlesbares Manifest zum Fish-Royale-/pwnd-Kontext.
 
 ## Verwendung durch zukünftige KI-Sitzungen

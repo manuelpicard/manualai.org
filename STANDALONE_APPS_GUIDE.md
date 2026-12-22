@@ -44,14 +44,14 @@ All 10 apps are neatly organized into the `/apps` directory. Below is the direct
 
 ---
 
-### 4. Fish Royale (Deep Reef Strategy Card Battle)
+### 4. Fish Royale (Three-Lane Real-Time Card Duel)
 - **Directory**: `/apps/fishroyale/`
 - **Main Files**:
-  - `apps/fishroyale/index.html`: Turn-based card duel, reef simulation, sound synthesis, and state machine.
+  - `apps/fishroyale/index.html`: Real-time card duel on three lanes (sea in the middle, land outside): rules engine, computer rivals, canvas art, deck page, and sound synthesis.
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/fishroyale/index.html` as the root `/index.html`.
-  3. Runs entirely in the client with localStorage persistence.
+  3. Runs entirely in the client. Deck and beaten rivals are kept in localStorage (`fishroyale_save`).
 
 ---
 
@@ -131,7 +131,7 @@ All 10 apps are neatly organized into the `/apps` directory. Below is the direct
 | **pwnd** | `/apps/pwnd/` | Quiz & Ecosystem | Pond Quiz Strategy |
 | **MyDog** | `/apps/mydog/` | Profiler | 30-Question Dog Match |
 | **MyCat** | `/apps/mycat/` | Profiler | 18 Feline Personalities |
-| **Fish Royale** | `/apps/fishroyale/` | Card Tactics | 6-Round Reef Strategy |
+| **Fish Royale** | `/apps/fishroyale/` | Real-Time Card Duel | Three Lanes: Sea and Land |
 | **TaubenVSKrähen** | `/apps/TaubenVSKrähen/` | Board Tactics | Park District Conquest |
 | **Biomancer Garrison** | `/apps/biomancer/` | Tactical TD | Legion TD |
 | **Rift Vanguard** | `/apps/riftvanguard/` | Action Line Wars | Hero Line Wars |
