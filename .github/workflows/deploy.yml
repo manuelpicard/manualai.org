@@ -9,6 +9,7 @@ on:
 # Grant GitHub Pages deployment permissions to GITHUB_TOKEN
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -70,6 +71,19 @@ jobs:
           # Own name per attempt: "Re-run failed jobs" would otherwise find two artifacts and stop
           name: github-pages-${{ github.run_attempt }}
           path: '.'
+
+      # The package is sometimes not listed right after the upload. Deploying then fails with "No artifacts named ...".
+      - name: Wait until the package is listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: github-pages-${{ github.run_attempt }}
+        run: |
+          for i in $(seq 1 20); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT" --jq .total_count || echo 0)
+            if [ "$n" = "1" ]; then echo "Listed after $i check(s)"; sleep 3; exit 0; fi
+            sleep 3
+          done
+          echo "Package is still not listed after one minute"
 
       - name: Deploy to GitHub Pages
         id: deployment

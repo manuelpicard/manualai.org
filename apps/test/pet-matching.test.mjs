@@ -242,7 +242,7 @@ describe('Cats & Dogs: joint profile page', () => {
   it('says openly that it is not finished', () => {
     assert.match(html, /name="robots" content="noindex"/);
     assert.match(html, /Im Aufbau/);
-    assert.match(html, /Noch triffst du hier niemanden/);
+    assert.match(html, /Noch triffst du hier niemand Neues/);
     assert.doesNotMatch(html, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|<script[^>]+src=/);
   });
 
@@ -265,6 +265,24 @@ describe('Cats & Dogs: joint profile page', () => {
 
   it('has bilingual lines for every trait level', () => {
     for (const k of ['O', 'C', 'E', 'A', 'N']) for (const x of [0, 50, 100]) both(E.saying(k, x), k);
+  });
+
+  it('trying it with someone you know: three questions, no score, no name', () => {
+    const P = engineOf(html, 'pack, unpack, questions, guest, QUESTIONS');
+    const rnd = seeded(5), any = () => Object.fromEntries(['E', 'O', 'C', 'A', 'N'].map((k) => [k, Math.floor(rnd() * 101)]));
+    for (const k of Object.keys(P.QUESTIONS)) { assert.strictEqual(P.QUESTIONS[k].length, 3); P.QUESTIONS[k].forEach((q) => both(q, k)); }
+    for (let i = 0; i < 200; i++) {
+      const a = any(), b = any(), code = P.pack(a, i % 2 ? 'dog' : 'cat');
+      assert.match(code, /^p1[dc][0-9a-z]{12}$/);
+      assert.deepStrictEqual(P.unpack(code), { role: i % 2 ? 'dog' : 'cat', big5: a });
+      const q = P.questions(a, b);
+      assert.strictEqual(new Set(q.map((x) => x.k)).size, 3);
+      assert.deepStrictEqual(P.questions(b, a), q, 'both people get the same questions');
+      assert.ok(q.every((x) => Object.keys(x).sort().join() === 'differ,k,q'), 'no score for people');
+    }
+    for (const bad of ['', 'p1d', '<b>', 'p1dzzzzzzzzzzzz', P.pack(any(), 'dog').slice(0, -1) + '_']) assert.strictEqual(P.unpack(bad), null, bad);
+    assert.strictEqual(E.clean({ v: 1, guest: { role: 'dog', big5 } }), null, 'a link alone does not open the page');
+    assert.match(html, /Eine Prozentzahl gibt es nicht/);
   });
 
   it('ignores broken or foreign data in localStorage', () => {
