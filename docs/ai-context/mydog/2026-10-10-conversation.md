@@ -136,3 +136,71 @@ Wenn eine zukünftige KI die Arbeit fortsetzen soll:
 ```text
 Lies zuerst docs/ai-context/README.md, docs/ai-context/conversation-2026-10.md und dieses Dokument. Prüfe danach den aktuellen origin/main-Tree. Der aktuelle MyDog-Einstiegspunkt liegt unter apps/mydog/index.html; die umfangreiche frühere PWA unter mydog/ ist historisch und möglicherweise nicht mehr vollständig im main. Prüfe offene PRs, bevor du Dateien änderst. Bewahre die Trennung von MyDog, MyCat und pwnd, schreibe keine Secrets ins Repository und teste jede Änderung.
 ```
+
+## Nachtrag 22.12.2026: MyDog und MyCat als Haustier-Matching
+
+### Entscheidung des Nutzers (22.12.2026)
+
+> „Das mit mydog, mycat sollen erstmal so Haustier Matching Apps sein, die sich dann aber auch als Dating app zusammenführen“
+
+### Stand vor der Änderung (gelesen auf `main`, `3265a89`)
+
+- `apps/mydog/index.html` warb mit 30 Fragen, stellte aber nur 5. Das Ergebnis war immer gleich: dieselben 3 Rassen mit festen Prozentzahlen. Die Antworten spielten keine Rolle.
+- `apps/mycat/index.html` hatte 18 Profile zum Blättern, aber keinen Test.
+- Die Seite `/mycat/cats&dogs/` gab es auf `main` nicht.
+
+### Vorläufige Entscheidungen (Claude, 22.12.2026)
+
+Sie gelten, bis der Nutzer sie ändert.
+
+| Thema | Entscheidung | Grund |
+|---|---|---|
+| Lesart | „Haustier-Matching“ heißt: Mensch findet passenden Hunde- oder Katzentyp. Nicht Tier trifft Tier. | Passt zum bisherigen Produkt und zum späteren Übergang ins Dating. |
+| Fragen | 30 Fragen: 14 zum Alltag, 16 zur Persönlichkeit (Big Five). | Alltag entscheidet, ob ein Tier gut lebt. |
+| Rechenweg | Zwei Seiten: „passt zu dir“ und „du passt zu ihm/ihr“. | Dieselbe Idee trägt später das Dating. |
+| Übernahme | Wer die Persönlichkeit aus der anderen App mitnimmt, beantwortet nur noch 14 Fragen. | Kürzer, ohne Rohantworten weiterzugeben. |
+| Bilder | 36 eigene SVG-Zeichnungen statt Fotos. | Die Lizenz der früheren Hundefotos war nicht geklärt. |
+| Faltohrkatze | Scottish Fold ist raus, dafür Amerikanisch Kurzhaar. | Qualzucht. |
+| Abzug | Französische Bulldogge 10 %, Perser 8 %, Cavalier 5 %. | Bekannte Zuchtprobleme. Die Höhe ist geschätzt. |
+| „Hypoallergen“ | Aussage gestrichen. | Keine Rasse ist frei von Allergenen. |
+| Cats & Dogs | Eine gemeinsame Seite unter `/mycat/cats&dogs/`, MyDog verlinkt dorthin. Sichtbar „Im Aufbau“, `noindex`. | Früherer Wunschpfad. Nichts versprechen, was es nicht gibt. |
+| Big Five im Dating | Nur für spielerische Sätze, nicht für die Auswahl von Menschen. | Frühere Nutzerentscheidung, übernommen. |
+
+Die Sätze am Ende stammen aus früheren Entscheidungen: „Vielleicht doch ein Katzentyp?“, „Oder suchst du eigentlich nach Liebe?“ (MyDog) und „Oder willst du eigentlich nur Liebe?“ (MyCat).
+
+### Rechenweg
+
+- Jede Eigenschaft bekommt einen Wert von 0 (passt nicht) bis 1 (passt). Die Regeln stehen in `RULES`.
+- Gesamt = Mittel aus der schwächeren Seite und dem Durchschnitt beider Seiten, danach der Abzug.
+- Fehlt etwas Wichtiges deutlich (zum Beispiel Bewegung oder Zeit), verliert die Seite 20 %.
+- Der Code steht zwischen `ENGINE:START` und `ENGINE:END` und greift nicht auf die Seite zu. `apps/test/pet-matching.test.mjs` führt ihn direkt aus.
+
+### Gespeicherte Daten (nur `localStorage`)
+
+| Schlüssel | Inhalt |
+|---|---|
+| `manualai_mydog_v1`, `manualai_mycat_v1` | Antworten, Ergebnis, Position, gemerkte Tiere |
+| `manualai_catsdogs_v1` | Fünf Persönlichkeitswerte und je ein bester Treffer. Entsteht erst nach Klick auf „Mitnehmen und weiter“. Keine Rohantworten. |
+
+### Quellen (geöffnet am 22.12.2026)
+
+- Hunde (Bewegung, Fell, Lebenserwartung): Rasseseiten des Royal Kennel Club; Berger Picard: Purina UK.
+- Qualzucht: TVT-Merkblatt 141 (Dezember 2023), Landestierschutzbeauftragte Berlin (17.08.2023).
+- Katzen: Rasseliste der Cat Fanciers' Association, Broschüre des Deutschen Tierschutzbunds.
+- Hunde- und Katzenmenschen: University of Texas, 2010, 4.565 Befragte.
+- Allergene: Smithsonian, 2018.
+- Die Links stehen in den Apps unter „Info“ und auf der Seite Cats & Dogs. Der Smithsonian-Artikel ist dort nicht verlinkt, weil die Aussage zu Allergenen ganz gestrichen ist. Alle übrigen Werte zu Wesen und Alltag sind eigene Einschätzungen.
+
+### Nicht geprüft
+
+- Ob die geschätzten Eigenschaften der 36 Tiere fachlich stimmen. Eine Tierärztin, ein Tierarzt oder ein Tierheim hat sie nicht gesehen.
+- Bedienung auf echten Handys. Getestet wurde Chrome mit Handy- und Desktop-Größe.
+- Bedienung mit einem Screenreader.
+- Rechtstexte: Es gibt weiterhin keine eigenen Rechtstexte für MyDog und MyCat. Sie brauchen die Freigabe von PICARD Legal/Datenschutz.
+- Die alten Skripte unter `apps/mydog/test/` und `apps/mycat/test/` gehören zur früheren PWA und wurden nicht angefasst.
+
+### Nächste Schritte
+
+1. **PICARD Legal/Datenschutz:** Rechtstexte prüfen und freigeben.
+2. **Nutzer:** Entscheiden, ob die echte Dating-App gebaut wird. Sie braucht Konten, einen Server mit Datenbank, eine Altersprüfung, Melden und Blockieren sowie einen geprüften Datenschutz.
+3. **Claude:** Danach das Konzept für die Dating-App schreiben. Offen ist die frühere Idee, nach Genotyp auszuwählen. Genetische Daten und Angaben zur sexuellen Orientierung sind nach [Art. 9 DSGVO](https://dejure.org/gesetze/DSGVO/9.html) besonders geschützt. Die aktuelle Version fragt beides nicht ab. Keine Rechtsberatung.

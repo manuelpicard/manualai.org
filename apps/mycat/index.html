@@ -3,207 +3,176 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#23172b">
-  <title>MyCat — 18 Katzenprofile &amp; Persönlichkeitstest | manualAI</title>
-  <meta name="description" content="MyCat — Entdecke 18 einzigartige Katzenprofile und finde spielerisch heraus, welche Katzencharaktere perfekt zu deinem Alltag passen.">
+  <meta name="theme-color" content="#faf6f8">
+  <title>MyCat · Welche Katze passt zu dir? | manualAI</title>
+  <meta name="description" content="MyCat: 30 Fragen zu deinem Alltag und deiner Art. Danach triffst du 18 Katzentypen, sortiert nach Passung in beide Richtungen. Spielerische Orientierung, ohne Konto.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script>
     (function(){
-      var t = localStorage.getItem('manualai_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var t, l;
+      try { t = localStorage.getItem('manualai_theme'); l = localStorage.getItem('manualai_lang'); } catch(e){}
+      t = t || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', t);
-      var l = localStorage.getItem('manualai_lang') || 'de';
-      document.documentElement.setAttribute('lang', l);
+      document.documentElement.setAttribute('lang', l === 'en' ? 'en' : 'de');
     })();
   </script>
   <style>
     :root {
-      --paper: #f8f3fb;
-      --paper-deep: #eee5f3;
-      --ink: #261930;
-      --muted: #745f82;
-      --line: rgba(38, 25, 48, 0.12);
-      --purple: #815aa9;
-      --purple-soft: #ebdcf4;
+      --paper: #faf6f8; --card: #fffdfe; --stage: #eee3f0; --arch: #d5c0dd; --ink: #281c30; --muted: #6b5a75;
+      --line: rgba(40, 28, 48, .13); --line-strong: rgba(40, 28, 48, .26);
+      --accent: #815aa9; --accent-text: #6b4592; --accent-soft: #ebdcf4; --collar: #c66e50;
+      --forest: #286d59; --forest-text: #1f5c4a; --forest-soft: #dcebdf; --on-forest: #ffffff;
+      --shadow: 0 18px 50px rgba(66, 44, 82, .1);
       --font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     [data-theme="dark"] {
-      --paper: #16101c;
-      --paper-deep: #21182a;
-      --ink: #f2ecf6;
-      --muted: #a692b4;
-      --line: rgba(242, 236, 246, 0.14);
-      --purple: #b58ee0;
-      --purple-soft: #372547;
+      --paper: #151019; --card: #1f1826; --stage: #281f31; --arch: #4d3d5c; --ink: #f3ecf6; --muted: #b0a0bb;
+      --line: rgba(243, 236, 246, .14); --line-strong: rgba(243, 236, 246, .28);
+      --accent: #b58ee0; --accent-text: #cdb0ec; --accent-soft: #372547; --collar: #e08365;
+      --forest: #48a587; --forest-text: #86d0b6; --forest-soft: #1d362d; --on-forest: #0c1c16;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .4);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
     html, body { min-height: 100%; background: var(--paper); color: var(--ink); font-family: var(--font-display); -webkit-font-smoothing: antialiased; }
-    body { display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+    body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; line-height: 1.5; }
+    button, a { touch-action: manipulation; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; border-radius: 8px; }
+    main:focus, h1:focus, h2:focus { outline: none; }
+    .skip { position: absolute; left: -999px; top: 8px; padding: 10px 16px; background: var(--ink); color: var(--paper); border-radius: 999px; z-index: 200; }
+    .skip:focus { left: 12px; }
 
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--line);
-      background: var(--paper);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(12px);
-    }
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--ink);
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: -.03em;
-    }
-    .brand-pill {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--purple-soft);
-      color: var(--purple);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-    }
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .btn-icon {
-      background: var(--paper-deep);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all .15s ease;
-    }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px; border-bottom: 1px solid var(--line); background: var(--paper); }
+    .brand-link { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 15px; letter-spacing: -.03em; white-space: nowrap; min-height: 44px; }
+    .brand-pill { font-family: var(--font-mono); font-size: 10px; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    .header-controls { display: flex; align-items: center; gap: 6px; }
+    .btn-icon { min-width: 44px; min-height: 44px; padding: 0 12px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; white-space: nowrap; }
 
-    main {
-      width: min(1120px, calc(100% - 32px));
-      margin: 24px auto 50px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
+    .tabs { display: flex; justify-content: center; gap: 4px; padding: 10px 16px 0; }
+    .tab { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 999px; color: var(--muted); font-size: 14px; font-weight: 700; text-decoration: none; }
+    .tab[aria-current="page"] { background: var(--forest-soft); color: var(--forest-text); }
 
-    .hero-banner {
-      background: var(--paper-deep);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      padding: 32px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 20px;
-    }
-    .hero-text { max-width: 580px; display: flex; flex-direction: column; gap: 8px; }
-    .hero-title { font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
-    .hero-sub { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    main { width: min(980px, calc(100% - 32px)); margin: 0 auto; padding: 18px 0 calc(56px + env(safe-area-inset-bottom, 0px)); flex: 1; }
+    h1 { font-size: clamp(34px, 7vw, 60px); font-weight: 780; letter-spacing: -.055em; line-height: 1; text-wrap: balance; overflow-wrap: break-word; }
+    h2 { font-size: 15px; font-weight: 800; letter-spacing: -.015em; }
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); }
+    .lead { max-width: 34em; color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); }
+    .small { color: var(--muted); font-size: 13px; }
+    .small a, .prose a { color: var(--forest-text); }
 
-    .tabs-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 12px;
-    }
-    .tab-btn {
-      appearance: none;
-      background: transparent;
-      border: 0;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all .15s ease;
-    }
-    .tab-btn.active {
-      background: var(--purple);
-      color: #fff;
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 24px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 16px; font-weight: 750; text-decoration: none; text-align: center; transition: transform .15s ease, background .15s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: scale(.985); }
+    .btn.primary { background: var(--forest); border-color: var(--forest); color: var(--on-forest); }
+    .btn.on { background: var(--forest-soft); border-color: var(--forest); color: var(--forest-text); }
+    .btn-text { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 10px; border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
+    .btn-text:hover { color: var(--ink); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Start */
+    .home { display: grid; gap: 26px; align-items: center; }
+    .home-copy { display: grid; gap: 18px; justify-items: start; }
+    .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .trio svg { display: block; width: 100%; height: auto; }
+    .trio svg:nth-child(2) { transform: translateY(18px); }
+    @media (min-width: 820px) { .home { grid-template-columns: 1.05fr .95fr; gap: 48px; padding-top: 56px; } }
+
+    /* Test */
+    .quiz { max-width: 640px; margin: 0 auto; display: grid; gap: 20px; }
+    .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .bar { height: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+    .question { min-height: 3.3em; font-size: clamp(24px, 5vw, 34px); font-weight: 760; letter-spacing: -.04em; line-height: 1.12; text-wrap: balance; }
+    .options { display: grid; gap: 10px; }
+    .option { width: 100%; min-height: 60px; padding: 14px 20px; border: 1px solid var(--line-strong); border-radius: 20px; background: var(--card); text-align: left; font-size: 16px; font-weight: 620; transition: border-color .15s ease, background .15s ease; }
+    .option:hover, .dot:hover { border-color: var(--accent); }
+    .option[aria-pressed="true"], .dot[aria-pressed="true"] { border-color: var(--forest); background: var(--forest-soft); color: var(--forest-text); }
+    .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .dot { display: grid; place-items: center; width: 100%; max-width: 76px; aspect-ratio: 1; margin: 0 auto; border: 1.5px solid var(--line-strong); border-radius: 50%; background: var(--card); font-family: var(--font-mono); font-size: 15px; font-weight: 700; }
+    .scale-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+
+    /* Treffer */
+    .match { display: grid; gap: 14px; }
+    .card { display: grid; background: var(--card); border: 1px solid var(--line); border-radius: 30px; overflow: hidden; box-shadow: var(--shadow); touch-action: pan-y; }
+    .card.move { will-change: transform; }
+    .portrait { display: grid; place-items: end center; padding: 22px 22px 0; background: var(--stage); user-select: none; -webkit-user-select: none; }
+    .portrait svg { display: block; width: min(250px, 62vw); height: auto; }
+    .facts-col { display: grid; align-content: start; gap: 18px; padding: 22px; }
+    .pet-name { font-size: clamp(30px, 6vw, 44px); }
+    .pet-sub { margin-top: 6px; color: var(--accent-text); font-weight: 700; }
+    .score { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: center; padding: 16px 18px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); }
+    .score-big { grid-row: span 2; font-size: 40px; font-weight: 800; letter-spacing: -.06em; line-height: 1; }
+    .score-big small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 650; letter-spacing: 0; }
+    .meter { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 13px; font-weight: 650; }
+    .meter .bar { grid-column: 1 / -1; height: 7px; }
+    .meter .bar i { background: var(--forest); }
+    .meter.pet .bar i { background: var(--accent); }
+    .verdict { font-weight: 750; letter-spacing: -.015em; }
+    .points { display: grid; gap: 9px; margin-top: 10px; list-style: none; }
+    .points li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+    .points li::before { content: "✓"; color: var(--forest-text); font-weight: 800; }
+    .points.warn li::before { content: "!"; color: var(--accent-text); text-align: center; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; }
+    .facts dt { color: var(--muted); font-size: 12px; }
+    .facts dd { font-weight: 700; }
+    .actions { position: sticky; bottom: 0; z-index: 20; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--paper) 26%); }
+    .minor { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; }
+    @media (min-width: 820px) {
+      .card { grid-template-columns: .82fr 1fr; }
+      .portrait { place-items: center; padding: 34px; }
+      .portrait svg { width: 100%; max-width: 330px; }
+      .facts-col { padding: 34px; }
+      .actions { grid-template-columns: 230px 230px; justify-content: center; }
     }
 
-    /* Profiles Grid */
-    .profiles-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    @media (max-width: 900px) {
-      .profiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 600px) {
-      .profiles-grid { grid-template-columns: 1fr; }
+    /* Listen */
+    .list-head { display: grid; gap: 10px; margin-bottom: 20px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; font-size: 14px; font-weight: 700; }
+    .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: var(--on-forest); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .tile { display: grid; align-content: start; border: 1px solid var(--line); border-radius: 24px; background: var(--card); color: var(--ink); text-decoration: none; overflow: hidden; transition: transform .2s ease; }
+    .tile:hover { transform: translateY(-3px); }
+    .tile .pic { padding: 12px 12px 0; background: var(--stage); }
+    .tile svg { display: block; width: 100%; height: auto; }
+    .tile .txt { padding: 12px 14px 16px; }
+    .tile b { display: block; font-size: 15px; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; }
+    .tile span { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.35; }
+    .tile .pct { color: var(--forest-text); font-weight: 750; }
+
+    /* Schluss und Info */
+    .end { display: grid; gap: 14px; max-width: 720px; margin: 0 auto; padding-top: 16px; }
+    .panel { display: grid; gap: 14px; justify-items: start; padding: 26px; border: 1px solid var(--line); border-radius: 28px; background: var(--card); }
+    .panel h2 { font-size: clamp(24px, 5vw, 34px); font-weight: 770; letter-spacing: -.045em; line-height: 1.08; text-wrap: balance; }
+    .panel.quiet { background: var(--stage); }
+    .prose { display: grid; gap: 14px; max-width: 660px; margin: 0 auto; }
+    .prose h2 { margin-top: 14px; font-size: 20px; letter-spacing: -.03em; }
+    .prose ul { padding-left: 20px; display: grid; gap: 6px; }
+    .traits { display: grid; gap: 12px; width: 100%; }
+    .trait { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 14px; }
+    .trait .bar { grid-column: 1 / -1; }
+    .trait span:last-of-type { text-align: right; }
+    .trait span { color: var(--muted); }
+    .trait b { grid-column: 1 / -1; }
+
+    .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 100; max-width: calc(100% - 40px); padding: 12px 20px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 650; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .enter { animation: enter .35s ease both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 460px) {
+      header { padding-left: 14px; padding-right: 14px; }
+      .btn-icon { padding: 0 9px; }
+      .tabs { padding-left: 8px; padding-right: 8px; gap: 0; }
+      .tab { padding: 0 12px; }
+      .word { display: none; }
+      .actions .btn { padding-left: 12px; padding-right: 12px; font-size: 15px; }
     }
 
-    .cat-card {
-      background: var(--paper-deep);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: all .2s ease;
-    }
-    .cat-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 36px rgba(0,0,0,0.08);
-      border-color: var(--purple);
-    }
-    .cat-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .cat-avatar { font-size: 36px; }
-    .cat-archetype {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      color: var(--purple);
-      text-transform: uppercase;
-    }
-    .cat-name { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
-    .cat-breed { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
-    .cat-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .traits-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: auto;
-    }
-    .trait-badge {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-size: 10px;
-      font-weight: 600;
-    }
     /* Respect the system setting "reduce motion" */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -213,276 +182,840 @@
         scroll-behavior: auto !important;
       }
     }
-
   </style>
 </head>
 <body>
+  <a class="skip" href="#main" id="skipLink">Zum Inhalt</a>
   <header>
     <a href="/" class="brand-link">
       <span>← manualAI</span>
       <span class="brand-pill">MyCat</span>
     </a>
     <div class="header-controls">
-      <button id="soundToggle" class="btn-icon">🔊 Sound</button>
-      <button id="langToggle" class="btn-icon">DE / EN</button>
+      <button type="button" id="themeToggle" class="btn-icon"></button>
+      <button type="button" id="soundToggle" class="btn-icon"></button>
+      <button type="button" id="langToggle" class="btn-icon">DE / EN</button>
     </div>
   </header>
-
-  <main>
-    <section class="hero-banner">
-      <div class="hero-text">
-        <h1 class="hero-title" id="pageTitle">18 Katzenprofile entdecken</h1>
-        <p class="hero-sub" id="pageSub">Vom bedächtigen Philosophen bis zum wilden Akrobaten: Erkunde die Facetten der Samtpfoten und finde den Charakter, der deine Welt bereichert.</p>
-      </div>
-      <div style="font-size: 48px;">🐈✨</div>
-    </section>
-
-    <div class="tabs-row">
-      <button class="tab-btn active" id="tabAll">Alle 18 Profile</button>
-      <button class="tab-btn" id="tabCalm">Ruhig &amp; Verschmust</button>
-      <button class="tab-btn" id="tabActive">Aktiv &amp; Verspielt</button>
-    </div>
-
-    <section class="profiles-grid" id="catGrid"></section>
-  </main>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main" tabindex="-1"></main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:24px">MyCat braucht JavaScript. / MyCat needs JavaScript.</p></noscript>
 
   <script>
-    (function () {
-      var audioCtx = null;
-      var storedSound = null;
-      try { storedSound = localStorage.getItem('manualai_sound'); } catch(e){}
-      var soundEnabled = storedSound !== null ? storedSound === 'true' : true;
+  (function () {
+    'use strict';
 
-      function playPurr(freq, dur) {
-        if (!soundEnabled) return;
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + dur);
-        } catch(e){}
-      }
+    /* ENGINE:START  Fragen, Tiere und Rechenweg. Ohne DOM, damit die Tests ihn direkt prüfen können. */
+    // Fragen. Teil 1: Alltag. Jede Antwort setzt Werte von 0 bis 100: v = { bereich: wert }.
+    var QUESTIONS = [
+      { cat: { de: 'Zuhause', en: 'Home' }, q: { de: 'Wie viel Platz hätte die Katze bei dir?', en: 'How much room would the cat have at your place?' }, o: [
+        { t: { de: 'Ein Zimmer', en: 'One room' }, v: { space: 12 } },
+        { t: { de: 'Zwei bis drei Zimmer', en: 'Two or three rooms' }, v: { space: 48 } },
+        { t: { de: 'Eine große Wohnung', en: 'A large flat' }, v: { space: 78 } },
+        { t: { de: 'Ein Haus mit mehreren Etagen', en: 'A house with several floors' }, v: { space: 100 } }] },
+      { cat: { de: 'Zuhause', en: 'Home' }, q: { de: 'Kann die Katze an die frische Luft?', en: 'Can the cat get some fresh air?' }, o: [
+        { t: { de: 'Nein, sie bleibt drinnen', en: 'No, it stays indoors' }, v: { out: 12 } },
+        { t: { de: 'Auf einen gesicherten Balkon', en: 'On a secured balcony' }, v: { out: 45 } },
+        { t: { de: 'In einen gesicherten Garten', en: 'Into a secured garden' }, v: { out: 78 } },
+        { t: { de: 'Sie kann frei raus', en: 'It can roam freely' }, v: { out: 100 } }] },
+      { cat: { de: 'Zeit', en: 'Time' }, q: { de: 'Wie lange bist du an einem normalen Tag weg?', en: 'How long are you away on a normal day?' }, o: [
+        { t: { de: 'Fast nie', en: 'Hardly ever' }, v: { alone: 5 } },
+        { t: { de: 'Bis zu 4 Stunden', en: 'Up to 4 hours' }, v: { alone: 34 } },
+        { t: { de: '5 bis 8 Stunden', en: '5 to 8 hours' }, v: { alone: 64 } },
+        { t: { de: 'Mehr als 8 Stunden', en: 'More than 8 hours' }, v: { alone: 96 } }] },
+      { cat: { de: 'Gesellschaft', en: 'Company' }, q: { de: 'Eine Katze oder zwei?', en: 'One cat or two?' }, o: [
+        { t: { de: 'Eine reicht mir', en: 'One is enough' }, v: { mate: 12 } },
+        { t: { de: 'Vielleicht später eine zweite', en: 'Maybe a second one later' }, v: { mate: 46 } },
+        { t: { de: 'Am liebsten gleich zwei', en: 'Two from the start' }, v: { mate: 92 } },
+        { t: { de: 'Hier lebt schon eine', en: 'One already lives here' }, v: { mate: 80 } }] },
+      { cat: { de: 'Erfahrung', en: 'Experience' }, q: { de: 'Wie viel Erfahrung hast du mit Katzen?', en: 'How much experience do you have with cats?' }, o: [
+        { t: { de: 'Noch keine', en: 'None yet' }, v: { exp: 8 } },
+        { t: { de: 'Ich passe manchmal auf eine auf', en: 'I sometimes look after one' }, v: { exp: 38 } },
+        { t: { de: 'Ich hatte schon eine eigene', en: 'I have had one of my own' }, v: { exp: 72 } },
+        { t: { de: 'Ich spreche fließend Katze', en: 'I speak fluent cat' }, v: { exp: 100 } }] },
+      { cat: { de: 'Spielen', en: 'Play' }, q: { de: 'Wie viel Zeit hast du jeden Tag zum Spielen?', en: 'How much time do you have to play each day?' }, o: [
+        { t: { de: 'Etwa 10 Minuten', en: 'About 10 minutes' }, v: { play: 20 } },
+        { t: { de: 'Etwa eine halbe Stunde', en: 'About half an hour' }, v: { play: 50 } },
+        { t: { de: 'Etwa eine Stunde', en: 'About an hour' }, v: { play: 78 } },
+        { t: { de: 'So lange sie will', en: 'As long as it wants' }, v: { play: 100 } }] },
+      { cat: { de: 'Pflege', en: 'Grooming' }, q: { de: 'Wie viel Fellpflege ist für dich okay?', en: 'How much coat care is okay for you?' }, o: [
+        { t: { de: 'So wenig wie möglich', en: 'As little as possible' }, v: { care: 14 } },
+        { t: { de: 'Einmal pro Woche bürsten', en: 'Brushing once a week' }, v: { care: 42 } },
+        { t: { de: 'Mehrmals pro Woche', en: 'Several times a week' }, v: { care: 74 } },
+        { t: { de: 'Jeden Tag, das entspannt mich', en: 'Every day, I find it relaxing' }, v: { care: 100 } }] },
+      { cat: { de: 'Pflege', en: 'Grooming' }, q: { de: 'Katzenhaare auf dem schwarzen Pullover?', en: 'Cat hair on your black jumper?' }, o: [
+        { t: { de: 'Bitte gar nicht', en: 'Please, none at all' }, v: { hair: 8 } },
+        { t: { de: 'Ein paar sind okay', en: 'A few are okay' }, v: { hair: 42 } },
+        { t: { de: 'Gehört dazu', en: 'Part of the deal' }, v: { hair: 78 } },
+        { t: { de: 'Ich trage nur noch Katzenfarben', en: 'I only wear cat colours now' }, v: { hair: 100 } }] },
+      { cat: { de: 'Stimme', en: 'Voice' }, q: { de: 'Sechs Uhr morgens. Sie erzählt dir von ihrer Nacht. Und du?', en: 'Six in the morning. It tells you about its night. And you?' }, o: [
+        { t: { de: 'Bitte nicht', en: 'Please do not' }, v: { voice: 14 } },
+        { t: { de: 'Leise wäre okay', en: 'Quietly would be okay' }, v: { voice: 42 } },
+        { t: { de: 'Ich antworte', en: 'I answer' }, v: { voice: 78 } },
+        { t: { de: 'Endlich jemand zum Reden', en: 'Finally, someone to talk to' }, v: { voice: 100 } }] },
+      { cat: { de: 'Ordnung', en: 'Order' }, q: { de: 'Etwas fällt vom Regal. Schon wieder.', en: 'Something falls off the shelf. Again.' }, o: [
+        { t: { de: 'Das darf nicht passieren', en: 'That must not happen' }, v: { climb: 14 } },
+        { t: { de: 'Ab und zu kann ich lachen', en: 'Now and then I can laugh' }, v: { climb: 44 } },
+        { t: { de: 'Dann räume ich eben um', en: 'Then I will rearrange things' }, v: { climb: 78 } },
+        { t: { de: 'Das Regal gehört ihr', en: 'The shelf belongs to the cat' }, v: { climb: 100 } }] },
+      { cat: { de: 'Nähe', en: 'Closeness' }, q: { de: 'Wie viel Nähe wünschst du dir?', en: 'How much closeness would you like?' }, o: [
+        { t: { de: 'Sie ist im selben Raum, das genügt', en: 'Being in the same room is enough' }, v: { cuddle: 14 } },
+        { t: { de: 'Ab und zu auf dem Schoß', en: 'On my lap now and then' }, v: { cuddle: 46 } },
+        { t: { de: 'Jeden Abend kuscheln', en: 'Cuddles every evening' }, v: { cuddle: 78 } },
+        { t: { de: 'Sie schläft auf mir', en: 'It sleeps on top of me' }, v: { cuddle: 100 } }] },
+      { cat: { de: 'Zuhause', en: 'Home' }, q: { de: 'Wer lebt bei dir oder ist oft da?', en: 'Who lives with you or is often around?' }, o: [
+        { t: { de: 'Nur ich', en: 'Just me' }, v: { kids: 0 } },
+        { t: { de: 'Weitere Erwachsene', en: 'Other adults' }, v: { kids: 12 } },
+        { t: { de: 'Größere Kinder', en: 'Older children' }, v: { kids: 60 } },
+        { t: { de: 'Kleine Kinder', en: 'Small children' }, v: { kids: 86 } }] },
+      { cat: { de: 'Zuhause', en: 'Home' }, q: { de: 'Gibt es bei dir einen Hund oder Kleintiere?', en: 'Do you have a dog or small animals?' }, o: [
+        { t: { de: 'Nein', en: 'No' }, v: { pets: 0 } },
+        { t: { de: 'Einen ruhigen Hund', en: 'A calm dog' }, v: { pets: 50 } },
+        { t: { de: 'Einen lebhaften Hund', en: 'A lively dog' }, v: { pets: 72 } },
+        { t: { de: 'Kleintiere, Vögel oder Fische', en: 'Small animals, birds or fish' }, v: { pets: 86 } }] },
+      { cat: { de: 'Trubel', en: 'Bustle' }, q: { de: 'Wie viel ist bei dir zu Hause los?', en: 'How busy is your home?' }, o: [
+        { t: { de: 'Meistens ist es ruhig', en: 'Mostly quiet' }, v: { visit: 14 } },
+        { t: { de: 'Ab und zu kommt Besuch', en: 'Visitors now and then' }, v: { visit: 42 } },
+        { t: { de: 'Oft Besuch', en: 'Visitors often' }, v: { visit: 74 } },
+        { t: { de: 'Offenes Haus', en: 'Open house' }, v: { visit: 100 } }] },
+      // Teil 2: Persönlichkeit. dim = Big-Five-Bereich, r = umgekehrt gezählt.
+      { dim: 'E', q: { de: 'Nach einem Abend mit vielen Leuten habe ich mehr Energie als vorher.', en: 'After an evening with lots of people I have more energy than before.' } },
+      { dim: 'O', q: { de: 'Ich probiere gern Neues aus, auch wenn das Alte gut funktioniert.', en: 'I like trying new things, even when the old way works fine.' } },
+      { dim: 'C', q: { de: 'Was ich morgens plane, ist abends meistens erledigt.', en: 'What I plan in the morning is usually done by evening.' } },
+      { dim: 'A', q: { de: 'Wenn jemand schlechte Laune hat, merke ich das schnell und kümmere mich.', en: 'When someone is in a bad mood, I notice quickly and look after them.' } },
+      { dim: 'N', q: { de: 'Kleine Pannen beschäftigen mich den ganzen Tag.', en: 'Small mishaps stay on my mind all day.' } },
+      { dim: 'E', r: 1, q: { de: 'Ein freies Wochenende verbringe ich am liebsten allein.', en: 'I like to spend a free weekend on my own.' } },
+      { dim: 'O', q: { de: 'Im Urlaub bestelle ich Gerichte, die ich nicht kenne.', en: 'On holiday I order dishes I have never heard of.' } },
+      { dim: 'C', r: 1, q: { de: 'Meine Schlüssel suche ich regelmäßig.', en: 'I regularly have to search for my keys.' } },
+      { dim: 'A', q: { de: 'Ich gebe eher nach, als mich zu streiten.', en: 'I would rather give in than argue.' } },
+      { dim: 'N', r: 1, q: { de: 'Wenn es laut und hektisch wird, bleibe ich ruhig.', en: 'When things get loud and hectic, I stay calm.' } },
+      { dim: 'E', q: { de: 'Mit Fremden komme ich leicht ins Gespräch.', en: 'I find it easy to start talking to strangers.' } },
+      { dim: 'O', r: 1, q: { de: 'Ich mag es, wenn jeder Tag ungefähr gleich abläuft.', en: 'I like it when every day runs roughly the same way.' } },
+      { dim: 'C', q: { de: 'Ich bleibe auch dann dran, wenn es langweilig wird.', en: 'I keep going even when something gets boring.' } },
+      { dim: 'A', r: 1, q: { de: 'Wer mich enttäuscht, muss lange auf Verzeihung warten.', en: 'Anyone who lets me down waits a long time for forgiveness.' } },
+      { dim: 'N', q: { de: 'Ich mache mir oft Sorgen, bevor überhaupt etwas passiert ist.', en: 'I often worry before anything has even happened.' } },
+      { dim: 'E', q: { de: 'In einer Runde rede ich mehr als die meisten.', en: 'In a group I talk more than most people.' } }
+    ];
 
-      function updateSoundUI() {
-        var btn = document.getElementById('soundToggle');
-        if (btn) btn.textContent = soundEnabled ? '🔊 Sound' : (lang === 'en' ? '🔇 Mute' : '🔇 Stumm');
-      }
+    // Was die Bereiche bedeuten.
+    // need:  Das Tier braucht so viel, der Mensch muss es bieten.   (Passt du zu ihr?)
+    // tol:   Das Tier bringt so viel mit, der Mensch muss es mögen. (Passt sie zu dir?)
+    // offer: Der Mensch braucht so viel, das Tier muss es können.
+    // near:  Beide sollen ähnlich sein.
+    // over:  So stark zählt es, wenn der Mensch deutlich mehr bietet, als das Tier braucht.
+    // hard:  Fehlt hier viel, sinkt die ganze Seite zusätzlich.
+    var RULES = {
+      play: { side: 'you', kind: 'need', w: 3, over: 1, hard: 1 }, mate: { side: 'you', kind: 'need', w: 1.3, over: .6 }, out: { side: 'you', kind: 'need', w: 1.5, over: .4 },
+      exp: { side: 'you', kind: 'need', w: 1.3, over: .5 }, care: { side: 'you', kind: 'need', w: 2.1, over: .6, hard: 1 }, space: { side: 'you', kind: 'need', w: 1.3, over: .3 },
+      alone: { side: 'you', kind: 'offer', w: 1.7, hard: 1 },
+      hair: { side: 'pet', kind: 'tol', w: 1.4 }, voice: { side: 'pet', kind: 'tol', w: 1.6, over: .8 }, climb: { side: 'pet', kind: 'tol', w: 1.4, over: .7 },
+      cuddle: { side: 'pet', kind: 'near', w: 2.4 }, kids: { side: 'pet', kind: 'offer', w: 1.6, hard: 1 }, pets: { side: 'pet', kind: 'offer', w: 1.4, hard: 1 },
+      visit: { side: 'pet', kind: 'near', w: 1.1 }, temper: { side: 'pet', kind: 'temper', w: 5 }
+    };
 
-      var lang = document.documentElement.getAttribute('lang') || 'de';
+    // 18 Katzentypen. t = Eigenschaften 0 bis 100, m = Wesen (gesellig, verspielt, sanft, ruhig, eigenständig).
+    // coat und die Grundzüge des Wesens nach der Rasseliste der Cat Fanciers' Association. Die Werte in t und m sind eigene Einschätzungen.
+    var PETS = [
+      { id: 'british', calm: 1, name: { de: 'Der Philosoph', en: 'The Philosopher' }, breed: { de: 'Britisch Kurzhaar', en: 'British Shorthair' },
+        desc: { de: 'Sie sitzt am Fenster und denkt. Worüber, sagt sie nicht. Sie mag feste Zeiten und kurze Wege.', en: 'It sits at the window and thinks. About what, it will not say. It likes fixed times and short distances.' },
+        coat: 's', t: { play: 34, mate: 34, out: 24, exp: 10, care: 42, space: 34, alone: 66, hair: 68, voice: 12, climb: 18, cuddle: 28, kids: 68, pets: 60, visit: 34 }, m: [38, 32, 64, 96, 66] },
+      { id: 'abyssinian', name: { de: 'Der Akrobat', en: 'The Acrobat' }, breed: { de: 'Abessinier', en: 'Abyssinian' },
+        desc: { de: 'Schränke sind für sie Treppen. Sie will alles sehen, und zwar von oben.', en: 'Wardrobes are stairs to this cat. It wants to see everything, preferably from above.' },
+        coat: 's', t: { play: 94, mate: 70, out: 56, exp: 50, care: 8, space: 68, alone: 24, hair: 22, voice: 38, climb: 98, cuddle: 46, kids: 66, pets: 58, visit: 66 }, m: [70, 100, 46, 18, 62] },
+      { id: 'ragdoll', calm: 1, name: { de: 'Der Kuschelterrorist', en: 'The Cuddle Bug' }, breed: { de: 'Ragdoll', en: 'Ragdoll' },
+        desc: { de: 'Auf dem Arm wird sie weich wie eine Stoffpuppe. Verhandelt wird nicht, gekuschelt schon.', en: 'In your arms it goes soft as a rag doll. It does not negotiate, it cuddles.' },
+        coat: 'l', t: { play: 34, mate: 58, out: 14, exp: 10, care: 68, space: 46, alone: 34, hair: 80, voice: 22, climb: 14, cuddle: 98, kids: 86, pets: 80, visit: 66 }, m: [76, 38, 100, 88, 8] },
+      { id: 'mainecoon', calm: 1, name: { de: 'Der Sofalöwe', en: 'The Sofa Lion' }, breed: { de: 'Maine Coon', en: 'Maine Coon' },
+        desc: { de: 'Groß wie ein kleiner Hund, sanft wie ein großer. Sie gurrt eher, als dass sie miaut.', en: 'As big as a small dog, as gentle as a large one. It chirps more than it meows.' },
+        coat: 'l', t: { play: 60, mate: 60, out: 52, exp: 22, care: 74, space: 82, alone: 40, hair: 92, voice: 44, climb: 48, cuddle: 66, kids: 94, pets: 92, visit: 80 }, m: [84, 66, 86, 66, 36] },
+      { id: 'bengal', name: { de: 'Der Entdecker', en: 'The Explorer' }, breed: { de: 'Bengal', en: 'Bengal' },
+        desc: { de: 'Neugierig, sportlich, oft vom Wasser begeistert. Sie braucht Aufgaben, sonst öffnet sie Schränke.', en: 'Curious, athletic, often fascinated by water. It needs things to do, or it opens cupboards.' },
+        coat: 's', t: { play: 100, mate: 56, out: 64, exp: 62, care: 8, space: 78, alone: 28, hair: 24, voice: 62, climb: 100, cuddle: 38, kids: 60, pets: 44, visit: 54 }, m: [58, 100, 28, 8, 88] },
+      { id: 'russian', calm: 1, name: { de: 'Der Schattenläufer', en: 'The Shadow Walker' }, breed: { de: 'Russisch Blau', en: 'Russian Blue' },
+        desc: { de: 'Leise, feinfühlig, erst einmal vorsichtig. Wer Geduld hat, bekommt eine Freundin fürs Leben.', en: 'Quiet, sensitive, cautious at first. Be patient and you get a friend for life.' },
+        coat: 's', t: { play: 54, mate: 34, out: 26, exp: 34, care: 12, space: 38, alone: 60, hair: 20, voice: 10, climb: 44, cuddle: 52, kids: 34, pets: 38, visit: 8 }, m: [14, 52, 78, 74, 58] },
+      { id: 'bombay', name: { de: 'Der Nachtwächter', en: 'The Night Guard' }, breed: { de: 'Bombay', en: 'Bombay' },
+        desc: { de: 'Ein kleiner Panther mit großem Bedürfnis nach Wärme. Sie hört alles und liegt am liebsten auf dir.', en: 'A small panther with a great need for warmth. It hears everything and prefers to lie on you.' },
+        coat: 's', t: { play: 62, mate: 62, out: 28, exp: 20, care: 6, space: 36, alone: 26, hair: 18, voice: 56, climb: 58, cuddle: 94, kids: 80, pets: 74, visit: 78 }, m: [88, 72, 70, 48, 22] },
+      { id: 'birman', calm: 1, name: { de: 'Der Feinschmecker', en: 'The Epicure' }, breed: { de: 'Heilige Birma', en: 'Birman' },
+        desc: { de: 'Blaue Augen, weiße Pfoten, gute Manieren. Sie mag es schön, aber nie laut.', en: 'Blue eyes, white paws, good manners. It likes things nice, never loud.' },
+        coat: 'l', t: { play: 48, mate: 60, out: 18, exp: 12, care: 50, space: 40, alone: 44, hair: 66, voice: 28, climb: 26, cuddle: 78, kids: 84, pets: 80, visit: 56 }, m: [62, 54, 92, 78, 28] },
+      { id: 'devon', name: { de: 'Der Kobold', en: 'The Pixie' }, breed: { de: 'Devon Rex', en: 'Devon Rex' },
+        desc: { de: 'Große Ohren, lockiges Fell, immer eine Idee. Meistens ist es ihre, und meistens geht etwas um.', en: 'Big ears, wavy coat, always an idea. Usually its own, and usually something tips over.' },
+        coat: 's', health: { de: 'Achte auf voll ausgebildete Tasthaare. Ohne sie kann sich eine Katze schlecht orientieren.', en: 'Look for fully developed whiskers. Without them a cat struggles to find its way.' },
+        t: { play: 84, mate: 74, out: 12, exp: 34, care: 18, space: 42, alone: 12, hair: 12, voice: 48, climb: 88, cuddle: 90, kids: 76, pets: 74, visit: 88 }, m: [92, 96, 58, 22, 38] },
+      { id: 'forest', name: { de: 'Der Bergsteiger', en: 'The Mountaineer' }, breed: { de: 'Norwegische Waldkatze', en: 'Norwegian Forest Cat' },
+        desc: { de: 'Wetterfestes Fell und ein Blick für hohe Äste. Freundlich, aber gern mit eigener Aussicht.', en: 'A weatherproof coat and an eye for high branches. Friendly, but fond of its own view.' },
+        coat: 'l', t: { play: 66, mate: 48, out: 86, exp: 28, care: 62, space: 82, alone: 54, hair: 86, voice: 22, climb: 80, cuddle: 46, kids: 78, pets: 72, visit: 50 }, m: [48, 70, 66, 58, 82] },
+      { id: 'siamese', name: { de: 'Der Geschichtenerzähler', en: 'The Storyteller' }, breed: { de: 'Siam', en: 'Siamese' },
+        desc: { de: 'Sie redet. Viel, laut und mit Meinung. Dafür bist du nie allein in der Küche.', en: 'It talks. A lot, loudly and with opinions. In return you are never alone in the kitchen.' },
+        coat: 's', t: { play: 80, mate: 70, out: 28, exp: 34, care: 6, space: 44, alone: 20, hair: 18, voice: 94, climb: 72, cuddle: 90, kids: 66, pets: 64, visit: 80 }, m: [98, 84, 50, 8, 26] },
+      { id: 'shorthair', calm: 1, name: { de: 'Der Zen-Meister', en: 'The Zen Master' }, breed: { de: 'Amerikanisch Kurzhaar', en: 'American Shorthair' },
+        desc: { de: 'Ausgeglichen und leise. Wenn alles wackelt, liegt sie da und atmet für euch beide.', en: 'Even-tempered and quiet. When everything wobbles, it lies there and breathes for both of you.' },
+        coat: 's', t: { play: 38, mate: 38, out: 40, exp: 16, care: 36, space: 36, alone: 54, hair: 66, voice: 18, climb: 34, cuddle: 58, kids: 82, pets: 74, visit: 72 }, m: [60, 44, 78, 100, 44] },
+      { id: 'european', name: { de: 'Der Freigeist', en: 'The Free Spirit' }, breed: { de: 'Europäisch Kurzhaar', en: 'European Shorthair' },
+        desc: { de: 'Gesund, selbstständig, anpassungsfähig. Sie kommt und geht. Dass sie wiederkommt, ist das Kompliment.', en: 'Healthy, independent, adaptable. It comes and goes. Coming back is the compliment.' },
+        coat: 's', t: { play: 62, mate: 28, out: 94, exp: 14, care: 10, space: 54, alone: 76, hair: 46, voice: 40, climb: 60, cuddle: 28, kids: 60, pets: 46, visit: 36 }, m: [34, 62, 34, 52, 100] },
+      { id: 'persian', calm: 1, malus: 8, name: { de: 'Der Sonnenanbeter', en: 'The Sun Seeker' }, breed: { de: 'Perser', en: 'Persian' },
+        desc: { de: 'Ein warmer Fleck auf dem Teppich, mehr braucht sie nicht. Außer dir und einer guten Bürste.', en: 'A warm spot on the rug is all it needs. Apart from you and a good brush.' },
+        coat: 'l', health: { de: 'Flache Gesichter bedeuten oft Atemprobleme und tränende Augen. Nur Tiere mit gut sichtbarer, offener Nase, gern aus dem Tierschutz.', en: 'Flat faces often mean breathing problems and runny eyes. Only cats with a clearly visible, open nose, ideally from a rescue.' },
+        t: { play: 14, mate: 24, out: 4, exp: 28, care: 94, space: 18, alone: 60, hair: 96, voice: 10, climb: 4, cuddle: 72, kids: 54, pets: 52, visit: 24 }, m: [28, 10, 90, 98, 36] },
+      { id: 'chartreux', calm: 1, name: { de: 'Der Detektiv', en: 'The Detective' }, breed: { de: 'Chartreux', en: 'Chartreux' },
+        desc: { de: 'Sie beobachtet dich genau und behält es für sich. Ihrer Familie schließt sie sich schnell an.', en: 'It watches you closely and keeps it to itself. It attaches quickly to its family.' },
+        coat: 's', t: { play: 48, mate: 40, out: 48, exp: 26, care: 42, space: 46, alone: 52, hair: 64, voice: 4, climb: 40, cuddle: 64, kids: 62, pets: 64, visit: 22 }, m: [40, 58, 72, 82, 54] },
+      { id: 'van', name: { de: 'Der Wirbelwind', en: 'The Whirlwind' }, breed: { de: 'Türkisch Van', en: 'Turkish Van' },
+        desc: { de: 'Schnell, stark, erstaunlich gern am Wasser. Der tropfende Hahn gehört ab jetzt ihr.', en: 'Fast, strong, surprisingly fond of water. The dripping tap belongs to it now.' },
+        coat: 'l', t: { play: 88, mate: 44, out: 66, exp: 44, care: 38, space: 78, alone: 42, hair: 62, voice: 54, climb: 86, cuddle: 24, kids: 52, pets: 50, visit: 58 }, m: [52, 94, 30, 24, 80] },
+      { id: 'siberian', calm: 1, name: { de: 'Der Herzensbrecher', en: 'The Heartbreaker' }, breed: { de: 'Sibirische Katze', en: 'Siberian' },
+        desc: { de: 'Dichtes Fell, ruhiges Herz, viel Kraft. Sie kommt von selbst zu dir, und dann bleibt sie.', en: 'Dense coat, calm heart, lots of strength. It comes to you on its own, and then it stays.' },
+        coat: 'l', t: { play: 58, mate: 50, out: 62, exp: 20, care: 72, space: 70, alone: 48, hair: 90, voice: 34, climb: 58, cuddle: 82, kids: 88, pets: 84, visit: 60 }, m: [66, 62, 82, 74, 48] },
+      { id: 'burmese', name: { de: 'Der Aristokrat', en: 'The Aristocrat' }, breed: { de: 'Burma', en: 'Burmese' },
+        desc: { de: 'Seidiges Fell, goldener Blick, sehr menschenbezogen. Sie nimmt an allen Terminen teil.', en: 'Silky coat, golden gaze, devoted to people. It attends all your meetings.' },
+        coat: 's', t: { play: 72, mate: 62, out: 20, exp: 22, care: 8, space: 40, alone: 22, hair: 20, voice: 66, climb: 58, cuddle: 98, kids: 84, pets: 76, visit: 90 }, m: [100, 76, 76, 32, 14] }
+    ];
 
-      var catProfiles = [
-        {
-          nameDe: "Der Philosoph", nameEn: "The Philosopher",
-          breed: "Britisch Kurzhaar", glyph: "🧐", type: "calm",
-          descDe: "Beobachtet die Welt mit stoischer Gelassenheit vom Fenstersitz und liebt geregelte Routinen.",
-          descEn: "Observes the world with serene calm from the windowsill and treasures dependable routines.",
-          traitsDe: ["Gelassen", "Wenig Mauzen", "Geduldig"], traitsEn: ["Serene", "Quiet", "Patient"]
-        },
-        {
-          nameDe: "Der Akrobat", nameEn: "The Acrobat",
-          breed: "Abessinier", glyph: "🤸", type: "active",
-          descDe: "Erklimmt Schränke im Flug, voller Energie und immer auf der Suche nach der nächsten Kletterherausforderung.",
-          descEn: "Scales high wardrobes in a single bound, packed with athletic curiosity and playfulness.",
-          traitsDe: ["Sprungstark", "Agil", "Neugierig"], traitsEn: ["Agile", "Athletic", "Curious"]
-        },
-        {
-          nameDe: "Der Kuschelterrorist", nameEn: "The Cuddle Bug",
-          breed: "Ragdoll", glyph: "🧸", type: "calm",
-          descDe: "Wird auf dem Arm völlig weich wie eine Stoffpuppe und fordert sanft endlose Streicheleinheiten ein.",
-          descEn: "Limp in your arms like a velvet teddy bear, craving continuous tender affection.",
-          traitsDe: ["Sehr anhänglich", "Sanftmütig", "Liebenswert"], traitsEn: ["Deeply Affectionate", "Gentle", "Lovable"]
-        },
-        {
-          nameDe: "Der Sofalöwe", nameEn: "The Gentle Giant",
-          breed: "Maine Coon", glyph: "🦁", type: "calm",
-          descDe: "Majestätische Größe mit dem Gemüt eines gutmütigen Riesen; plappert gerne mit leisem Gurren.",
-          descEn: "Majestic proportions with the sweetest gentle heart; communicates with soft chirps.",
-          traitsDe: ["Groß & Sanft", "Verspielt", "Familienfreund"], traitsEn: ["Big & Gentle", "Playful", "Family-Loving"]
-        },
-        {
-          nameDe: "Der Entdecker", nameEn: "The Explorer",
-          breed: "Bengal", glyph: "🐆", type: "active",
-          descDe: "Wildkatzen-Look mit Faible für Wasser, Intelligenzspielzeuge und rasante Jagdspiele.",
-          descEn: "Exotic wildcat aesthetic with an affinity for water games and puzzle feeders.",
-          traitsDe: ["Wasserliebend", "Hochintelligent", "Dynamisch"], traitsEn: ["Loves Water", "High IQ", "Dynamic"]
-        },
-        {
-          nameDe: "Der Schattenläufer", nameEn: "The Shadow Walker",
-          breed: "Russisch Blau", glyph: "🐾", type: "calm",
-          descDe: "Feinsinnig, leise und bedächtig. Schließt tiefe Bindungen mit seinen vertrauten Herzensmenschen.",
-          descEn: "Refined, quiet, and discreet. Forms profound, lifelong bonds with trusted souls.",
-          traitsDe: ["Ruhig", "Treu", "Hypoallergen"], traitsEn: ["Calm", "Loyal", "Hypoallergenic"]
-        },
-        {
-          nameDe: "Der Nachtwächter", nameEn: "The Night Guard",
-          breed: "Bombay", glyph: "🐈‍⬛", type: "active",
-          descDe: "Miniatur-Panther mit glänzend schwarzem Fell und wachem Geist, der jedes Geräusch im Haus registriert.",
-          descEn: "Miniature black panther with glossy fur and alert senses, tracking every sound in the house.",
-          traitsDe: ["Aufmerksam", "Schmusebedürftig", "Glänzend"], traitsEn: ["Alert", "Affectionate", "Glossy"]
-        },
-        {
-          nameDe: "Der Feinschmecker", nameEn: "The Epicure",
-          breed: "Heilige Birma", glyph: "👑", type: "calm",
-          descDe: "Blaue Augen, weiße Pfötchen und königliche Eleganz gepaart mit warmherzigem Charakter.",
-          descEn: "Deep sapphire eyes, white gloves, and royal dignity wrapped in warm affection.",
-          traitsDe: ["Elegant", "Freundlich", "Ausgeglichen"], traitsEn: ["Elegant", "Friendly", "Balanced"]
-        },
-        {
-          nameDe: "Der Kobold", nameEn: "The Pixie",
-          breed: "Devon Rex", glyph: "🧚", type: "active",
-          descDe: "Koboldhafte Ohren, gewelltes Fell und immer für einen schelmischen Streich zu haben.",
-          descEn: "Pixie ears, rippled coat, and always ready for clownish mischief.",
-          traitsDe: ["Schelmisch", "Wärmeliebend", "Menschenbezogen"], traitsEn: ["Mischievous", "Warmth-Loving", "Companion"]
-        },
-        {
-          nameDe: "Der Bergsteiger", nameEn: "The Mountaineer",
-          breed: "Norwegische Waldkatze", glyph: "🌲", type: "active",
-          descDe: "Wetterfestes Fell, buschiger Schwanz und exzellente Kletterfähigkeiten auch kopfüber.",
-          descEn: "Weatherproof coat, bushy plume tail, and incredible tree-climbing prowess.",
-          traitsDe: ["Robust", "Naturverbunden", "Kletterkünstler"], traitsEn: ["Robust", "Wild Nature", "Climber"]
-        },
-        {
-          nameDe: "Der Geschichtenerzähler", nameEn: "The Storyteller",
-          breed: "Siam", glyph: "🗣️", type: "active",
-          descDe: "Kommunikativ, temperamentvoll und liebt es, den ganzen Tag angeregt mit dir zu plaudern.",
-          descEn: "Vocal, energetic, and delights in conversing enthusiastically throughout the day.",
-          traitsDe: ["Redselig", "Bindungsstark", "Lebhaft"], traitsEn: ["Vocal", "Bonding", "Lively"]
-        },
-        {
-          nameDe: "Der Zen-Meister", nameEn: "The Zen Master",
-          breed: "Scottish Fold", glyph: "🧘", type: "calm",
-          descDe: "Sitzt gerne wie ein Buddha auf dem Rücken und strahlt grenzenlosen Frieden aus.",
-          descEn: "Loves sitting upright like a little Buddha, radiating unconditional peace.",
-          traitsDe: ["Friedvoll", "Harmonisch", "Gemütlich"], traitsEn: ["Peaceful", "Harmonious", "Cozy"]
-        },
-        {
-          nameDe: "Der Freigeist", nameEn: "The Free Spirit",
-          breed: "Europäisch Kurzhaar", glyph: "🌾", type: "active",
-          descDe: "Gesund, selbstständig und anpassungsfähig an jede Lebenslage mit starkem Jagdtrieb.",
-          descEn: "Healthy, independent, and versatile for any habitat with sharp hunting instincts.",
-          traitsDe: ["Selbstständig", "Anpassungsfähig", "Vital"], traitsEn: ["Independent", "Adaptable", "Vital"]
-        },
-        {
-          nameDe: "Der Sonnenanbeter", nameEn: "The Sun Seeker",
-          breed: "Perser", glyph: "☀️", type: "calm",
-          descDe: "Prächtiges langes Fell, liebt stille Nachmittage im wärmenden Sonnenlichtstrahl.",
-          descEn: "Magnificent long coat, adores quiet afternoons dozing in sunbeams.",
-          traitsDe: ["Ruheliebend", "Prächtig", "Ruhiges Wesen"], traitsEn: ["Peaceful", "Luxurious", "Calm Nature"]
-        },
-        {
-          nameDe: "Der Detektiv", nameEn: "The Detective",
-          breed: "Chartreux", glyph: "🔍", type: "calm",
-          descDe: "Goldene Augen, stahlblaues Fell und beobachtet jede Handbewegung mit scharfem Spürsinn.",
-          descEn: "Golden eyes, slate-blue coat, analyzing every movement with sharp acumen.",
-          traitsDe: ["Aufmerksam", "Lautlos", "Intelligent"], traitsEn: ["Attentive", "Silent", "Sharp"]
-        },
-        {
-          nameDe: "Der Wirbelwind", nameEn: "The Whirlwind",
-          breed: "Türkisch Van", glyph: "🌪️", type: "active",
-          descDe: "Ein schwimmbegeisterter Abenteurer voller Elan und Lebensfreude.",
-          descEn: "Water-loving thrill-seeker full of bounding enthusiasm and joy.",
-          traitsDe: ["Wasserfreudig", "Lebendig", "Sportlich"], traitsEn: ["Swimmer", "Energetic", "Sporty"]
-        },
-        {
-          nameDe: "Der Herzensbrecher", nameEn: "The Heartbreaker",
-          breed: "Sibirische Katze", glyph: "💖", type: "calm",
-          descDe: "Dichtes Unterfell, zärtliches Wesen und schleicht sich im Handumdrehen in jedes Herz.",
-          descEn: "Dense plush coat, tender soul, effortlessly stealing hearts.",
-          traitsDe: ["Zärtlich", "Allergikerfreundlich", "Wärmend"], traitsEn: ["Tender", "Hypoallergenic", "Warm"]
-        },
-        {
-          nameDe: "Der Aristokrat", nameEn: "The Aristocrat",
-          breed: "Burma", glyph: "🎩", type: "active",
-          descDe: "Seidiges Fell, bernsteinfarbener Blick und liebt akrobatische Spiele mit Menschenkontakt.",
-          descEn: "Silken coat, amber gaze, adores acrobatic social play with family.",
-          traitsDe: ["Menschenbezogen", "Kuschelig", "Lebhaft"], traitsEn: ["Social", "Snuggly", "Lively"]
-        }
+    // Persönlichkeit des Menschen (Big Five) wird zum Wunsch-Wesen des Tiers.
+    function wishTemper(b) {
+      function stretch(x) { return Math.max(0, Math.min(100, 50 + (x - 50) * 1.25)); }
+      return [
+        stretch(b.E * .8 + b.A * .2),          // gesellig
+        stretch(b.O * .5 + b.E * .5),          // verspielt
+        stretch(b.A * .65 + b.N * .35),        // sanft
+        stretch(b.N * .6 + (100 - b.E) * .4),  // ruhig: Wer sich schnell sorgt, braucht einen Ruhepol
+        stretch(b.O * .45 + (100 - b.A) * .55) // eigenständig
       ];
+    }
 
-      var activeFilter = 'all';
+    // Antworten: Teil 1 = Nummer der Option (0 bis 3), Teil 2 = 0 bis 4 auf der Zustimmungsskala.
+    // big5 ist optional: Wer den Persönlichkeitsteil übernimmt, beantwortet nur Teil 1.
+    function profile(answers, big5) {
+      var sum = {}, w = {}, b = { O: [], C: [], E: [], A: [], N: [] }, out = { v: {}, b: {} };
+      QUESTIONS.forEach(function (q, i) {
+        var a = answers[i];
+        if (a === undefined || a === null) return;
+        if (q.o) {
+          var v = q.o[a].v;
+          Object.keys(v).forEach(function (k) {
+            var val = v[k].length ? v[k][0] : v[k], wt = v[k].length ? v[k][1] : 1;
+            sum[k] = (sum[k] || 0) + val * wt; w[k] = (w[k] || 0) + wt;
+          });
+        } else b[q.dim].push(q.r ? 100 - a * 25 : a * 25);
+      });
+      Object.keys(sum).forEach(function (k) { out.v[k] = sum[k] / w[k]; });
+      Object.keys(b).forEach(function (k) {
+        out.b[k] = big5 ? big5[k] : b[k].length ? Math.round(b[k].reduce(function (x, y) { return x + y; }, 0) / b[k].length) : 50;
+      });
+      return out;
+    }
 
-      function renderProfiles() {
-        var grid = document.getElementById('catGrid');
-        grid.innerHTML = '';
+    // 1 = passt, 0 = passt gar nicht
+    function fit(rule, pet, you) {
+      if (rule.kind === 'near') return Math.max(0, 1 - Math.abs(pet - you) / 80);
+      var gap = rule.kind === 'offer' ? you - pet : pet - you;
+      if (gap > 0) return Math.max(0, 1 - Math.pow(gap / 62, 1.15));
+      return 1 - Math.max(0, -gap - 15) / 100 * (rule.over || 0); // over: Wer viel bietet, sucht meist auch mehr Tier
+    }
 
-        var filtered = catProfiles.filter(function (c) {
-          if (activeFilter === 'calm') return c.type === 'calm';
-          if (activeFilter === 'active') return c.type === 'active';
-          return true;
-        });
+    function match(pet, prof) {
+      var wish = wishTemper(prof.b), side = { you: [0, 0], pet: [0, 0] }, hard = { you: 1, pet: 1 }, parts = [];
+      Object.keys(RULES).forEach(function (k) {
+        var r = RULES[k], f, you = prof.v[k], w = r.w;
+        if (r.kind === 'temper') {
+          f = pet.m.reduce(function (s, x, i) { return s + Math.abs(x - wish[i]); }, 0) / pet.m.length;
+          f = Math.max(0, 1 - f / 62);
+        } else {
+          if (you === undefined) return;
+          f = fit(r, pet.t[k], you);
+          if (r.kind === 'offer' && you < 20) w *= .25; // Keine Kinder, keine Tiere: zählt kaum
+          if (r.hard && f < .5) hard[r.side] *= .8;
+        }
+        side[r.side][0] += f * w; side[r.side][1] += w;
+        parts.push({ k: k, f: f, w: w });
+      });
+      var you = side.you[0] / side.you[1] * hard.you, it = side.pet[0] / side.pet[1] * hard.pet;
+      var all = (Math.min(you, it) + (you + it) / 2) / 2 * (1 - (pet.malus || 0) / 100); // malus: bekannte Qualzuchtmerkmale
+      return { id: pet.id, all: Math.round(all * 100), you: Math.round(you * 100), pet: Math.round(it * 100), raw: all, parts: parts, wish: wish };
+    }
 
-        filtered.forEach(function (cat) {
-          var card = document.createElement('div');
-          card.className = 'cat-card';
-          var traits = lang === 'en' ? cat.traitsEn : cat.traitsDe;
-          var traitsHtml = traits.map(function(t){ return '<span class="trait-badge">' + t + '</span>'; }).join('');
+    function rank(prof) {
+      return PETS.map(function (p) { return match(p, prof); }).sort(function (a, b) { return b.raw - a.raw; });
+    }
 
-          card.innerHTML =
-            '<div class="cat-top">' +
-              '<span class="cat-avatar">' + cat.glyph + '</span>' +
-              '<span class="cat-archetype">' + cat.breed + '</span>' +
-            '</div>' +
-            '<div>' +
-              '<h3 class="cat-name">' + (lang === 'en' ? cat.nameEn : cat.nameDe) + '</h3>' +
-              '<p class="cat-desc">' + (lang === 'en' ? cat.descEn : cat.descDe) + '</p>' +
-            '</div>' +
-            '<div class="traits-list">' + traitsHtml + '</div>';
+    // Sätze zu den Treffern. Reihenfolge zählt: Der erste passende Satz gewinnt. p = Tier, y = du.
+    var WORDS = {
+      play: { good: [
+          [function (p) { return p >= 70; }, { de: 'Sie will viel spielen, und du hast Zeit dafür.', en: 'It wants to play a lot, and you have the time.' }],
+          [function (p, y) { return p < 50 && y < 60; }, { de: 'Kurze Spielrunden reichen ihr.', en: 'Short play sessions are enough for it.' }],
+          [function () { return true; }, { de: 'Beim Spielen habt ihr ungefähr gleich viel Ausdauer.', en: 'You have about the same stamina for play.' }]],
+        warn: [
+          [function (p, y) { return p > y; }, { de: 'Sie braucht mehr Beschäftigung, als du Zeit hast.', en: 'It needs more to do than you have time for.' }],
+          [function () { return true; }, { de: 'Sie schläft lieber, als mit dir zu spielen.', en: 'It would rather sleep than play with you.' }]] },
+      mate: { good: [[function (p, y) { return y >= 70; }, { de: 'Zu zweit geht es ihr gut. Das planst du schon ein.', en: 'It does well with company. You already plan for that.' }]],
+        warn: [[function (p, y) { return p > y; }, { de: 'Sie lebt besser mit einer zweiten Katze. Denk darüber nach.', en: 'It lives better with a second cat. Think about it.' }]] },
+      out: { good: [
+          [function (p, y) { return p < 35 && y < 50; }, { de: 'Sie ist drinnen zufrieden.', en: 'It is content indoors.' }],
+          [function (p) { return p >= 60; }, { de: 'Sie will raus, und bei dir kann sie das.', en: 'It wants to go outside, and at your place it can.' }]],
+        warn: [[function (p, y) { return p > y; }, { de: 'Nur drinnen wird es ihr schnell langweilig.', en: 'It gets bored quickly if it has to stay in.' }]] },
+      exp: { good: [
+          [function (p, y) { return p < 35 && y < 45; }, { de: 'Sie macht es dir am Anfang leicht.', en: 'It makes the start easy for you.' }],
+          [function (p) { return p >= 45; }, { de: 'Sie ist anspruchsvoll, aber du kennst dich aus.', en: 'It is demanding, but you know your way around cats.' }]],
+        warn: [[function (p, y) { return p > y; }, { de: 'Für die erste Katze ist sie ziemlich fordernd.', en: 'For a first cat it is quite demanding.' }]] },
+      care: { good: [
+          [function (p) { return p >= 60; }, { de: 'Ihr Fell braucht Zeit. Die nimmst du dir.', en: 'Its coat takes time. You are happy to give it.' }],
+          [function (p) { return p < 40; }, { de: 'Ihr Fell ist schnell gepflegt.', en: 'Its coat is quick to look after.' }]],
+        warn: [
+          [function (p, y) { return p > y; }, { de: 'Ihr Fell macht mehr Arbeit, als du möchtest.', en: 'Its coat is more work than you would like.' }]] },
+      space: { good: [
+          [function (p, y) { return p < 45 && y < 55; }, { de: 'Sie kommt mit wenig Platz gut zurecht.', en: 'It copes well with little space.' }],
+          [function (p) { return p >= 65; }, { de: 'Du hast den Platz, den sie braucht.', en: 'You have the space it needs.' }]],
+        warn: [[function (p, y) { return p > y; }, { de: 'Bei dir könnte es ihr zu eng werden. Kletterwände helfen.', en: 'Your place could feel too tight for it. Climbing walls help.' }]] },
+      alone: { good: [
+          [function (p, y) { return y < 40; }, { de: 'Du bist viel zu Hause. Das tut ihr gut.', en: 'You are home a lot. That does it good.' }],
+          [function (p) { return p >= 55; }, { de: 'Sie kann sich auch mal selbst beschäftigen.', en: 'It can keep itself busy for a while.' }]],
+        warn: [[function () { return true; }, { de: 'So lange allein ist zu viel für sie. Eine zweite Katze hilft, ersetzt dich aber nicht.', en: 'That is too long alone for it. A second cat helps, but does not replace you.' }]] },
+      hair: { good: [
+          [function (p) { return p < 25; }, { de: 'Sie haart eher wenig.', en: 'It sheds rather little.' }],
+          [function (p) { return p >= 60; }, { de: 'Sie haart, und dich stört das nicht.', en: 'It sheds, and you do not mind.' }]],
+        warn: [[function (p, y) { return p > y; }, { de: 'Sie haart mehr, als dir lieb ist.', en: 'It sheds more than you would like.' }]] },
+      voice: { good: [
+          [function (p, y) { return p < 35 && y < 60; }, { de: 'Sie ist leise. Du darfst ausschlafen.', en: 'It is quiet. You get to sleep in.' }],
+          [function (p) { return p >= 60; }, { de: 'Sie redet gern, und du antwortest.', en: 'It likes to talk, and you answer.' }]],
+        warn: [
+          [function (p, y) { return p > y; }, { de: 'Sie redet viel. Auch morgens um sechs.', en: 'It talks a lot. Even at six in the morning.' }],
+          [function () { return true; }, { de: 'Zum Reden ist sie dir vielleicht zu still.', en: 'It may be too quiet for a chat.' }]] },
+      climb: { good: [
+          [function (p) { return p >= 65; }, { de: 'Sie klettert überall hoch, und du nimmst es mit Humor.', en: 'It climbs everything, and you take it with humour.' }],
+          [function (p, y) { return p < 45 && y < 60; }, { de: 'Deine Regale bleiben ziemlich sicher.', en: 'Your shelves stay fairly safe.' }]],
+        warn: [[function (p, y) { return p > y; }, { de: 'Sie klettert überall hoch. Räum die Vasen weg.', en: 'It climbs everywhere. Put the vases away.' }]] },
+      cuddle: { good: [
+          [function (p) { return p >= 72; }, { de: 'Ihr wollt beide viel Nähe.', en: 'You both want a lot of closeness.' }],
+          [function (p) { return p < 50; }, { de: 'Ihr mögt beide etwas Abstand.', en: 'You both like a little distance.' }],
+          [function () { return true; }, { de: 'Bei Nähe habt ihr ein ähnliches Maß.', en: 'You agree on how close is close enough.' }]],
+        warn: [
+          [function (p, y) { return p > y; }, { de: 'Sie will mehr Nähe als du.', en: 'It wants more closeness than you do.' }],
+          [function () { return true; }, { de: 'Sie ist weniger verschmust, als du es dir wünschst.', en: 'It is less cuddly than you would like.' }]] },
+      kids: { good: [[function (p, y) { return y >= 50; }, { de: 'Sie gilt als geduldig mit Kindern, wenn sie sich zurückziehen kann.', en: 'It is known to be patient with children, as long as it can retreat.' }]],
+        warn: [[function () { return true; }, { de: 'Kinder sind ihr schnell zu viel.', en: 'Children quickly become too much for it.' }]] },
+      pets: { good: [[function (p, y) { return y >= 45; }, { de: 'An andere Tiere gewöhnt sie sich meist gut.', en: 'It usually gets used to other animals well.' }]],
+        warn: [[function () { return true; }, { de: 'Andere Tiere im Haus könnten schwierig werden.', en: 'Other animals at home could be difficult.' }]] },
+      visit: { good: [
+          [function (p) { return p >= 70; }, { de: 'Viel Besuch? Sie empfängt an der Tür.', en: 'Lots of visitors? It greets them at the door.' }],
+          [function (p) { return p < 40; }, { de: 'Ihr mögt es beide ruhig.', en: 'You both like it quiet.' }]],
+        warn: [
+          [function (p, y) { return p < y; }, { de: 'So viel Trubel ist nicht ihre Sache.', en: 'That much bustle is not its thing.' }],
+          [function () { return true; }, { de: 'Sie mag mehr Leben im Haus, als bei dir los ist.', en: 'It likes a busier home than yours.' }]] }
+    };
+    // Sätze zum Wesen: Welche Eigenschaft teilt ihr am deutlichsten? [hoch, niedrig]
+    var TEMPER = [
+      [{ de: 'Ihr seid beide gern unter Leuten.', en: 'You both like being around people.' }, { de: 'Ihr braucht beide nicht ständig Gesellschaft.', en: 'Neither of you needs company all the time.' }],
+      [{ de: 'Ihr seid beide neugierig und für Quatsch zu haben.', en: 'You are both curious and up for nonsense.' }, { de: 'Ihr mögt beide, was ihr schon kennt.', en: 'You both like what you already know.' }],
+      [{ de: 'Ihr geht beide sanft mit anderen um.', en: 'You are both gentle with others.' }, { de: 'Ihr sagt beide deutlich, was ihr wollt.', en: 'You both say clearly what you want.' }],
+      [{ de: 'Sie bringt Ruhe hinein, wenn es bei dir stürmt.', en: 'It brings calm when things get stormy for you.' }, { de: 'Du bleibst gelassen. Ihr Tempo hältst du gut aus.', en: 'You stay relaxed. You can handle its pace.' }],
+      [{ de: 'Ihr habt beide euren eigenen Kopf.', en: 'You both have a mind of your own.' }, { de: 'Ihr macht beide gern Dinge gemeinsam.', en: 'You both like doing things together.' }]
+    ];
 
-          grid.appendChild(card);
-        });
+    function because(pet, res, prof) {
+      function pick(list, p, y) { for (var i = 0; i < list.length; i++) if (list[i][0](p, y)) return list[i][1]; return null; }
+      var good = [], warn = [];
+      res.parts.forEach(function (x) {
+        var r = RULES[x.k], p, y, txt;
+        if (r.kind === 'temper') {
+          // Die Eigenschaft nennen, die ihr gemeinsam habt und die am deutlichsten ausgeprägt ist
+          var best = -1, at = 0;
+          pet.m.forEach(function (m, i) {
+            var both = Math.min(Math.abs(m - 50), Math.abs(res.wish[i] - 50)) * ((m - 50) * (res.wish[i] - 50) > 0 ? 1 : 0);
+            if (both > best) { best = both; at = i; }
+          });
+          if (best > 8) good.push({ s: 2 + best / 12, side: 'pet', t: TEMPER[at][pet.m[at] >= 50 ? 0 : 1] });
+          return;
+        }
+        p = pet.t[x.k]; y = prof.v[x.k];
+        if (x.f >= .8 && (txt = pick(WORDS[x.k].good, p, y))) {
+          var clear = r.kind === 'offer' ? Math.max(y, 100 - y) : Math.abs(p - 50) + 50;
+          good.push({ s: r.w * x.f * clear / 60, side: r.side, t: txt });
+        } else if (x.f < .62 && x.w === r.w && (txt = pick(WORDS[x.k].warn, p, y))) warn.push({ s: r.w * (1 - x.f), side: r.side, t: txt });
+      });
+      function order(a, b) { return b.s - a.s; }
+      good.sort(order); warn.sort(order);
+      var top = good.slice(0, 3);
+      // Beide Richtungen sollen vorkommen, wenn es etwas zu sagen gibt
+      ['you', 'pet'].forEach(function (s) {
+        if (top.length === 3 && !top.some(function (g) { return g.side === s; })) {
+          var other = good.filter(function (g) { return g.side === s; })[0];
+          if (other) top[2] = other;
+        }
+      });
+      return { good: top, warn: warn.slice(0, 2) };
+    }
+    /* ENGINE:END */
+
+    /* ---------- Illustrationen: eigene Zeichnungen, komplett aus Code ---------- */
+
+    // Aussehen für die Zeichnungen
+    var LOOKS = {
+      british: { base: '#8d98a5', dark: '#6f7986', light: '#a3adb8', hw: 58, hh: 46, eye: '#dc8f3a', nose: '#5f6872', lid: 1, chin: 0.66, inner: '#b7a3a4' },
+      abyssinian: { base: '#c07c46', dark: '#8c5329', light: '#efd2ab', hw: 46, hh: 43, earH: 12, earW: 5, eye: '#8fa845', tabby: 1, tabbyW: 3.4, slim: 1, nose: '#b5614d', erx: 11.5 },
+      ragdoll: { base: '#f0e6d8', dark: '#7b6458', light: '#fbf6ee', hw: 54, hh: 45, earColor: '#7b6458', inner: '#c9a79a', eye: '#5fa3d6', point: '#a18676', pointW: 26, mask: '#fbf6ee', ruff: '#f7efe3', hair: '#f0e6d8', body: '#eadfce', bib: '#fbf6ee' },
+      mainecoon: { base: '#a7774c', dark: '#5f3d25', light: '#f1dfc4', hw: 52, hh: 46, earH: 12, tufts: 1, eye: '#c9a13b', tabby: 1, ruff: '#c49a6c', ruffW: 66, hair: '#a7774c', body: '#8a5f3a' },
+      bengal: { base: '#d39a53', dark: '#6b3e1d', light: '#f6e3c3', hw: 48, hh: 43, eye: '#7fae58', tabby: 1, spots: [[82,92,4,3],[158,92,4,3],[92,142,3,2.4],[148,142,3,2.4]], bodyMarks: [[86,216,7,5],[104,204,6,4.4],[138,206,6.5,5],[156,220,7,5],[120,226,7,5],[98,232,6,4.6],[142,236,6,4.6]] },
+      russian: { base: '#7f8c9c', dark: '#626e7d', light: '#99a5b3', hw: 47, hh: 43, earH: 8, earW: 3, eye: '#66b276', nose: '#5a6472', slim: 1, chin: 0.42, inner: '#b9a9ac' },
+      bombay: { base: '#2a272b', dark: '#19171a', light: '#38343a', hw: 51, hh: 43, eye: '#e0a02f', nose: '#141214', line: '#0c0b0c', inner: '#6b5a5e', whisker: '#cfc7cd', rim: '#0e0c0e', pupil: 3.4 },
+      birman: { base: '#efe3d0', dark: '#5d463b', light: '#e2d0b8', hw: 52, hh: 45, earColor: '#5d463b', inner: '#b99586', eye: '#4c8fcf', point: '#6d5447', pointW: 28, muzzle: '#7d6355', nose: '#4a372f', ruff: '#f5ebdc', hair: '#efe3d0', body: '#e9dac3', line: '#2c1f19' },
+      devon: { base: '#b9a49a', dark: '#8d776d', light: '#d5c4bb', hw: 49, hh: 38, earH: 14, earW: 20, eye: '#c6a640', erx: 13.5, ery: 12, ex: 25, chin: 0.3, waves: 1, slim: 1, inner: '#e6bfb4', nose: '#b07a70' },
+      forest: { base: '#6f6a60', dark: '#3b3833', light: '#f3ece0', hw: 51, hh: 47, earH: 14, tufts: 1, eye: '#a9b04e', tabby: 1, mask: '#f3ece0', ruff: '#f3ece0', ruffW: 66, hair: '#6f6a60', chin: 0.4 },
+      siamese: { base: '#efe2cd', dark: '#4a372f', light: '#4a372f', hw: 43, hh: 45, earH: 14, earW: 9, earColor: '#4a372f', inner: '#8d6a5d', eye: '#4b96dc', point: '#4a372f', pointW: 27, muzzle: '#4a372f', nose: '#2c1f1a', line: '#1c1310', slim: 1, chin: 0.3, tilt: 16, ery: 8 },
+      shorthair: { base: '#b9bcc0', dark: '#54575c', light: '#f0f0ee', hw: 55, hh: 45, eye: '#8fae52', tabby: 1, sleepy: 1, chin: 0.6, nose: '#c07c74' },
+      european: { base: '#d98a3f', dark: '#a85e20', light: '#fdf4e6', hw: 52, hh: 44, eye: '#b8963a', tabby: 1, mask: '#fdf4e6', bib: '#fdf4e6' },
+      persian: { base: '#f3ead9', dark: '#ddcdb3', light: '#fbf6ea', hw: 57, hh: 45, earH: -8, eye: '#d98b34', flat: 1, ruff: '#f7f0e2', ruffW: 70, hair: '#f3ead9', erx: 12, ery: 11.5, chin: 0.68, ex: 25 },
+      chartreux: { base: '#707b8a', dark: '#566070', light: '#8894a3', hw: 56, hh: 43, eye: '#e2952f', nose: '#4b5563', erx: 12, ery: 10.5, chin: 0.52, inner: '#a7959a', earH: 3 },
+      van: { base: '#fcf8f0', dark: '#c9713a', light: '#fffdf8', hw: 51, hh: 45, eye: '#d79b35', eyeL: '#66aee0', van: 1, ruff: '#fdfaf3', earColor: '#c9713a' },
+      siberian: { base: '#8f7f70', dark: '#54473c', light: '#efe3d3', hw: 56, hh: 46, tufts: 1, eye: '#a5b04d', tabby: 1, ruff: '#cdbda9', ruffW: 68, hair: '#8f7f70', chin: 0.62, body: '#7c6d5f' },
+      burmese: { base: '#6b432e', dark: '#4d2d1c', light: '#855a42', hw: 51, hh: 42, eye: '#e3b341', nose: '#3d2417', line: '#24130b', inner: '#a87a68', erx: 12, ery: 11, whisker: '#e8d9cf' }
+    };
+    PETS.forEach(function (p) { p.art = LOOKS[p.id]; });
+    var artId = 0;
+    function mirror(svg) { return svg + '<g transform="translate(240 0) scale(-1 1)">' + svg + '</g>'; }
+    function tuft(cx, cy, rx, ry, n, amp, fill) {
+      // Zackige Fellkante rund um eine Ellipse
+      var d = '', i, a, r, x, y;
+      for (i = 0; i <= n * 2; i++) {
+        a = Math.PI * i / n - Math.PI / 2;
+        r = i % 2 ? 1 : 1 + amp;
+        x = (cx + Math.cos(a) * rx * r).toFixed(1);
+        y = (cy + Math.sin(a) * ry * r).toFixed(1);
+        d += (i ? 'L' : 'M') + x + ' ' + y;
       }
+      return '<path d="' + d + 'Z" fill="' + fill + '" stroke="' + fill + '" stroke-width="5" stroke-linejoin="round"/>';
+    }
 
-      document.getElementById('tabAll').addEventListener('click', function () {
-        playPurr(440, 0.12);
-        activeFilter = 'all';
-        updateTabs(this);
-      });
-      document.getElementById('tabCalm').addEventListener('click', function () {
-        playPurr(520, 0.12);
-        activeFilter = 'calm';
-        updateTabs(this);
-      });
-      document.getElementById('tabActive').addEventListener('click', function () {
-        playPurr(600, 0.12);
-        activeFilter = 'active';
-        updateTabs(this);
+    function catArt(cat, label) {
+      var p = cat.art, id = 'c' + (++artId), s = '';
+      var hw = p.hw || 52, hh = p.hh || 44, base = p.base, dark = p.dark, light = p.light || base;
+      var cy = 112, top = cy - hh, bot = cy + hh * .92, chin = p.chin || .5;
+      var head = 'M120 ' + top + 'C' + (120 + hw * .7) + ' ' + top + ' ' + (120 + hw) + ' ' + (cy - hh * .5) + ' ' + (120 + hw) + ' ' + (cy + 4) +
+        'C' + (120 + hw) + ' ' + (cy + hh * .62) + ' ' + (120 + hw * chin) + ' ' + bot + ' 120 ' + bot +
+        'C' + (120 - hw * chin) + ' ' + bot + ' ' + (120 - hw) + ' ' + (cy + hh * .62) + ' ' + (120 - hw) + ' ' + (cy + 4) +
+        'C' + (120 - hw) + ' ' + (cy - hh * .5) + ' ' + (120 - hw * .7) + ' ' + top + ' 120 ' + top + 'Z';
+      var ear = p.earColor || base, inner = p.inner || '#e3b1a6', eh = p.earH || 0, ew = p.earW || 0;
+
+      // Körper
+      var sh = p.slim ? 46 : 60;
+      s += '<path d="M' + (120 - sh) + ' 244C' + (120 - sh) + ' 200 90 176 92 148H148C150 176 ' + (120 + sh) + ' 200 ' + (120 + sh) + ' 244Z" fill="' + (p.body || base) + '"/>';
+      if (p.bib) s += '<path d="M100 152C94 186 100 214 120 244C140 214 146 186 140 152Z" fill="' + p.bib + '"/>';
+      if (p.bodyMarks) s += p.bodyMarks.map(function (q) { return '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[3] + '" fill="' + dark + '"/>'; }).join('');
+      if (p.ruff) s += tuft(120, 158, p.ruffW || 58, 40, 19, .1, p.ruff);
+
+      // Ohren
+      s += mirror('<path d="M' + (120 - hw + 1 - ew) + ' ' + (cy - 6) + 'C' + (120 - hw - 4 - ew) + ' ' + (top + 2) + ' ' + (120 - hw + 1 - ew) + ' ' + (top - 18 - eh) + ' ' + (120 - hw + 5 - ew) + ' ' + (top - 25 - eh) + 'C' + (120 - hw + 16) + ' ' + (top - 22 - eh * .6) + ' ' + (120 - 22) + ' ' + (top - 6) + ' ' + (120 - 11) + ' ' + (top + 8) + 'Z" fill="' + ear + '"/><path d="M' + (120 - hw + 7 - ew) + ' ' + (cy - 20) + 'C' + (120 - hw + 3 - ew) + ' ' + (top + 4) + ' ' + (120 - hw + 5 - ew) + ' ' + (top - 8 - eh) + ' ' + (120 - hw + 9 - ew) + ' ' + (top - 14 - eh) + 'C' + (120 - hw + 18) + ' ' + (top - 10 - eh * .5) + ' ' + (120 - 28) + ' ' + top + ' ' + (120 - 22) + ' ' + (top + 9) + 'Z" fill="' + inner + '"/>' +
+        (p.tufts ? '<path d="M' + (120 - hw + 5 - ew) + ' ' + (top - 24 - eh) + 'L' + (120 - hw + 1 - ew) + ' ' + (top - 40 - eh) + 'L' + (120 - hw + 12 - ew) + ' ' + (top - 24 - eh) + 'Z" fill="' + dark + '"/><path d="M' + (120 - hw + 12) + ' ' + (top + 16) + 'L' + (120 - hw + 13) + ' ' + (top - 4) + 'L' + (120 - hw + 20) + ' ' + (top + 8) + 'L' + (120 - hw + 24) + ' ' + (top - 3) + 'L' + (120 - 24) + ' ' + (top + 14) + 'Z" fill="' + light + '"/>' : ''));
+
+      // Kopf
+      if (p.hair) s += tuft(120, cy + 6, hw + 5, hh + 1, 23, .08, p.hair);
+      s += '<path d="' + head + '" fill="' + base + '"/><clipPath id="' + id + '"><path d="' + head + '"/></clipPath><g clip-path="url(#' + id + ')">';
+      if (p.point) s += '<ellipse cx="120" cy="' + (cy + 14) + '" rx="' + (p.pointW || 30) + '" ry="38" fill="' + p.point + '"/><ellipse cx="120" cy="' + (cy + 14) + '" rx="' + ((p.pointW || 30) + 9) + '" ry="46" fill="' + p.point + '" opacity=".35"/>';
+      if (p.van) s += '<path d="M60 50H113C113 78 104 90 96 96C84 100 70 98 60 100Z" fill="' + dark + '"/><path d="M180 50H127C127 78 136 90 144 96C156 100 170 98 180 100Z" fill="' + dark + '"/>';
+      if (p.mask) s += '<path d="M120 ' + (cy - 14) + 'C128 ' + (cy + 4) + ' 144 ' + (cy + 8) + ' 160 ' + (cy + 20) + 'V180H80V' + (cy + 20) + 'C96 ' + (cy + 8) + ' 112 ' + (cy + 4) + ' 120 ' + (cy - 14) + 'Z" fill="' + p.mask + '"/>';
+      if (p.tabby) s += '<g fill="none" stroke="' + dark + '" stroke-width="' + (p.tabbyW || 5) + '" stroke-linecap="round"><path d="M120 ' + (top + 2) + 'V' + (top + 20) + 'M107 ' + (top + 3) + 'L110 ' + (top + 19) + 'M133 ' + (top + 3) + 'L130 ' + (top + 19) + 'M95 ' + (top + 8) + 'L101 ' + (top + 20) + 'M145 ' + (top + 8) + 'L139 ' + (top + 20) + '"/><path d="M' + (120 - hw) + ' ' + (cy + 8) + 'L' + (120 - hw + 15) + ' ' + (cy + 11) + 'M' + (120 - hw + 1) + ' ' + (cy + 22) + 'L' + (120 - hw + 17) + ' ' + (cy + 21) + 'M' + (120 + hw) + ' ' + (cy + 8) + 'L' + (120 + hw - 15) + ' ' + (cy + 11) + 'M' + (120 + hw - 1) + ' ' + (cy + 22) + 'L' + (120 + hw - 17) + ' ' + (cy + 21) + '"/></g>';
+      if (p.spots) s += p.spots.map(function (q) { return '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[3] + '" fill="' + dark + '"/>'; }).join('');
+      if (p.waves) s += '<g fill="none" stroke="' + dark + '" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M88 84C94 78 98 88 104 82S114 86 120 80S132 88 138 82S148 86 152 84"/><path d="M96 74C102 68 106 78 112 72S124 76 130 71S140 76 144 74"/></g>';
+      s += '</g>';
+
+      // Schnauze, Nase, Mund
+      var ny = cy + (p.flat ? 6 : 15);
+      s += '<ellipse cx="110" cy="' + (ny + 12) + '" rx="14" ry="11" fill="' + (p.muzzle || light) + '"/><ellipse cx="130" cy="' + (ny + 12) + '" rx="14" ry="11" fill="' + (p.muzzle || light) + '"/><ellipse cx="120" cy="' + (ny + 21) + '" rx="10" ry="7" fill="' + (p.muzzle || light) + '"/>';
+      s += '<path d="M113 ' + ny + 'C113 ' + (ny - 4) + ' 127 ' + (ny - 4) + ' 127 ' + ny + 'C127 ' + (ny + 4) + ' 122 ' + (ny + 7) + ' 120 ' + (ny + 7) + 'C118 ' + (ny + 7) + ' 113 ' + (ny + 4) + ' 113 ' + ny + 'Z" fill="' + (p.nose || '#d98b80') + '"/>';
+      s += '<path d="M120 ' + (ny + 7) + 'V' + (ny + 12) + 'M120 ' + (ny + 12) + 'C117 ' + (ny + 18) + ' 109 ' + (ny + 18) + ' 106 ' + (ny + 13) + 'M120 ' + (ny + 12) + 'C123 ' + (ny + 18) + ' 131 ' + (ny + 18) + ' 134 ' + (ny + 13) + '" fill="none" stroke="' + (p.line || '#3b2b2b') + '" stroke-width="2.2" stroke-linecap="round"/>';
+      s += '<g stroke="' + (p.whisker || '#fff') + '" stroke-width="1.6" stroke-linecap="round" opacity=".85"><path d="M98 ' + (ny + 10) + 'L' + (120 - hw - 14) + ' ' + (ny + 4) + 'M98 ' + (ny + 15) + 'L' + (120 - hw - 13) + ' ' + (ny + 17) + 'M142 ' + (ny + 10) + 'L' + (120 + hw + 14) + ' ' + (ny + 4) + 'M142 ' + (ny + 15) + 'L' + (120 + hw + 13) + ' ' + (ny + 17) + '"/></g>';
+
+      // Augen
+      var ex = p.ex || 23, ey = cy - (p.flat ? 2 : 3), rx = p.erx || 11, ry = p.ery || 9.5;
+      [-1, 1].forEach(function (k) {
+        var x = 120 + k * ex, iris = k < 0 ? (p.eyeL || p.eye) : p.eye, tilt = k * -(p.tilt || 8);
+        if (p.sleepy) {
+          s += '<path d="M' + (x - 11) + ' ' + ey + 'C' + (x - 6) + ' ' + (ey + 7) + ' ' + (x + 6) + ' ' + (ey + 7) + ' ' + (x + 11) + ' ' + ey + '" fill="none" stroke="' + (p.line || '#3b2b2b') + '" stroke-width="3" stroke-linecap="round"/>';
+          return;
+        }
+        s += '<g transform="rotate(' + tilt + ' ' + x + ' ' + ey + ')"><ellipse cx="' + x + '" cy="' + ey + '" rx="' + (rx + 1.8) + '" ry="' + (ry + 1.8) + '" fill="' + (p.rim || '#2a1f22') + '"/><ellipse cx="' + x + '" cy="' + ey + '" rx="' + rx + '" ry="' + ry + '" fill="' + iris + '"/></g><ellipse cx="' + x + '" cy="' + ey + '" rx="' + (p.pupil || 4) + '" ry="' + (ry - 1.4) + '" fill="#17110f"/><circle cx="' + (x + 3) + '" cy="' + (ey - 3.4) + '" r="2.3" fill="#fff"/>';
+        if (p.lid) s += '<path d="M' + (x - rx - 3) + ' ' + (ey - ry - 3) + 'H' + (x + rx + 3) + 'V' + (ey - ry * .3) + 'C' + (x + 5) + ' ' + (ey - ry * .3 - 3) + ' ' + (x - 5) + ' ' + (ey - ry * .3 - 3) + ' ' + (x - rx - 3) + ' ' + (ey - ry * .3) + 'Z" fill="' + (p.lidColor || base) + '"/>';
       });
 
-      function updateTabs(btn) {
-        document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
-        btn.classList.add('active');
-        renderProfiles();
+      var cyy = bot + 9;
+      if (!p.noCollar) s += '<path d="M90 ' + (cyy - 3) + 'C104 ' + (cyy + 9) + ' 136 ' + (cyy + 9) + ' 150 ' + (cyy - 3) + '" fill="none" stroke="var(--collar)" stroke-width="7" stroke-linecap="round"/><circle cx="120" cy="' + (cyy + 12) + '" r="6.5" fill="#e3b964"/><path d="M116 ' + (cyy + 13) + 'H124" stroke="#a87f2f" stroke-width="1.6" stroke-linecap="round"/>';
+      return '<svg viewBox="0 0 240 240" role="img" aria-label="' + (label || cat.breed.de) + '"><path d="M22 240V120A98 98 0 0 1 218 120V240Z" fill="var(--arch)"/>' + s + '</svg>';
+    }
+
+    /* ---------- Was MyCat von MyDog unterscheidet ---------- */
+    var APP = {
+      name: 'MyCat', key: 'manualai_mycat_v1', slot: 'cat', url: 'https://app.manualai.org/mycat/',
+      other: { name: 'MyDog', key: 'manualai_mydog_v1', href: '/mydog/' }, dating: '/mycat/cats%26dogs/',
+      trio: ['european', 'ragdoll', 'bombay'], quizId: 'catQuiz', gridId: 'catGrid', art: catArt, imgPaper: '#faf6f8', imgArch: '#d5c0dd', imgAccent: '#6b4592',
+      title: function (p) { return L(p.name); }, sub: function (p) { return L(p.breed); }
+    };
+    function level(x, words) { return words[x < 34 ? 0 : x < 67 ? 1 : 2]; }
+    function facts(p) {
+      return [
+        [{ de: 'Fell', en: 'Coat' }, p.coat === 's' ? { de: 'Kurzhaar', en: 'shorthair' } : { de: 'Langhaar', en: 'longhair' }],
+        [{ de: 'Fellpflege', en: 'Grooming' }, p.t.care >= 85 ? { de: 'täglich', en: 'daily' } : level(p.t.care, [{ de: 'wenig', en: 'little' }, { de: 'etwa einmal pro Woche', en: 'about once a week' }, { de: 'mehrmals pro Woche', en: 'several times a week' }])],
+        [{ de: 'Spielen', en: 'Play' }, level(p.t.play, [{ de: 'kurze Runden', en: 'short rounds' }, { de: 'täglich eine halbe Stunde', en: 'half an hour a day' }, { de: 'sehr viel', en: 'a lot' }])],
+        [{ de: 'Stimme', en: 'Voice' }, level(p.t.voice, [{ de: 'leise', en: 'quiet' }, { de: 'ab und zu', en: 'now and then' }, { de: 'gesprächig', en: 'talkative' }])],
+        [{ de: 'Nähe', en: 'Closeness' }, level(p.t.cuddle, [{ de: 'mit Abstand', en: 'keeps its distance' }, { de: 'nach Laune', en: 'when in the mood' }, { de: 'sehr verschmust', en: 'very cuddly' }])]
+      ];
+    }
+    var FILTERS = [
+      { id: 'all', t: { de: 'Alle', en: 'All' }, f: function () { return true; } },
+      { id: 'calm', t: { de: 'Ruhig', en: 'Calm' }, f: function (p) { return p.calm; } },
+      { id: 'active', t: { de: 'Aktiv', en: 'Active' }, f: function (p) { return !p.calm; } },
+      { id: 'cuddly', t: { de: 'Verschmust', en: 'Cuddly' }, f: function (p) { return p.t.cuddle >= 72; } },
+      { id: 'quiet', t: { de: 'Leise', en: 'Quiet' }, f: function (p) { return p.t.voice < 34; } }
+    ];
+    // Hinweise, die unabhängig vom einzelnen Tier wichtig sind
+    function notice(v) {
+      if (v.alone >= 60 && v.mate < 60 && v.out < 90) return { de: 'Du bist oft lange weg. Der Deutsche Tierschutzbund rät dann zu zwei Katzen, die sich gut verstehen.', en: 'You are often away for long. In that case the German animal welfare federation recommends two cats that get along well.' };
+      if (v.hair <= 10) return { de: 'Hast du eine Allergie? Dann lass dich vorher ärztlich testen. Keine Katzenrasse ist frei von Allergenen.', en: 'Do you have an allergy? Get tested by a doctor first. No cat breed is free of allergens.' };
+      return null;
+    }
+    var SAY = {
+      mind: { de: 'Für neugierige Köpfe', en: 'For curious minds' },
+      homeTitle: { de: 'Welche Katze passt zu dir?', en: 'Which cat suits you?' },
+      homeLead: { de: '30 Fragen zu deinem Alltag und deiner Art. Danach triffst du 18 Katzentypen, sortiert nach Passung. Und du erfährst, ob du auch zu ihnen passt.', en: '30 questions about your routine and your nature. Then you meet 18 cat types, sorted by fit. And you find out whether you suit them, too.' },
+      seeAll: { de: 'Erst alle 18 Katzentypen ansehen', en: 'See all 18 cat types first' },
+      tabAll: { de: 'Alle 18', en: 'All 18' }, allTitle: { de: '18 Katzentypen', en: '18 cat types' },
+      next: { de: 'Nächste Katze', en: 'Next cat' },
+      petFits: { de: 'Sie passt zu dir', en: 'It suits you' }, youFit: { de: 'Du passt zu ihr', en: 'You suit it' },
+      favEmpty: { de: 'Hier landen die Katzen, die du dir merkst.', en: 'The cats you save will show up here.' },
+      endTitle: { de: 'Das waren alle 18.', en: 'Those were all 18.' }, endEarly: { de: 'Genug gestreichelt?', en: 'Petted enough?' },
+      endOther: { de: 'Vielleicht doch ein Hundetyp?', en: 'Maybe a dog person after all?' },
+      endOtherText: { de: 'MyDog fragt dich nach deinem Alltag mit Hund. Den Persönlichkeitsteil kannst du mitnehmen, dann sind es nur 14 Fragen.', en: 'MyDog asks about your routine with a dog. You can bring the personality part along, so it is only 14 questions.' },
+      endLove: { de: 'Oder willst du eigentlich nur Liebe?', en: 'Or do you really just want love?' },
+      shareText: { de: 'Mein Katzentyp bei MyCat: {name}, {pct} % Passung. Und deiner?', en: 'My cat type on MyCat: {name}, {pct}% fit. What is yours?' },
+      imgHead: { de: 'Mein Katzentyp', en: 'My cat type' }, handDog: { de: 'dein bester Katzentreffer', en: 'your best cat match' },
+      fair: { de: 'Jede Katze ist anders als ihre Rasse. Auch im Tierheim warten Katzen, die zu dir passen.', en: 'Every cat is more than its breed. Cats that suit you are waiting in shelters, too.' },
+      infoSources: [
+        { de: 'Fell und Grundzüge des Wesens: <a href="https://cfa.org/kids/breeds-and-colors/cfa-breeds/" rel="noopener">The Cat Fanciers’ Association</a>, Rasseliste, abgerufen am 22.12.2026. Europäisch Kurzhaar steht dort nicht und ist unsere Einschätzung.', en: 'Coat and basic temperament: <a href="https://cfa.org/kids/breeds-and-colors/cfa-breeds/" rel="noopener">The Cat Fanciers’ Association</a>, breed list, accessed 22 Dec 2026. The European Shorthair is not listed there and is our own estimate.' },
+        { de: 'Zwei Katzen, Balkon und Beschäftigung: <a href="https://tierschutzbund.de/fileadmin/Seiten/Kampagne_Katzenschutz/Downloads/Broschuere_Katzen_Haltung.pdf" rel="noopener">Deutscher Tierschutzbund, Broschüre zur Katzenhaltung</a>.', en: 'Two cats, balcony and play: <a href="https://tierschutzbund.de/fileadmin/Seiten/Kampagne_Katzenschutz/Downloads/Broschuere_Katzen_Haltung.pdf" rel="noopener">German animal welfare federation, brochure on keeping cats</a> (in German).' },
+        { de: 'Qualzucht: <a href="https://www.berlin.de/lb/tierschutz/qualzucht/artikel.716581.php" rel="noopener">Landestierschutzbeauftragte Berlin</a>, Stand 17.08.2023. Faltohrkatzen schlagen wir deshalb nicht vor. Die Perserkatze verliert wegen der kurzen Nase 8 Prozent ihrer Passung.', en: 'Harmful breeding: <a href="https://www.berlin.de/lb/tierschutz/qualzucht/artikel.716581.php" rel="noopener">Animal welfare commissioner of Berlin</a>, as of 17 Aug 2023 (in German). This is why we do not suggest fold-eared cats. The Persian loses 8 percent of its fit because of its short nose.' },
+        { de: 'Alles andere, also zum Beispiel wie gesprächig oder verspielt eine Katze ist, haben wir selbst eingeschätzt.', en: 'Everything else, such as how talkative or playful a cat is, is our own estimate.' }
+      ]
+    };
+
+    /* ---------- Texte der Oberfläche ---------- */
+    var T = {
+      start: { de: 'Test starten', en: 'Start the test' }, resume: { de: 'Weiter bei Frage {n}', en: 'Continue at question {n}' },
+      toMatches: { de: 'Zu deinen Treffern', en: 'Go to your matches' }, again: { de: 'Test neu machen', en: 'Take the test again' },
+      take: { de: 'Persönlichkeit aus {app} übernehmen (nur 14 Fragen)', en: 'Bring your personality from {app} (only 14 questions)' },
+      play: { de: 'Der Test ist ein Spiel zur Orientierung und keine Beratung. Deine Antworten bleiben in diesem Browser.', en: 'The test is a playful guide, not professional advice. Your answers stay in this browser.' },
+      tabTest: { de: 'Test', en: 'Test' }, tabMatch: { de: 'Treffer', en: 'Matches' }, tabFav: { de: 'Gemerkt', en: 'Saved' }, tabInfo: { de: 'Info', en: 'Info' },
+      step: { de: 'Frage {n} von {m}', en: 'Question {n} of {m}' }, back: { de: 'Zurück', en: 'Back' }, you: { de: 'Deine Art', en: 'Your nature' },
+      agree: { de: 'Wie sehr trifft das auf dich zu?', en: 'How much is this like you?' }, no: { de: 'gar nicht', en: 'not at all' }, yes: { de: 'genau so', en: 'exactly' },
+      levels: { de: ['trifft gar nicht zu', 'trifft eher nicht zu', 'teils, teils', 'trifft eher zu', 'trifft genau zu'], en: ['not at all like me', 'rather not like me', 'partly', 'rather like me', 'exactly like me'] },
+      hit: { de: 'Treffer {n} von 18', en: 'Match {n} of 18' }, fit: { de: 'Passung', en: 'fit' },
+      both: { de: 'Es passt in beide Richtungen', en: 'It works both ways' }, maybe: { de: 'Das könnte gut gehen', en: 'This could go well' }, hmm: { de: 'Geht, mit Abstrichen', en: 'Possible, with compromises' }, nope: { de: 'Eher nicht', en: 'Rather not' },
+      good: { de: 'Das spricht für euch', en: 'What speaks for you two' }, warn: { de: 'Darauf achten', en: 'Keep in mind' }, health: { de: 'Gesundheit', en: 'Health' },
+      save: { de: 'Merken', en: 'Save' }, saved: { de: 'Gemerkt', en: 'Saved' }, unsaved: { de: 'Nicht mehr gemerkt', en: 'Removed' },
+      prev: { de: 'Vorheriger Treffer', en: 'Previous match' }, share: { de: 'Teilen', en: 'Share' }, image: { de: 'Als Bild speichern', en: 'Save as image' }, enough: { de: 'Genug gesehen', en: 'Seen enough' },
+      copied: { de: 'Text und Link kopiert', en: 'Text and link copied' }, noShare: { de: 'Teilen geht in diesem Browser nicht', en: 'Sharing does not work in this browser' }, imgDone: { de: 'Bild gespeichert', en: 'Image saved' },
+      favTitle: { de: 'Gemerkt', en: 'Saved' }, noTest: { de: 'Mach zuerst den Test. Dann siehst du, wie gut ihr passt.', en: 'Take the test first. Then you will see how well you fit.' },
+      toAll: { de: 'Zur Übersicht', en: 'Back to overview' }, toOther: { de: 'Zu {app}', en: 'Go to {app}' }, loveBtn: { de: 'Zu Cats & Dogs', en: 'Go to Cats & Dogs' },
+      loveText: { de: 'Cats & Dogs ist unsere Dating-App. Sie ist noch im Aufbau: Du kannst dort schon dein Profil sehen, aber noch niemanden treffen.', en: 'Cats & Dogs is our dating app. It is still being built: you can already see your profile there, but you cannot meet anyone yet.' },
+      askTitle: { de: 'Was nimmst du mit?', en: 'What do you bring along?' },
+      askText: { de: '{pet} und deine fünf Persönlichkeitswerte. Deine einzelnen Antworten bleiben hier. Alles wird nur in diesem Browser gespeichert.', en: '{pet} and your five personality values. Your individual answers stay here. Everything is stored in this browser only.' },
+      askYes: { de: 'Mitnehmen und weiter', en: 'Bring it and continue' }, askNo: { de: 'Ohne Daten weiter', en: 'Continue without data' },
+      seeBest: { de: 'Noch mal zum besten Treffer', en: 'Back to the best match' },
+      profTitle: { de: 'Dein Profil aus dem Test', en: 'Your profile from the test' },
+      infoTitle: { de: 'So rechnet {app}', en: 'How {app} works' },
+      info: {
+        de: ['<h2>Zwei Richtungen</h2><p>Eine gute Beziehung geht nie nur in eine Richtung. Deshalb rechnet {app} zweimal: ob das Tier zu dem passt, was du dir wünschst, und ob du bieten kannst, was das Tier braucht. Die schwächere Seite zählt stärker.</p>',
+          '<h2>Was zählt wie viel?</h2><p>Dein Alltag zählt am meisten. Deine Persönlichkeit macht den Unterschied, wenn es knapp wird. Fehlt etwas Wichtiges, sinkt die Zahl deutlich. 100 Prozent gibt es praktisch nie. Das ist Absicht.</p>',
+          '<h2>Ein Spiel, keine Beratung</h2><p>Der Persönlichkeitsteil orientiert sich an den fünf bekannten Bereichen der Psychologie, ist aber kein geprüfter Test. Vor einem echten Tier: sprich mit einem Tierheim, einer Tierärztin oder einem Tierarzt.</p>'],
+        en: ['<h2>Two directions</h2><p>A good relationship never goes one way only. That is why {app} calculates twice: whether the animal matches what you wish for, and whether you can offer what the animal needs. The weaker side counts more.</p>',
+          '<h2>What counts how much?</h2><p>Your routine counts most. Your personality makes the difference when it is close. If something important is missing, the number drops clearly. You will practically never see 100 percent. That is on purpose.</p>',
+          '<h2>A game, not advice</h2><p>The personality part follows the five well-known areas from psychology, but it is not a validated test. Before getting a real animal, talk to a shelter or a vet.</p>']
+      },
+      infoSrc: { de: 'Woher die Angaben kommen', en: 'Where the facts come from' }, infoData: { de: 'Was gespeichert wird', en: 'What is stored' },
+      infoDataText: { de: 'Deine Antworten, deine Treffer und was du dir merkst, stehen nur im Speicher dieses Browsers. {app} hat kein Konto und schickt deine Antworten nirgendwohin. Hier kannst du alles löschen.', en: 'Your answers, your matches and what you save are kept only in this browser’s storage. {app} has no account and does not send your answers anywhere. You can delete everything here.' },
+      wipe: { de: 'Meine Daten in {app} löschen', en: 'Delete my {app} data' }, wiped: { de: 'Gelöscht', en: 'Deleted' },
+      light: { de: 'Helles Design', en: 'Light theme' }, dark: { de: 'Dunkles Design', en: 'Dark theme' }, soundOn: { de: 'Ton ist an', en: 'Sound is on' }, soundOff: { de: 'Ton ist aus', en: 'Sound is off' }, langLabel: { de: 'Sprache: Deutsch. Zu Englisch wechseln', en: 'Language: English. Switch to German' },
+      swipe: { de: 'Wischen geht auch: links weiter, rechts merken.', en: 'You can swipe, too: left for next, right to save.' }
+    };
+    var TRAITS = { // [Name, niedrig, hoch]
+      O: [{ de: 'Neugier', en: 'Curiosity' }, { de: 'mag Vertrautes', en: 'likes the familiar' }, { de: 'sucht Neues', en: 'seeks the new' }],
+      C: [{ de: 'Struktur', en: 'Structure' }, { de: 'spontan', en: 'spontaneous' }, { de: 'geplant', en: 'organised' }],
+      E: [{ de: 'Geselligkeit', en: 'Sociability' }, { de: 'gern für sich', en: 'happy alone' }, { de: 'gern unter Leuten', en: 'happy in company' }],
+      A: [{ de: 'Nachsicht', en: 'Leniency' }, { de: 'direkt', en: 'direct' }, { de: 'ausgleichend', en: 'conciliatory' }],
+      N: [{ de: 'Feinfühligkeit', en: 'Sensitivity' }, { de: 'gelassen', en: 'relaxed' }, { de: 'spürt viel', en: 'feels a lot' }]
+    };
+
+    /* ---------- Zustand ---------- */
+    var lang = document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'de';
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var main = document.getElementById('main'), filter = 'all', busy = false, prof = null, ranking = null, asking = false;
+    var state = { draft: null, result: null, pos: 0, fav: [] };
+
+    function L(o) { return o[lang]; }
+    function t(k, vars) { var s = (SAY[k] || T[k])[lang]; Object.keys(vars || {}).forEach(function (v) { s = s.split('{' + v + '}').join(vars[v]); }); return s; }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+    function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+    function byId(id) { return PETS.filter(function (p) { return p.id === id; })[0]; }
+    function isBig5(b) { return !!b && ['O', 'C', 'E', 'A', 'N'].every(function (k) { return typeof b[k] === 'number' && b[k] >= 0 && b[k] <= 100; }); }
+    function validAnswers(a, imp, full) {
+      return Array.isArray(a) && QUESTIONS.every(function (q, i) {
+        if (a[i] === undefined || a[i] === null) return !full || (imp && !q.o);
+        return a[i] % 1 === 0 && a[i] >= 0 && a[i] < (q.o ? q.o.length : 5);
+      });
+    }
+    function load() {
+      var s = read(APP.key); if (!s || typeof s !== 'object') return;
+      if (s.draft && validAnswers(s.draft.a, s.draft.imp) && (!s.draft.imp || isBig5(s.draft.imp))) state.draft = { a: s.draft.a, i: Math.min(Math.max(0, s.draft.i | 0), count(s.draft) - 1), imp: s.draft.imp || null };
+      if (s.result && (!s.result.imp || isBig5(s.result.imp)) && validAnswers(s.result.a, s.result.imp, true)) state.result = { a: s.result.a, imp: s.result.imp || null, b: s.result.b };
+      if (Array.isArray(s.fav)) state.fav = s.fav.filter(byId);
+      state.pos = Math.min(Math.max(0, s.pos | 0), PETS.length - 1);
+      compute();
+    }
+    function save() { write(APP.key, state); }
+    function count(d) { return d && d.imp ? QUESTIONS.filter(function (q) { return q.o; }).length : QUESTIONS.length; }
+    function compute() {
+      if (!state.result) { prof = ranking = null; return; }
+      prof = profile(state.result.a, state.result.imp); ranking = rank(prof); state.result.b = prof.b;
+    }
+
+    /* ---------- Ton ---------- */
+    var audioCtx = null, soundEnabled = true;
+    try { soundEnabled = localStorage.getItem('manualai_sound') !== 'false'; } catch (e) {}
+    function tone(freq, dur, delay) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), at = audioCtx.currentTime + (delay || 0);
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, at);
+        gain.gain.setValueAtTime(0.0001, at); gain.gain.exponentialRampToValueAtTime(0.06, at + .015); gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(at); osc.stop(at + dur + .02);
+      } catch (e) {}
+    }
+
+    /* ---------- Bausteine ---------- */
+    function bar(x) { return '<span class="bar" aria-hidden="true"><i style="width:' + Math.max(2, Math.round(x)) + '%"></i></span>'; }
+    function traits(b) {
+      return '<div class="traits">' + ['O', 'C', 'E', 'A', 'N'].map(function (k) {
+        return '<div class="trait"><b>' + L(TRAITS[k][0]) + ': ' + Math.round(b[k]) + '</b>' + bar(b[k]) + '<span>' + L(TRAITS[k][1]) + '</span><span>' + L(TRAITS[k][2]) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    function verdict(r) { return t(r.you >= 76 && r.pet >= 76 ? 'both' : r.all >= 66 ? 'maybe' : r.all >= 50 ? 'hmm' : 'nope'); }
+    function card(pet, res, eyebrow) {
+      var why = res && because(pet, res, prof), li = function (x) { return '<li><span>' + L(x.t).replace('{ex}', typeof EX !== 'undefined' && pet.ex ? L(EX[pet.ex]) : '') + '</span></li>'; };
+      return '<article class="card enter" id="card"><div class="portrait">' + APP.art(pet, APP.title(pet)) + '</div><div class="facts-col">' +
+        '<div>' + (eyebrow ? '<p class="eyebrow" style="margin-bottom:10px">' + eyebrow + '</p>' : '') + '<h1 class="pet-name" tabindex="-1">' + APP.title(pet) + '</h1><p class="pet-sub">' + APP.sub(pet) + '</p></div><p>' + L(pet.desc) + '</p>' +
+        (res ? '<div class="score"><p class="score-big">' + res.all + ' %<small>' + t('fit') + '</small></p>' +
+          '<p class="meter pet"><span>' + t('petFits') + '</span><span>' + res.pet + ' %</span>' + bar(res.pet) + '</p><p class="meter"><span>' + t('youFit') + '</span><span>' + res.you + ' %</span>' + bar(res.you) + '</p></div>' +
+          '<p class="verdict">' + verdict(res) + '</p>' +
+          (why.good.length ? '<div><h2>' + t('good') + '</h2><ul class="points">' + why.good.map(li).join('') + '</ul></div>' : '') +
+          (why.warn.length ? '<div><h2>' + t('warn') + '</h2><ul class="points warn">' + why.warn.map(li).join('') + '</ul></div>' : '')
+          : '<p class="small">' + t('noTest') + '</p>') +
+        (pet.health ? '<div><h2>' + t('health') + '</h2><p style="margin-top:6px">' + L(pet.health) + '</p></div>' : '') +
+        '<dl class="facts">' + facts(pet).map(function (f) { return '<div><dt>' + L(f[0]) + '</dt><dd>' + L(f[1]) + '</dd></div>'; }).join('') + '</dl></div></article>';
+    }
+    function saveBtn(id) { var on = state.fav.indexOf(id) > -1; return '<button type="button" class="btn' + (on ? ' on' : '') + '" data-act="fav" data-id="' + id + '" aria-pressed="' + on + '">' + t(on ? 'saved' : 'save') + (on ? ' ✓' : '') + '</button>'; }
+    function tile(pet) {
+      var r = ranking && ranking.filter(function (x) { return x.id === pet.id; })[0];
+      return '<a class="tile" href="#tier-' + pet.id + '"><div class="pic">' + APP.art(pet, '').replace('role="img" aria-label=""', 'aria-hidden="true"') + '</div><div class="txt"><b>' + APP.title(pet) + '</b><span>' + APP.sub(pet) + '</span>' + (r ? '<span class="pct">' + r.all + ' % ' + t('fit') + '</span>' : '') + '</div></a>';
+    }
+
+    /* ---------- Ansichten ---------- */
+    var VIEWS = {
+      start: function () {
+        var other = read(APP.other.key), canTake = !state.result && other && other.result && isBig5(other.result.b), btns = [];
+        if (state.draft && state.draft.a.length) btns.push('<button type="button" class="btn primary" data-act="resume">' + t('resume', { n: state.draft.i + 1 }) + '</button>');
+        if (state.result) btns.push('<a class="btn' + (btns.length ? '' : ' primary') + '" href="#treffer">' + t('toMatches') + '</a>');
+        btns.push('<button type="button" class="btn' + (btns.length ? '' : ' primary') + '" data-act="start">' + t(btns.length ? 'again' : 'start') + '</button>');
+        if (canTake) btns.push('<button type="button" class="btn" data-act="take">' + t('take', { app: APP.other.name }) + '</button>');
+        return '<section class="home enter"><div class="home-copy"><p class="eyebrow">' + t('mind') + '</p><h1 tabindex="-1">' + t('homeTitle') + '</h1><p class="lead">' + t('homeLead') + '</p><div class="btn-row">' + btns.join('') + '</div><a class="btn-text" href="#alle">' + t('seeAll') + '</a><p class="small">' + t('play') + '</p></div>' +
+          '<div class="trio">' + APP.trio.map(function (id) { return APP.art(byId(id), APP.title(byId(id))); }).join('') + '</div></section>';
+      },
+      test: function () {
+        if (!state.draft) return go('start');
+        var d = state.draft, q = QUESTIONS[d.i], m = count(d), a = d.a[d.i];
+        return '<section class="quiz" id="' + APP.quizId + '"><div class="quiz-top"><button type="button" class="btn-text" data-act="back">← ' + t('back') + '</button><p class="small">' + t('step', { n: d.i + 1, m: m }) + '</p></div>' + bar((d.i + 1) / m * 100) +
+          '<div><p class="eyebrow" style="margin-bottom:12px">' + (q.o ? L(q.cat) : t('you')) + '</p><h1 class="question" tabindex="-1">' + L(q.q) + '</h1></div>' +
+          (q.o ? '<div class="options">' + q.o.map(function (o, i) { return '<button type="button" class="option" data-act="answer" data-v="' + i + '" aria-pressed="' + (a === i) + '">' + L(o.t) + '</button>'; }).join('') + '</div>'
+            : '<div><p class="small" style="margin-bottom:12px">' + t('agree') + '</p><div class="scale">' + T.levels[lang].map(function (w, i) { return '<button type="button" class="dot" data-act="answer" data-v="' + i + '" aria-pressed="' + (a === i) + '" aria-label="' + (i + 1) + ': ' + w + '">' + (i + 1) + '</button>'; }).join('') + '</div><p class="scale-ends" aria-hidden="true" style="margin-top:8px"><span>' + t('no') + '</span><span>' + t('yes') + '</span></p></div>') + '</section>';
+      },
+      treffer: function () {
+        if (!ranking) return go('start');
+        var r = ranking[state.pos], pet = byId(r.id), n = notice(prof.v);
+        return '<section class="match">' + (n && state.pos === 0 ? '<p class="panel quiet" style="padding:16px 20px">' + L(n) + '</p>' : '') + card(pet, r, t('hit', { n: state.pos + 1 })) +
+          '<div class="actions">' + saveBtn(pet.id) + '<button type="button" class="btn primary" data-act="next">' + t('next') + ' →</button></div>' +
+          '<div class="minor">' + (state.pos ? '<button type="button" class="btn-text" data-act="prev">' + t('prev') + '</button>' : '') + shareRow(pet.id) + '<a class="btn-text" href="#ende">' + t('enough') + '</a></div>' +
+          (state.pos === 0 ? '<p class="small" style="text-align:center">' + t('swipe') + '</p>' : '') + '<p class="small" style="text-align:center">' + t('fair') + '</p></section>';
+      },
+      tier: function (id) {
+        var pet = byId(id); if (!pet) return go('alle');
+        var r = ranking && ranking.filter(function (x) { return x.id === id; })[0];
+        return '<section class="match"><div><a class="btn-text" href="#alle">← ' + t('toAll') + '</a></div>' + card(pet, r, '') + '<div class="actions">' + saveBtn(id) + (r ? '<a class="btn" href="#treffer">' + t('toMatches') + '</a>' : '<button type="button" class="btn primary" data-act="start">' + t('start') + '</button>') + '</div>' + (r ? '<div class="minor">' + shareRow(id) + '</div>' : '') + '</section>';
+      },
+      gemerkt: function () {
+        return '<section class="enter"><div class="list-head"><h1 tabindex="-1">' + t('favTitle') + '</h1></div>' + (state.fav.length ? '<div class="grid">' + state.fav.map(byId).map(tile).join('') + '</div><div class="btn-row" style="margin-top:22px"><a class="btn" href="#ende">' + t('enough') + '</a></div>'
+          : '<p class="lead">' + t('favEmpty') + '</p><div class="btn-row" style="margin-top:18px">' + (ranking ? '<a class="btn primary" href="#treffer">' + t('toMatches') + '</a>' : '<button type="button" class="btn primary" data-act="start">' + t('start') + '</button>') + '</div>') + '</section>';
+      },
+      alle: function () {
+        var f = FILTERS.filter(function (x) { return x.id === filter; })[0];
+        return '<section class="enter"><div class="list-head"><h1 tabindex="-1">' + t('allTitle') + '</h1></div><div class="chips">' + FILTERS.map(function (x) { return '<button type="button" class="chip" data-act="filter" data-id="' + x.id + '" aria-pressed="' + (x.id === filter) + '">' + L(x.t) + '</button>'; }).join('') + '</div><div class="grid" id="' + APP.gridId + '">' + PETS.filter(f.f).map(tile).join('') + '</div></section>';
+      },
+      ende: function () {
+        var best = ranking && byId(ranking[0].id);
+        return '<section class="end enter"><h1 tabindex="-1">' + t(ranking && state.pos === PETS.length - 1 ? 'endTitle' : 'endEarly') + '</h1>' +
+          '<div class="panel"><h2>' + t('endOther') + '</h2><p>' + t('endOtherText') + '</p><a class="btn primary" href="' + APP.other.href + '">' + t('toOther', { app: APP.other.name }) + '</a></div>' +
+          '<div class="panel quiet"><h2>' + t('endLove') + '</h2><p>' + t('loveText') + '</p>' + (asking && best
+            ? '<h3>' + t('askTitle') + '</h3><p>' + t('askText', { pet: '<b>' + APP.title(best) + '</b> (' + t('handDog') + ')' }) + '</p><div class="btn-row"><button type="button" class="btn primary" data-act="bring">' + t('askYes') + '</button><a class="btn" href="' + APP.dating + '">' + t('askNo') + '</a></div>'
+            : best ? '<button type="button" class="btn" data-act="love">' + t('loveBtn') + '</button>' : '<a class="btn" href="' + APP.dating + '">' + t('loveBtn') + '</a>') + '</div>' +
+          (ranking ? '<div class="btn-row"><button type="button" class="btn-text" data-act="best">' + t('seeBest') + '</button><button type="button" class="btn-text" data-act="start">' + t('again') + '</button></div>' : '') + '</section>';
+      },
+      info: function () {
+        var v = { app: APP.name }, fill = function (s) { return s.split('{app}').join(APP.name); };
+        return '<section class="prose enter"><h1 tabindex="-1">' + t('infoTitle', v) + '</h1>' + T.info[lang].map(fill).join('') + (prof ? '<h2>' + t('profTitle') + '</h2>' + traits(prof.b) : '') +
+          '<h2>' + t('infoSrc') + '</h2><ul>' + SAY.infoSources.map(function (s) { return '<li>' + L(s) + '</li>'; }).join('') + '</ul><h2>' + t('infoData') + '</h2><p>' + t('infoDataText', v) + '</p><div class="btn-row"><button type="button" class="btn" data-act="wipe">' + t('wipe', v) + '</button></div></section>';
       }
+    };
+    function shareRow(id) { return '<button type="button" class="btn-text" data-act="share" data-id="' + id + '">' + t('share') + '</button><button type="button" class="btn-text" data-act="image" data-id="' + id + '">' + t('image') + '</button>'; }
 
-      document.getElementById('soundToggle').addEventListener('click', function () {
-        soundEnabled = !soundEnabled;
-        try { localStorage.setItem('manualai_sound', String(soundEnabled)); } catch(e){}
-        updateSoundUI();
+    /* ---------- Navigation ---------- */
+    function route() { return (location.hash || '#start').slice(1); }
+    function go(name) { if (route() === name) show(true); else location.hash = name; return ''; }
+    function show(focus) {
+      var r = route(), name = r.indexOf('tier-') === 0 ? 'tier' : r, html = (Object.prototype.hasOwnProperty.call(VIEWS, name) ? VIEWS[name] : VIEWS.start)(r.slice(5));
+      if (!html) return;
+      main.innerHTML = html;
+      document.documentElement.lang = lang;
+      document.getElementById('skipLink').textContent = lang === 'en' ? 'Skip to content' : 'Zum Inhalt';
+      var tabs = [[ranking ? 'treffer' : state.draft ? 'test' : 'start', t(ranking ? 'tabMatch' : 'tabTest')], ['gemerkt', t('tabFav') + (state.fav.length ? ' ' + state.fav.length : '')], ['alle', t('tabAll')], ['info', t('tabInfo')]];
+      document.getElementById('tabs').innerHTML = tabs.map(function (x) { return '<a class="tab" href="#' + x[0] + '"' + (name === x[0] || (name === 'tier' && x[0] === 'alle') ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('');
+      settings();
+      if (focus) { window.scrollTo(0, 0); var h = main.querySelector('h1'); if (h) h.focus({ preventScroll: true }); }
+      swipe();
+    }
+    var toastTimer;
+    function toast(s) { var el = document.getElementById('toast'); el.textContent = s; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200); }
+
+    /* ---------- Aktionen ---------- */
+    function begin(imp) { state.draft = { a: [], i: 0, imp: imp || null }; save(); go('test'); }
+    function step(dir) {
+      asking = false;
+      if (dir > 0 && state.pos >= PETS.length - 1) return go('ende');
+      state.pos = Math.max(0, state.pos + dir); save(); tone(dir > 0 ? 440 : 392, .12); show(true);
+    }
+    function fav(id, force) {
+      var i = state.fav.indexOf(id);
+      if (i > -1 && !force) state.fav.splice(i, 1); else if (i < 0) state.fav.push(id);
+      save(); return state.fav.indexOf(id) > -1;
+    }
+    var ACT = {
+      start: function () { begin(); },
+      take: function () { var o = read(APP.other.key); begin(o && o.result && isBig5(o.result.b) ? { O: o.result.b.O, C: o.result.b.C, E: o.result.b.E, A: o.result.b.A, N: o.result.b.N } : null); },
+      resume: function () { go('test'); },
+      back: function () { if (state.draft.i > 0) { state.draft.i--; save(); show(true); } else go('start'); },
+      answer: function (el) {
+        if (busy) return; busy = true;
+        var d = state.draft; d.a[d.i] = +el.dataset.v;
+        [].forEach.call(main.querySelectorAll('[data-act="answer"]'), function (b) { b.setAttribute('aria-pressed', String(b === el)); });
+        var last = d.i === count(d) - 1; tone(last ? 523 : 494 + d.i * 4, .14); if (last) { tone(659, .2, .12); tone(784, .3, .24); }
+        setTimeout(function () {
+          busy = false;
+          if (!last) { d.i++; save(); return show(true); }
+          state.result = { a: d.a, imp: d.imp }; state.draft = null; state.pos = 0; compute(); save(); location.replace('#treffer');
+        }, calm ? 0 : 170);
+      },
+      next: function () { step(1); }, prev: function () { step(-1); },
+      best: function () { state.pos = 0; save(); go('treffer'); },
+      fav: function (el) { var on = fav(el.dataset.id); tone(on ? 587 : 330, .15); toast(t(on ? 'saved' : 'unsaved')); var y = window.scrollY; show(false); window.scrollTo(0, y); var b = main.querySelector('[data-act="fav"]'); if (b) b.focus({ preventScroll: true }); },
+      filter: function (el) { filter = el.dataset.id; show(false); var b = main.querySelector('.chip[data-id="' + filter + '"]'); if (b) b.focus(); },
+      love: function () { asking = true; show(false); var b = main.querySelector('[data-act="bring"]'); if (b) b.focus(); },
+      bring: function () {
+        var best = ranking[0], pet = byId(best.id), box = read('manualai_catsdogs_v1') || {};
+        box.v = 1; box.big5 = { O: prof.b.O, C: prof.b.C, E: prof.b.E, A: prof.b.A, N: prof.b.N };
+        box[APP.slot] = { id: pet.id, title: { de: pet.name.de, en: pet.name.en }, sub: { de: (pet.breed || pet.type).de, en: (pet.breed || pet.type).en }, fit: best.all };
+        write('manualai_catsdogs_v1', box); location.href = APP.dating;
+      },
+      wipe: function () { try { localStorage.removeItem(APP.key); } catch (e) {} state = { draft: null, result: null, pos: 0, fav: [] }; compute(); toast(t('wiped')); go('start'); },
+      share: function (el) {
+        var pet = byId(el.dataset.id), text = shareText(pet);
+        if (navigator.share) return navigator.share({ title: APP.name, text: text, url: APP.url }).catch(function () {});
+        if (navigator.clipboard) return navigator.clipboard.writeText(text + ' ' + APP.url).then(function () { toast(t('copied')); }, function () { toast(t('noShare')); });
+        toast(t('noShare'));
+      },
+      image: function (el) { picture(byId(el.dataset.id)); }
+    };
+    function pct(pet) { return ranking.filter(function (x) { return x.id === pet.id; })[0].all; }
+    function shareText(pet) { return t('shareText', { name: APP.title(pet), pct: pct(pet) }); }
+    function picture(pet) {
+      // Zeichnet die Karte als PNG, komplett im Browser
+      var art = APP.art(pet, '').replace('<svg viewBox', '<svg x="140" y="228" width="800" height="800" viewBox').split('var(--arch)').join(APP.imgArch).split('var(--collar)').join('#c66e50');
+      var name = APP.title(pet), size = name.length > 22 ? 54 : name.length > 16 ? 68 : 84, font = 'font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif"';
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="' + APP.imgPaper + '"/>' + art + '<rect y="1028" width="1080" height="322" fill="' + APP.imgPaper + '"/>' +
+        '<g ' + font + ' text-anchor="middle" fill="#281f1c"><text x="540" y="112" font-size="40" font-weight="700" fill="' + APP.imgAccent + '">' + APP.name + '</text><text x="540" y="176" font-size="46" font-weight="700">' + esc(t('imgHead')) + '</text>' +
+        '<text x="540" y="1140" font-size="' + size + '" font-weight="800" letter-spacing="-2">' + esc(name) + '</text><text x="540" y="1200" font-size="38" fill="' + APP.imgAccent + '" font-weight="700">' + esc(APP.sub(pet)) + '</text><text x="540" y="1262" font-size="38" font-weight="700">' + pct(pet) + ' % ' + esc(t('fit')) + '</text><text x="540" y="1316" font-size="28" fill="#74655a">' + APP.url.replace('https://', '').replace(/\/$/, '') + '</text></g></svg>';
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas'); c.width = 1080; c.height = 1350; c.getContext('2d').drawImage(img, 0, 0);
+        c.toBlob(function (blob) {
+          if (!blob) return toast(t('noShare'));
+          var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = APP.name.toLowerCase() + '-' + pet.id + '.png'; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(u); }, 4000); toast(t('imgDone'));
+        }, 'image/png');
+      };
+      img.onerror = function () { toast(t('noShare')); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    /* ---------- Wischen ---------- */
+    function swipe() {
+      var el = document.getElementById('card'), x0 = null, y0, dx = 0;
+      if (!el || route() !== 'treffer') return;
+      el.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; x0 = e.clientX; y0 = e.clientY; dx = 0; el.classList.remove('enter'); });
+      el.addEventListener('pointermove', function (e) {
+        if (x0 === null) return; dx = e.clientX - x0;
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - y0) && !calm) { el.classList.add('move'); el.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 40 + 'deg)'; }
       });
+      function done(e) {
+        if (x0 === null) return; var far = e.type === 'pointerup' && Math.abs(dx) > 90 && Math.abs(dx) > Math.abs(e.clientY - y0); x0 = null; el.style.transform = '';
+        if (!far) return;
+        if (dx > 0) { fav(ranking[state.pos].id, true); toast(t('saved')); }
+        step(1);
+      }
+      el.addEventListener('pointerup', done); el.addEventListener('pointercancel', done);
+    }
 
-      document.getElementById('langToggle').addEventListener('click', function () {
-        lang = lang === 'de' ? 'en' : 'de';
-        document.documentElement.setAttribute('lang', lang);
-        try { localStorage.setItem('manualai_lang', lang); } catch(e){}
-        updateSoundUI();
-        document.getElementById('pageTitle').textContent = lang === 'en' ? "Explore 18 Feline Profiles" : "18 Katzenprofile entdecken";
-        document.getElementById('pageSub').textContent = lang === 'en'
-          ? "From the contemplative Philosopher to the soaring Acrobat: Discover cat archetypes matching your daily rhythm."
-          : "Vom bedächtigen Philosophen bis zum wilden Akrobaten: Erkunde die Facetten der Samtpfoten und finde den Charakter, der deine Welt bereichert.";
-        renderProfiles();
-      });
+    /* ---------- Kopfzeile: Sprache, Ton, Hell/Dunkel ---------- */
+    function dark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+    function settings() {
+      var th = document.getElementById('themeToggle'), so = document.getElementById('soundToggle'), la = document.getElementById('langToggle');
+      th.textContent = dark() ? '☀' : '☾'; th.setAttribute('aria-label', t(dark() ? 'light' : 'dark')); th.title = t(dark() ? 'light' : 'dark');
+      so.innerHTML = (soundEnabled ? '🔊' : '🔇') + '<span class="word"> ' + (soundEnabled ? 'Sound' : lang === 'en' ? 'Mute' : 'Stumm') + '</span>'; so.setAttribute('aria-label', t(soundEnabled ? 'soundOn' : 'soundOff')); so.setAttribute('aria-pressed', String(soundEnabled));
+      la.setAttribute('aria-label', t('langLabel')); la.innerHTML = lang === 'de' ? '<b>DE</b> / EN' : 'DE / <b>EN</b>';
+      document.title = APP.name + ' · ' + t('homeTitle') + ' | manualAI';
+    }
+    function setLang(l) { lang = l === 'en' ? 'en' : 'de'; show(false); }
+    document.getElementById('langToggle').addEventListener('click', function () { var l = lang === 'de' ? 'en' : 'de'; try { localStorage.setItem('manualai_lang', l); } catch (e) {} setLang(l); });
+    document.getElementById('soundToggle').addEventListener('click', function () { soundEnabled = !soundEnabled; try { localStorage.setItem('manualai_sound', String(soundEnabled)); } catch (e) {} settings(); tone(523, .12); });
+    document.getElementById('themeToggle').addEventListener('click', function () { var n = dark() ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); try { localStorage.setItem('manualai_theme', n); } catch (e) {} settings(); });
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'manualai_lang' && e.newValue) setLang(e.newValue);
+      if (e.key === 'manualai_theme' && e.newValue) { document.documentElement.setAttribute('data-theme', e.newValue === 'dark' ? 'dark' : 'light'); settings(); }
+      if (e.key === 'manualai_sound') { soundEnabled = e.newValue !== 'false'; settings(); }
+    });
+    document.getElementById('skipLink').addEventListener('click', function (e) { e.preventDefault(); main.focus(); });
+    main.addEventListener('click', function (e) { var el = e.target.closest('[data-act]'); if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el); });
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var r = route();
+      if (r === 'test' && /^[1-5]$/.test(e.key)) { var b = main.querySelector('[data-act="answer"][data-v="' + (e.key - 1) + '"]'); if (b) b.click(); }
+      if (r === 'treffer' && ranking) { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft' && state.pos) step(-1); }
+    });
+    window.addEventListener('hashchange', function () { if (route() !== 'ende') asking = false; show(true); });
 
-      updateSoundUI();
-      renderProfiles();
-    })();
+    load();
+    show(false);
+  })();
   </script>
 </body>
 </html>

@@ -22,10 +22,10 @@ All 10 apps are neatly organized into the `/apps` directory. Below is the direct
 
 ---
 
-### 2. MyDog (Dog Breed Personality Explorer)
+### 2. MyDog (Dog Matching)
 - **Directory**: `/apps/mydog/`
 - **Main Files**:
-  - `apps/mydog/index.html`: Self-contained interactive quiz, scoring engine, audio synthesizer, and breed database.
+  - `apps/mydog/index.html`: Self-contained test (30 questions), two-way match engine, 18 breeds with own SVG art, audio synthesizer.
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/mydog/index.html` directly as the root `/index.html`.
@@ -33,10 +33,11 @@ All 10 apps are neatly organized into the `/apps` directory. Below is the direct
 
 ---
 
-### 3. MyCat (Feline Character Profile Analyzer)
+### 3. MyCat (Cat Matching)
 - **Directory**: `/apps/mycat/`
 - **Main Files**:
-  - `apps/mycat/index.html`: Self-contained personality test, sound generation, profile builder, and animations.
+  - `apps/mycat/index.html`: Self-contained test (30 questions), two-way match engine, 18 cat types with own SVG art, audio synthesizer.
+  - `apps/mycat/cats&dogs/index.html`: Joint dating profile page for MyDog and MyCat (in progress, reads `manualai_catsdogs_v1` from localStorage). URL: `/mycat/cats%26dogs/`.
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/mycat/index.html` as the root `/index.html`.
@@ -129,8 +130,8 @@ All 10 apps are neatly organized into the `/apps` directory. Below is the direct
 | App | Subfolder | Category | Original Source / Theme |
 |---|---|---|---|
 | **pwnd** | `/apps/pwnd/` | Quiz & Ecosystem | Pond Quiz Strategy |
-| **MyDog** | `/apps/mydog/` | Profiler | 30-Question Dog Match |
-| **MyCat** | `/apps/mycat/` | Profiler | 18 Feline Personalities |
+| **MyDog** | `/apps/mydog/` | Pet Matching | 30 Questions, 18 Dogs |
+| **MyCat** | `/apps/mycat/` | Pet Matching | 30 Questions, 18 Cat Types |
 | **Fish Royale** | `/apps/fishroyale/` | Card Tactics | 6-Round Reef Strategy |
 | **TaubenVSKrähen** | `/apps/TaubenVSKrähen/` | Board Tactics | Park District Conquest |
 | **Biomancer Garrison** | `/apps/biomancer/` | Tactical TD | Legion TD |
