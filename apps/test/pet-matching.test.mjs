@@ -91,6 +91,21 @@ for (const app of apps) {
       }
     });
 
+    it('every pet has its own opening line in both languages', () => {
+      const { HELLO } = engineOf(html, 'HELLO');
+      assert.deepStrictEqual(Object.keys(HELLO).sort(), E.PETS.map((p) => p.id).sort());
+      assert.strictEqual(new Set(Object.values(HELLO).map((h) => h.de)).size, 18);
+      Object.entries(HELLO).forEach(([id, h]) => both(h, id));
+    });
+
+    it('halfway screen: a ranking from daily life alone is possible', () => {
+      const list = E.rank(E.profile(E.QUESTIONS.map((q) => (q.o ? 1 : null))));
+      assert.strictEqual(list.length, 18);
+      assert.ok(list.every((r) => Number.isFinite(r.raw)));
+      assert.match(html, /@media \(prefers-reduced-motion: reduce\)/);
+      assert.match(html, /reveal = !calm/);
+    });
+
     it('explains the best match in both languages', () => {
       const rnd = seeded(23);
       for (let i = 0; i < 300; i++) {
