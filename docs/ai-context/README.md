@@ -12,12 +12,14 @@ Dieser Ordner enthält dauerhaft relevante Projekt- und Gesprächskontexte für 
 - [`tauben-vs-kraehen/2026-10-10-conversation.md`](tauben-vs-kraehen/2026-10-10-conversation.md) — vollständiger sichtbarer Kontext zur Prüfung, Fehleranalyse und Synchronisierung von „Pigeons & Crows“.
 - [`fishroyale/2026-10-10-conversation.md`](fishroyale/2026-10-10-conversation.md) — übernommener Fish-Royale-/pwnd-Kontext mit den wörtlich erhaltenen Anforderungen und der aktuellen Fokuskorrektur.
 - [`fishroyale/2026-12-22-echtzeit-drei-bahnen.md`](fishroyale/2026-12-22-echtzeit-drei-bahnen.md) — Umbau zum Echtzeit-Kartenduell mit drei Bahnen: Entscheidungen, Aufbau, Balance, Quellen. Gilt vor dem älteren Fish-Royale-Kontext.
+- [`quizfragen/2026-12-22-fragendatenbank.md`](quizfragen/2026-12-22-fragendatenbank.md) — gemeinsame Fragendatenbank für die Quizteile von pwnd und Fish Royale: Entscheidungen, Prüfung, Lücken.
 - [`fishroyale/2026-10-10-conversation.json`](fishroyale/2026-10-10-conversation.json) — maschinenlesbares Manifest zum Fish-Royale-/pwnd-Kontext.
 - [`celestialarena/2026-12-22-heldenarena.md`](celestialarena/2026-12-22-heldenarena.md) — Umbau von Celestial Colosseum zur Heldenarena gegen einen Computer-Rivalen: Entscheidungen, Regeln, Aufbau, Balance.
 - [`biomancer/2026-12-22-legion-td.md`](biomancer/2026-12-22-legion-td.md) — Umbau von Biomancer nach dem Vorbild Legion TD: Entscheidungen, Aufbau der Datei, Balance, offene Punkte.
 - [`riftvanguard/2026-12-22-hero-line-wars.md`](riftvanguard/2026-12-22-hero-line-wars.md) — Umbau von Rift Vanguard nach dem Vorbild Hero Line Wars: Entscheidungen, Aufbau der Datei, Balance, offene Punkte.
 - [`handy-apps/2026-12-22-handy-apps.md`](handy-apps/2026-12-22-handy-apps.md) — alle zehn Apps als Handy-Apps: gewählter Weg, Store-Regeln und Kosten, Risiken, nächste Schritte.
 - [`malltd/2026-12-22-shopping-maul.md`](malltd/2026-12-22-shopping-maul.md) — MegaMall Rush nach der Vorlage Shopping Maul: Entscheidungen, Aufbau, Balance, offene Punkte.
+- [`citadelwars/2026-12-22-castle-fight.md`](citadelwars/2026-12-22-castle-fight.md) — Umbau von Citadel Dominion nach dem Vorbild Castle Fight: Entscheidungen, Aufbau der Datei, Balance, offene Punkte. Messskript: [`citadelwars/balance.mjs`](citadelwars/balance.mjs).
 
 ## Verwendung durch zukünftige KI-Sitzungen
 

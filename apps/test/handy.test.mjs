@@ -26,8 +26,7 @@ const OPEN = {
   mydog: ['text'],
   mycat: ['text'],
   'mycat/cats&dogs': ['width', 'text'],
-  TaubenVSKrähen: ALL,
-  citadelwars: ALL
+  TaubenVSKrähen: ALL
 };
 
 const MIN_BUTTON = 40; // px, both directions

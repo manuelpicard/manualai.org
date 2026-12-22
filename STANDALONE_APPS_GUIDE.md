@@ -106,10 +106,10 @@ Each app folder also holds `manifest.webmanifest`, `sw.js` and `icons/`, which m
 
 ---
 
-### 9. Citadel Dominion (Castle Wars Adaptation)
+### 9. Citadel Dominion (Castle Fight Adaptation)
 - **Directory**: `/apps/citadelwars/`
 - **Main Files**:
-  - `apps/citadelwars/index.html`: Left vs. Right castle battlefield, 4 production barracks (Iron Guard, Falcon Archers, Gryphons, Catapults), 12-second wave pulse, commander tactical spells (Meteor, Aegis Shield, Haste Aura).
+  - `apps/citadelwars/index.html`: Three script blocks: `#engine` (rules, no DOM), the drawings (all figures drawn in code) and the interface (texts DE/EN, sound, input). Tap a card, then a plot. Keys: 1-8 pick a house, arrows move between plots, Enter builds, U upgrades, G rings the bell, T speed, Esc pause.
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/citadelwars/index.html` as the root `/index.html`.
@@ -140,5 +140,5 @@ Each app folder also holds `manifest.webmanifest`, `sw.js` and `icons/`, which m
 | **Biomancer Garrison** | `/apps/biomancer/` | Tactical TD | Legion TD |
 | **Rift Vanguard** | `/apps/riftvanguard/` | Action Line Wars | Hero Line Wars |
 | **MegaMall Rush** | `/apps/malltd/` | Open Mazing TD | Shopping Maul |
-| **Citadel Dominion** | `/apps/citadelwars/` | Auto-Battler Clash | Castle Wars |
+| **Citadel Dominion** | `/apps/citadelwars/` | Builder Duel | Castle Fight |
 | **Celestial Colosseum** | `/apps/celestialarena/` | Hero Arena | Angel Arena |
