@@ -228,6 +228,39 @@ describe('Fish Royale: storm surge, Open Sea and daily tide', () => {
   });
 });
 
+describe('Fish Royale: advice', () => {
+  it('says what a deck lacks', () => {
+    assert.deepStrictEqual(F.deckGaps(F.STARTER), []);
+    assert.deepStrictEqual(F.deckGaps(['fiddler', 'hermit', 'coconut', 'hopper', 'otter', 'heron', 'wave', 'skipper']), ['air', 'sea']);
+    assert.ok(F.deckGaps(['coconut', 'turtle', 'pelican', 'octopus', 'ray', 'sword', 'oyster', 'skipper']).includes('cost'));
+  });
+
+  it('names the card that hurt the towers most and one of your own that helps', () => {
+    const g = newMatch();
+    F.spawn(g, 1, 'gull', 60, 350, 0);
+    run(g, 20);
+    const own = [...F.STARTER, 'urchin'];
+    const r = F.review(g, 0, own);
+    assert.deepStrictEqual([r.worst, r.threat, r.help, r.inDeck], ['gull', 'air', 'urchin', false]);
+    assert.ok(Math.abs(g.sides[1].marks.gull - (F.TOWERS.castle.hp - F.laneTower(g, 0, 0).hp)) < 0.01, 'the damage adds up');
+    const w = F.review(g, 1, own);
+    assert.strictEqual(w.best, 'gull');
+    assert.ok(w.full > 5, 'nobody placed a card, so the tide was full');
+  });
+
+  it('knows an answer to every threatening card, and the answer reaches the same lane', () => {
+    for (const id of F.CARD_IDS) {
+      const g = newMatch();
+      g.sides[1].marks[id] = 100;
+      const r = F.review(g, 0, F.CARD_IDS);
+      if (!r.threat) continue;
+      assert.ok(r.help, id);
+      const [a, b] = [F.CARDS[id].terrain, F.CARDS[r.help].terrain];
+      assert.ok(!(a === 'sea' && b === 'land') && !(a === 'land' && b === 'sea'), `${r.help} cannot reach ${id}`);
+    }
+  });
+});
+
 describe('Fish Royale: rules', () => {
   it('fills the tide, never above the maximum, and doubles it in the spring tide', () => {
     const g = newMatch();
