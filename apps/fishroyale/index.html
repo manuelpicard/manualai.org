@@ -171,7 +171,7 @@
     .go { margin-top: 16px; }
 
     .deckarea { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto 1fr; gap: 30px 48px; align-items: start; }
-    .deckhead { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+    .deckhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 14px; }
     .deckhead span { color: var(--muted); font-size: 15px; }
     .grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
     .detail { grid-column: 2; grid-row: 1 / span 2; scroll-margin: 16px; background: var(--cream); border-radius: 22px; padding: 20px; }
@@ -247,6 +247,9 @@
     .sheet .score { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -.04em; margin-top: 16px; font-variant-numeric: tabular-nums; }
     .loot { display: flex; justify-content: center; gap: 14px; margin-top: 18px; }
     .loot figure { width: 96px; } .loot figcaption { margin-top: 7px; font-size: 13px; line-height: 1.25; font-weight: 700; }
+    .hint { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 12px 14px; border-radius: 16px; background: var(--paper); text-align: left; }
+    .hint canvas { flex: none; width: 48px; height: 48px; border-radius: 50%; }
+    .hint p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink); }
     .acts { display: grid; gap: 10px; margin-top: 24px; }
 
     @media (max-width: 899px) {
@@ -287,9 +290,24 @@
       .hand .card canvas { bottom: 0; height: 100%; } .hand .card .lanes { bottom: 5px; } .hand .card .name { display: none; }
       .next { flex-direction: column; gap: 4px; font-size: 11.5px; line-height: 1.1; } .next .card { width: 40px; }
       .tide b { font-size: 20px; } .meter { height: 14px; }
+      .sheet { padding: 12px; } .sheet > div { padding: 24px 20px 20px; } .sheet h2 { font-size: 30px; } .acts { margin-top: 18px; } .sheet .score { margin-top: 10px; }
     }
     @media (min-width: 900px) and (max-height: 700px) { .keys { display: none; } .hand .card { aspect-ratio: 5 / 4.6; } }
-    @media (max-width: 899px) and (max-height: 560px) { .say { display: none; } .hand .card { height: 64px; } }
+    @media (max-width: 899px) and (max-height: 560px) and (orientation: portrait) { .say { display: none; } .hand .card { height: 64px; } }
+
+    /* A phone held sideways: field in the middle at full height, cards within reach of the right thumb */
+    @media (max-width: 959px) and (max-height: 500px) and (orientation: landscape) {
+      body.playing .bar { display: none; }
+      #match { height: 100vh; height: 100dvh; padding: 6px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); gap: 6px 14px; justify-content: center; grid-template-columns: minmax(96px, 150px) auto minmax(180px, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "hud stage hand" "hud stage tide"; }
+      .hud { flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; }
+      .who, .who.me { flex: none; justify-content: flex-start; text-align: left; } .who.me .pearls { justify-content: flex-start; }
+      .clock { font-size: 34px; text-align: left; } .keys { display: none; }
+      .side { gap: 8px; } .say { min-height: 1.4em; font-size: 13.5px; justify-content: flex-start; text-align: left; white-space: normal; }
+      .handrow { grid-template-columns: minmax(0, 1fr); gap: 8px; } .hand { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .hand .card { height: clamp(72px, 25vh, 112px); aspect-ratio: auto; } .next { flex-direction: row; } .next .card { width: 26px; }
+      .sheet { padding: 8px; } .sheet > div { padding: 16px 20px; width: min(560px, 100%); } .sheet h2 { font-size: 26px; } .sheet .score { font-size: 32px; margin-top: 6px; } .acts { grid-auto-flow: column; margin-top: 14px; } .loot figure { width: 64px; }
+      .demo { height: 26vh; }
+    }
 
     /* Respect the system setting "reduce motion" */
     @media (prefers-reduced-motion: reduce) {
@@ -328,7 +346,7 @@
       </div>
       <div class="deckarea">
         <div>
-          <div class="deckhead"><h2 data-t="deckTitle"></h2><span id="deckAvg"></span></div>
+          <div class="deckhead"><h2 data-t="deckTitle"></h2><span id="deckAvg"></span><span class="ask" id="deckGap" role="status"></span></div>
           <div class="grid" id="deck"></div>
         </div>
         <aside class="detail" id="detail" aria-live="polite"></aside>
@@ -366,6 +384,7 @@
       <div class="sheet" id="endSheet" role="dialog" aria-modal="true" aria-labelledby="endTitle" hidden><div>
         <h2 id="endTitle"></h2><div class="score" id="endScore"></div><p id="endText"></p>
         <div class="loot" id="loot"></div>
+        <div class="hint" id="hint" hidden><canvas aria-hidden="true"></canvas><p></p></div>
         <div class="acts"><button class="primary" id="again" type="button"></button><button class="second" id="toHome" type="button" data-t="toHome"></button></div>
       </div></div>
     </section>
@@ -492,7 +511,7 @@
       var g = { t: 0, R: R, rnd: rnd, sides: [], units: [], towers: [], shots: [], zones: [], events: [], phase: 'calm', over: false, winner: null, reason: '', nextId: 1 };
       for (var s = 0; s < 2; s++) {
         var order = shuffle(opts.decks[s], rnd);
-        g.sides.push({ tide: R.tideStart, hand: order.slice(0, R.hand), queue: order.slice(R.hand), pearls: 0, gifts: 0, played: 0, spent: 0 });
+        g.sides.push({ tide: R.tideStart, hand: order.slice(0, R.hand), queue: order.slice(R.hand), pearls: 0, gifts: 0, marks: {}, full: 0, played: 0, spent: 0 });
         g.towers.push(makeTower(s, 'castle', 0), makeTower(s, 'gate', 1), makeTower(s, 'castle', 2), makeTower(s, 'clam', 1));
       }
       if (R.openGates) g.towers.forEach(function (t) { if (t.tower === 'gate') { t.dead = true; t.hp = 0; } if (t.tower === 'clam') t.awake = true; });
@@ -612,6 +631,7 @@
     function hurt(g, t, dmg, by) {
       if (t.dead) return;
       t.hurt = g.t;
+      if (t.tower && by) { var m = g.sides[1 - t.side].marks; m[by] = (m[by] || 0) + Math.min(dmg, t.hp); }
       if (t.tower === 'clam' && !t.awake) { t.awake = true; t.cd = 0.8; g.events.push({ type: 'wake', side: t.side, x: t.x, y: t.y }); }
       if (t.shield > 0) {
         t.shield -= dmg;
@@ -647,12 +667,12 @@
       g.events.push({ type: 'end', winner: winner, reason: reason });
     }
 
-    function splash(g, side, x, y, radius, dmg, air) {
+    function splash(g, side, x, y, radius, dmg, air, by) {
       var p = { x: x, y: y }, i, t, all = g.units.concat(g.towers);
       for (i = 0; i < all.length; i++) {
         t = all[i];
         if (t.side === side || t.dead || (t.air && !air)) continue;
-        if (dist(p, t) - t.r <= radius) hurt(g, t, dmg);
+        if (dist(p, t) - t.r <= radius) hurt(g, t, dmg, by);
       }
     }
 
@@ -672,25 +692,25 @@
           hit.push(next); path.push({ x: next.x, y: next.y }); cur = next;
         }
         g.events.push({ type: 'zap', path: path, side: u.side });
-        hit.forEach(function (o) { if (!o.tower) o.stun = Math.max(o.stun, c.stun); hurt(g, o, u.dmg); });
+        hit.forEach(function (o) { if (!o.tower) o.stun = Math.max(o.stun, c.stun); hurt(g, o, u.dmg, u.card); });
         return;
       }
       if (u.shot) {
-        g.shots.push({ x: u.x, y: u.y, px: u.x, py: u.y, side: u.side, tgt: t, tx: t.x, ty: t.y, v: u.shot, dmg: u.dmg, splash: u.splash, look: u.look, air: u.hits === 'all', dead: false });
+        g.shots.push({ x: u.x, y: u.y, px: u.x, py: u.y, side: u.side, tgt: t, tx: t.x, ty: t.y, v: u.shot, dmg: u.dmg, splash: u.splash, look: u.look, air: u.hits === 'all', by: u.card, dead: false });
         g.events.push({ type: 'shoot', look: u.look, x: u.x, y: u.y, side: u.side, tower: !!u.tower });
         return;
       }
       if (u.around) {
         g.events.push({ type: 'swirl', x: u.x, y: u.y, r: u.around + u.r, side: u.side });
-        splash(g, u.side, u.x, u.y, u.around + u.r, u.dmg, false);
+        splash(g, u.side, u.x, u.y, u.around + u.r, u.dmg, false, u.card);
         return;
       }
       var heavy = u.charge && u.run >= u.charge;
       g.events.push({ type: heavy ? 'crash' : 'hit', x: (u.x + t.x) / 2, y: (u.y + t.y) / 2, side: u.side, card: u.card });
-      if (heavy) { u.run = 0; hurt(g, t, u.dmg * CARDS[u.card].heavy); return; }
+      if (heavy) { u.run = 0; hurt(g, t, u.dmg * CARDS[u.card].heavy, u.card); return; }
       if (u.stuns && !t.tower) t.stun = Math.max(t.stun, u.stuns);
-      if (u.splash) splash(g, u.side, t.x, t.y, u.splash, u.dmg, u.hits === 'all');
-      else hurt(g, t, u.dmg);
+      if (u.splash) splash(g, u.side, t.x, t.y, u.splash, u.dmg, u.hits === 'all', u.card);
+      else hurt(g, t, u.dmg, u.card);
     }
 
     function turn(u, x, y) {
@@ -831,8 +851,8 @@
         if (d <= v + 3) {
           s.dead = true;
           g.events.push({ type: 'land', x: s.tx, y: s.ty, look: s.look, r: s.splash, side: s.side });
-          if (s.splash) splash(g, s.side, s.tx, s.ty, s.splash, s.dmg, s.air);
-          else if (!s.tgt.dead) hurt(g, s.tgt, s.dmg);
+          if (s.splash) splash(g, s.side, s.tx, s.ty, s.splash, s.dmg, s.air, s.by);
+          else if (!s.tgt.dead) hurt(g, s.tgt, s.dmg, s.by);
         } else { s.x += dx / d * v; s.y += dy / d * v; }
       }
     }
@@ -870,7 +890,7 @@
         var t = g.towers[j];
         if (t.side === z.side || t.dead || dist(z, t) - t.r > z.r) continue;
         if (CARDS[z.card].slow) t.slow = 0.7;
-        hurt(g, t, dmg * RULES.spellOnBuilding);
+        hurt(g, t, dmg * RULES.spellOnBuilding, z.card);
       }
     }
 
@@ -904,7 +924,7 @@
         g.phase = phase; g.events.push({ type: 'phase', phase: phase });
       }
       var f = phase === 'calm' ? 1 : g.R.springFactor;
-      for (i = 0; i < 2; i++) g.sides[i].tide = Math.min(g.R.tideMax, g.sides[i].tide + dt / g.R.tideEvery * f);
+      for (i = 0; i < 2; i++) { var s = g.sides[i]; if (s.tide >= g.R.tideMax) s.full += dt; s.tide = Math.min(g.R.tideMax, s.tide + dt / g.R.tideEvery * f); }
       for (i = 0; i < g.units.length; i++) if (!g.units[i].dead) stepUnit(g, g.units[i], dt);
       for (i = 0; i < g.towers.length; i++) stepTower(g, g.towers[i], dt);
       stepShots(g, dt); stepZones(g, dt); erode(g, phase === 'storm' ? g.R.erode : g.R.erodeAlways, dt);
@@ -1058,6 +1078,35 @@
       return { slot: slot, x: gx + (g.rnd() - 0.5) * 34, y: gy };
     }
 
+    /* ---- Advice: what a deck lacks, and what decided a match ---- */
+    function deckGaps(deck) {
+      var cost = 0, sky = 0, out = [];
+      deck.forEach(function (id) { cost += CARDS[id].cost; if (CARDS[id].hits === 'all' || CARDS[id].air) sky++; });
+      if (sky < 2) out.push('air');
+      if (usable(deck, 'sea') < 3) out.push('sea');
+      if (usable(deck, 'land') < 3) out.push('land');
+      if (cost / deck.length > 4.4) out.push('cost');
+      return out;
+    }
+    var COUNTER = {
+      air: function (c) { return c.hits === 'all' || c.air; },
+      siege: function (c) { return c.kind === 'building' && c.hits !== 'none' || c.kind === 'unit' && c.count >= 3 && c.hits !== 'buildings'; },
+      swarm: function (c) { return c.splash || c.around || c.chain || c.push; },
+      sniper: function (c) { return c.kind === 'unit' && c.speed >= 25 && c.hits !== 'buildings'; },
+      giant: function (c) { return c.kind === 'unit' && c.count >= 3 && c.hits !== 'buildings' || c.kind === 'building' && c.hits !== 'none'; }
+    };
+    function threatOf(id) { var c = CARDS[id]; return c.terrain === 'air' ? 'air' : c.kind === 'spell' ? '' : c.hits === 'buildings' ? 'siege' : c.kind === 'unit' && c.range > 40 ? 'sniper' : c.count >= 3 ? 'swarm' : c.hp + (c.shield || 0) >= 900 && c.count === 1 ? 'giant' : ''; }
+    // best / worst: the card that hurt towers most, on either side · full: seconds with the tide at its limit · help: a card of yours against the worst one
+    function review(g, side, own) {
+      function top(m) { return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; })[0] || null; }
+      var me = g.sides[side], deck = me.hand.concat(me.queue), worst = top(g.sides[1 - side].marks), threat = worst ? threatOf(worst) : '', help = null;
+      if (threat) {
+        var where = CARDS[worst].terrain, fits = own.filter(function (id) { var c = CARDS[id]; return COUNTER[threat](c) && !(where === 'sea' && c.terrain === 'land') && !(where === 'land' && c.terrain === 'sea'); });
+        help = fits.filter(function (id) { return deck.indexOf(id) < 0; })[0] || fits[0] || null;
+      }
+      return { best: top(me.marks), worst: worst, threat: threat, help: help, inDeck: deck.indexOf(help) >= 0, full: Math.round(me.full) };
+    }
+
     /* ---- Opponents for the Open Sea and the tide of the day ---- */
     function usable(deck, lane) { return deck.filter(function (id) { var t = CARDS[id].terrain; return CARDS[id].kind !== 'spell' && CARDS[id].hits !== 'none' && (t === 'both' || t === 'air' || t === lane); }).length; }
     // A random deck that can act in every lane and reach flyers.
@@ -1083,7 +1132,7 @@
     }
 
     return {
-      HARBOUR: HARBOUR, HARBOUR_CARDS: HARBOUR_CARDS, TIDES: TIDES, seaRival: seaRival, dayTide: dayTide, randomDeck: randomDeck, makeRng: makeRng,
+      HARBOUR: HARBOUR, HARBOUR_CARDS: HARBOUR_CARDS, TIDES: TIDES, seaRival: seaRival, dayTide: dayTide, randomDeck: randomDeck, deckGaps: deckGaps, review: review, makeRng: makeRng,
       W: W, H: H, MID: MID, CX: CX, STEP: STEP, RULES: RULES, CARDS: CARDS, CARD_IDS: CARD_IDS, STARTER: STARTER, TOWERS: TOWERS, RIVALS: RIVALS,
       waterHalf: waterHalf, laneAt: laneAt, create: create, snap: snap, laneOpen: laneOpen, play: play, spawn: spawn, step: step, timeLeft: timeLeft,
       makeBot: makeBot, botStep: botStep, laneTower: laneTower, clamOf: clamOf, clamp: clamp, dist: dist
@@ -1428,7 +1477,7 @@
     var COASTS = {
       lagoon: { plant: 'palm', light: {}, dark: {} },
       pebble: { plant: 'pine', light: { deep: '#3f7f9b', shallow: '#86b9c6', sand: '#d5d3c6', sand2: '#c3c2b5', wet: '#a5a698', leaf: '#2d5a48', leaf2: '#437a5e', stone: '#8d9390', dot: 'rgba(80,86,82,.42)' }, dark: { deep: '#10344b', shallow: '#205a71', sand: '#4d544f', sand2: '#434a46', wet: '#353c39', leaf: '#173a2e', leaf2: '#24543f' } },
-      chalk: { plant: 'grass', light: { deep: '#3d93ae', shallow: '#9ad6d4', sand: '#f1ede0', sand2: '#e2ddca', wet: '#cbc8b6', leaf: '#6a9a4a', leaf2: '#87b45f', stone: '#cfcbbc' }, dark: { deep: '#123f52', shallow: '#276b7a', sand: '#6a6c66', sand2: '#5c5f5a', wet: '#484c48', leaf: '#34502a', leaf2: '#46683a', stone: '#7b7d75' } },
+      chalk: { plant: 'grass', light: { edge: 'rgba(34,96,98,.75)', deep: '#3d93ae', shallow: '#9ad6d4', sand: '#f1ede0', sand2: '#e2ddca', wet: '#cbc8b6', leaf: '#6a9a4a', leaf2: '#87b45f', stone: '#cfcbbc' }, dark: { deep: '#123f52', shallow: '#276b7a', sand: '#6a6c66', sand2: '#5c5f5a', wet: '#484c48', leaf: '#34502a', leaf2: '#46683a', stone: '#7b7d75' } },
       mangrove: { plant: 'mangrove', light: { deep: '#3e7f6b', shallow: '#86b795', sand: '#d9c79f', sand2: '#c9b488', wet: '#a99669', leaf: '#3b6a3a', leaf2: '#588a4c', stone: '#94896c', weed: 'rgba(24,70,48,.42)' }, dark: { deep: '#0f3a30', shallow: '#1f5a49', sand: '#565340', sand2: '#4a4837', wet: '#38392c', leaf: '#1c3a20', leaf2: '#2b5230' } },
       lava: { plant: 'lava', light: { deep: '#2f8791', shallow: '#7fc3bd', sand: '#8b827c', sand2: '#7a716c', wet: '#625b58', leaf: '#4c4542', leaf2: '#5f5753', trunk: '#4a3a30', stone: '#5a5350', dot: 'rgba(40,32,30,.4)', ripple: 'rgba(255,255,255,.24)' }, dark: { deep: '#0c3440', shallow: '#1a5460', sand: '#3e3a3a', sand2: '#343132', wet: '#292727', leaf: '#2a2626', leaf2: '#363131', stone: '#4a4545' } }
     };
@@ -1562,6 +1611,8 @@
         waitTide: 'Es fehlt noch Flut für {n}.',
         win: 'Perle geholt!', winPlain: 'Gewonnen!', lose: 'Diesmal nicht.', draw: 'Unentschieden.',
         rClam: 'Du hast die Muschel von {n} geknackt.', rClamL: '{n} hat deine Muschel geknackt.', rTime: 'Du hast mehr Türme zerstört.', rTimeL: '{n} hat mehr Türme zerstört.', rStorm: 'In der Sturmflut fiel zuerst ein Turm von {n}.', rStormL: 'In der Sturmflut fiel zuerst einer deiner Türme.', rWeak: 'Gleich viele Türme, aber deine stehen besser da.', rWeakL: 'Gleich viele Türme, aber die von {n} stehen besser da.', rDraw: 'Die Sturmflut hat auf beiden Seiten gleichzeitig Türme geholt.', rEven: 'Beide Seiten stehen genau gleich gut da.',
+        hBest: 'Am stärksten gegen die Türme: {n}.', hWorst: 'Am meisten Schaden an deinen Türmen: {n}.', hHelp: 'Das hilft dagegen: {n}.', hHelpNew: 'Das hilft dagegen: {n}. Noch nicht in deinem Deck.', hFull: 'Deine Flut war {n} Sekunden lang randvoll. Setz früher eine Karte, sonst läuft sie über.',
+        gAir: 'Wenig gegen Flieger', gSea: 'Wenig für die Seebahn', gLand: 'Wenig für die Landbahnen', gCost: 'Sehr teuer',
         loot: 'Neu für dein Deck', crown: 'Damit hast du alle fünf besiegt. Die Lagune gehört dir, draußen wartet die Offene See.', again: 'Noch einmal', onward: 'Weiter gegen {n}',
         sound: 'Ton', theme: 'Hell oder dunkel', lang: 'Switch to English',
         sea: 'Nur Seebahn', land: 'Nur Landbahnen', both: 'Alle drei Bahnen', air: 'Fliegt über alle Bahnen', any: 'Überall einsetzbar', costN: '{n} Flut',
@@ -1588,6 +1639,8 @@
         waitTide: 'Not enough tide for {n} yet.',
         win: 'You got the pearl!', winPlain: 'You win!', lose: 'Not this time.', draw: 'A draw.',
         rClam: 'You cracked {n}’s clam.', rClamL: '{n} cracked your clam.', rTime: 'You destroyed more towers.', rTimeL: '{n} destroyed more towers.', rStorm: 'In the storm surge, one of {n}’s towers fell first.', rStormL: 'In the storm surge, one of your towers fell first.', rWeak: 'Same number of towers, but yours are in better shape.', rWeakL: 'Same number of towers, but {n}’s are in better shape.', rDraw: 'The storm surge took towers on both sides at the same moment.', rEven: 'Both sides are in exactly the same shape.',
+        hBest: 'Strongest against the towers: {n}.', hWorst: 'Most damage to your towers: {n}.', hHelp: 'This helps against it: {n}.', hHelpNew: 'This helps against it: {n}. Not in your deck yet.', hFull: 'Your tide was full for {n} seconds. Place cards sooner, or it spills over.',
+        gAir: 'Little against flyers', gSea: 'Little for the sea lane', gLand: 'Little for the land lanes', gCost: 'Very expensive',
         loot: 'New for your deck', crown: 'That makes all five. The lagoon is yours, and the Open Sea is waiting.', again: 'Play again', onward: 'On to {n}',
         sound: 'Sound', theme: 'Light or dark', lang: 'Auf Deutsch umschalten',
         sea: 'Sea lane only', land: 'Land lanes only', both: 'All three lanes', air: 'Flies over all lanes', any: 'Works anywhere', costN: '{n} tide',
@@ -2011,6 +2064,7 @@
       fill(deck, save.deck); fill(rest, others);
       var sum = save.deck.reduce(function (s, id) { return s + F.CARDS[id].cost; }, 0);
       $('deckAvg').textContent = swapping ? t('swap') : t('avg', num(sum / save.deck.length, 1)); $('deckAvg').classList.toggle('ask', !!swapping);
+      $('deckGap').textContent = swapping ? '' : F.deckGaps(save.deck).map(function (k) { return t({ air: 'gAir', sea: 'gSea', land: 'gLand', cost: 'gCost' }[k]); }).join(' · ');
       $('restNote').textContent = t('restNote', own.length, F.CARD_IDS.length);
       renderDetail(own);
     }
@@ -2155,10 +2209,13 @@
     }
     function pips(el, n) { var all = M.g.R.openGates ? 3 : 4; el.innerHTML = [0, 1, 2, 3].slice(0, all).map(function (i) { return '<i' + (i < n ? ' class="on"' : '') + '></i>'; }).join(''); el.setAttribute('aria-label', t('pearlsOf', n, all)); }
 
+    // A short buzz on phones that can do it. Off together with the sound.
+    function buzz(p) { try { if (soundOn && navigator.vibrate) navigator.vibrate(p); } catch (e) { /* not allowed here */ } }
+
     function onEvent(e) {
       view.event(e);
       if (e.type === 'play') Snd.play(e.card); else if (e.type === 'hit') Snd.hit(); else if (e.type === 'shoot') Snd.shoot(); else if (e.type === 'die') Snd.pop(); else if (e.type === 'zap') Snd.zap(); else if (Snd[e.type] && /^(swirl|crash|heal|gift)$/.test(e.type)) Snd[e.type](); else if (e.type === 'spell' && e.card === 'rain') Snd.nuts();
-      else if (e.type === 'fall') { Snd.fall(e.side === 0); if (e.tower !== 'clam') banner(e.side === 0 ? t('bFallMe') : t('bFallFoe', M.foe.name())); if (M.sel >= 0) zones(M.g.sides[0].hand[M.sel]); }
+      else if (e.type === 'fall') { Snd.fall(e.side === 0); buzz(e.side === 0 ? [40, 50, 40] : 35); if (e.tower !== 'clam') banner(e.side === 0 ? t('bFallMe') : t('bFallFoe', M.foe.name())); if (M.sel >= 0) zones(M.g.sides[0].hand[M.sel]); }
       else if (e.type === 'wake') Snd.wake();
       else if (e.type === 'phase') { Snd.phase(); banner(t(e.phase === 'spring' ? 'bSpring' : 'bStorm'), 2800); M.sec = -1; }
       else if (e.type === 'end') endMatch(e);
@@ -2197,10 +2254,18 @@
       if (news.opened) say.push(t('openedSea'));
       if (news.cards.length) say.push(news.harbour ? t('newHarbour', news.harbour) : t('loot') + ':');
       $('endText').textContent = say.join(' ');
-      loot.textContent = ''; loot.hidden = !news.cards.length;
+      $('banner').classList.remove('on'); loot.textContent = ''; loot.hidden = !news.cards.length;
       $('endSheet').hidden = false;
       news.cards.forEach(function (id) { var f = make('figure'), k = make('div', 'card'); k.dataset.card = id; k.innerHTML = '<canvas aria-hidden="true"></canvas><span class="cost" aria-hidden="true">' + F.CARDS[id].cost + '</span>' + lanesHtml(id); f.appendChild(k); f.appendChild(make('figcaption', '', cardText(id, 0))); loot.appendChild(f); });
       paint(loot);
+      var rv = F.review(M.g, 0, o.mode === 'day' ? o.deck : owned()), card = won ? rv.best : rv.worst, hint = $('hint');
+      M.look = !won && rv.full < 25 && rv.help && !rv.inDeck ? rv.help : null;      // the deck page then opens on that card
+      hint.hidden = !!news.cards.length || !card && (won || rv.full < 25);
+      if (!hint.hidden) {
+        var late = !won && rv.full >= 25;
+        hint.lastChild.textContent = late ? t('hFull', rv.full) : won ? t('hBest', cardText(card, 0)) : t('hWorst', cardText(card, 0)) + (rv.help ? ' ' + t(rv.inDeck ? 'hHelp' : 'hHelpNew', cardText(rv.help, 0)) : '');
+        hint.firstChild.hidden = late || !card; if (!late && card) Art.portrait(hint.firstChild, card, theme);
+      }
       M.onward = o.mode === 'reef' && won && M.rival < F.RIVALS.length - 1 ? M.rival + 1 : M.rival;
       $('again').textContent = o.mode === 'sea' ? t('onward', opponent('sea').name()) : M.onward === M.rival ? t('again') : t('onward', rivalText(F.RIVALS[M.onward].id, 1));
       $('again').focus({ preventScroll: true });
@@ -2213,12 +2278,13 @@
     }
 
     /* ---- Input ---- */
-    function toField(e) { var r = arena.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * F.W, y: (e.clientY - r.top) / r.height * F.H, inside: e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom }; }
+    // While a finger drags, the card floats a little above it, otherwise the finger would hide it.
+    function toField(e, lift) { var r = arena.getBoundingClientRect(); e = { clientX: e.clientX, clientY: e.clientY - (lift && e.pointerType === 'touch' ? 44 : 0) }; return { x: (e.clientX - r.left) / r.width * F.W, y: (e.clientY - r.top) / r.height * F.H, inside: e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom }; }
     arena.addEventListener('pointerdown', function (e) {
       if (!M || e.button || M.paused || M.done) return;
       e.preventDefault(); arena.focus({ preventScroll: true });
       if (M.sel < 0) { say(t('tip1')); return; }
-      var p = toField(e); M.key = null; aim(p.x, p.y); M.drag = { id: e.pointerId, field: true, far: true };
+      var p = toField(e); M.key = null; aim(p.x, p.y); M.drag = { id: e.pointerId, field: true, x: e.clientX, y: e.clientY, far: false };
     });
     window.addEventListener('pointermove', function (e) {
       if (!M || M.sel < 0 || M.paused) return;
@@ -2227,14 +2293,14 @@
       if (d && !d.far && Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 12) d.far = true;
       if (!d && e.pointerType !== 'mouse') return;
       if (d && !d.far) return;
-      var p = toField(e);
+      var p = toField(e, d);
       if (p.inside) { M.key = null; aim(p.x, p.y); } else if (!M.key) view.ghost = null;
     });
     window.addEventListener('pointerup', function (e) {
       if (!M || !M.drag || M.drag.id !== e.pointerId) return;
       var d = M.drag; M.drag = null;
-      if (!d.far) { if (d.was) pick(-1); return; }
-      if (toField(e).inside) { place(); if (e.pointerType !== 'mouse') view.ghost = null; } else if (!d.field) { view.ghost = null; }
+      if (!d.far) { if (d.field) { place(); if (e.pointerType !== 'mouse') view.ghost = null; } else if (d.was) pick(-1); return; }
+      if (toField(e, d).inside) { place(); if (e.pointerType !== 'mouse') view.ghost = null; } else if (!d.field) { view.ghost = null; }
     });
     window.addEventListener('pointercancel', function () { if (M) { M.drag = null; if (!M.key) view.ghost = null; } });
 
@@ -2262,7 +2328,7 @@
     $('pause').addEventListener('click', function () { pauseMatch(true); });
     $('resume').addEventListener('click', function () { pauseMatch(false); });
     $('quit').addEventListener('click', leaveMatch);
-    $('toHome').addEventListener('click', function () { if (M) rival = M.onward; leaveMatch(); $('deck').scrollIntoView({ block: 'center' }); });
+    $('toHome').addEventListener('click', function () { if (M) { rival = M.onward; if (M.look) shown = M.look; } leaveMatch(); $('deck').scrollIntoView({ block: 'center' }); });
     $('again').addEventListener('click', function () { rival = M.onward; startMatch(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) pauseMatch(true); });
 
@@ -2294,7 +2360,7 @@
     /* ---- Layout and main loop ---- */
     function fit() {
       if (!M) return;
-      var stage = arena.parentNode, wide = window.innerWidth >= 900, h = stage.clientHeight, max = $('match').clientWidth - (wide ? 40 + 220 + 260 + 64 : 20), w = Math.min(h * F.W / F.H, max);
+      var stage = arena.parentNode, side = window.matchMedia('(max-width: 959px) and (max-height: 500px) and (orientation: landscape)').matches, wide = side || window.innerWidth >= 900, h = stage.clientHeight, max = $('match').clientWidth - (side ? 330 : wide ? 40 + 220 + 260 + 64 : 20), w = Math.min(h * F.W / F.H, max);
       arena.style.width = Math.floor(w) + 'px'; arena.style.height = Math.floor(w * F.H / F.W) + 'px'; stage.style.width = wide ? Math.floor(w) + 'px' : '';
       view.size(w);
     }

@@ -290,6 +290,101 @@ describe('pwnd: the fox while the player is away', () => {
   });
 });
 
+describe('pwnd: the quiz duel', () => {
+  const bank = JSON.parse(html.match(/<script type="application\/json" id="quiz-questions">([\s\S]*?)<\/script>/)[1]);
+  const questions = bank.q;
+  // Plays a whole duel; `knows` decides for every question whether the player is right.
+  function playDuel(s, knows, now = s.last) {
+    const d = E.startDuel(s, now);
+    while (d.rounds.length < E.DUEL.rounds) {
+      const cat = E.foxPicks(d) ? E.foxTopic(s, d, questions) : E.duelTopics(s, d, questions)[0];
+      E.duelRound(s, d, questions, cat);
+      for (const item of d.rounds.at(-1).items) assert.ok(E.duelAnswer(s, d, knows(item) ? 0 : 2).ok);
+    }
+    return { d, out: E.finishDuel(s, d) };
+  }
+
+  it('has complete questions in both languages, short enough for a phone', () => {
+    assert.ok(questions.length >= 70);
+    assert.strictEqual(new Set(questions.map((q) => q.id)).size, questions.length);
+    for (const q of questions) {
+      assert.ok(bank.cats[q.cat]?.de && bank.cats[q.cat]?.en, q.cat);
+      assert.ok(q.level >= 1 && q.level <= 5, q.id);
+      for (const l of ['de', 'en']) {
+        assert.ok(q[l].q.length > 8 && q[l].q.length <= 110, `${q.id} ${l} question`);
+        assert.strictEqual(new Set(q[l].a).size, 4, `${q.id} ${l} answers`);
+        for (const a of q[l].a) assert.ok(a.length > 0 && a.length <= 32, `${q.id} ${l}: ${a}`);
+        assert.ok(q[l].why.length > 8 && q[l].why.length <= 160, `${q.id} ${l} explanation`);
+      }
+    }
+    for (const c of Object.keys(bank.cats)) assert.ok(questions.filter((q) => q.cat === c).length >= E.DUEL.per, c);
+  });
+
+  it('is three rounds of three, with the fox choosing the second topic', () => {
+    const { d } = playDuel(fresh(), () => true);
+    assert.deepStrictEqual(d.rounds.map((e) => e.by), ['you', 'fox', 'you']);
+    assert.strictEqual(new Set(d.rounds.map((e) => e.cat)).size, 3);
+    const ids = d.rounds.flatMap((e) => e.items.map((i) => i.id));
+    assert.strictEqual(new Set(ids).size, 9);
+    for (const e of d.rounds) for (const i of e.items) assert.deepStrictEqual([...i.order].sort(), [0, 1, 2, 3]);
+  });
+
+  it('asks new questions before it repeats old ones', () => {
+    const s = fresh();
+    const asked = new Set();
+    for (let n = 0; n < 5; n++) for (const e of playDuel(s, () => false).d.rounds) for (const i of e.items) { assert.ok(!asked.has(i.id), i.id); asked.add(i.id); }
+  });
+
+  it('pays supplies three times, then only again after two hours', () => {
+    const s = fresh();
+    const win = () => { s.res.energy = s.res.water = 0; return playDuel(s, () => true).out; };
+    for (let n = 0; n < 3; n++) assert.strictEqual(win().got.energy, 250);
+    assert.strictEqual(win().got.energy, undefined);
+    E.advance(s, T0 + 2 * HOUR);
+    assert.strictEqual(s.quiz.stock, 1);
+    E.advance(s, T0 + 90 * HOUR);
+    assert.strictEqual(s.quiz.stock, 3);
+  });
+
+  it('gives love for every tenth new question, not for known ones', () => {
+    const s = fresh();
+    s.quiz.stock = 0; s.quiz.next = T0 + 9 * HOUR;
+    const love = s.res.love;
+    playDuel(s, () => true); playDuel(s, () => true);
+    assert.strictEqual(E.knownCount(s), 18);
+    assert.strictEqual(s.res.love, love + 5);
+    const before = E.knownCount(s);
+    s.quiz.known = Object.fromEntries(questions.map((q) => [q.id, 1]));
+    playDuel(s, () => true);
+    assert.strictEqual(s.res.love, love + 5);
+    assert.ok(before);
+  });
+
+  it('is fair: a good player usually wins, guessing usually loses, and the fox makes mistakes', () => {
+    const tally = (chance) => {
+      const s = fresh(3), r = E.rng(9), n = { win: 0, draw: 0, loss: 0 };
+      let fox = 0;
+      for (let i = 0; i < 60; i++) { s.quiz.wins = 8; const { out } = playDuel(s, () => r() < chance); n[out.res]++; fox += out.fox; }
+      return { ...n, fox: fox / 60 };
+    };
+    const good = tally(0.85), guess = tally(0.25);
+    assert.ok(good.win > 40, JSON.stringify(good));
+    assert.ok(guess.loss > 35, JSON.stringify(guess));
+    assert.ok(good.fox > 2 && good.fox < 7.5, String(good.fox));
+  });
+
+  it('counts an answer once and needs all nine for the result', () => {
+    const s = fresh();
+    const d = E.startDuel(s, T0);
+    assert.strictEqual(E.duelAnswer(s, d, 0).ok, false);
+    E.duelRound(s, d, questions, E.duelTopics(s, d, questions)[0]);
+    for (let i = 0; i < 3; i++) assert.ok(E.duelAnswer(s, d, -1).ok);
+    assert.strictEqual(E.duelAnswer(s, d, 0).ok, false);
+    assert.strictEqual(E.finishDuel(s, d).ok, false);
+    assert.strictEqual(E.duelScore(d).you, 0);
+  });
+});
+
 describe('pwnd: saving', () => {
   const played = () => {
     const s = grown(4);
