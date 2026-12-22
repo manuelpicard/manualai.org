@@ -76,7 +76,7 @@ Each app folder also holds `manifest.webmanifest`, `sw.js` and `icons/`, which m
 ### 6. Biomancer Garrison (Legion TD Adaptation)
 - **Directory**: `/apps/biomancer/`
 - **Main Files**:
-  - `apps/biomancer/index.html`: Full game: `<script id="engine">` holds the rules without any page access (tested by `apps/test/biomancer.test.mjs`), `<script id="page">` draws and handles input. Two lanes against a computer rival, 6 units with 3 levels, 15 waves plus overtime, mercenaries, reactor core.
+  - `apps/biomancer/index.html`: Full game: `<script id="engine">` holds the rules without any page access (tested by `apps/test/biomancer.test.mjs`), `<script id="page">` draws and handles input. Two lanes against a computer rival, 12 units in two lines with 3 levels, 15 waves plus overtime, arena after waves 5, 10 and 15, mercenaries, reactor core.
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/biomancer/index.html` as the root `/index.html`.
