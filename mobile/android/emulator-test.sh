@@ -16,13 +16,25 @@ mkdir -p shots
 "$ADB" shell am set-debug-app --persistent com.android.chrome
 "$ADB" shell am force-stop com.android.chrome
 
+on_top() { "$ADB" shell dumpsys activity activities | grep -m1 'topResumedActivity' || true; }
+
 open_app() { # Variante Paketname
   "$ADB" install -r "$(ls "$PACKAGES"/app-"$1"-debug.apk)" > /dev/null
-  "$ADB" shell monkey -p "$2" -c android.intent.category.LAUNCHER 1 > /dev/null
-  sleep 25
+  "$ADB" logcat -c
+  "$ADB" shell am start -W -n "$2/com.google.androidbrowserhelper.trusted.LauncherActivity" -a android.intent.action.MAIN -c android.intent.category.LAUNCHER
+  for _ in $(seq 1 20); do
+    case "$(on_top)" in *com.android.chrome*) break ;; esac
+    sleep 3
+  done
+  sleep 15 # Seite laden lassen
   "$ADB" exec-out screencap -p > "shots/$1.png"
-  "$ADB" shell dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity:' | head -2
-  "$ADB" shell dumpsys activity activities | grep -m1 -q 'topResumedActivity.*com.android.chrome' || { echo "$1: Seite wurde nicht geöffnet"; exit 1; }
+  on_top
+  case "$(on_top)" in *com.android.chrome*) ;; *)
+    echo "$1: Seite wurde nicht geöffnet"
+    "$ADB" logcat -d -b crash | tail -60
+    "$ADB" logcat -d | grep -E "ActivityTaskManager|ActivityManager|AndroidRuntime|TWA|Trusted|cr_|$2" | tail -80
+    exit 1 ;;
+  esac
 }
 open_app mydog org.manualai.mydog
 open_app riftvanguard org.manualai.riftvanguard
