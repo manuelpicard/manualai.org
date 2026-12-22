@@ -81,7 +81,7 @@ apps/
 
 ## Repository-Organisation
 
-Die gemeinsamen Repository-Tests liegen unter `apps/test/`. App-spezifische Regressionstests liegen jeweils im Testordner der betreffenden App, zum Beispiel unter `apps/mycat/test/` und `apps/mydog/test/`.
+Die gemeinsamen Repository-Tests liegen unter `apps/test/`. `apps/test/handy.test.mjs` öffnet den Hub und jede App in einem Testbrowser in Handygröße (360 x 640) und prüft die gemeinsamen Regeln: Breite, Knopf- und Schriftgröße, Sprache, Hell/Dunkel, Ton, Zurück-Link, keine Browser-Dialoge. Was eine App noch nicht erfüllt, steht dort in der Liste `OPEN` und blockiert nicht. Wer es behebt, löscht den Eintrag im selben Pull Request. App-spezifische Regressionstests liegen jeweils im Testordner der betreffenden App, zum Beispiel unter `apps/mycat/test/` und `apps/mydog/test/`.
 
 Die Modell- und Agentenprojekte liegen außerhalb des App-Bereichs unter `AI Models/`. Dort befinden sich `AI Models/Orpheus/` und der reservierte Bereich `AI Models/KIoper/`.
 
