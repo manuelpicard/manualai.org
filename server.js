@@ -134,6 +134,9 @@ const staticOptions = {
   },
 };
 
+// Cats & Dogs liegt bei MyCat und ist auch unter MyDog erreichbar (wie in deploy.yml)
+app.use(['/mydog/cats&dogs', '/apps/mydog/cats&dogs'], express.static(path.join(__dirname, 'apps', 'mycat', 'cats&dogs'), staticOptions));
+
 // Serve subfolder apps from /apps/
 app.use('/apps', express.static(path.join(__dirname, 'apps'), staticOptions));
 
