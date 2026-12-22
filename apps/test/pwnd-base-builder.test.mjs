@@ -290,6 +290,105 @@ describe('pwnd: the fox while the player is away', () => {
   });
 });
 
+describe('pwnd: weather and traps', () => {
+  const rich = (core) => {
+    const s = fresh();
+    s.buildings.find((b) => b.type === 'core').lv = core;
+    s.buildings.push({ id: s.nextId++, type: 'weather_frog', x: 1, y: 1, lv: core - 1, acc: 0, t0: T0 });
+    for (const k of E.STORED) s.res[k] = 50000;
+    return s;
+  };
+  const base = (buildings, kind) => ({ kind, core: 1, loot: {}, buildings: [{ type: 'core', x: 12, y: 12, lv: 1 }, ...buildings] });
+
+  it('makes weather one after the other, never more than there are places', () => {
+    const s = rich(3); // frog level 2: rain and waterspout, two places
+    assert.strictEqual(E.brew(s, 'wind', T0).err, 'frogLevel');
+    assert.ok(E.brew(s, 'rain', T0).ok);
+    assert.ok(E.brew(s, 'spout', T0).ok);
+    assert.strictEqual(E.brew(s, 'rain', T0).err, 'places');
+    E.advance(s, T0 + E.WEATHER.rain.time * 1000);
+    assert.deepStrictEqual([s.weather.rain, s.weather.spout, s.brew.length], [1, 0, 1]);
+    E.advance(s, T0 + (E.WEATHER.rain.time + E.WEATHER.spout.time) * 1000);
+    assert.deepStrictEqual([s.weather.rain, s.weather.spout, s.brew.length], [1, 1, 0]);
+    assert.strictEqual(E.brew(s, 'rain', s.last).err, 'places');
+    assert.strictEqual(E.brew(fresh(), 'rain', T0).err, 'frog');
+  });
+
+  it('gives everything back when an order is cancelled, and love finishes it at once', () => {
+    const s = rich(3);
+    for (const k of E.STORED) s.res[k] = 1000;
+    const before = { ...s.res };
+    E.brew(s, 'spout', T0);
+    E.unbrew(s, 0, T0);
+    assert.deepStrictEqual(s.res, before);
+    E.brew(s, 'rain', T0);
+    assert.ok(E.hurry(s, 'brew', null, T0).ok);
+    assert.strictEqual(s.weather.rain, 1);
+    assert.ok(s.res.love < before.love);
+  });
+
+  it('heals, hurts, speeds up and hides as described', () => {
+    const jar = { type: 'dew_jar', x: 20, y: 12, lv: 1 }, sling = { type: 'pebble_sling', x: 12, y: 18, lv: 1 };
+    const fight = (cast, ticks, list = [sling]) => {
+      const B = E.createBattle({ base: base(list), army: { turtle: 1, rain: 1, spout: 1, wind: 1, mist: 1 }, troopLv: { weather: 2 }, seed: 4 });
+      B.deploy('turtle', 13, 24);
+      if (cast) assert.ok(B.deploy(...cast).ok);
+      for (let i = 0; i < ticks; i++) B.step();
+      return B;
+    };
+    const hurt = fight(null, 60).units[0], healed = fight(['rain', 13, 22], 60).units[0], hidden = fight(['mist', 13, 19], 60).units[0];
+    assert.ok(hurt.hp < hurt.max);
+    assert.ok(healed.hp > hurt.hp);
+    assert.strictEqual(hidden.hp, hidden.max);
+    const slow = fight(null, 15, [jar]).units[0], fast = fight(['wind', 13, 23], 15, [jar]).units[0];
+    assert.ok(Math.hypot(fast.x - 13, fast.y - 24) > Math.hypot(slow.x - 13, slow.y - 24) * 1.4);
+    const B = fight(['spout', 21, 13], 12, [jar]);
+    const hit = B.buildings.find((b) => b.type === 'dew_jar');
+    assert.strictEqual(hit.max - hit.hp, E.WEATHER.spout.dmg[1]);
+    assert.strictEqual(B.deploy('spout', 21, 13).err, 'empty');
+  });
+
+  it('keeps traps out of sight, harmless to the wrong animals, and good for one snap', () => {
+    const go = (trap, animal, off) => {
+      const B = E.createBattle({ base: base([{ type: trap, x: 13, y: 20, lv: 1, off }]), army: { [animal]: 1 }, seed: 4 });
+      B.deploy(animal, 13.5, 24);
+      for (let i = 0; i < 80; i++) B.step();
+      return { B, u: B.units[0], t: B.traps[0] };
+    };
+    const mussel = go('snap_mussel', 'turtle');
+    assert.ok(mussel.t.done);
+    assert.strictEqual(mussel.u.max - mussel.u.hp, E.BUILDINGS.snap_mussel.trap.dmg[0]);
+    assert.ok(!go('snap_mussel', 'dragonfly').t.done);
+    assert.ok(go('dew_web', 'dragonfly').t.done);
+    assert.ok(!go('puffball', 'turtle', true).t.done);
+    // Traps are no buildings to destroy and block nothing.
+    assert.strictEqual(mussel.B.buildings.length, 1);
+    assert.ok(mussel.B.canDeploy(13.5, 20.5));
+  });
+
+  it('puts traps into stronger computer villages without changing anything else', () => {
+    const count = (id) => E.stageBase(id).buildings.filter((b) => E.BUILDINGS[b.type].trap).length;
+    assert.strictEqual(count('s1'), 0);
+    assert.ok(count('s8') >= 4 && count('s12') >= 10);
+  });
+
+  it('replays an attack with weather exactly', () => {
+    const s = rich(5);
+    const b = E.stageBase('s4', s), army = { frog: 20, rain: 1, spout: 1 }, lv = { ...s.troopLv, weather: 4 };
+    const plan = E.foxPlan(b, { frog: 20 }, 3).concat([[60, 'rain', 14, 22], [80, 'spout', 14, 14]]).sort((x, y) => x[0] - y[0]);
+    const B = E.simulate({ base: b, army, troopLv: lv, seed: 9 }, plan);
+    const out = E.finishAttack(s, b, B, T0);
+    assert.strictEqual(s.stats.helped, 2);
+    assert.strictEqual(s.lastArmy.rain, undefined);
+    const r = E.unpack(E.pack(s)).reports[0].replay, again = {};
+    r.log.forEach((e) => { again[e[1]] = (again[e[1]] || 0) + 1; });
+    const C = E.simulate({ base: r.base, army: again, troopLv: { ...r.lv, weather: 4 }, seed: r.seed }, r.log);
+    assert.strictEqual(C.destruction, B.destruction);
+    assert.deepStrictEqual(C.loot, B.loot);
+    assert.ok(out.report);
+  });
+});
+
 describe('pwnd: the quiz duel', () => {
   const bank = JSON.parse(html.match(/<script type="application\/json" id="quiz-questions">([\s\S]*?)<\/script>/)[1]);
   const questions = bank.q;
