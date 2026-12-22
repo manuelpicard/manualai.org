@@ -396,7 +396,7 @@ describe('Fish Royale: Flaschenpost', () => {
   const ASK = JSON.parse(html.match(/<script type="application\/json" id="questions">([\s\S]*?)<\/script>/)[1]);
 
   it('has complete questions in both languages that fit a phone', () => {
-    assert.ok(ASK.q.length >= 60, `${ASK.q.length} questions`);
+    assert.ok(ASK.q.length >= 300, `${ASK.q.length} questions`);
     assert.strictEqual(new Set(ASK.q.map((q) => q.id)).size, ASK.q.length);
     for (const q of ASK.q) {
       assert.ok(q.level >= 1 && q.level <= 5, q.id);
