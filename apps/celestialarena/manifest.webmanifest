@@ -1,0 +1,35 @@
+{
+  "id": "/celestialarena/",
+  "name": "Celestial Colosseum",
+  "short_name": "Celestial",
+  "description": "Wähle deinen Champion, werde stärker und gewinne die Arena.",
+  "lang": "de",
+  "start_url": "/celestialarena/",
+  "scope": "/celestialarena/",
+  "display": "standalone",
+  "theme_color": "#0d1117",
+  "background_color": "#0d1117",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

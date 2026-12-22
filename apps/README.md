@@ -83,5 +83,8 @@ Die gemeinsamen Repository-Tests liegen unter `apps/test/`. App-spezifische Regr
 
 Die Modell- und Agentenprojekte liegen außerhalb des App-Bereichs unter `AI Models/`. Dort befinden sich `AI Models/Orpheus/` und der reservierte Bereich `AI Models/KIoper/`.
 
+## Handy-Apps
+Jede App lässt sich auf dem Handy installieren und startet ohne Netz. Dazu liegen in jedem App-Ordner `manifest.webmanifest`, `sw.js` und `icons/`, und im `<head>` der `index.html` steht ein Block zwischen `handy-app:start` und `handy-app:end`. Alles davon erzeugt `node mobile/build.mjs`. Der Block muss bei Umbauten erhalten bleiben, sonst schlägt `apps/test/handy-apps.test.mjs` fehl. Siehe `mobile/README.md`.
+
 ## Standalone Deployment
 Every application can be deployed as its own Google AI Studio project simply by setting `apps/<app-name>/index.html` as the root `index.html`. See `STANDALONE_APPS_GUIDE.md` for full instructions.

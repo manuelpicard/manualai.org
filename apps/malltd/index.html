@@ -7,6 +7,86 @@
   <title>MegaMall Rush — Tower Defense im Einkaufszentrum | manualAI</title>
   <meta name="description" content="MegaMall Rush: Führe ein Einkaufszentrum, baue mit deinen Läden ein Labyrinth und halte erfundene Ämter auf, bevor sie dir den Betrieb schließen.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <!-- handy-app:start · erzeugt von mobile/build.mjs, nicht von Hand ändern -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MegaMall">
+  <style>
+    #installBar, #installHelp { --a: #fbf8f0; --b: #1d2925; --c: #286d59; --d: #fff; box-sizing: border-box; background: var(--a); color: var(--b); font: 600 16px/1.35 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: 0; }
+    [data-theme="dark"] #installBar, [data-theme="dark"] #installHelp { --a: #24302b; --b: #f0f4f1; --c: #6cc9a9; --d: #0c1a15; }
+    #installBar { position: fixed; z-index: 2147483000; top: calc(6px + env(safe-area-inset-top, 0px)); left: 6px; right: 6px; max-width: 480px; margin: 0 auto; padding: 6px 4px 6px 8px; display: flex; align-items: center; gap: 10px; border-radius: 16px; box-shadow: 0 8px 28px rgba(8, 18, 14, .35); }
+    #installBar img { width: 44px; height: 44px; }
+    #installBar span { flex: 1; min-width: 0; }
+    #installBar button, #installHelp button { min-width: 44px; min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 12px; background: var(--c); color: var(--d); font: inherit; cursor: pointer; }
+    #installBar button + button { padding: 0; background: none; color: inherit; }
+    #installBar svg, #installHelp svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    #installHelp { width: min(320px, calc(100vw - 32px)); margin: auto; padding: 24px; border: 0; border-radius: 20px; }
+    #installHelp::backdrop { background: rgba(8, 18, 14, .6); }
+    #installHelp p { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+    #installHelp button { width: 100%; }
+  </style>
+  <script data-handy-app>
+    // Offline-Betrieb und Installieren-Leiste. Ohne die Zusatzdateien läuft die Seite unverändert weiter.
+    (function () {
+      var root = document.documentElement, bar = null, offer = null, NO = 'manualai_install_no:malltd';
+      var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+      function say(de, en) { return (read('manualai_lang') || root.lang) === 'en' ? en : de; }
+      function icon(path) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>'; }
+
+      if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+      if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+        // Installiert: den Browser bitten, den Spielstand nicht von selbst zu löschen.
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+        return;
+      }
+      if (!matchMedia('(pointer: coarse)').matches || read(NO) === '1') return;
+
+      function hide() { if (bar) bar.remove(); bar = null; removeEventListener('pointerdown', outside, true); }
+      function outside(event) { if (bar && !bar.contains(event.target)) hide(); }
+      function help() {
+        var box = document.createElement('dialog');
+        box.id = 'installHelp';
+        box.innerHTML = '<p>' + icon('M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2') + '<span>' + say('Tippe im Browser auf „Teilen“.', 'Tap “Share” in your browser.') + '</span></p><p>' + icon('M4 4h16v16H4zM12 8v8M8 12h8') + '<span>' + say('Wähle „Zum Home-Bildschirm“.', 'Choose “Add to Home Screen”.') + '</span></p><button type="button">OK</button>';
+        box.onclose = function () { box.remove(); };
+        box.lastChild.onclick = function () { box.close(); };
+        document.body.appendChild(box);
+        box.showModal();
+      }
+      function show() {
+        // Liegt beim Start ein Begrüßungsfenster über der Seite, kommt die Leiste erst danach.
+        var modal = document.querySelector('dialog:modal');
+        if (modal) return modal.addEventListener('close', show, { once: true });
+        if (bar) return;
+        bar = document.createElement('div');
+        bar.id = 'installBar';
+        bar.setAttribute('role', 'region');
+        bar.innerHTML = '<span></span><button type="button"></button><button type="button">' + icon('M6 6l12 12M18 6 6 18') + '</button>';
+        var logo = new Image();
+        logo.src = 'icons/icon-192.png'; logo.alt = '';
+        bar.insertBefore(logo, bar.firstChild);
+        var parts = bar.children;
+        parts[1].textContent = say('MegaMall als App', 'MegaMall as an app');
+        parts[2].textContent = offer ? say('Installieren', 'Install') : say('So geht’s', 'Show me');
+        parts[3].setAttribute('aria-label', say('Nicht installieren', 'Do not install'));
+        bar.setAttribute('aria-label', parts[1].textContent);
+        parts[2].onclick = function () { hide(); if (offer) { offer['prompt'](); offer = null; } else help(); };
+        parts[3].onclick = function () { hide(); try { localStorage.setItem(NO, '1'); } catch (e) {} };
+        document.body.appendChild(bar);
+        addEventListener('pointerdown', outside, true);
+      }
+      addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        offer = event;
+        // Nur kurz nach dem Öffnen zeigen, nie mitten im Spiel.
+        if (performance.now() < 8000) { if (document.body) show(); else addEventListener('DOMContentLoaded', show); }
+      });
+      addEventListener('appinstalled', hide);
+      if (apple) addEventListener('DOMContentLoaded', show);
+    })();
+  </script>
+  <!-- handy-app:end -->
   <script>
     // Set theme and language before the first paint, with the same rules as the hub.
     (function () {
@@ -116,6 +196,8 @@
 
     dialog { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 20px; overflow: auto; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--cream); color: var(--ink); box-shadow: var(--shadow); }
     dialog::backdrop { background: rgba(12, 20, 17, .55); }
+    #dStart { position: fixed; inset: 0; z-index: 20; }
+    main[inert] { opacity: .3; }
     dialog h2 { margin-bottom: 8px; font-size: 22px; letter-spacing: -.02em; line-height: 1.2; }
     dialog h3 { margin: 14px 0 4px; font-size: 15px; }
     dialog p { margin-bottom: 10px; }
@@ -1322,6 +1404,7 @@
       $('soundToggle').setAttribute('aria-pressed', String(sound));
       $('themeToggle').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${theme === 'dark' ? '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M5.6 18.4 7 17M17 7l1.4-1.4"/>' : '<path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z"/>'}</svg>`;
       showShops(); showNotice(); showGo(); showStats(); showChosen();
+      if ($('dStart').open) { const chosen = $('dStart').querySelector('input:checked').value; openStart(chosen); }
     }
 
     // ---------- Building ----------
@@ -1392,7 +1475,7 @@
     function open(id, html) {
       if (game.phase === 'round') paused = true;
       $(id).innerHTML = html;
-      if (!$(id).open) $(id).showModal();
+      if (!$(id).open) { if (id === 'dStart') $(id).show(); else $(id).showModal(); }
       showGo();
     }
     const closeButton = () => `<button class="btn" type="button" data-close>${t('close')}</button>`;
@@ -1400,21 +1483,22 @@
 
     function begin(state) {
       game = state; picked = null; paused = false; floats = []; lastFoe = null; kicks.clear();
-      $('dStart').close(); $('dEnd').close();
+      closeStart(); $('dEnd').close();
       way = E.path(game); stale = true; showAll();
       layout();
       if (window.innerWidth < 900) window.scrollTo(0, document.querySelector('.stats').offsetTop - 4);
       if (!game.index && !game.shops.length) toast(t('tFirst'), 6000);
     }
 
-    function openStart() {
+    function openStart(grade) {
       const saved = E.load(read(SAVE_KEY));
       const p = saved && E.PLAN[saved.index];
       open('dStart', `<h2 id="startTitle">${t('startTitle')}</h2><p>${t('startLead')}</p><p>${t('startGoal', { rounds: E.ROUNDS, bronze: money(E.MEDALS.bronze) })}</p>
         ${saved ? `<div class="row"><button class="btn main" type="button" data-keep>${t('keepGame', { n: p.n || E.levelOf(saved.index) + ' ★' })}</button></div>` : ''}
-        <fieldset><legend>${t('grade')}</legend>${grades(game.difficulty)}</fieldset>
+        <fieldset><legend>${t('grade')}</legend>${grades(typeof grade === 'string' ? grade : game.difficulty)}</fieldset>
         <div class="row"><button class="btn${saved ? '' : ' main'}" type="button" data-new>${t('newGame')}</button><button class="btn" type="button" data-help>${t('help')}</button></div>
         ${saved ? `<p class="quiet" style="margin-top:10px">${t('overwrite')}</p>` : ''}`);
+      document.querySelector('main').inert = true;
       $('dStart').querySelector('[data-keep], [data-new]').focus();
     }
 
@@ -1482,8 +1566,9 @@
       else if ('enter' in d) enterHall();
       else if ('again' in d) { $('dEnd').close(); openStart(); }
     });
-    // Without a running game there is nothing behind the start and end dialogs, so Esc keeps them open.
-    $('dStart').addEventListener('cancel', (e) => { if (game.phase === 'won' || game.phase === 'lost') e.preventDefault(); });
+    // The start page leaves the header free, so language, sound and theme can be set before playing.
+    function closeStart() { $('dStart').close(); document.querySelector('main').inert = false; }
+    $('dStart').addEventListener('keydown', (e) => { if (e.key === 'Escape' && game.phase !== 'won' && game.phase !== 'lost') closeStart(); });
     $('dEnd').addEventListener('cancel', (e) => e.preventDefault());
     $('dHall').addEventListener('close', () => { if (game.phase === 'won' || game.phase === 'lost') openStart(); });
 

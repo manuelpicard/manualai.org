@@ -231,3 +231,18 @@ Die Sätze am Ende stammen aus früheren Entscheidungen: „Vielleicht doch ein 
 
 1. **Claude:** weiter testen und verbessern.
 2. **Nutzer:** klären, welche Gesellschaft Anbieter der Apps ist, siehe Rechtstexte.
+
+## Nachtrag 22.12.2026, Stufe 3: Spannung im Test
+
+- **Halbzeit** (Claude, vorläufig): Nach den 14 Alltagsfragen zeigt die App drei Umrisse. Das sind die echten Zwischenstände, gerechnet ohne den Persönlichkeitsteil.
+- **Auftritt:** Der erste Treffer erscheint als Umriss und zeigt sich dann. Bei „Bewegung reduzieren“ entfällt das.
+- **Erster Satz:** Jedes Tier begrüßt dich mit einem fest geschriebenen Satz (`HELLO`). Es gibt keine erzeugten Antworten.
+- **Prüfung:** Kontrast, Tippflächen (mindestens 44 px) und Überlauf auf 320, 360, 390 und 844 px Breite geprüft. Ein zu schwacher Kontrast ist behoben. Quer gehaltene Handys zeigen die Antworten in zwei Spalten.
+
+### Nicht geprüft
+
+- Bildschirme mit Screenreader und echte Handys.
+
+### Nächste Schritte
+
+1. **Claude:** nächster Durchgang.

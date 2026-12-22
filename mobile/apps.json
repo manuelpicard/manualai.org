@@ -1,0 +1,65 @@
+{
+  "origin": "https://app.manualai.org",
+  "apps": [
+    {
+      "folder": "pwnd", "icon": "pwnd", "name": "pwnd", "shortName": "pwnd", "package": "org.manualai.pwnd",
+      "theme": "#8fae70", "background": "#8fae70", "category": "games", "offline": ["quiz/"],
+      "de": "Baue deinen Teich, sammle Vorräte und verteidige ihn mit deinen Tieren.",
+      "en": "Build your pond, gather supplies and defend it with your animals."
+    },
+    {
+      "folder": "fishroyale", "icon": "fishroyale", "name": "Fish Royale", "shortName": "Fish Royale", "package": "org.manualai.fishduel",
+      "theme": "#f3efe5", "background": "#f3efe5", "category": "games", "offline": [],
+      "de": "Kartenduell in Echtzeit auf drei Bahnen: zweimal Land, einmal See.",
+      "en": "Real-time card duel on three lanes: two on land, one at sea."
+    },
+    {
+      "folder": "TaubenVSKrähen", "icon": "taubenvskraehen", "name": "Tauben vs. Krähen", "shortName": "Tauben", "package": "org.manualai.taubenkraehen",
+      "theme": "#f4f6f0", "background": "#f4f6f0", "category": "games", "offline": [],
+      "de": "Führe die Tauben durch die Stadt und hol dir die Reviere der Krähen.",
+      "en": "Lead the pigeons through the city and take the crows' districts."
+    },
+    {
+      "folder": "biomancer", "icon": "biomancer", "name": "Biomancer Garrison", "shortName": "Biomancer", "package": "org.manualai.biomancer",
+      "theme": "#0b1210", "background": "#0b1210", "category": "games", "offline": [],
+      "de": "Züchte Bio-Wesen und halte Welle um Welle von deinem Kern fern.",
+      "en": "Grow bio creatures and keep wave after wave away from your core."
+    },
+    {
+      "folder": "riftvanguard", "icon": "riftvanguard", "name": "Rift Vanguard", "shortName": "Rift Vanguard", "package": "org.manualai.riftvanguard",
+      "theme": "#090a16", "background": "#090a16", "category": "games", "offline": [],
+      "de": "Führe deinen Helden, halte dein Portal und schicke Truppen zum Gegner.",
+      "en": "Lead your hero, hold your portal and send troops to your rival."
+    },
+    {
+      "folder": "malltd", "icon": "malltd", "name": "MegaMall Rush", "shortName": "MegaMall", "package": "org.manualai.megamall",
+      "theme": "#120e1f", "background": "#120e1f", "category": "games", "offline": [],
+      "de": "Bau dein Einkaufszentrum zum Labyrinth und halte den Ansturm auf.",
+      "en": "Turn your mall into a maze and hold back the rush."
+    },
+    {
+      "folder": "citadelwars", "icon": "citadelwars", "name": "Citadel Dominion", "shortName": "Citadel", "package": "org.manualai.citadel",
+      "theme": "#141210", "background": "#141210", "category": "games", "offline": [],
+      "de": "Baue Kasernen, schicke Armeen los und bring die Festung zu Fall.",
+      "en": "Build barracks, send out armies and bring the fortress down."
+    },
+    {
+      "folder": "celestialarena", "icon": "celestialarena", "name": "Celestial Colosseum", "shortName": "Celestial", "package": "org.manualai.celestial",
+      "theme": "#0d1117", "background": "#0d1117", "category": "games", "offline": [],
+      "de": "Wähle deinen Champion, werde stärker und gewinne die Arena.",
+      "en": "Pick your champion, grow stronger and win the arena."
+    },
+    {
+      "folder": "mydog", "icon": "mydog", "name": "MyDog", "shortName": "MyDog", "package": "org.manualai.mydog",
+      "theme": "#fbf6ec", "background": "#fbf6ec", "category": "lifestyle", "offline": ["cats&dogs/"],
+      "de": "Welcher Hund passt zu dir? 30 Fragen, 18 Hunde. Spielerisch, ohne Konto.",
+      "en": "Which dog suits you? 30 questions, 18 dogs. Playful, no account."
+    },
+    {
+      "folder": "mycat", "icon": "mycat", "name": "MyCat", "shortName": "MyCat", "package": "org.manualai.mycat",
+      "theme": "#faf6f8", "background": "#faf6f8", "category": "lifestyle", "offline": ["cats&dogs/"],
+      "de": "Welche Katze passt zu dir? 30 Fragen, 18 Katzentypen. Spielerisch, ohne Konto.",
+      "en": "Which cat suits you? 30 questions, 18 cat types. Playful, no account."
+    }
+  ]
+}
