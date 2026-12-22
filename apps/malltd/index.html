@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MegaMall Rush TD — Mall Tower Defense | manualAI</title>
-  <meta name="description" content="MegaMall Rush TD: Baue Kioske, Schnäppchen-Stände und Sicherheitszonen, um Schnäppchenjäger in einem offenen Labyrinth abzuwehren.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3efe5">
+  <title>MegaMall Rush — Tower Defense im Einkaufszentrum | manualAI</title>
+  <meta name="description" content="MegaMall Rush: Führe ein Einkaufszentrum, baue mit deinen Läden ein Labyrinth und halte erfundene Ämter auf, bevor sie dir den Betrieb schließen.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <!-- handy-app:start · erzeugt von mobile/build.mjs, nicht von Hand ändern -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -86,838 +87,1613 @@
     })();
   </script>
   <!-- handy-app:end -->
+  <script>
+    // Set theme and language before the first paint, with the same rules as the hub.
+    (function () {
+      try {
+        var stored = localStorage.getItem('manualai_theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', stored || (dark ? 'dark' : 'light'));
+        var german = (navigator.language || '').toLowerCase().indexOf('de') === 0;
+        document.documentElement.setAttribute('lang', localStorage.getItem('manualai_lang') || (german ? 'de' : 'en'));
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
-      --bg: #120e1f;
-      --card-bg: #1e1833;
-      --panel-bg: rgba(30, 24, 51, 0.94);
-      --accent: #f43f5e;
-      --accent-glow: rgba(244, 63, 94, 0.35);
-      --pink: #ec4899;
-      --amber: #f59e0b;
-      --cyan: #06b6d4;
-      --purple: #8b5cf6;
-      --text: #fdf2f8;
-      --text-muted: #a79cb8;
-      --line: #372f54;
+      color-scheme: light;
+      --paper: #f3efe5; --cream: #fbf8f0; --ink: #1d2925; --muted: #5d6860;
+      --line: rgba(29, 41, 37, .16); --line-strong: rgba(29, 41, 37, .34);
+      --green: #286d59; --green-soft: #d8e8d8; --on-green: #fff;
+      --coral: #a94f32; --coral-soft: #f1d8ca; --gold: #8a6310;
+      --shadow: 0 14px 40px rgba(62, 67, 51, .14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    [data-theme="light"] {
-      --bg: #fff5f7;
-      --card-bg: #ffffff;
-      --panel-bg: rgba(255, 255, 255, 0.96);
-      --accent: #e11d48;
-      --accent-glow: rgba(225, 29, 72, 0.2);
-      --pink: #db2777;
-      --amber: #d97706;
-      --cyan: #0891b2;
-      --purple: #7c3aed;
-      --text: #3b0718;
-      --text-muted: #886774;
-      --line: #fbcfe8;
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #121916; --cream: #1e2824; --ink: #f0f4f1; --muted: #a3b0a8;
+      --line: rgba(240, 244, 241, .15); --line-strong: rgba(240, 244, 241, .34);
+      --green: #5fbd9e; --green-soft: #1d362d; --on-green: #0e1613;
+      --coral: #ee9a7e; --coral-soft: #3d271f; --gold: #e4bd62;
+      --shadow: 0 14px 40px rgba(0, 0, 0, .45);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      user-select: none;
+      min-height: 100vh; min-height: 100dvh;
+      background: var(--paper); color: var(--ink);
+      font: 15px/1.45 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 24px;
-      border-bottom: 1px solid var(--line);
-      background: var(--panel-bg);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px max(12px, env(safe-area-inset-left)); border-bottom: 1px solid var(--line);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: inherit;
-    }
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--accent), var(--pink));
-      display: grid;
-      place-items: center;
-      font-weight: bold;
-      color: #fff;
-    }
-    .brand-title {
-      font-weight: 700;
-      font-size: 1.15rem;
-    }
-    .brand-title small {
-      font-size: 0.75rem;
-      color: var(--pink);
-      margin-left: 6px;
-      text-transform: uppercase;
-    }
+    .brand { display: flex; align-items: center; gap: 8px; min-height: 40px; color: inherit; text-decoration: none; font-weight: 800; letter-spacing: -.03em; }
+    .brand span { color: var(--muted); font-weight: 600; letter-spacing: 0; }
+    .tools { display: flex; gap: 6px; }
+    .tool { display: grid; place-items: center; min-width: 42px; height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); font-size: 13px; font-weight: 700; }
+    .tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .tool:hover, .btn:hover:not(:disabled), .shop:hover { border-color: var(--line-strong); }
 
-    .top-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .btn-toggle {
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-    .btn-toggle:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; max-width: 1360px; margin: 0 auto; padding: 12px 16px 24px; }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat { padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); text-align: left; }
+    .stat small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; white-space: nowrap; }
+    .stat b { font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stat.warn b { color: var(--coral); }
+    button.stat small { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 
-    main {
-      flex: 1;
-      max-width: 1400px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 16px;
-    }
-    @media (max-width: 1024px) {
-      main { grid-template-columns: 1fr; }
-    }
+    .board { position: relative; display: grid; place-items: center; }
+    canvas#mallCanvas { display: block; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), var(--shadow); touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    .toast { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 7px 14px; border-radius: 12px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 600; text-align: center; pointer-events: none; opacity: 0; transition: opacity .2s; }
+    .toast.show { opacity: 1; }
 
-    .mall-container {
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .mall-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 18px;
-      background: var(--panel-bg);
-      border-bottom: 1px solid var(--line);
-      font-weight: 600;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .stat-badge span.val {
-      color: var(--amber);
-      font-weight: 700;
-      font-family: monospace;
-      font-size: 1.1rem;
-    }
+    .side { display: flex; flex-direction: column; gap: 12px; }
+    .panel { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--cream); }
+    .panel h2 { font-size: 16px; letter-spacing: -.01em; }
+    .letter { margin: 6px 0 10px; padding-left: 10px; border-left: 3px solid var(--coral); font-size: 14px; }
+    .foes { display: grid; gap: 6px; padding: 0; list-style: none; }
+    .foes li { display: grid; grid-template-columns: 38px 1fr; gap: 8px; align-items: center; font-size: 13px; line-height: 1.35; }
+    .foes canvas { width: 38px; height: 38px; }
+    .foes b { font-size: 14px; }
+    .foes span { color: var(--muted); }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
-    .canvas-wrap {
-      position: relative;
-      flex: 1;
-      min-height: 480px;
-      background: #0f0b1a;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      touch-action: manipulation;
-    }
-    canvas#mallCanvas {
-      display: block;
-      background: #171126;
-      cursor: pointer;
-      max-width: 100%;
-      height: auto;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
+    .btn { min-height: 40px; padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: transparent; font-weight: 650; }
+    .btn.small { min-height: 40px; padding: 5px 11px; font-size: 13.5px; }
+    .btn.main { border-color: var(--green); background: var(--green); color: var(--on-green); }
+    .btn.main:hover:not(:disabled) { border-color: var(--ink); }
 
-    @media (max-width: 768px) {
-      .canvas-wrap { min-height: 380px; }
-      .mall-top { font-size: 0.8rem; padding: 8px 12px; }
-    }
+    .dock { display: flex; flex-direction: column; gap: 10px; }
+    .go { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .go .btn { min-height: 48px; }
+    .go small { display: block; overflow: hidden; font-size: 12px; font-weight: 500; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+    .go .main { min-width: 0; padding-block: 4px; line-height: 1.25; }
+    .shops { display: grid; gap: 6px; }
+    .shop { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; width: 100%; padding: 5px 10px 5px 6px; border: 1px solid var(--line); border-radius: 10px; background: transparent; text-align: left; }
+    .shop canvas { width: 38px; height: 38px; }
+    .shop b { display: block; font-size: 14px; line-height: 1.25; }
+    .shop small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.3; }
+    .shop .price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shop.poor .price { color: var(--coral); }
+    .shop[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green); }
+    .hint { padding: 0 4px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .hint b { color: var(--ink); }
+    .chosen { position: relative; }
+    .chosen h2 { padding-right: 40px; }
+    .chosen .x { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 42px; height: 42px; border: 0; background: none; font-size: 22px; line-height: 1; }
+    .chosen p { margin: 4px 0 8px; font-size: 13.5px; line-height: 1.4; }
+    .chosen p b { color: var(--green); }
+    .chosen .row { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    .mall-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 18px;
-      background: var(--panel-bg);
-      border-top: 1px solid var(--line);
-    }
-    .btn-start {
-      background: linear-gradient(135deg, var(--accent), var(--pink));
-      color: #fff;
-      border: none;
-      padding: 10px 24px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 1rem;
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-    .btn-start:disabled { opacity: 0.5; cursor: not-allowed; }
+    dialog { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 20px; overflow: auto; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--cream); color: var(--ink); box-shadow: var(--shadow); }
+    dialog::backdrop { background: rgba(12, 20, 17, .55); }
+    #dStart { position: fixed; inset: 0; z-index: 20; }
+    main[inert] { opacity: .3; }
+    dialog h2 { margin-bottom: 8px; font-size: 22px; letter-spacing: -.02em; line-height: 1.2; }
+    dialog h3 { margin: 14px 0 4px; font-size: 15px; }
+    dialog p { margin-bottom: 10px; }
+    dialog ul { margin-bottom: 10px; padding-left: 18px; }
+    dialog .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    fieldset { margin: 12px 0; padding: 0; border: 0; }
+    legend { margin-bottom: 6px; padding: 0; font-weight: 650; }
+    .grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grades label { position: relative; padding: 8px 6px; border: 1px solid var(--line-strong); border-radius: 10px; font-weight: 650; text-align: center; cursor: pointer; }
+    .grades input { position: absolute; opacity: 0; }
+    .grades label:has(input:checked) { border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green); }
+    .grades label:has(input:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
+    .ledger { width: 100%; margin: 10px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .ledger td, .ledger th { padding: 5px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+    .ledger td:last-child, .ledger th:last-child { text-align: right; }
+    .ledger tr.sum > * { border-bottom: 0; font-size: 17px; font-weight: 750; }
+    .field { display: grid; gap: 4px; margin-top: 10px; font-weight: 650; }
+    .field input { min-height: 42px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); font-weight: 400; font-size: 16px; }
+    .quiet { color: var(--muted); font-size: 13px; }
+    .medal { color: var(--gold); font-weight: 750; }
 
-    /* Side Panel */
-    .side-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    @media (max-width: 899px) {
+      header { padding-block: 6px; }
+      main { display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 0; }
+      .stats { gap: 4px; margin-bottom: 6px; }
+      .stat { padding: 3px 5px 2px; border-radius: 8px; }
+      .stat small { font-size: 12px; }
+      .stat b { font-size: 14px; }
+      .side { display: contents; }
+      .dock { order: 1; position: sticky; bottom: 0; z-index: 5; gap: 6px; margin: 0 -8px; padding: 7px 8px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper); }
+      .notice { order: 2; margin: 6px 0 16px; }
+      .shops { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+      .shop { display: flex; flex-direction: column; gap: 0; padding: 3px 0 4px; }
+      .shop canvas { width: 32px; height: 32px; }
+      .shop .text { display: none; }
+      .shop .price { font-size: 12px; line-height: 1.2; }
+      .hint { display: none; }
+      .chosen { padding: 7px 10px 9px; }
+      .dock.picked .shops { display: none; }
+      .go { order: 1; } /* stays put while the panel above it changes its height */
     }
-    .panel-box {
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .panel-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
+    @media (min-width: 560px) and (max-width: 899px) { .shop .price { font-size: 13px; } }
 
-    .tower-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .tower-card {
-      background: rgba(0,0,0,0.2);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: all 0.2s;
-    }
-    .tower-card:hover {
-      border-color: var(--accent);
-      background: rgba(244, 63, 94, 0.08);
-    }
-    .tower-card.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
-      background: rgba(244, 63, 94, 0.15);
-    }
-    .tower-info { display: flex; flex-direction: column; gap: 2px; }
-    .tower-name { font-weight: 700; font-size: 0.9rem; }
-    .tower-desc { font-size: 0.75rem; color: var(--text-muted); }
-    .tower-price {
-      font-weight: 700;
-      color: var(--amber);
-      font-size: 0.9rem;
-    }
-    /* Respect the system setting "reduce motion" */
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
-
   </style>
 </head>
 <body>
   <header>
-    <a href="/" class="brand" title="manualAI Startseite">
-      <div class="brand-mark">🛍️</div>
-      <div class="brand-title">
-        manualAI <small>MegaMall Rush TD</small>
-      </div>
+    <a class="brand" href="/" data-aria="backAria">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg>
+      manualAI <span>MegaMall Rush</span>
     </a>
-    <div class="top-controls">
-      <button id="langToggle" class="btn-toggle" type="button">DE / EN</button>
-      <button id="soundToggle" class="btn-toggle" type="button">🔊 Ton</button>
-      <button id="themeToggle" class="btn-toggle" type="button">🌓</button>
+    <div class="tools">
+      <button id="langToggle" class="tool" type="button" data-aria="langAria">EN</button>
+      <button id="soundToggle" class="tool" type="button" data-aria="soundAria"></button>
+      <button id="themeToggle" class="tool" type="button" data-aria="themeAria"></button>
     </div>
   </header>
 
   <main>
-    <section class="mall-container">
-      <div class="mall-top">
-        <div class="stat-badge">
-          <span data-i18n="wave">Welle</span>:
-          <span class="val" id="dispWave">1 / 12</span>
-        </div>
-        <div class="stat-badge">
-          <span data-i18n="cash">Kassenstand</span>:
-          <span class="val" id="dispCash">240 €</span>
-        </div>
-        <div class="stat-badge">
-          <span data-i18n="atriumHp">Mall-Zufriedenheit</span>:
-          <span class="val" id="dispAtrium" style="color:var(--accent)">100%</span>
-        </div>
-        <div class="stat-badge">
-          <span data-i18n="shoppersCount">Shopper</span>:
-          <span class="val" id="dispShoppers">0</span>
-        </div>
+    <section class="play" data-aria="boardArea">
+      <h1 class="sr">MegaMall Rush</h1>
+      <div class="stats">
+        <button class="stat" type="button" id="openRound"><small data-t="round"></small><b id="sRound"></b></button>
+        <div class="stat"><small data-t="cash"></small><b id="sCash"></b></div>
+        <button class="stat" type="button" id="openBank"><small data-t="bank"></small><b id="sBank"></b></button>
+        <div class="stat" id="licenceBox"><small data-t="licence"></small><b id="sLicence"></b></div>
+        <div class="stat"><small data-t="profit"></small><b id="sProfit"></b></div>
       </div>
-
-      <div class="canvas-wrap">
-        <canvas id="mallCanvas" width="880" height="540"></canvas>
+      <div class="board" id="board">
+        <canvas id="mallCanvas" tabindex="0" role="application" data-aria="canvasAria"></canvas>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
       </div>
-
-      <div class="mall-bottom">
-        <div style="font-size:0.8rem; color:var(--text-muted);">
-          Klicke auf das Gitter, um Läden zu platzieren und ein Labyrinth zu bauen!
-        </div>
-        <button id="btnStartWave" class="btn-start">
-          <span id="btnWaveText">🛒 Welle starten</span>
-        </button>
-      </div>
+      <p class="sr" id="spot" aria-live="polite"></p>
     </section>
 
-    <!-- Side Panel -->
-    <aside class="side-panel">
-      <div class="panel-box">
-        <div class="panel-title" data-i18n="kiosks">Mall-Geschäfte & Kioske</div>
-        <div class="tower-list">
-          <div class="tower-card" data-tower="espresso">
-            <div class="tower-info">
-              <span class="tower-name">☕ Espresso-Bar</span>
-              <span class="tower-desc">Dampfstoß · Hohe Feuerrate · 22 DMG</span>
-            </div>
-            <span class="tower-price">60 €</span>
-          </div>
-          <div class="tower-card" data-tower="clearance">
-            <div class="tower-info">
-              <span class="tower-name">🏷️ 70% Sale-Ständer</span>
-              <span class="tower-desc">Schnäppchen-Falle · Verlangsamt um 50%</span>
-            </div>
-            <span class="tower-price">85 €</span>
-          </div>
-          <div class="tower-card" data-tower="segway">
-            <div class="tower-info">
-              <span class="tower-name">🚨 Segway-Security</span>
-              <span class="tower-desc">Platzverweis · Betäubung & 48 DMG</span>
-            </div>
-            <span class="tower-price">125 €</span>
-          </div>
-          <div class="tower-card" data-tower="perfume">
-            <div class="tower-info">
-              <span class="tower-name">🧴 Parfüm-Nebel</span>
-              <span class="tower-desc">Duftwolke · Flächenschaden über Zeit</span>
-            </div>
-            <span class="tower-price">180 €</span>
-          </div>
+    <aside class="side">
+      <section class="panel notice" aria-labelledby="noticeTitle">
+        <h2 id="noticeTitle"></h2>
+        <p class="letter" id="letter"></p>
+        <ul class="foes" id="foes"></ul>
+        <div class="links">
+          <button class="btn small" type="button" id="openHelp" data-t="help"></button>
+          <button class="btn small" type="button" id="openHall" data-t="hall"></button>
+          <button class="btn small" type="button" id="openStart" data-t="restart"></button>
         </div>
-      </div>
+      </section>
 
-      <div class="panel-box">
-        <div class="panel-title" data-i18n="guideTitle">Mazing Taktik-Tipp</div>
-        <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.4;">
-          Shopper betreten die Mall oben links (Eingang) und streben zum Ausgang unten rechts.
-          Nutze Geschäfte als Wände, um ihren Laufweg maximal zu verlängern! Der Weg darf niemals komplett blockiert werden.
-        </p>
-      </div>
+      <section class="dock" id="dock" data-aria="dockAria">
+        <div class="go">
+          <button class="btn main" type="button" id="go"></button>
+          <button class="btn" type="button" id="speed"></button>
+        </div>
+        <div class="panel chosen" id="chosen" hidden></div>
+        <div class="shops" id="shops"></div>
+        <p class="hint" id="hint"></p>
+      </section>
     </aside>
   </main>
 
-  <script>
-    (function() {
-      // Web Audio Synthesizer
-      var audioCtx = null;
-      var soundEnabled = localStorage.getItem('manualai_sound') !== 'false';
+  <dialog id="dStart" aria-labelledby="startTitle"></dialog>
+  <dialog id="dRound" aria-labelledby="roundTitle"></dialog>
+  <dialog id="dBank" aria-labelledby="bankTitle"></dialog>
+  <dialog id="dHelp" aria-labelledby="helpTitle"></dialog>
+  <dialog id="dHall" aria-labelledby="hallTitle"></dialog>
+  <dialog id="dEnd" aria-labelledby="endTitle"></dialog>
 
-      function playSound(type) {
-        if (!soundEnabled) return;
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          var now = audioCtx.currentTime;
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
+  <script id="mall-engine">
+    // Game rules of MegaMall Rush. No DOM in here, so apps/test/malltd.test.mjs can
+    // run the same code that the page uses. Distances are in tiles, times in seconds.
+    const MallEngine = (() => {
+      'use strict';
 
-          if (type === 'build') {
-            osc.frequency.setValueAtTime(440, now);
-            osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
-            gain.gain.setValueAtTime(0.2, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-            osc.start(now); osc.stop(now + 0.1);
-          } else if (type === 'steam') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(600, now);
-            osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
-            gain.gain.setValueAtTime(0.12, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-            osc.start(now); osc.stop(now + 0.08);
-          } else if (type === 'cash') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(587, now);
-            osc.frequency.setValueAtTime(880, now + 0.08);
-            gain.gain.setValueAtTime(0.2, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-            osc.start(now); osc.stop(now + 0.2);
-          }
-        } catch (e) {}
-      }
+      const COLS = 17, ROWS = 11;
+      const START = { c: 0, r: 5 };
+      const END = { c: 16, r: 5 };
+      const FOUNTAIN = [[8, 4], [8, 5], [8, 6]];
+      const PLANTERS = [[4, 2], [4, 8], [12, 2], [12, 8]];
 
-      var soundBtn = document.getElementById('soundToggle');
-      function updateSoundBtn() {
-        soundBtn.textContent = soundEnabled ? '🔊 Ton' : '🔇 Stumm';
-      }
-      updateSoundBtn();
-      soundBtn.addEventListener('click', function() {
-        soundEnabled = !soundEnabled;
-        localStorage.setItem('manualai_sound', soundEnabled ? 'true' : 'false');
-        updateSoundBtn();
-      });
+      const START_CASH = 320;
+      const LICENCE = 20;
+      const REFUND = 0.7;
+      const INTEREST = 0.06;
+      const INTEREST_CAP = 90;
+      const SHOPFRONT = 1.6; // customers buy from shops this close to them
+      const MEDALS = { bronze: 1500, silver: 3000, gold: 5000 };
 
-      var lang = localStorage.getItem('manualai_lang') || 'de';
-      var langBtn = document.getElementById('langToggle');
-      var I18N = {
-        de: {
-          wave: 'Welle', cash: 'Kassenstand', atriumHp: 'Mall-Zufriedenheit',
-          shoppersCount: 'Shopper', kiosks: 'Mall-Geschäfte & Kioske',
-          guideTitle: 'Mazing Taktik-Tipp'
-        },
-        en: {
-          wave: 'Wave', cash: 'Mall Cash', atriumHp: 'Atrium Satisfaction',
-          shoppersCount: 'Shoppers', kiosks: 'Mall Stores & Kiosks',
-          guideTitle: 'Mazing Tactical Tip'
-        }
+      // hits: which visitors a shop can stop. sale: euros per passing customer.
+      const SHOPS = {
+        espresso: { price: 60, hits: 'both', range: [2.3, 2.5, 2.7], rate: 0.5, dmg: [12, 20, 33], sale: [1, 1, 2] },
+        sale: { price: 80, hits: 'ground', range: [2.0, 2.2, 2.4], rate: 1, dmg: [3, 6, 12], sale: [1, 2, 3], slow: [0.3, 0.4, 0.5], slowTime: 1.2, all: true },
+        perfume: { price: 120, hits: 'both', range: [2.2, 2.4, 2.6], rate: 2.5, dmg: [24, 58, 140], sale: [1, 2, 3], cloud: 1.1, cloudTime: 2.5 },
+        segway: { price: 120, hits: 'ground', range: [2.0, 2.2, 2.4], rate: 1.5, dmg: [70, 165, 390], sale: [1, 1, 2], stun: [0.5, 0.6, 0.7] },
+        balloon: { price: 90, hits: 'air', range: [3.2, 3.5, 3.8], rate: 0.7, dmg: [30, 66, 142], sale: [1, 1, 2] },
+        gelato: { price: 110, hits: 'none', range: [0, 0, 0], rate: 0, dmg: [0, 0, 0], sale: [3, 7, 13], max: 4 },
+        sign: { price: 5, hits: 'none', range: [0], rate: 0, dmg: [0], sale: [0], wall: true }
       };
-      function updateLang() {
-        var t = I18N[lang] || I18N.de;
-        document.querySelectorAll('[data-i18n]').forEach(function(el) {
-          var k = el.getAttribute('data-i18n');
-          if (t[k]) el.textContent = t[k];
-        });
-      }
-      updateLang();
-      langBtn.addEventListener('click', function() {
-        lang = lang === 'de' ? 'en' : 'de';
-        localStorage.setItem('manualai_lang', lang);
-        updateLang();
-      });
+      const SHOP_KEYS = Object.keys(SHOPS);
+      const UPGRADE = [1.2, 2.2]; // price factors for level 2 and 3
 
-      var themeBtn = document.getElementById('themeToggle');
-      var curTheme = localStorage.getItem('manualai_theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', curTheme);
-      themeBtn.addEventListener('click', function() {
-        curTheme = curTheme === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', curTheme);
-        localStorage.setItem('manualai_theme', curTheme);
-      });
-
-      // Grid System (22 cols x 13 rows of 40px tiles)
-      var canvas = document.getElementById('mallCanvas');
-      var ctx = canvas.getContext('2d');
-      var TILE = 40;
-      var COLS = 22;
-      var ROWS = 13;
-
-      // Start: top-left (col 1, row 1), End: bottom-right (col 20, row 11)
-      var START = { c: 1, r: 1 };
-      var END = { c: 20, r: 11 };
-
-      var grid = [];
-      for (var r = 0; r < ROWS; r++) {
-        grid[r] = [];
-        for (var c = 0; c < COLS; c++) {
-          grid[r][c] = 0; // 0 = empty, 1 = tower
-        }
-      }
-
-      var TOWER_DEFS = {
-        espresso: { name: 'Espresso-Bar', price: 60, dmg: 22, range: 110, rate: 0.35, color: '#f59e0b', type: 'single' },
-        clearance: { name: '70% Sale', price: 85, dmg: 8, range: 130, rate: 0.8, color: '#ec4899', type: 'slow' },
-        segway: { name: 'Segway-Security', price: 125, dmg: 55, range: 90, rate: 1.1, color: '#06b6d4', type: 'stun' },
-        perfume: { name: 'Parfüm-Nebel', price: 180, dmg: 40, range: 140, rate: 1.4, color: '#8b5cf6', type: 'aoe' }
+      // hp and pay are factors on the round's base values. stamps: cost of a leak.
+      const FOES = {
+        trainee: { hp: 1, speed: 1.1, pay: 1, stamps: 1 },
+        escalator: { hp: 0.7, speed: 1.9, pay: 1, stamps: 1 },
+        symmetry: { hp: 1.5, speed: 0.85, pay: 1.4, stamps: 1, armor: true },
+        drone: { hp: 0.85, speed: 1.0, pay: 1.2, stamps: 1, air: true },
+        copy: { hp: 1.1, speed: 1.0, pay: 0.8, stamps: 1, splits: 'carbon' },
+        carbon: { hp: 0.4, speed: 1.35, pay: 0.4, stamps: 1 },
+        urgent: { hp: 0.95, speed: 1.35, pay: 1.2, stamps: 1, steady: true },
+        boss: { hp: 15, speed: 0.6, pay: 12, stamps: 8, seals: true },
+        kite: { hp: 0.6, speed: 1.3, pay: 3, stamps: 0, air: true },
+        cart: { hp: 40, speed: 0.75, pay: 0, stamps: 0, purse: 500 }
       };
+      const SEAL_EVERY = 5, SEAL_TIME = 4, SEAL_RANGE = 2.5;
+      const STUN_GUARD = 2; // after a stun a visitor cannot be stunned for this long
 
-      var selectedTower = 'espresso';
-      var towers = [];
-      var shoppers = [];
-      var projectiles = [];
-      var particles = [];
-      // Respect the system setting "reduce motion": skip decorative hit/spark effects.
-      // The game loop, movement and timers keep running unchanged.
-      var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+      // Each group is [visitor, how many, seconds between them, start delay].
+      const PLAN = [
+        { n: 1, groups: [['trainee', 10, 1.0, 0]] },
+        { n: 2, groups: [['trainee', 14, 0.8, 0]] },
+        { n: 3, groups: [['trainee', 8, 0.9, 0], ['escalator', 6, 0.9, 6]] },
+        { n: 4, groups: [['symmetry', 5, 1.6, 0], ['trainee', 6, 1.0, 5]] },
+        { n: 5, groups: [['drone', 7, 1.2, 0], ['trainee', 10, 0.8, 4]] },
+        { bonus: 'sale' },
+        { n: 6, groups: [['escalator', 18, 0.6, 0]] },
+        { n: 7, groups: [['copy', 5, 1.5, 0], ['trainee', 6, 0.8, 6]] },
+        { n: 8, groups: [['symmetry', 7, 1.4, 0], ['escalator', 7, 0.8, 8]] },
+        { n: 9, groups: [['drone', 12, 0.9, 0], ['urgent', 6, 1.0, 6]] },
+        { n: 10, groups: [['trainee', 12, 0.7, 0], ['boss', 1, 1, 6]] },
+        { bonus: 'parade' },
+        { n: 11, groups: [['urgent', 16, 0.8, 0]] },
+        { n: 12, groups: [['copy', 15, 0.9, 0]] },
+        { n: 13, groups: [['drone', 16, 0.8, 0], ['symmetry', 8, 1.2, 4]] },
+        { n: 14, groups: [['escalator', 28, 0.45, 0]] },
+        { n: 15, groups: [['symmetry', 14, 1.0, 0], ['urgent', 10, 0.8, 8]] },
+        { bonus: 'cart' },
+        { n: 16, groups: [['copy', 16, 0.8, 0], ['drone', 12, 0.8, 5]] },
+        { n: 17, groups: [['urgent', 26, 0.6, 0]] },
+        { n: 18, groups: [['drone', 24, 0.6, 0], ['escalator', 14, 0.6, 6]] },
+        { n: 19, groups: [['symmetry', 15, 0.9, 0], ['copy', 10, 0.9, 8]] },
+        { n: 20, groups: [['urgent', 12, 0.8, 0], ['drone', 10, 0.8, 4], ['boss', 1, 1, 10]] }
+      ];
+      const ROUNDS = 20;
 
-      var currentWave = 1;
-      var maxWaves = 12;
-      var cash = 240;
-      var atriumHp = 100;
-      var waveRunning = false;
-      var pendingSpawns = 0; // shoppers of the running wave that have not entered yet
+      const DIFFICULTIES = { easy: 0.75, normal: 1, hard: 1.1 };
 
-      var dispWave = document.getElementById('dispWave');
-      var dispCash = document.getElementById('dispCash');
-      var dispAtrium = document.getElementById('dispAtrium');
-      var dispShoppers = document.getElementById('dispShoppers');
-      var btnStartWave = document.getElementById('btnStartWave');
-      var btnWaveText = document.getElementById('btnWaveText');
+      const baseHp = (n) => 33 * Math.pow(1.25, n - 1);
+      const basePay = (n) => 4 + n * 0.6;
+      const armorOf = (n) => Math.round(3 + n * 1.2);
+      const fineOf = (n) => 5 + n * 2;
+      const key = (c, r) => r * COLS + c;
+      const inside = (c, r) => c >= 0 && c < COLS && r >= 0 && r < ROWS;
 
-      function updateStatsUI() {
-        dispWave.textContent = currentWave + ' / ' + maxWaves;
-        dispCash.textContent = cash + ' €';
-        dispAtrium.textContent = Math.max(0, Math.round(atriumHp)) + '%';
-        dispShoppers.textContent = shoppers.length;
-      }
+      const FIXED = new Set([...FOUNTAIN, ...PLANTERS].map(([c, r]) => key(c, r)));
 
-      // Tower selection
-      document.querySelectorAll('.tower-card').forEach(function(card) {
-        card.addEventListener('click', function() {
-          selectedTower = this.getAttribute('data-tower');
-          document.querySelectorAll('.tower-card').forEach(function(c) { c.classList.remove('active'); });
-          card.classList.add('active');
-        });
-      });
-      document.querySelector('.tower-card[data-tower="espresso"]').classList.add('active');
-
-      // BFS Pathfinding to verify maze connectivity
-      function findPath() {
-        var queue = [[START.c, START.r]];
-        var visited = {};
-        visited[START.c + ',' + START.r] = null;
-
-        while (queue.length > 0) {
-          var curr = queue.shift();
-          var cc = curr[0], cr = curr[1];
-          if (cc === END.c && cr === END.r) {
-            // Reconstruct path
-            var path = [];
-            var step = cc + ',' + cr;
-            while (step) {
-              var parts = step.split(',').map(Number);
-              path.unshift({ c: parts[0], r: parts[1] });
-              step = visited[step];
-            }
-            return path;
-          }
-
-          var neighbors = [
-            [cc + 1, cr], [cc - 1, cr], [cc, cr + 1], [cc, cr - 1]
-          ];
-          for (var i = 0; i < neighbors.length; i++) {
-            var nc = neighbors[i][0], nr = neighbors[i][1];
-            if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && grid[nr][nc] === 0) {
-              var key = nc + ',' + nr;
-              if (!(key in visited)) {
-                visited[key] = cc + ',' + cr;
-                queue.push([nc, nr]);
-              }
+      // Walking distance to the office for every free tile (breadth-first search).
+      function distances(blocked) {
+        const dist = new Array(COLS * ROWS).fill(Infinity);
+        const queue = [key(END.c, END.r)];
+        dist[queue[0]] = 0;
+        for (let i = 0; i < queue.length; i++) {
+          const k = queue[i], c = k % COLS, r = (k - c) / COLS;
+          for (const [dc, dr] of DIRS) {
+            const nc = c + dc, nr = r + dr, nk = key(nc, nr);
+            if (inside(nc, nr) && !blocked.has(nk) && dist[nk] === Infinity) {
+              dist[nk] = dist[k] + 1;
+              queue.push(nk);
             }
           }
         }
+        return dist;
+      }
+      const DIRS = [[1, 0], [0, 1], [0, -1], [-1, 0]];
+
+      // Next tile on the shortest way. Keeps walking straight on when that is just as short.
+      function nextTile(dist, c, r, dir) {
+        let best = null;
+        const order = dir ? [dir, ...DIRS] : DIRS;
+        for (const [dc, dr] of order) {
+          const nc = c + dc, nr = r + dr;
+          if (!inside(nc, nr)) continue;
+          const d = dist[key(nc, nr)];
+          if (d < dist[key(c, r)] && (!best || d < best.d)) best = { c: nc, r: nr, d, dir: [dc, dr] };
+        }
+        return best;
+      }
+
+      function blockedTiles(state) {
+        const set = new Set(FIXED);
+        for (const s of state.shops) set.add(key(s.c, s.r));
+        return set;
+      }
+
+      function refreshWay(state) {
+        state.dist = distances(blockedTiles(state));
+      }
+
+      function path(state) {
+        const way = [{ c: START.c, r: START.r }];
+        let step = { c: START.c, r: START.r, dir: [1, 0] };
+        while ((step = nextTile(state.dist, step.c, step.r, step.dir))) way.push({ c: step.c, r: step.r });
+        return way;
+      }
+
+      function create(difficulty) {
+        const state = {
+          difficulty: DIFFICULTIES[difficulty] ? difficulty : 'normal',
+          index: 0, phase: 'break',
+          cash: START_CASH, bank: 0, licence: LICENCE,
+          shops: [], nextId: 1,
+          stats: { sales: 0, fees: 0, interest: 0, bonus: 0, fines: 0, stopped: 0, leaked: 0 },
+          walkers: [], shots: [], clouds: [], queue: [], clock: 0, events: []
+        };
+        refreshWay(state);
+        return state;
+      }
+
+      const profit = (state) => state.cash + state.bank - START_CASH;
+      const medal = (euros) => (euros >= MEDALS.gold ? 'gold' : euros >= MEDALS.silver ? 'silver' : euros >= MEDALS.bronze ? 'bronze' : null);
+      const currentRound = (state) => PLAN[state.index] || null;
+      // Bonus rounds use the strength of the numbered round before them.
+      const levelOf = (index) => { for (let i = index; i >= 0; i--) if (PLAN[i] && PLAN[i].n) return PLAN[i].n; return 1; };
+      const emit = (state, type, data) => { state.events.push(Object.assign({ type }, data)); };
+
+      function shopAt(state, c, r) {
+        return state.shops.find((s) => s.c === c && s.r === r) || null;
+      }
+
+      // Returns null when the shop may be built, otherwise the reason.
+      function buildProblem(state, type, c, r) {
+        const def = SHOPS[type];
+        if (!def || state.phase === 'won' || state.phase === 'lost') return 'closed';
+        const there = shopAt(state, c, r);
+        const overSign = there && SHOPS[there.type].wall && !def.wall; // a shop may replace a sign
+        if (!inside(c, r) || FIXED.has(key(c, r)) || (there && !overSign)) return 'taken';
+        if ((c === START.c && r === START.r) || (c === END.c && r === END.r)) return 'door';
+        if (def.max && state.shops.filter((s) => s.type === type).length >= def.max) return 'max';
+        if (state.cash < def.price) return 'cash';
+        if (overSign) return null; // the tile was blocked before, so no way changes
+        for (const w of state.walkers) {
+          if (!w.air && ((w.c === c && w.r === r) || (w.tc === c && w.tr === r))) return 'busy';
+        }
+        const blocked = blockedTiles(state);
+        blocked.add(key(c, r));
+        const dist = distances(blocked);
+        if (dist[key(START.c, START.r)] === Infinity) return 'blocks';
+        for (const w of state.walkers) if (!w.air && dist[key(w.tc, w.tr)] === Infinity) return 'blocks';
         return null;
       }
 
-      var currentPath = findPath();
+      function build(state, type, c, r) {
+        if (buildProblem(state, type, c, r)) return null;
+        const old = shopAt(state, c, r);
+        if (old) { state.shops.splice(state.shops.indexOf(old), 1); state.cash += refund(old); }
+        const price = SHOPS[type].price;
+        const shop = { id: state.nextId++, type, c, r, level: 0, spent: price, fresh: state.phase === 'break' ? price : 0, cd: 0, sealed: 0 };
+        state.cash -= price;
+        state.shops.push(shop);
+        refreshWay(state);
+        return shop;
+      }
 
-      // Place Tower on Canvas (Mouse & Mobile Touch)
-      function handlePlaceAt(clientX, clientY) {
-        var rect = canvas.getBoundingClientRect();
-        var scaleX = canvas.width / rect.width;
-        var scaleY = canvas.height / rect.height;
-        var mx = (clientX - rect.left) * scaleX;
-        var my = (clientY - rect.top) * scaleY;
+      function upgradeCost(shop) {
+        return shop.level < 2 && !SHOPS[shop.type].wall ? Math.round(SHOPS[shop.type].price * UPGRADE[shop.level]) : null;
+      }
 
-        var col = Math.floor(mx / TILE);
-        var row = Math.floor(my / TILE);
+      function upgrade(state, shop) {
+        const cost = upgradeCost(shop);
+        if (cost === null || state.cash < cost || state.phase === 'won' || state.phase === 'lost') return false;
+        state.cash -= cost;
+        shop.spent += cost;
+        if (state.phase === 'break') shop.fresh += cost;
+        shop.level++;
+        return true;
+      }
 
-        if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
-        if ((col === START.c && row === START.r) || (col === END.c && row === END.r)) return;
+      // Money spent in the current break comes back in full, everything else at 70 %.
+      function refund(shop) {
+        return shop.fresh + Math.floor((shop.spent - shop.fresh) * REFUND);
+      }
 
-        var def = TOWER_DEFS[selectedTower];
-        if (grid[row][col] === 0 && cash >= def.price) {
-          // Test if placing blocks path
-          grid[row][col] = 1;
-          var testPath = findPath();
-          if (!testPath) {
-            // Illegal maze block!
-            grid[row][col] = 0;
-            return;
+      const isFinale = (state) => state.phase === 'round' && state.index === PLAN.length - 1;
+
+      function sell(state, shop) {
+        const i = state.shops.indexOf(shop);
+        if (i < 0 || state.phase === 'won' || state.phase === 'lost' || isFinale(state)) return 0;
+        const money = refund(shop);
+        state.shops.splice(i, 1);
+        state.cash += money;
+        refreshWay(state);
+        return money;
+      }
+
+      // The bank is open between rounds only.
+      function deposit(state, amount) {
+        const sum = Math.min(state.cash, Math.max(0, Math.floor(amount) || 0));
+        if (state.phase !== 'break') return 0;
+        state.cash -= sum; state.bank += sum;
+        return sum;
+      }
+      function withdraw(state, amount) {
+        const sum = Math.min(state.bank, Math.max(0, Math.floor(amount) || 0));
+        if (state.phase !== 'break') return 0;
+        state.bank -= sum; state.cash += sum;
+        return sum;
+      }
+      const interestFor = (bank) => Math.min(INTEREST_CAP, Math.floor(bank * INTEREST));
+
+      // Everyone who comes in a round: [visitor, how many, seconds between them, start delay].
+      function crowdOf(index) {
+        const plan = PLAN[index];
+        if (plan.bonus) return [{ sale: ['customer', 16, 0.8, 0], parade: ['kite', 24, 0.7, 0], cart: ['cart', 1, 1, 0] }[plan.bonus]];
+        return [...plan.groups, ['customer', 6 + Math.floor(plan.n / 4), 1.2, 0.4]];
+      }
+
+      function startRound(state) {
+        if (state.phase !== 'break' || !currentRound(state)) return false;
+        const queue = [];
+        for (const [type, count, gap, delay] of crowdOf(state.index)) {
+          for (let i = 0; i < count; i++) queue.push({ at: delay + i * gap, type });
+        }
+        queue.sort((a, b) => a.at - b.at);
+        for (const s of state.shops) { s.fresh = 0; s.cd = 0; s.sealed = 0; }
+        state.queue = queue;
+        state.clock = 0;
+        state.phase = 'round';
+        emit(state, 'start', {});
+        return true;
+      }
+
+      function hpOf(state, type, n) {
+        const late = type === 'boss' && n >= ROUNDS ? 1.4 : 1;
+        return Math.round(baseHp(n) * FOES[type].hp * DIFFICULTIES[state.difficulty] * late);
+      }
+
+      function spawn(state, type) {
+        const n = levelOf(state.index);
+        const w = {
+          id: state.nextId++, type, x: START.c - 0.6, y: START.r,
+          c: START.c, r: START.r, tc: START.c, tr: START.r, dir: [1, 0],
+          slow: 0, slowBy: 0, stun: 0, guard: 0
+        };
+        if (type === 'customer') {
+          w.customer = true; w.speed = 1.3; w.visited = []; w.bags = 0;
+        } else {
+          const def = FOES[type];
+          w.hp = w.maxHp = hpOf(state, type, n);
+          w.speed = def.speed;
+          w.air = !!def.air;
+          if (def.armor) w.armor = armorOf(n);
+          if (def.seals) w.seal = SEAL_EVERY;
+          if (def.purse) w.paid = 0;
+        }
+        state.walkers.push(w);
+        return w;
+      }
+
+      // Way left to the office, used to aim at whoever is furthest ahead.
+      function remaining(state, w) {
+        if (w.air) return END.c - w.x;
+        return state.dist[key(w.tc, w.tr)] + Math.abs(w.tc - w.x) + Math.abs(w.tr - w.y);
+      }
+
+      function hurt(state, w, damage, ignoresArmor) {
+        if (w.hp <= 0) return;
+        const real = w.armor && !ignoresArmor ? Math.max(damage * 0.2, damage - w.armor) : damage;
+        w.hp -= real;
+        const purse = FOES[w.type].purse;
+        if (purse) { // the refund cart drops money for every tenth of its files
+          const due = Math.min(10, Math.floor((1 - Math.max(0, w.hp) / w.maxHp) * 10)) * purse / 10;
+          if (due > w.paid) {
+            state.cash += due - w.paid; state.stats.bonus += due - w.paid;
+            emit(state, 'money', { x: w.x, y: w.y, euros: due - w.paid, kind: 'bonus' });
+            w.paid = due;
           }
-          currentPath = testPath;
-          cash -= def.price;
-          towers.push({
-            c: col, r: row,
-            x: col * TILE + TILE/2,
-            y: row * TILE + TILE/2,
-            type: selectedTower,
-            dmg: def.dmg,
-            range: def.range,
-            rate: def.rate,
-            cd: 0,
-            color: def.color
-          });
-          playSound('build');
-          updateStatsUI();
         }
       }
 
-      canvas.addEventListener('click', function(e) {
-        handlePlaceAt(e.clientX, e.clientY);
-      });
-      canvas.addEventListener('touchstart', function(e) {
-        if (e.touches && e.touches[0]) {
-          e.preventDefault();
-          handlePlaceAt(e.touches[0].clientX, e.touches[0].clientY);
+      function aim(state, shop, def) {
+        const range = def.range[shop.level];
+        let best = null, bestScore = Infinity;
+        for (const w of state.walkers) {
+          if (w.customer || w.hp <= 0) continue;
+          if ((def.hits === 'air' && !w.air) || (def.hits === 'ground' && w.air)) continue;
+          if (Math.hypot(w.x - shop.c, w.y - shop.r) > range) continue;
+          let score = remaining(state, w);
+          // Special effects go to visitors they still work on.
+          if (def.stun && (w.stun > 0 || w.guard > 0 || FOES[w.type].steady)) score += 1000;
+          if (score < bestScore) { best = w; bestScore = score; }
         }
-      }, { passive: false });
+        return best;
+      }
 
-      // Wave Spawning
-      function startWave() {
-        if (waveRunning) return;
-        waveRunning = true;
-        btnStartWave.disabled = true;
-        btnWaveText.textContent = lang === 'en' ? '⏳ Wave in Progress' : '⏳ Welle läuft';
+      function land(state, shot) {
+        const def = SHOPS[shot.type], w = shot.target;
+        if (def.cloud) {
+          state.clouds.push({ x: w.x, y: w.y, left: def.cloudTime, dps: def.dmg[shot.level], air: true });
+          return;
+        }
+        if (w.hp <= 0) return;
+        strike(state, w, shot.type, shot.level);
+        emit(state, 'hit', { x: w.x, y: w.y, shop: shot.type });
+      }
 
-        var count = 10 + currentWave * 4;
-        var baseHp = 70 + currentWave * 35;
-        var baseSpd = 45 + Math.random() * 15;
-
-        pendingSpawns = count;
-        for (var i = 0; i < count; i++) {
-          (function(idx) {
-            setTimeout(function() {
-              pendingSpawns--;
-              shoppers.push({
-                c: START.c, r: START.r,
-                x: START.c * TILE + TILE/2,
-                y: START.r * TILE + TILE/2,
-                hp: baseHp, maxHp: baseHp,
-                spd: baseSpd,
-                pathIndex: 0,
-                slowDuration: 0,
-                reward: 12 + Math.floor(currentWave * 2)
-              });
-              updateStatsUI();
-            }, idx * 700);
-          })(i);
+      // One hit of a shop on a visitor, with everything it does.
+      function strike(state, w, type, level) {
+        const def = SHOPS[type];
+        hurt(state, w, def.dmg[level]);
+        const steady = FOES[w.type].steady;
+        if (def.slow && !steady) {
+          w.slowBy = w.slow > 0 ? Math.max(w.slowBy, def.slow[level]) : def.slow[level];
+          w.slow = def.slowTime;
+        }
+        if (def.stun && !steady && w.guard <= 0) {
+          w.stun = def.stun[level];
+          w.guard = w.stun + STUN_GUARD;
         }
       }
-      btnStartWave.addEventListener('click', startWave);
 
-      // Game Loop
-      var lastTime = performance.now();
+      function walk(state, w, dt) {
+        let left = dt;
+        if (w.guard > 0) w.guard -= dt;
+        if (w.stun > 0) { w.stun -= dt; return false; }
+        let speed = w.speed;
+        if (w.slow > 0) { w.slow -= dt; speed *= 1 - w.slowBy; }
+        left *= speed;
+        if (w.air) {
+          w.x += left;
+          return w.x >= END.c;
+        }
+        while (left > 0) {
+          const dx = w.tc - w.x, dy = w.tr - w.y, gap = Math.abs(dx) + Math.abs(dy);
+          if (gap > left) {
+            w.x += Math.sign(dx) * Math.min(Math.abs(dx), left);
+            w.y += Math.sign(dy) * Math.min(Math.abs(dy), left);
+            return false;
+          }
+          w.x = w.tc; w.y = w.tr; w.c = w.tc; w.r = w.tr;
+          left -= gap;
+          if (w.c === END.c && w.r === END.r) return true;
+          const next = nextTile(state.dist, w.c, w.r, w.dir);
+          if (!next) return false;
+          w.tc = next.c; w.tr = next.r; w.dir = next.dir;
+        }
+        return false;
+      }
 
-      function update(dt) {
-        // Towers attack
-        for (var tIdx = 0; tIdx < towers.length; tIdx++) {
-          var t = towers[tIdx];
-          if (t.cd > 0) t.cd -= dt;
+      function goShopping(state, w) {
+        const double = currentRound(state).bonus === 'sale' ? 2 : 1;
+        for (const s of state.shops) {
+          if (s.sealed > 0 || w.visited.includes(s.id)) continue;
+          if (Math.hypot(w.x - s.c, w.y - s.r) > SHOPFRONT) continue;
+          const euros = SHOPS[s.type].sale[s.level] * double;
+          if (!euros) continue;
+          w.visited.push(s.id);
+          w.bags++;
+          state.cash += euros; state.stats.sales += euros;
+          emit(state, 'money', { x: s.c, y: s.r, euros, kind: 'sale' });
+        }
+      }
 
-          if (t.cd <= 0) {
-            var target = null;
-            var minDist = t.range;
-            for (var si = 0; si < shoppers.length; si++) {
-              var sh = shoppers[si];
-              var dist = Math.hypot(sh.x - t.x, sh.y - t.y);
-              if (dist < minDist) {
-                minDist = dist;
-                target = sh;
+      function step(state, dt) {
+        if (state.phase !== 'round') return;
+        const n = levelOf(state.index);
+        state.clock += dt;
+        while (state.queue.length && state.queue[0].at <= state.clock) spawn(state, state.queue.shift().type);
+
+        for (const s of state.shops) {
+          if (s.sealed > 0) { s.sealed -= dt; continue; }
+          const def = SHOPS[s.type];
+          if (!def.rate) continue;
+          s.cd -= dt;
+          if (s.cd > 0) continue;
+          if (def.all) { // reaches everybody in range at once
+            const crowd = state.walkers.filter((w) => !w.customer && !w.air && w.hp > 0 && Math.hypot(w.x - s.c, w.y - s.r) <= def.range[s.level]);
+            s.cd = crowd.length ? def.rate : 0;
+            for (const w of crowd) strike(state, w, s.type, s.level);
+            if (crowd.length) emit(state, 'shot', { shop: s.type, id: s.id });
+            continue;
+          }
+          const target = aim(state, s, def);
+          if (!target) { s.cd = 0; continue; }
+          s.cd = def.rate;
+          state.shots.push({ x: s.c, y: s.r, type: s.type, level: s.level, target });
+          emit(state, 'shot', { shop: s.type, id: s.id });
+        }
+
+        state.shots = state.shots.filter((shot) => {
+          const dx = shot.target.x - shot.x, dy = shot.target.y - shot.y, gap = Math.hypot(dx, dy), move = 9 * dt;
+          if (gap <= move + 0.15) { land(state, shot); return false; }
+          shot.x += dx / gap * move; shot.y += dy / gap * move;
+          return true;
+        });
+
+        state.clouds = state.clouds.filter((cloud) => {
+          for (const w of state.walkers) {
+            if (!w.customer && Math.hypot(w.x - cloud.x, w.y - cloud.y) <= SHOPS.perfume.cloud) hurt(state, w, cloud.dps * dt, true);
+          }
+          cloud.left -= dt;
+          return cloud.left > 0;
+        });
+
+        const staying = [];
+        for (const w of state.walkers) {
+          if (w.customer) {
+            const gone = walk(state, w, dt);
+            goShopping(state, w);
+            if (!gone) staying.push(w);
+            continue;
+          }
+          const def = FOES[w.type];
+          if (w.hp <= 0) {
+            const euros = Math.round(basePay(n) * def.pay);
+            state.cash += euros; state.stats.fees += euros; state.stats.stopped++;
+            emit(state, 'stopped', { x: w.x, y: w.y, foe: w.type, euros });
+            if (def.splits) {
+              for (const lag of [0, 1]) {
+                const child = spawn(state, def.splits);
+                state.walkers.pop();
+                Object.assign(child, { x: w.x, y: w.y, c: w.c, r: w.r, tc: w.tc, tr: w.tr, dir: w.dir, stun: lag * 0.35 });
+                staying.push(child);
               }
             }
-
-            if (target) {
-              t.cd = t.rate;
-              playSound('steam');
-              projectiles.push({
-                x: t.x, y: t.y,
-                target: target,
-                dmg: t.dmg,
-                type: t.type,
-                color: t.color,
-                spd: 320
-              });
-            }
-          }
-        }
-
-        // Projectiles
-        for (var pi = projectiles.length - 1; pi >= 0; pi--) {
-          var pr = projectiles[pi];
-          var distToTarget = Math.hypot(pr.target.x - pr.x, pr.target.y - pr.y);
-          if (distToTarget < 14 || pr.target.hp <= 0) {
-            if (pr.target.hp > 0) {
-              pr.target.hp -= pr.dmg;
-              if (pr.type === 'slow') pr.target.slowDuration = 2.0;
-              particles.push({ x: pr.target.x, y: pr.target.y, color: pr.color, life: 0.3 });
-            }
-            projectiles.splice(pi, 1);
             continue;
           }
-          var angle = Math.atan2(pr.target.y - pr.y, pr.target.x - pr.x);
-          pr.x += Math.cos(angle) * pr.spd * dt;
-          pr.y += Math.sin(angle) * pr.spd * dt;
-        }
-
-        // Shoppers movement along path
-        for (var sIdx = shoppers.length - 1; sIdx >= 0; sIdx--) {
-          var s = shoppers[sIdx];
-          if (s.slowDuration > 0) s.slowDuration -= dt;
-          var speed = s.slowDuration > 0 ? s.spd * 0.5 : s.spd;
-
-          if (currentPath && s.pathIndex < currentPath.length) {
-            var nextTile = currentPath[s.pathIndex];
-            var tx = nextTile.c * TILE + TILE/2;
-            var ty = nextTile.r * TILE + TILE/2;
-            var d = Math.hypot(tx - s.x, ty - s.y);
-
-            if (d < 4) {
-              s.pathIndex++;
-            } else {
-              var a = Math.atan2(ty - s.y, tx - s.x);
-              s.x += Math.cos(a) * speed * dt;
-              s.y += Math.sin(a) * speed * dt;
+          if (w.seal !== undefined) {
+            w.seal -= dt;
+            if (w.seal <= 0) {
+              w.seal = SEAL_EVERY;
+              let near = null, nearest = SEAL_RANGE;
+              for (const s of state.shops) {
+                const d = Math.hypot(s.c - w.x, s.r - w.y);
+                if (s.sealed <= 0 && d <= nearest) { near = s; nearest = d; }
+              }
+              if (near) { near.sealed = SEAL_TIME; emit(state, 'seal', { x: near.c, y: near.r }); }
             }
           }
-
-          // Shopper death
-          if (s.hp <= 0) {
-            cash += s.reward;
-            playSound('cash');
-            particles.push({ x: s.x, y: s.y, color: '#f59e0b', life: 0.4 });
-            shoppers.splice(sIdx, 1);
-            updateStatsUI();
-            continue;
-          }
-
-          // Shopper reached exit (Checkout Atrium)
-          if (s.pathIndex >= currentPath.length) {
-            atriumHp -= 5;
-            shoppers.splice(sIdx, 1);
-            updateStatsUI();
-            if (atriumHp <= 0) {
-              atriumHp = 0;
-              alert(lang === 'en' ? 'Mall Atrium Overrun! Game Over.' : 'Mall-Atrium überrannt! Spiel vorbei.');
-            }
-          }
+          if (!walk(state, w, dt)) { staying.push(w); continue; }
+          if (!def.stamps) continue; // guests of bonus rounds do no harm
+          const fine = Math.min(state.cash, fineOf(n) * def.stamps);
+          state.licence = Math.max(0, state.licence - def.stamps);
+          state.cash -= fine; state.stats.fines += fine; state.stats.leaked++;
+          emit(state, 'leak', { foe: w.type, stamps: def.stamps, fine });
         }
+        state.walkers = staying;
 
-        // Particles
-        for (var pIdx = particles.length - 1; pIdx >= 0; pIdx--) {
-          particles[pIdx].life -= dt;
-          if (particles[pIdx].life <= 0) particles.splice(pIdx, 1);
-        }
+        if (state.licence <= 0) return finish(state, 'lost');
+        if (!state.queue.length && !state.walkers.length) endRound(state, n);
+      }
 
-        // Wave End Check
-        if (waveRunning && pendingSpawns === 0 && shoppers.length === 0) {
-          waveRunning = false;
-          currentWave++;
-          btnStartWave.disabled = false;
-          btnWaveText.textContent = lang === 'en' ? '🛒 Start Wave ' + currentWave : '🛒 Welle ' + currentWave + ' starten';
-          updateStatsUI();
+      function endRound(state, n) {
+        const bonusRound = !!currentRound(state).bonus;
+        const reward = bonusRound ? 0 : 20 + n * 4;
+        const interest = interestFor(state.bank);
+        state.cash += reward; state.bank += interest;
+        state.stats.bonus += reward; state.stats.interest += interest;
+        state.shots = []; state.clouds = [];
+        for (const s of state.shops) s.sealed = 0;
+        state.index++;
+        emit(state, 'cleared', { reward, interest });
+        if (state.index >= PLAN.length) return finish(state, 'won');
+        state.phase = 'break';
+      }
+
+      function finish(state, phase) {
+        state.phase = phase;
+        state.shots = []; state.clouds = []; state.queue = []; state.walkers = [];
+        emit(state, phase, { profit: profit(state), medal: phase === 'won' ? medal(profit(state)) : null });
+      }
+
+      // A game can be saved between rounds. Everything else is derived again.
+      function save(state) {
+        if (state.phase !== 'break') return null;
+        const { difficulty, index, cash, bank, licence, stats } = state;
+        return { v: 1, difficulty, index, cash, bank, licence, stats: Object.assign({}, stats),
+          shops: state.shops.map((s) => ({ type: s.type, c: s.c, r: s.r, level: s.level, spent: s.spent, fresh: s.fresh })) };
+      }
+
+      // Returns null for anything that is not a sound saved game.
+      function load(data) {
+        try {
+          const whole = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
+          if (!data || data.v !== 1 || !DIFFICULTIES[data.difficulty]) return null;
+          if (!whole(data.index, PLAN.length - 1) || !whole(data.cash, 1e7) || !whole(data.bank, 1e7) || !whole(data.licence, LICENCE) || !data.licence) return null;
+          const state = create(data.difficulty);
+          for (const s of data.shops) {
+            if (!SHOPS[s.type] || !whole(s.level, 2) || !whole(s.spent, 1e5) || !whole(s.fresh, s.spent)) return null;
+            state.cash = 1e7;
+            const shop = build(state, s.type, s.c, s.r);
+            if (!shop) return null;
+            Object.assign(shop, { level: s.level, spent: s.spent, fresh: s.fresh });
+          }
+          for (const k of Object.keys(state.stats)) if (whole(data.stats[k], 1e7)) state.stats[k] = data.stats[k];
+          return Object.assign(state, { index: data.index, cash: data.cash, bank: data.bank, licence: data.licence });
+        } catch (e) {
+          return null;
         }
       }
 
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Floor Tiles
-        for (var r = 0; r < ROWS; r++) {
-          for (var c = 0; c < COLS; c++) {
-            ctx.strokeStyle = 'rgba(55, 47, 84, 0.4)';
-            ctx.strokeRect(c * TILE, r * TILE, TILE, TILE);
-          }
-        }
-
-        // Path Preview Dots
-        if (currentPath) {
-          ctx.fillStyle = 'rgba(236, 72, 153, 0.15)';
-          currentPath.forEach(function(pt) {
-            ctx.fillRect(pt.c * TILE + 8, pt.r * TILE + 8, TILE - 16, TILE - 16);
-          });
-        }
-
-        // Entrance & Exit Highlights
-        ctx.fillStyle = '#22c55e';
-        ctx.fillRect(START.c * TILE, START.r * TILE, TILE, TILE);
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.fillText('IN', START.c * TILE + 12, START.r * TILE + 24);
-
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(END.c * TILE, END.r * TILE, TILE, TILE);
-        ctx.fillStyle = '#fff';
-        ctx.fillText('OUT', END.c * TILE + 8, END.r * TILE + 24);
-
-        // Towers
-        towers.forEach(function(t) {
-          ctx.save();
-          ctx.fillStyle = t.color;
-          ctx.fillRect(t.c * TILE + 2, t.r * TILE + 2, TILE - 4, TILE - 4);
-          ctx.strokeStyle = '#fff';
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(t.c * TILE + 2, t.r * TILE + 2, TILE - 4, TILE - 4);
-          ctx.restore();
-        });
-
-        // Shoppers
-        shoppers.forEach(function(s) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, 11, 0, Math.PI * 2);
-          ctx.fillStyle = s.slowDuration > 0 ? '#38bdf8' : '#ec4899';
-          ctx.fill();
-          ctx.strokeStyle = '#fff';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          // Health bar
-          var pct = Math.max(0, s.hp / s.maxHp);
-          ctx.fillStyle = 'rgba(0,0,0,0.5)';
-          ctx.fillRect(s.x - 12, s.y - 18, 24, 3);
-          ctx.fillStyle = '#22c55e';
-          ctx.fillRect(s.x - 12, s.y - 18, 24 * pct, 3);
-          ctx.restore();
-        });
-
-        // Projectiles
-        projectiles.forEach(function(p) {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.fill();
-        });
-
-        // Particles
-        if (!reduceMotion.matches) particles.forEach(function(pt) {
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 6 * pt.life, 0, Math.PI * 2);
-          ctx.fillStyle = pt.color;
-          ctx.fill();
-        });
-      }
-
-      function loop(now) {
-        var dt = Math.min(0.1, (now - lastTime) / 1000);
-        lastTime = now;
-        update(dt);
-        draw();
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-
-      updateStatsUI();
+      return {
+        COLS, ROWS, START, END, FOUNTAIN, PLANTERS, START_CASH, LICENCE, REFUND, STUN_GUARD, INTEREST, INTEREST_CAP, SHOPFRONT,
+        MEDALS, SHOPS, SHOP_KEYS, FOES, PLAN, ROUNDS, DIFFICULTIES,
+        create, step, path, profit, medal, currentRound, levelOf, crowdOf, armorOf, fineOf, hpOf,
+        shopAt, buildProblem, build, upgradeCost, upgrade, refund, sell, isFinale,
+        deposit, withdraw, interestFor, startRound, save, load
+      };
     })();
+  </script>
+
+  <script id="mall-text">
+    // All words of the game. Facts and numbers are filled in from MallEngine, so the
+    // texts cannot promise something that the rules do not do.
+    const MallText = {
+      de: {
+        backAria: 'Zurück zur Übersicht von manualAI', langAria: 'Switch to English', soundAria: 'Ton an oder aus', themeAria: 'Hell oder dunkel',
+        boardArea: 'Spielfeld', dockAria: 'Bauen und starten',
+        canvasAria: 'Einkaufszentrum mit 17 mal 11 Feldern. Pfeiltasten bewegen die Auswahl, Enter baut oder wählt einen Laden.',
+        round: 'Runde', cash: 'Kasse', bank: 'Bank', licence: 'Erlaubnis', profit: 'Gewinn',
+        help: 'Anleitung', hall: 'Ruhmeshalle', restart: 'Neu starten', close: 'Schließen',
+        startRound: 'Runde {n} starten', startBonus: 'Sonderrunde starten', pause: 'Pause', resume: 'Weiter', speed: 'Tempo {x}×',
+        roundOf: 'Runde {n} von {all}', bonusRound: 'Sonderrunde',
+        shops: {
+          espresso: 'Espresso-Bar', sale: 'Wühltisch', perfume: 'Parfümerie', segway: 'Segway-Wache', balloon: 'Ballonstand', gelato: 'Eisdiele', sign: 'Wischschild'
+        },
+        foes: {
+          trainee: ['Vordruck-Azubi', 'Läuft brav den Weg entlang.'],
+          escalator: ['Rolltreppen-Aufsicht', 'Schnell zu Fuß.'],
+          symmetry: ['Symmetrie-Kommission', 'Aktenpanzer: Jeder Treffer wirkt um {armor} schwächer. Duftwolken gehen durch.'],
+          drone: ['Luftraum-Referat', 'Fliegt geradeaus über dein Labyrinth. Wühltisch und Segway-Wache erreichen es nicht.'],
+          copy: ['Kopierstelle', 'Zerfällt in zwei Durchschläge.'],
+          carbon: ['Durchschlag', 'Klein und flink.'],
+          urgent: ['Eilantrag', 'Lässt sich weder bremsen noch betäuben.'],
+          boss: ['Zentralamt für So-geht-das-nicht', 'Versiegelt alle paar Sekunden einen Laden in der Nähe. Kostet {stamps} Punkte Erlaubnis.'],
+          kite: ['Referat auf Betriebsausflug', 'Fliegt nur vorbei und schadet nicht. Jeder Treffer ins Ziel bringt dreifache Gebühr.'],
+          cart: ['Steuererstattung', 'Verliert bis zu {purse}, je mehr Akten du ihr abnimmst. Schadet nicht.']
+        },
+        customers: 'Kundschaft', customersText: 'Kauft in jedem Laden am Weg einmal ein.', customersDouble: 'Zahlt heute doppelt.',
+        count: '{n}×', health: '{hp} Akten',
+        letters: [
+          'Ihre Rolltreppe rollt. Bitte begründen Sie das bis gestern.',
+          'Für Ihren Antrag auf Anträge fehlt uns noch der Antrag.',
+          'Auf der Rolltreppe wurde links gestanden. Wir kommen persönlich.',
+          'Ihre Schaufenster hängen 0,3 Grad schief. Die Kommission ist erschüttert.',
+          'Ihre Luftballons haben keine Landeerlaubnis. Wir sehen uns das von oben an.',
+          'In Ihrer Mall wurde gerannt. Wir rennen jetzt zurück.',
+          'Bitte reichen Sie alles doppelt ein. Wir kommen auch doppelt.',
+          'Links im Regal steht mehr als rechts. Das muss aufhören.',
+          'Dieser Bescheid ist eilig. Er war schon vor Ihrem Einspruch da.',
+          'Das Zentralamt prüft, ob der Spaß genehmigt war. Stellen Sie Stühle bereit.',
+          'Eilig! Dringend! Sofort! Einzelheiten folgen in sechs Wochen.',
+          'Anbei die Kopie der Kopie. Das Original suchen wir noch.',
+          'Ihr Dach ist von oben sichtbar. Das war so nicht beantragt.',
+          'Neues Tempolimit auf Rolltreppen. Für uns gilt es nicht.',
+          'Wir haben nachgemessen. Dann noch einmal. Jetzt messen wir bei Ihnen.',
+          'Per Luftpost und mit Durchschlag: Wir überlassen nichts dem Zufall.',
+          'Dieser Eilantrag hat Ihren letzten Eilantrag überholt.',
+          'Der Himmel über Ihrer Mall ist heute dienstlich belegt.',
+          'Symmetrisch, in Kopie und vollzählig: Wir freuen uns auf Sie.',
+          'Letzte Prüfung. Danach finden wir wirklich nichts mehr.'
+        ],
+        bonusLetters: {
+          sale: 'Heute hat kein Amt geöffnet. Alle wollen einkaufen.',
+          parade: 'Das Luftraum-Referat macht Betriebsausflug und prüft heute niemanden.',
+          cart: 'Eine Steuererstattung rollt vorbei. Sie weiß selbst nicht, an wen.'
+        },
+        short: {
+          espresso: 'Schnell, trifft Boden und Luft', sale: 'Bremst alle in Reichweite, nur Boden', perfume: 'Duftwolke für Gruppen, Boden und Luft', segway: 'Betäubt, nur Boden', balloon: 'Weite Sicht, nur Luft', gelato: 'Verdient am besten, hält niemanden auf', sign: 'Versperrt nur den Weg'
+        },
+        fDamage: '{n} Schaden alle {s} s', fCloud: 'Duftwolke: {n} Schaden pro Sekunde, {s} s lang, auch durch Aktenpanzer', fSlow: 'bremst alle in Reichweite um {n} %', fStun: 'betäubt {s} s lang, danach {g} s Pause',
+        fBoth: 'Boden und Luft', fAir: 'nur Luft', fGround: 'nur Boden', fRange: 'Reichweite {n}', fSale: '{n} pro Einkauf', fMax: 'Höchstens {n} Stück', fPeace: 'Hält niemanden auf', fSign: 'Versperrt nur den Weg', next: 'Stufe {n}: ',
+        levelN: 'Stufe {n}', upgrade: 'Ausbauen: {n}', sell: 'Verkaufen: +{n}', giveBack: 'Zurückgeben: +{n}', buildHere: '{shop} bauen: {n}', full: 'Voll ausgebaut', noSale: 'In der letzten Runde kauft niemand mehr Läden zurück.', sealed: 'Gerade versiegelt',
+        pTaken: 'Hier steht schon etwas.', pDoor: 'Eingang und Büro bleiben frei.', pCash: 'Dafür fehlen dir {n}.', pBankHint: 'Auf der Bank liegen {n}.', pBusy: 'Hier läuft gerade jemand.', pBlocks: 'Eine Lücke muss bleiben, sonst kommt niemand mehr durch.', pMax: 'Mehr als {n} Eisdielen gehen nicht.',
+        tCleared: 'Runde geschafft: +{n}', tInterest: ', Zinsen +{n}', tBonusDone: 'Sonderrunde vorbei', tLeak: '{foe} im Büro: −{stamps} Erlaubnis, −{fine} Bußgeld', tFirst: 'Tippe auf ein Feld neben dem grünen Weg. Halten und schieben zeigt dir vorher die Reichweite.',
+        cellFree: 'Spalte {c}, Reihe {r}: frei', cellPath: 'Spalte {c}, Reihe {r}: frei, auf dem Weg', cellShop: 'Spalte {c}, Reihe {r}: {shop}, Stufe {n}', cellSign: 'Spalte {c}, Reihe {r}: Wischschild', cellFixed: 'Spalte {c}, Reihe {r}: Brunnen oder Pflanzen', cellDoor: 'Spalte {c}, Reihe {r}: Eingang oder Büro',
+        startTitle: 'Deine Mall soll schließen', startLead: 'Erfundene Ämter wollen dir den Betrieb verbieten. Lass sie in einem Labyrinth aus Läden umherirren und verdiene dabei an deiner Kundschaft.', startGoal: 'Überstehe {rounds} Runden. Ab {bronze} Gewinn kommst du in die Ruhmeshalle.',
+        grade: 'Wie streng sind die Ämter?', easy: 'Gemütlich', normal: 'Normal', hard: 'Pedantisch', newGame: 'Neue Mall eröffnen', keepGame: 'Weiterspielen: Runde {n}', overwrite: 'Eine neue Mall ersetzt den gespeicherten Stand.',
+        bankTitle: 'Bank', bankLead: 'Nach jeder Runde gibt es {rate} % Zinsen, höchstens {cap}. Geld auf der Bank kannst du während einer Runde nicht ausgeben.', bankShut: 'Die Bank hat nur zwischen den Runden offen.', bankCash: 'In der Kasse', bankHeld: 'Auf der Bank', bankNext: 'Zinsen nach der nächsten Runde', putIn: 'Einzahlen', takeOut: 'Abheben', all: 'Alles',
+        helpTitle: 'So läuft es',
+        helpText: [
+          ['Labyrinth bauen', 'Vom Eingang bis zum Büro nehmen alle den kürzesten Weg. Stell Läden und billige Wischschilder so auf, dass dieser Weg lang wird. Ganz zubauen kannst du ihn nicht.'],
+          ['Ämter aufhalten', 'Deine Läden legen los, sobald ein Amt in Reichweite kommt. Wer das Büro erreicht, kostet Erlaubnis und ein Bußgeld. Bei 0 Erlaubnis ist die Mall zu.'],
+          ['Geld verdienen', 'Kundinnen und Kunden kaufen in jedem Laden direkt am Weg einmal ein. Eisdielen verdienen am besten, halten aber niemanden auf. Du darfst höchstens {gelato} haben.'],
+          ['Gewinn', 'Gewinn ist Kasse plus Bank minus dein Startgeld von {start}. Was du verbaust, fehlt also am Ende. Zu wenig bauen ist aber auch keine Lösung.'],
+          ['Bauen und umbauen', 'Tippe auf ein freies Feld. Wenn du den Finger liegen lässt und schiebst, siehst du vorher Platz und Reichweite. Tippe auf einen Laden, um ihn auszubauen oder zu verkaufen. Was du in der Pause vor einer Runde kaufst, gibst du bis zum Start zum vollen Preis zurück. Später bekommst du {refund} %.'],
+          ['Ruhmeshalle', 'Bronze ab {bronze}, Silber ab {silver}, Gold ab {gold}. Die Einträge und dein Spielstand bleiben nur in diesem Browser.']
+        ],
+        helpKeys: 'Tastatur', helpKeysText: 'Pfeiltasten: Feld wählen. Enter: bauen oder Laden öffnen. 1 bis 7: Laden aussuchen. Leertaste: starten oder pausieren. U: ausbauen. X: verkaufen. T: Tempo. B: Bank. Esc: Auswahl aufheben.',
+        hallTitle: 'Ruhmeshalle', hallEmpty: 'Hier hängt noch niemand. Du brauchst {bronze} Gewinn nach {rounds} Runden.', hallNote: 'Nur in diesem Browser gespeichert.', hallMall: 'Mall', hallProfit: 'Gewinn', hallClear: 'Einträge löschen', hallSure: 'Wirklich alle löschen?',
+        gold: 'Gold', silver: 'Silber', bronze: 'Bronze',
+        wonTitle: 'Die Ämter geben auf', wonLead: 'Deine Mall bleibt offen.', lostTitle: 'Die Mall ist zu', lostLead: 'In Runde {n} war deine Erlaubnis aufgebraucht. {tip}', tipAir: 'Zuletzt kam viel durch die Luft. Ballonstände helfen dagegen.', tipMaze: 'Der Weg war nur {n} Felder lang. Mit Wischschildern wird er schnell länger.', tipUp: 'Mit ausgebauten Läden kommst du weiter.',
+        noMedal: 'Für die Ruhmeshalle fehlen {n}.', medalLine: '{medal} für {n} Gewinn', nameLabel: 'Name deiner Mall', nameDefault: 'Meine Mall', enter: 'In die Ruhmeshalle eintragen', again: 'Nochmal spielen',
+        lSales: 'Verkäufe', lFees: 'Gebühren von Ämtern', lBonus: 'Rundenprämien und Erstattung', lInterest: 'Zinsen', lFines: 'Bußgelder', lBuilt: 'Läden, Ausbau und Umbau'
+      },
+      en: {
+        backAria: 'Back to the manualAI overview', langAria: 'Auf Deutsch umschalten', soundAria: 'Sound on or off', themeAria: 'Light or dark',
+        boardArea: 'Board', dockAria: 'Build and start',
+        canvasAria: 'Mall with 17 by 11 tiles. Arrow keys move the selection, Enter builds or selects a shop.',
+        round: 'Round', cash: 'Cash', bank: 'Bank', licence: 'Licence', profit: 'Profit',
+        help: 'How to play', hall: 'Hall of fame', restart: 'Start over', close: 'Close',
+        startRound: 'Start round {n}', startBonus: 'Start bonus round', pause: 'Pause', resume: 'Resume', speed: 'Speed {x}×',
+        roundOf: 'Round {n} of {all}', bonusRound: 'Bonus round',
+        shops: {
+          espresso: 'Espresso bar', sale: 'Bargain bin', perfume: 'Perfumery', segway: 'Segway patrol', balloon: 'Balloon stand', gelato: 'Ice cream parlour', sign: 'Wet floor sign'
+        },
+        foes: {
+          trainee: ['Form Trainee', 'Dutifully follows the way.'],
+          escalator: ['Escalator Warden', 'Quick on their feet.'],
+          symmetry: ['Symmetry Board', 'Paper armour: every hit is {armor} weaker. Scent clouds go straight through.'],
+          drone: ['Airspace Desk', 'Flies straight over your maze. Bargain bins and Segway patrols cannot reach it.'],
+          copy: ['Copy Office', 'Splits into two carbon copies.'],
+          carbon: ['Carbon Copy', 'Small and nimble.'],
+          urgent: ['Urgent Motion', 'Cannot be slowed or stunned.'],
+          boss: ['Central Office of Certainly Not', 'Seals a nearby shop every few seconds. Costs {stamps} licence points.'],
+          kite: ['Desk on its staff outing', 'Only flying past, does no harm. Each one you stop pays triple.'],
+          cart: ['Tax Refund', 'Drops up to {purse}, the more files you take off it. Does no harm.']
+        },
+        customers: 'Customers', customersText: 'Buy once at every shop along the way.', customersDouble: 'Paying double today.',
+        count: '{n}×', health: '{hp} files',
+        letters: [
+          'Your escalator escalates. Please justify this by yesterday.',
+          'Your application for applications is missing its application.',
+          'Someone stood on the left of the escalator. We are coming in person.',
+          'Your shop windows are 0.3 degrees off. The board is shaken.',
+          'Your balloons have no landing permit. We will take a look from above.',
+          'There was running in your mall. We are now running back.',
+          'Please submit everything twice. We will also arrive twice.',
+          'There is more on the left shelf than on the right. This must stop.',
+          'This notice is urgent. It arrived before your objection did.',
+          'The Central Office is checking whether the fun was approved. Please provide chairs.',
+          'Urgent! Pressing! Immediately! Details to follow in six weeks.',
+          'Enclosed is the copy of the copy. We are still looking for the original.',
+          'Your roof is visible from above. That was not in the application.',
+          'There is a new speed limit on escalators. It does not apply to us.',
+          'We measured. Then we measured again. Now we are measuring at your place.',
+          'By air mail and in duplicate: we leave nothing to chance.',
+          'This urgent motion has overtaken your last urgent motion.',
+          'The sky above your mall is on official duty today.',
+          'Symmetrical, copied and complete: we look forward to seeing you.',
+          'Final inspection. After this we really cannot find anything else.'
+        ],
+        bonusLetters: {
+          sale: 'Every office is closed today. Everyone wants to shop.',
+          parade: 'The Airspace Desk is on its staff outing and inspects no one today.',
+          cart: 'A tax refund is rolling by. It does not know whose it is.'
+        },
+        short: {
+          espresso: 'Fast, hits ground and air', sale: 'Slows everyone in range, ground only', perfume: 'Scent cloud for groups, ground and air', segway: 'Stuns, ground only', balloon: 'Sees far, air only', gelato: 'Earns the most, stops no one', sign: 'Only blocks the way'
+        },
+        fDamage: '{n} damage every {s} s', fCloud: 'Scent cloud: {n} damage per second for {s} s, even through paper armour', fSlow: 'slows everyone in range by {n}%', fStun: 'stuns for {s} s, then pauses for {g} s',
+        fBoth: 'ground and air', fAir: 'air only', fGround: 'ground only', fRange: 'range {n}', fSale: '{n} per purchase', fMax: 'At most {n}', fPeace: 'Stops no one', fSign: 'Only blocks the way', next: 'Level {n}: ',
+        levelN: 'Level {n}', upgrade: 'Upgrade: {n}', sell: 'Sell: +{n}', giveBack: 'Return: +{n}', buildHere: 'Build {shop}: {n}', full: 'Fully upgraded', noSale: 'Nobody buys shops back in the last round.', sealed: 'Sealed right now',
+        pTaken: 'Something is already here.', pDoor: 'The entrance and the office stay clear.', pCash: 'You are {n} short.', pBankHint: 'You have {n} in the bank.', pBusy: 'Someone is walking here right now.', pBlocks: 'Leave a gap, or nobody can get through.', pMax: 'You cannot have more than {n} ice cream parlours.',
+        tCleared: 'Round cleared: +{n}', tInterest: ', interest +{n}', tBonusDone: 'Bonus round over', tLeak: '{foe} in the office: −{stamps} licence, −{fine} fine', tFirst: 'Tap a tile next to the green way. Hold and slide to see the range first.',
+        cellFree: 'Column {c}, row {r}: free', cellPath: 'Column {c}, row {r}: free, on the way', cellShop: 'Column {c}, row {r}: {shop}, level {n}', cellSign: 'Column {c}, row {r}: wet floor sign', cellFixed: 'Column {c}, row {r}: fountain or plants', cellDoor: 'Column {c}, row {r}: entrance or office',
+        startTitle: 'They want to close your mall', startLead: 'Made-up authorities want to shut you down. Send them wandering through a maze of shops and earn money from your customers meanwhile.', startGoal: 'Survive {rounds} rounds. A profit of {bronze} gets you into the hall of fame.',
+        grade: 'How strict are the authorities?', easy: 'Relaxed', normal: 'Normal', hard: 'Pedantic', newGame: 'Open a new mall', keepGame: 'Continue: round {n}', overwrite: 'A new mall replaces your saved game.',
+        bankTitle: 'Bank', bankLead: 'After every round you get {rate}% interest, at most {cap}. You cannot spend money in the bank during a round.', bankShut: 'The bank is only open between rounds.', bankCash: 'Cash', bankHeld: 'In the bank', bankNext: 'Interest after the next round', putIn: 'Deposit', takeOut: 'Withdraw', all: 'All',
+        helpTitle: 'How it works',
+        helpText: [
+          ['Build a maze', 'Everyone takes the shortest way from the entrance to the office. Place shops and cheap wet floor signs so that this way gets long. You cannot close it off completely.'],
+          ['Stop the authorities', 'Your shops get to work as soon as an authority is in range. Whoever reaches the office costs you licence points and a fine. At 0 the mall is closed.'],
+          ['Earn money', 'Customers buy once at every shop right next to the way. Ice cream parlours earn the most but stop no one. You can have at most {gelato}.'],
+          ['Profit', 'Profit is cash plus bank minus your starting money of {start}. Whatever you spend on building is missing at the end. Building too little is no solution either.'],
+          ['Building and rebuilding', 'Tap a free tile. Keep your finger down and slide to see the spot and range first. Tap a shop to upgrade or sell it. What you buy in the break before a round can be returned at full price until the round starts. Later you get {refund}%.'],
+          ['Hall of fame', 'Bronze from {bronze}, silver from {silver}, gold from {gold}. Entries and your saved game stay in this browser only.']
+        ],
+        helpKeys: 'Keyboard', helpKeysText: 'Arrow keys: choose a tile. Enter: build or open a shop. 1 to 7: pick a shop. Space: start or pause. U: upgrade. X: sell. T: speed. B: bank. Esc: clear the selection.',
+        hallTitle: 'Hall of fame', hallEmpty: 'Nobody hangs here yet. You need a profit of {bronze} after {rounds} rounds.', hallNote: 'Stored in this browser only.', hallMall: 'Mall', hallProfit: 'Profit', hallClear: 'Delete entries', hallSure: 'Really delete all?',
+        gold: 'Gold', silver: 'Silver', bronze: 'Bronze',
+        wonTitle: 'The authorities give up', wonLead: 'Your mall stays open.', lostTitle: 'The mall is closed', lostLead: 'Your licence ran out in round {n}. {tip}', tipAir: 'A lot came through the air at the end. Balloon stands help against that.', tipMaze: 'The way was only {n} tiles long. Wet floor signs make it longer quickly.', tipUp: 'Upgraded shops will take you further.',
+        noMedal: 'You were {n} short of the hall of fame.', medalLine: '{medal} for a profit of {n}', nameLabel: 'Name of your mall', nameDefault: 'My mall', enter: 'Enter the hall of fame', again: 'Play again',
+        lSales: 'Sales', lFees: 'Fees from authorities', lBonus: 'Round rewards and refund', lInterest: 'Interest', lFines: 'Fines', lBuilt: 'Shops, upgrades and rebuilding'
+      }
+    };
+  </script>
+
+  <script>
+  (() => {
+    'use strict';
+    const E = MallEngine;
+    const $ = (id) => document.getElementById(id);
+    const canvas = $('mallCanvas'), floor = document.createElement('canvas');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const STEP = 1 / 30;
+    const SAVE_KEY = 'manualai_malltd_save', HALL_KEY = 'manualai_malltd_hall', HALL_SIZE = 8;
+
+    let lang = document.documentElement.lang === 'en' ? 'en' : 'de';
+    let theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    let sound = true;
+    try { sound = localStorage.getItem('manualai_sound') !== 'false'; } catch (e) {}
+
+    let game = E.create('normal'), way = E.path(game);
+    let choice = 'espresso', picked = null, hover = null, cursor = { c: 3, r: 4 }, keyboard = false;
+    let paused = false, speed = 1, stale = true, tile = 40, upright = false, boardW = 0, boardH = 0, dockHeight = 160;
+    let floats = [], lastFoe = null;
+    const kicks = new Map();
+
+    // ---------- Words ----------
+    const fill = (text, data) => text.replace(/\{(\w+)\}/g, (all, k) => (data && k in data ? data[k] : all));
+    const t = (k, data) => fill(MallText[lang][k], data);
+    const number = (v) => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-GB').format(v);
+    const money = (v) => (lang === 'de' ? number(v) + ' €' : (v < 0 ? '-' : '') + '€' + number(Math.abs(v))).replace('-', '−');
+    const shopName = (type) => MallText[lang].shops[type];
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // What a shop does on a level, read from the rules.
+    function facts(type, level) {
+      const d = E.SHOPS[type], out = [];
+      if (d.wall) return [t('fSign')];
+      if (d.cloud) out.push(t('fCloud', { n: number(d.dmg[level]), s: number(d.cloudTime) }));
+      else if (d.rate) out.push(t('fDamage', { n: number(d.dmg[level]), s: number(d.rate) }));
+      if (d.slow) out.push(t('fSlow', { n: Math.round(d.slow[level] * 100) }));
+      if (d.stun) out.push(t('fStun', { s: number(d.stun[level]), g: number(E.STUN_GUARD) }));
+      if (d.rate) out.push(t({ both: 'fBoth', air: 'fAir', ground: 'fGround' }[d.hits]), t('fRange', { n: number(d.range[level]) }));
+      else out.push(t('fPeace'));
+      out.push(t('fSale', { n: money(d.sale[level]) }));
+      if (d.max) out.push(t('fMax', { n: d.max }));
+      return out;
+    }
+
+    // ---------- Sound ----------
+    let audio = null;
+    const played = {};
+    const NOTES = { // frequency from, to, seconds, volume, wave
+      build: [300, 520, .12, .16, 'triangle'], upgrade: [420, 840, .22, .16, 'triangle'], sell: [520, 260, .16, .14, 'triangle'],
+      espresso: [760, 420, .05, .025, 'square'], sale: [260, 180, .07, .04, 'triangle'], perfume: [900, 1400, .2, .02, 'sine'], segway: [140, 60, .12, .08, 'square'], balloon: [600, 1100, .07, .035, 'sine'],
+      coin: [990, 1320, .08, .03, 'sine'], stopped: [500, 760, .09, .05, 'triangle'], seal: [180, 120, .25, .1, 'sawtooth'], leak: [240, 90, .4, .16, 'sawtooth'],
+      start: [330, 660, .3, .12, 'triangle'], cleared: [523, 1046, .4, .13, 'triangle'], won: [523, 1568, 1, .16, 'triangle'], lost: [330, 82, 1, .16, 'sawtooth'], no: [200, 160, .1, .08, 'square']
+    };
+    function play(name) {
+      const now = performance.now();
+      if (!sound || now - (played[name] || -1e4) < 70) return;
+      played[name] = now;
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === 'suspended') audio.resume();
+        const [from, to, length, volume, wave] = NOTES[name], at = audio.currentTime;
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.type = wave; osc.frequency.setValueAtTime(from, at); osc.frequency.exponentialRampToValueAtTime(to, at + length);
+        gain.gain.setValueAtTime(volume, at); gain.gain.exponentialRampToValueAtTime(.0008, at + length);
+        osc.connect(gain); gain.connect(audio.destination); osc.start(at); osc.stop(at + length);
+      } catch (e) {}
+    }
+
+    // ---------- Drawing ----------
+    const COLORS = {
+      light: { a: '#f7f1e3', b: '#f0e8d7', way: '#d5e6d3', arrow: '#286d59', wall: '#fffdf7', edge: '#1d2925', leaf: '#4c8b63', pot: '#c08a63', water: '#8fc3c8', rim: '#cfc3ab', good: '#286d59', bad: '#b4472a', text: '#1d2925', halo: '#fffaf0' },
+      dark: { a: '#1a2420', b: '#1f2a26', way: '#25483b', arrow: '#6cc9aa', wall: '#33413b', edge: '#0c1210', leaf: '#4f9a6c', pot: '#8f6243', water: '#4f8d93', rim: '#4a5650', good: '#6cc9aa', bad: '#ee8a6b', text: '#f0f4f1', halo: '#f3ead8' }
+    };
+    const SHOP_COLORS = { espresso: '#8a5a3c', sale: '#c66e50', perfume: '#8a76b8', segway: '#3b7a93', balloon: '#cf9630', gelato: '#cf7f94', sign: '#dcb02f' };
+    const SKIN = ['#f2cfae', '#d9a577', '#a8714b', '#74503a'];
+    const COATS = ['#7fae8b', '#e0a458', '#7aa7c7', '#d98b78', '#b59ac9', '#c9b458'];
+
+    const circle = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); };
+    const box = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    const line = (g, ...points) => { g.beginPath(); points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
+
+    // Icons and figures are drawn on a tile of 40 units around the origin.
+    const ICONS = {
+      espresso(g) { box(g, -7, -4, 11, 10, 3); g.fill(); g.lineWidth = 2; circle(g, 5, 0, 3); g.stroke(); line(g, [-4, -7], [-4, -10]); g.stroke(); line(g, [1, -7], [1, -10]); g.stroke(); },
+      sale(g) { g.font = '800 15px ui-sans-serif, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('%', 0, 0); },
+      perfume(g) { box(g, -6, -2, 12, 10, 3); g.fill(); g.fillRect(-2.5, -6, 5, 3); circle(g, 7, -7, 1.3); g.fill(); circle(g, 10, -9.5, 1.3); g.fill(); circle(g, 10, -4.5, 1.3); g.fill(); },
+      segway(g) { g.lineWidth = 2.4; circle(g, -5, 5, 3.4); g.stroke(); circle(g, 5, 5, 3.4); g.stroke(); line(g, [0, 4], [2, -8], [-3, -8]); g.stroke(); },
+      balloon(g) { g.beginPath(); g.ellipse(0, -3, 5.5, 6.5, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 1.6; line(g, [0, 4], [1.5, 7], [-1, 10]); g.stroke(); },
+      gelato(g) { line(g, [-5, 0], [5, 0], [0, 10]); g.closePath(); g.fill(); circle(g, -2.6, -3, 3.8); g.fill(); circle(g, 2.8, -3.6, 3.8); g.fill(); }
+    };
+
+    function drawShop(g, type, level, sealed) {
+      const C = COLORS[theme], tint = SHOP_COLORS[type];
+      if (type === 'sign') {
+        g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(0, 13, 12, 3.4, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = tint; g.strokeStyle = C.edge; g.lineWidth = 1.4; g.lineJoin = 'round';
+        line(g, [-5, -13], [5, -13], [10, 13], [-10, 13]); g.closePath(); g.fill(); g.stroke();
+        g.lineWidth = 2; g.lineCap = 'round'; g.strokeStyle = '#1d2925'; g.fillStyle = '#1d2925';
+        circle(g, 2, -6, 1.8); g.fill(); line(g, [1, -3], [-2, 2], [3, 5]); g.stroke(); line(g, [-2, 2], [-5, 6]); g.stroke();
+        return;
+      }
+      g.fillStyle = C.wall; g.strokeStyle = C.edge; g.lineWidth = 1.4;
+      box(g, -17.5, -15, 35, 33, 4); g.fill(); g.stroke();
+      const stripes = 5, w = 38 / stripes; // awning
+      for (let i = 0; i < stripes; i++) {
+        g.fillStyle = i % 2 ? '#fffaf0' : tint;
+        g.beginPath(); g.roundRect(-19 + i * w, -18, w, 11, [0, 0, w / 2, w / 2]); g.fill(); g.lineWidth = .7; g.stroke();
+      }
+      g.save(); g.translate(0, 5); g.fillStyle = g.strokeStyle = theme === 'dark' ? lighten[type] : tint; g.lineCap = g.lineJoin = 'round';
+      ICONS[type](g); g.restore();
+      for (let i = 0; i < level; i++) { g.fillStyle = '#e0a93a'; g.strokeStyle = C.edge; g.lineWidth = .8; circle(g, 13 - i * 6.5, 14.5, 2.5); g.fill(); g.stroke(); }
+      if (sealed) {
+        g.save(); g.rotate(-.5); g.fillStyle = '#b4472a'; g.fillRect(-24, -4.5, 48, 9); g.fillStyle = '#fffaf0';
+        for (let x = -22; x < 22; x += 9) g.fillRect(x, -1.2, 5, 2.4);
+        g.restore();
+      }
+    }
+    const lighten = { espresso: '#d9a581', sale: '#ee9a7e', perfume: '#b9a7e6', segway: '#7fc0d9', balloon: '#e9bb62', gelato: '#eda9ba' };
+
+    function drawPerson(g, coat, skin, swing, hat) {
+      const halo = COLORS[theme].halo;
+      g.lineCap = g.lineJoin = 'round';
+      g.strokeStyle = '#2a332f'; g.lineWidth = 3.2;
+      line(g, [-3, 6], [-3 + swing, 13]); g.stroke(); line(g, [3, 6], [3 - swing, 13]); g.stroke();
+      g.strokeStyle = halo; g.lineWidth = 1.3;
+      g.fillStyle = coat; box(g, -7, -4.5, 14, 13, 4.5); g.fill(); g.stroke();
+      g.fillStyle = skin; circle(g, 0, -9, 5.2); g.fill(); g.stroke();
+      if (hat) { g.fillStyle = hat; g.fillRect(-7, -12.6, 14, 2.2); box(g, -4.4, -17, 8.8, 5.4, 1.6); g.fill(); }
+    }
+
+    const paper = (g, x, y, w, h, turn) => {
+      g.save(); g.translate(x, y); g.rotate(turn || 0); g.fillStyle = '#fffdf5'; g.strokeStyle = '#33413b'; g.lineWidth = .9;
+      g.fillRect(-w / 2, -h / 2, w, h); g.strokeRect(-w / 2, -h / 2, w, h);
+      g.beginPath(); for (let i = 1; i < 4; i++) { g.moveTo(-w / 2 + 1.5, -h / 2 + h * i / 4); g.lineTo(w / 2 - 1.5, -h / 2 + h * i / 4); } g.stroke(); g.restore();
+    };
+
+    const FIGURES = {
+      trainee(g, id, s) { drawPerson(g, '#5d7186', SKIN[id % 4], s); paper(g, 8, 1, 7, 9, .15); },
+      escalator(g, id, s) { g.save(); g.rotate(.16); drawPerson(g, '#3c5a7d', SKIN[id % 4], s * 1.6, '#24384f'); g.restore(); g.strokeStyle = '#b4472a'; g.lineWidth = 1.8; line(g, [-14, -4], [-10, -4]); g.stroke(); line(g, [-15, 2], [-10, 2]); g.stroke(); },
+      symmetry(g, id, s) { g.save(); g.scale(1.12, 1.05); drawPerson(g, '#4a4458', SKIN[id % 4], s * .7, '#2f2b3a'); g.restore(); paper(g, -7, 3, 8, 12); paper(g, 7, 3, 8, 12); },
+      copy(g, id, s) { drawPerson(g, '#6b6f63', SKIN[id % 4], s); for (let i = 0; i < 4; i++) paper(g, 0, 5 - i * 2.6, 15, 5); },
+      carbon(g, id, s) { g.save(); g.scale(.72, .72); drawPerson(g, '#7f9fc4', '#cfdcec', s * 1.4); g.restore(); },
+      urgent(g, id, s) {
+        g.lineCap = 'round'; g.strokeStyle = '#2a332f'; g.lineWidth = 3; line(g, [-4, 7], [-4 + s * 1.5, 13]); g.stroke(); line(g, [4, 7], [4 - s * 1.5, 13]); g.stroke();
+        g.fillStyle = '#c2482c'; g.strokeStyle = COLORS[theme].halo; g.lineWidth = 1.4; box(g, -12, -9, 24, 17, 2.5); g.fill(); g.stroke(); line(g, [-11, -8], [0, 1], [11, -8]); g.stroke();
+        g.fillStyle = '#fffdf5'; circle(g, -4, 4, 1.4); g.fill(); circle(g, 4, 4, 1.4); g.fill();
+      },
+      drone(g, id) {
+        g.fillStyle = '#fffdf5'; g.strokeStyle = '#33413b'; g.lineWidth = 1.2; g.lineJoin = 'round';
+        g.save(); if (upright) g.rotate(Math.PI / 2); // the paper plane points where it flies
+        line(g, [17, 2], [-15, -6], [-8, 3], [-15, 11]); g.closePath(); g.fill(); g.stroke(); line(g, [17, 2], [-8, 3]); g.stroke(); g.restore();
+        g.save(); g.translate(-2, -5); g.scale(.62, .62); g.fillStyle = '#5b7f96'; g.strokeStyle = COLORS[theme].halo; g.lineWidth = 1.5; box(g, -7, -4, 14, 12, 4); g.fill(); g.stroke(); g.fillStyle = SKIN[id % 4]; circle(g, 0, -9, 5.2); g.fill(); g.stroke(); g.fillStyle = '#33505f'; g.fillRect(-7, -12.6, 14, 2.2); box(g, -4.4, -17, 8.8, 5.4, 1.6); g.fill(); g.restore();
+      },
+      kite(g, id) { FIGURES.drone(g, id); g.fillStyle = '#e0a93a'; circle(g, -2, -16, 2.6); g.fill(); g.strokeStyle = '#c66e50'; g.lineWidth = 1.6; line(g, [-15, 2], [-19, 0], [-22, 4]); g.stroke(); },
+      boss(g, id, s) {
+        g.save(); g.scale(1.5, 1.5); g.translate(0, -3); drawPerson(g, '#2f3a36', SKIN[id % 4], s * .5, '#1b2321'); g.fillStyle = '#c66e50'; g.fillRect(-1.2, -3, 2.4, 8); g.restore();
+        g.save(); g.translate(14, 2); g.fillStyle = '#7a4a2f'; g.strokeStyle = COLORS[theme].halo; g.lineWidth = 1; box(g, -2, -12, 4, 9, 2); g.fill(); g.stroke(); box(g, -6, -4, 12, 6, 1.5); g.fill(); g.stroke(); g.fillStyle = '#b4472a'; g.fillRect(-5.5, 2, 11, 2.4); g.restore();
+      },
+      cart(g) {
+        g.fillStyle = '#8a5a3c'; g.strokeStyle = COLORS[theme].halo; g.lineWidth = 1.6; box(g, -17, -10, 34, 19, 4); g.fill(); g.stroke();
+        g.fillStyle = '#e0a93a'; g.fillRect(-17, -3, 34, 3); circle(g, 0, -1.5, 4.4); g.fill();
+        g.fillStyle = '#2a332f'; circle(g, -10, 12, 4.4); g.fill(); circle(g, 10, 12, 4.4); g.fill(); paper(g, -8, -13, 9, 7, .2); paper(g, 4, -14, 9, 7, -.15);
+      },
+      customer(g, id, s, bags) {
+        drawPerson(g, COATS[id % 6], SKIN[(id >> 1) % 4], s);
+        if (bags) { g.fillStyle = '#c66e50'; g.fillRect(6, 1, 6, 7); g.strokeStyle = '#7a3f2b'; g.lineWidth = 1; circle(g, 9, 1, 2); g.stroke(); }
+        if (bags > 4) { g.fillStyle = '#e0a93a'; g.fillRect(-12, 1, 6, 7); }
+        if (bags > 9) { g.fillStyle = '#286d59'; g.fillRect(-3, -1, 7, 7); }
+      }
+    };
+
+    // Small pictures next to texts use the same figures as the board.
+    function picture(node, paint) {
+      const g = node.getContext('2d'), d = Math.min(3, window.devicePixelRatio || 1);
+      node.width = node.height = 38 * d;
+      g.setTransform(d * .86, 0, 0, d * .86, 19 * d, 20 * d);
+      paint(g);
+    }
+
+    // On upright screens the mall is turned, so that tiles stay big enough to tap.
+    const place = (x, y) => (upright ? [(y + .5) * tile, (x + .5) * tile] : [(x + .5) * tile, (y + .5) * tile]);
+    const turned = ([c, r]) => (upright ? [r, c] : [c, r]);
+
+    function onTile(g, x, y, paint, lift) {
+      const [px, py] = place(x, y);
+      g.save(); g.translate(px, py - (lift || 0) * tile); g.scale(tile / 40, tile / 40); paint(g); g.restore();
+    }
+
+    function layout() {
+      const wide = window.innerWidth >= 900;
+      upright = !wide && window.innerHeight > window.innerWidth;
+      const cols = upright ? E.ROWS : E.COLS, rows = upright ? E.COLS : E.ROWS;
+      // On phones the header scrolls away, so the board only shares the screen with stats and dock.
+      const top = wide ? $('board').getBoundingClientRect().top + window.scrollY : $('board').offsetTop - document.querySelector('.stats').offsetTop + 6;
+      const below = wide ? 24 : dockHeight + 6;
+      const fit = Math.min($('board').clientWidth / cols, (window.innerHeight - top - below) / rows);
+      tile = Math.max(upright ? 22 : 28, Math.min(64, Math.floor(fit)));
+      if (tile * cols > $('board').clientWidth) tile = Math.floor($('board').clientWidth / cols);
+      const d = Math.min(3, window.devicePixelRatio || 1);
+      for (const c of [canvas, floor]) { c.width = cols * tile * d; c.height = rows * tile * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+      boardW = cols * tile; boardH = rows * tile;
+      canvas.style.width = boardW + 'px'; canvas.style.height = boardH + 'px';
+      stale = true;
+    }
+
+    // Everything that only changes when something is built.
+    function paintFloor() {
+      const g = floor.getContext('2d'), C = COLORS[theme];
+      for (let c = 0; c < E.COLS; c++) for (let r = 0; r < E.ROWS; r++) {
+        const [x, y] = turned([c, r]);
+        g.fillStyle = (c + r) % 2 ? C.a : C.b; g.fillRect(x * tile, y * tile, tile, tile);
+      }
+      g.lineCap = g.lineJoin = 'round'; g.strokeStyle = C.way; g.lineWidth = tile * .62;
+      line(g, ...way.map((p) => place(p.c, p.r))); g.stroke();
+      g.strokeStyle = C.arrow; g.lineWidth = Math.max(1.5, tile * .05); g.globalAlpha = .55;
+      for (let i = 1; i < way.length - 1; i += 2) {
+        const [x1, y1] = place(way[i].c, way[i].r), [x2, y2] = place(way[i + 1].c, way[i + 1].r), s = tile * .1;
+        g.save(); g.translate(x1, y1); g.rotate(Math.atan2(y2 - y1, x2 - x1)); line(g, [-s, -s], [0, 0], [-s, s]); g.stroke(); g.restore();
+      }
+      g.globalAlpha = 1;
+      const door = (at, color, paint) => { onTile(g, at.c, at.r, () => { g.fillStyle = color; box(g, -18, -18, 36, 36, 6); g.fill(); g.strokeStyle = g.fillStyle = '#fffaf0'; g.lineWidth = 3; g.lineCap = g.lineJoin = 'round'; paint(); }); };
+      door(E.START, '#286d59', () => { if (upright) g.rotate(Math.PI / 2); line(g, [-10, 0], [9, 0]); g.stroke(); line(g, [2, -7], [9, 0], [2, 7]); g.stroke(); });
+      door(E.END, '#a94f32', () => { box(g, -8, -11, 16, 22, 2); g.stroke(); circle(g, 3.5, 1, 1.4); g.fill(); });
+      for (const [c, r] of E.PLANTERS) onTile(g, c, r, () => {
+        g.fillStyle = C.pot; box(g, -13, 0, 26, 15, 4); g.fill(); g.fillStyle = C.leaf;
+        for (const [x, y, s] of [[-7, -3, 8], [7, -3, 8], [0, -9, 9]]) { circle(g, x, y, s); g.fill(); }
+      });
+      const a = place(...E.FOUNTAIN[0]), b = place(...E.FOUNTAIN[E.FOUNTAIN.length - 1]), pad = tile * .42;
+      g.fillStyle = C.rim; box(g, a[0] - pad, a[1] - pad, b[0] - a[0] + pad * 2, b[1] - a[1] + pad * 2, pad); g.fill();
+      const inner = tile * .31; g.fillStyle = C.water; box(g, a[0] - inner, a[1] - inner, b[0] - a[0] + inner * 2, b[1] - a[1] + inner * 2, inner); g.fill();
+      stale = false;
+    }
+
+    function reach(g, x, y, range, color) {
+      const [px, py] = place(x, y);
+      circle(g, px, py, range * tile); g.globalAlpha = .12; g.fillStyle = color; g.fill(); g.globalAlpha = .8; g.strokeStyle = color; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1;
+    }
+    function frameTile(g, c, r, color, dash) {
+      const [x, y] = turned([c, r]);
+      g.strokeStyle = color; g.lineWidth = 2.5; g.setLineDash(dash || []); box(g, x * tile + 1.5, y * tile + 1.5, tile - 3, tile - 3, 6); g.stroke(); g.setLineDash([]);
+    }
+
+    function paint(now) {
+      if (stale) paintFloor();
+      const g = canvas.getContext('2d'), C = COLORS[theme], calm = motion.matches;
+      g.drawImage(floor, 0, 0, boardW, boardH);
+      if (!calm) { // water rings in the fountain
+        const [fx, fy] = place(8, 5); g.strokeStyle = '#ffffff'; g.lineWidth = 1.2;
+        for (const o of [0, .5]) { const k = (now / 2600 + o) % 1; g.globalAlpha = .5 * (1 - k); circle(g, fx, fy, tile * (.05 + .24 * k)); g.stroke(); }
+        g.globalAlpha = 1;
+      }
+      for (const c of game.clouds) {
+        const [x, y] = place(c.x, c.y); g.fillStyle = '#8a76b8';
+        for (let i = 0; i < 5; i++) { const t = i * 1.26 + (calm ? 0 : now / 900); g.globalAlpha = .16 * Math.min(1, c.left * 2); circle(g, x + Math.cos(t) * tile * .5, y + Math.sin(t) * tile * .5, tile * .6); g.fill(); }
+        g.globalAlpha = 1;
+      }
+      for (const s of game.shops) {
+        const kick = calm ? 0 : Math.max(0, 1 - (now - (kicks.get(s.id) || -1e4)) / 130) * .06;
+        onTile(g, s.c, s.r, () => { g.scale(.94 + kick, .94 + kick); drawShop(g, s.type, s.level, s.sealed > 0); });
+      }
+      const crowd = [...game.walkers].sort((a, b) => (a.air ? 1 : 0) - (b.air ? 1 : 0) || (upright ? a.x - b.x : a.y - b.y));
+      for (const w of crowd) {
+        const def = E.FOES[w.type], size = w.type === 'boss' ? 1.15 : w.customer ? .84 : .96;
+        const swing = calm || w.stun > 0 ? 0 : Math.sin(now / 90 * w.speed + w.id) * 2.6;
+        const [px, py] = place(w.x, w.y), lift = w.air ? .22 : 0;
+        // Authorities stand on a red spot, so they stand out from customers.
+        g.fillStyle = w.customer ? 'rgba(0,0,0,.16)' : def.stamps ? 'rgba(180,71,42,.42)' : 'rgba(207,150,48,.45)';
+        g.beginPath(); g.ellipse(px, py + tile * .32, tile * (w.customer ? .22 : .32), tile * (w.customer ? .07 : .12), 0, 0, Math.PI * 2); g.fill();
+        onTile(g, w.x, w.y, () => {
+          g.scale(size, size);
+          FIGURES[w.type](g, w.id, swing, w.bags);
+        }, lift);
+        if (w.customer || (w.hp >= w.maxHp && w.type !== 'boss' && w.type !== 'cart')) continue;
+        const bw = tile * (w.type === 'boss' || w.type === 'cart' ? .9 : .56), by = py - tile * (w.type === 'boss' ? .82 : .52 + lift);
+        g.fillStyle = C.edge; g.fillRect(px - bw / 2 - 1, by - 1, bw + 2, tile * .09 + 2);
+        g.fillStyle = def.stamps ? '#e08365' : '#e0b24a'; g.fillRect(px - bw / 2, by, bw * Math.max(0, w.hp / w.maxHp), tile * .09);
+        if (w.slow > 0) { g.fillStyle = '#6fb0d2'; circle(g, px + bw / 2 + tile * .09, by + tile * .04, tile * .065); g.fill(); }
+        if (w.stun > 0) { g.fillStyle = '#e0b24a'; g.font = `800 ${Math.round(tile * .3)}px ui-sans-serif, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('z', px + tile * .3, by); }
+      }
+      for (const s of game.shots) {
+        const [x, y] = place(s.x, s.y); g.fillStyle = SHOP_COLORS[s.type]; g.strokeStyle = C.halo; g.lineWidth = 1; circle(g, x, y, tile * (s.type === 'segway' ? .13 : .09)); g.fill(); g.stroke();
+      }
+      if (picked) { reach(g, picked.c, picked.r, E.SHOPS[picked.type].range[picked.level] || 0, C.good); frameTile(g, picked.c, picked.r, C.good); }
+      const at = keyboard ? cursor : hover;
+      if (at && !(picked && picked.c === at.c && picked.r === at.r)) {
+        const there = E.shopAt(game, at.c, at.r);
+        if (there) frameTile(g, at.c, at.r, C.good, [5, 4]);
+        else {
+          const problem = E.buildProblem(game, choice, at.c, at.r);
+          if (problem !== 'door' && problem !== 'taken') {
+            g.globalAlpha = problem ? .35 : .7; onTile(g, at.c, at.r, () => drawShop(g, choice, 0)); g.globalAlpha = 1;
+            if (E.SHOPS[choice].range[0]) reach(g, at.c, at.r, E.SHOPS[choice].range[0], problem ? C.bad : C.good);
+          }
+          frameTile(g, at.c, at.r, problem ? C.bad : C.good, [5, 4]);
+        }
+      }
+      if (!calm) {
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        floats = floats.filter((f) => now - f.at < 900);
+        for (const f of floats) {
+          const k = (now - f.at) / 900, [x, y] = place(f.x, f.y);
+          g.globalAlpha = 1 - k * k; g.font = `800 ${Math.max(11, Math.round(tile * f.size))}px ui-sans-serif, system-ui, sans-serif`;
+          g.lineWidth = 3; g.strokeStyle = C.halo; g.strokeText(f.text, x, y - tile * (.4 + k * .6)); g.fillStyle = f.color; g.fillText(f.text, x, y - tile * (.4 + k * .6));
+        }
+        g.globalAlpha = 1;
+      }
+      if (paused && game.phase === 'round') {
+        g.fillStyle = theme === 'dark' ? 'rgba(12,18,16,.5)' : 'rgba(243,239,229,.55)'; g.fillRect(0, 0, boardW, boardH);
+        g.fillStyle = C.text; g.font = '800 22px ui-sans-serif, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t('pause'), boardW / 2, boardH / 2);
+      }
+    }
+
+    // ---------- Panels ----------
+    let toastTimer = 0;
+    function toast(text, ms) {
+      $('toast').textContent = text; $('toast').classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), ms || 2400);
+    }
+
+    const roundName = (index) => { const p = E.PLAN[index]; return p.n ? t('roundOf', { n: p.n, all: E.ROUNDS }) : t('bonusRound'); };
+
+    function showStats() {
+      const p = E.PLAN[Math.min(game.index, E.PLAN.length - 1)];
+      const set = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+      set('sRound', p.n ? p.n + '/' + E.ROUNDS : '★');
+      set('sCash', money(game.cash)); set('sBank', money(game.bank)); set('sLicence', String(game.licence)); set('sProfit', money(E.profit(game)));
+      $('licenceBox').classList.toggle('warn', game.licence <= 6);
+      for (const b of $('shops').children) b.classList.toggle('poor', game.cash < E.SHOPS[b.dataset.shop].price);
+      if (picked) for (const b of $('chosen').querySelectorAll('[data-cost]')) b.disabled = game.cash < Number(b.dataset.cost);
+    }
+
+    function showGo() {
+      const p = E.currentRound(game), running = game.phase === 'round';
+      const label = running ? t(paused ? 'resume' : 'pause') : p ? (p.n ? t('startRound', { n: p.n }) : t('startBonus')) : t('restart');
+      const coming = p && !running ? E.crowdOf(game.index).filter(([type]) => p.bonus || type !== 'customer').map(([type, count]) => `${count}× ${type === 'customer' ? t('customers') : MallText[lang].foes[type][0]}`).join(', ') : '';
+      $('go').innerHTML = label + (coming ? `<small>${coming}</small>` : '');
+      $('speed').textContent = t('speed', { x: speed });
+    }
+
+    // The letter and the list of visitors, next to the board and in the round dialog.
+    function fillNotice(letter, list) {
+      const index = Math.min(game.index, E.PLAN.length - 1), p = E.PLAN[index], n = E.levelOf(index), words = MallText[lang];
+      letter.textContent = p.n ? words.letters[p.n - 1] : words.bonusLetters[p.bonus];
+      const rows = E.crowdOf(index).map(([type, count]) => {
+        if (type === 'customer') return { type, count, name: t('customers'), text: p.bonus ? t('customersDouble') : t('customersText') };
+        const [name, text] = words.foes[type], def = E.FOES[type];
+        return { type, count, name, hp: E.hpOf(game, type, n), text: fill(text, { armor: number(E.armorOf(n)), stamps: def.stamps, purse: money(def.purse || 0) }) };
+      });
+      list.innerHTML = rows.map((f) => `<li><canvas aria-hidden="true"></canvas><div><b>${t('count', { n: f.count })} ${f.name}</b>${f.hp ? ` <span>${t('health', { hp: number(f.hp) })}</span>` : ''}<br><span>${f.text}</span></div></li>`).join('');
+      [...list.querySelectorAll('canvas')].forEach((node, i) => picture(node, (g) => { if (rows[i].type === 'boss') g.scale(.72, .72); FIGURES[rows[i].type](g, i, 0, 5); }));
+    }
+    function showNotice() {
+      $('noticeTitle').textContent = roundName(Math.min(game.index, E.PLAN.length - 1));
+      fillNotice($('letter'), $('foes'));
+    }
+
+    function showShops() {
+      $('shops').innerHTML = E.SHOP_KEYS.map((type, i) => `<button class="shop" type="button" data-shop="${type}" aria-pressed="${type === choice}" aria-label="${shopName(type)}, ${money(E.SHOPS[type].price)}" title="${shopName(type)} (${i + 1})"><canvas aria-hidden="true"></canvas><span class="text"><b>${shopName(type)}</b><small>${MallText[lang].short[type]}</small></span><span class="price">${money(E.SHOPS[type].price)}</span></button>`).join('');
+      for (const b of $('shops').children) picture(b.querySelector('canvas'), (g) => drawShop(g, b.dataset.shop, 0));
+      showHint();
+    }
+    function showHint() { $('hint').innerHTML = `<b>${shopName(choice)}:</b> ${facts(choice, 0).join(' · ')}`; }
+
+    function showChosen() {
+      if (picked && !game.shops.includes(picked)) picked = null;
+      $('chosen').hidden = !picked; $('dock').classList.toggle('picked', !!picked);
+      if (!picked) return;
+      const s = picked, d = E.SHOPS[s.type], cost = E.upgradeCost(s), back = E.refund(s), whole = back === s.spent;
+      const now = facts(s.type, s.level), later = cost === null ? [] : facts(s.type, s.level + 1).filter((f, i) => f !== now[i]);
+      const sellable = !E.isFinale(game);
+      let buttons = '';
+      if (d.wall && choice !== 'sign') buttons += `<button class="btn small main" type="button" data-do="replace" data-cost="${E.SHOPS[choice].price}">${t('buildHere', { shop: shopName(choice), n: money(E.SHOPS[choice].price) })}</button>`;
+      if (cost !== null) buttons += `<button class="btn small main" type="button" data-do="upgrade" data-cost="${cost}">${t('upgrade', { n: money(cost) })}</button>`;
+      if (sellable) buttons += `<button class="btn small" type="button" data-do="sell">${t(whole ? 'giveBack' : 'sell', { n: money(back) })}</button>`;
+      $('chosen').innerHTML = `<h2>${shopName(s.type)}${d.wall ? '' : ` <span class="quiet">${t('levelN', { n: s.level + 1 })}</span>`}</h2><button class="x" type="button" data-do="close" aria-label="${t('close')}">×</button>
+        <p>${now.join(' · ')}${later.length ? `<br><b>${t('next', { n: s.level + 2 })}</b>${later.join(' · ')}` : d.wall ? '' : `<br><b>${t('full')}</b>`}${sellable ? '' : '<br>' + t('noSale')}</p><div class="row">${buttons}</div>`;
+      showStats();
+    }
+
+    function showAll() {
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
+      document.querySelectorAll('[data-aria]').forEach((n) => { n.setAttribute('aria-label', t(n.dataset.aria)); });
+      $('langToggle').textContent = lang === 'de' ? 'EN' : 'DE';
+      $('soundToggle').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.500z"/>${sound ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="m16 9.5 5 5m0-5-5 5"/>'}</svg>`;
+      $('soundToggle').setAttribute('aria-pressed', String(sound));
+      $('themeToggle').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${theme === 'dark' ? '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M5.6 18.4 7 17M17 7l1.4-1.4"/>' : '<path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z"/>'}</svg>`;
+      showShops(); showNotice(); showGo(); showStats(); showChosen();
+      if ($('dStart').open) { const chosen = $('dStart').querySelector('input:checked').value; openStart(chosen); }
+    }
+
+    // ---------- Building ----------
+    function changed() {
+      way = E.path(game); stale = true;
+      showStats(); showChosen(); keep();
+    }
+
+    function complain(problem) {
+      play('no');
+      if (problem === 'cash') {
+        const missing = E.SHOPS[choice].price - game.cash;
+        return toast(t('pCash', { n: money(missing) }) + (game.phase === 'break' && game.bank >= missing ? ' ' + t('pBankHint', { n: money(game.bank) }) : ''));
+      }
+      toast(t({ taken: 'pTaken', door: 'pDoor', busy: 'pBusy', blocks: 'pBlocks', max: 'pMax', closed: 'pTaken' }[problem], { n: E.SHOPS.gelato.max }));
+    }
+
+    function useTile(c, r) {
+      const there = E.shopAt(game, c, r);
+      if (there) { picked = picked === there ? null : there; showChosen(); return; }
+      if (picked) { picked = null; showChosen(); return; } // the first tap only closes the open shop
+      const problem = E.buildProblem(game, choice, c, r);
+      if (problem) return complain(problem);
+      E.build(game, choice, c, r); play('build'); $('toast').classList.remove('show'); changed();
+    }
+
+    function act(what) {
+      if (!picked) return;
+      const { c, r } = picked;
+      if (what === 'close') picked = null;
+      if (what === 'upgrade' && E.upgrade(game, picked)) play('upgrade');
+      if (what === 'sell' && E.sell(game, picked)) { play('sell'); picked = null; }
+      if (what === 'replace') {
+        const problem = E.buildProblem(game, choice, c, r);
+        if (problem) return complain(problem);
+        E.build(game, choice, c, r); picked = null; play('build');
+      }
+      changed();
+    }
+
+    function pickShop(type) {
+      choice = type;
+      for (const b of $('shops').children) b.setAttribute('aria-pressed', String(b.dataset.shop === type));
+      showHint();
+      if (window.innerWidth < 900) toast(`${shopName(choice)}: ${MallText[lang].short[choice]}`, 1800);
+      if (picked && picked.type !== 'sign') picked = null;
+      showChosen();
+    }
+
+    function go() {
+      if (game.phase === 'round') paused = !paused;
+      else if (game.phase === 'break') { paused = false; picked = null; E.startRound(game); play('start'); showChosen(); toast($('letter').textContent, 4000); }
+      else return openStart();
+      showGo(); showStats();
+    }
+    function nextSpeed() { speed = speed % 3 + 1; showGo(); }
+
+    // ---------- Saved game and hall of fame, in this browser only ----------
+    const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+    const write = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    function keep() { const data = E.save(game); if (data) write(SAVE_KEY, data.index || data.shops.length ? data : null); }
+    function hall() {
+      const list = read(HALL_KEY);
+      return Array.isArray(list) ? list.filter((h) => h && typeof h.name === 'string' && Number.isFinite(h.profit) && E.DIFFICULTIES[h.difficulty]) : [];
+    }
+
+    // ---------- Dialogs ----------
+    function open(id, html) {
+      if (game.phase === 'round') paused = true;
+      $(id).innerHTML = html;
+      if (!$(id).open) { if (id === 'dStart') $(id).show(); else $(id).showModal(); }
+      showGo();
+    }
+    const closeButton = () => `<button class="btn" type="button" data-close>${t('close')}</button>`;
+    const grades = (chosen) => `<div class="grades">${Object.keys(E.DIFFICULTIES).map((d) => `<label><input type="radio" name="grade" value="${d}"${d === chosen ? ' checked' : ''}>${t(d)}</label>`).join('')}</div>`;
+
+    function begin(state) {
+      game = state; picked = null; paused = false; floats = []; lastFoe = null; kicks.clear();
+      closeStart(); $('dEnd').close();
+      way = E.path(game); stale = true; showAll();
+      layout();
+      if (window.innerWidth < 900) window.scrollTo(0, document.querySelector('.stats').offsetTop - 4);
+      if (!game.index && !game.shops.length) toast(t('tFirst'), 6000);
+    }
+
+    function openStart(grade) {
+      const saved = E.load(read(SAVE_KEY));
+      const p = saved && E.PLAN[saved.index];
+      open('dStart', `<h2 id="startTitle">${t('startTitle')}</h2><p>${t('startLead')}</p><p>${t('startGoal', { rounds: E.ROUNDS, bronze: money(E.MEDALS.bronze) })}</p>
+        ${saved ? `<div class="row"><button class="btn main" type="button" data-keep>${t('keepGame', { n: p.n || E.levelOf(saved.index) + ' ★' })}</button></div>` : ''}
+        <fieldset><legend>${t('grade')}</legend>${grades(typeof grade === 'string' ? grade : game.difficulty)}</fieldset>
+        <div class="row"><button class="btn${saved ? '' : ' main'}" type="button" data-new>${t('newGame')}</button><button class="btn" type="button" data-help>${t('help')}</button></div>
+        ${saved ? `<p class="quiet" style="margin-top:10px">${t('overwrite')}</p>` : ''}`);
+      document.querySelector('main').inert = true;
+      $('dStart').querySelector('[data-keep], [data-new]').focus();
+    }
+
+    function openRound() {
+      open('dRound', `<h2 id="roundTitle">${roundName(Math.min(game.index, E.PLAN.length - 1))}</h2><p class="letter"></p><ul class="foes"></ul><div class="row">${closeButton()}</div>`);
+      fillNotice($('dRound').querySelector('.letter'), $('dRound').querySelector('.foes'));
+    }
+
+    function openBank() {
+      const shut = game.phase !== 'break';
+      const row = (what, limit) => [50, 200].map((n) => `<button class="btn small" type="button" data-bank="${what}" data-sum="${n}"${shut || limit < n ? ' disabled' : ''}>${money(n)}</button>`).join('') + `<button class="btn small" type="button" data-bank="${what}" data-sum="${limit}"${shut || !limit ? ' disabled' : ''}>${t('all')}</button>`;
+      open('dBank', `<h2 id="bankTitle">${t('bankTitle')}</h2><p>${t('bankLead', { rate: Math.round(E.INTEREST * 100), cap: money(E.INTEREST_CAP) })}</p>${shut ? `<p><b>${t('bankShut')}</b></p>` : ''}
+        <table class="ledger"><tr><td>${t('bankCash')}</td><td>${money(game.cash)}</td></tr><tr><td>${t('bankHeld')}</td><td>${money(game.bank)}</td></tr><tr class="sum"><td>${t('bankNext')}</td><td>+${money(E.interestFor(game.bank))}</td></tr></table>
+        <h3>${t('putIn')}</h3><div class="row" style="margin-top:4px">${row('deposit', game.cash)}</div><h3>${t('takeOut')}</h3><div class="row" style="margin-top:4px">${row('withdraw', game.bank)}</div><div class="row">${closeButton()}</div>`);
+    }
+
+    function openHelp() {
+      const data = { gelato: E.SHOPS.gelato.max, start: money(E.START_CASH), refund: Math.round(E.REFUND * 100), bronze: money(E.MEDALS.bronze), silver: money(E.MEDALS.silver), gold: money(E.MEDALS.gold) };
+      open('dHelp', `<h2 id="helpTitle">${t('helpTitle')}</h2>${MallText[lang].helpText.map(([h, p]) => `<h3>${h}</h3><p>${fill(p, data)}</p>`).join('')}<h3>${t('helpKeys')}</h3><p>${t('helpKeysText')}</p><div class="row">${closeButton()}</div>`);
+      $('dHelp').scrollTop = 0;
+    }
+
+    function openHall(difficulty, sure) {
+      const shown = difficulty || game.difficulty;
+      const list = hall().filter((h) => h.difficulty === shown);
+      open('dHall', `<h2 id="hallTitle">${t('hallTitle')}</h2>${grades(shown)}
+        ${list.length ? `<table class="ledger"><tr><th scope="col">${t('hallMall')}</th><th scope="col">${t('hallProfit')}</th></tr>${list.map((h, i) => `<tr><td>${i + 1}. ${escapeHtml(h.name)} <span class="medal">${E.medal(h.profit) ? t(E.medal(h.profit)) : ''}</span></td><td>${money(h.profit)}</td></tr>`).join('')}</table>` : `<p style="margin-top:12px">${t('hallEmpty', { bronze: money(E.MEDALS.bronze), rounds: E.ROUNDS })}</p>`}
+        <p class="quiet">${t('hallNote')}</p><div class="row">${closeButton()}${list.length ? `<button class="btn" type="button" data-clear="${sure ? 'yes' : 'ask'}">${t(sure ? 'hallSure' : 'hallClear')}</button>` : ''}</div>`);
+      for (const input of $('dHall').querySelectorAll('input')) input.onchange = () => { openHall(input.value); $('dHall').querySelector('input:checked').focus(); };
+    }
+
+    function openEnd() {
+      const won = game.phase === 'won', profit = E.profit(game), medal = won && E.medal(profit), s = game.stats;
+      const income = s.sales + s.fees + s.bonus + s.interest - s.fines;
+      const tip = lastFoe && E.FOES[lastFoe].air ? t('tipAir') : way.length < 45 ? t('tipMaze', { n: way.length }) : t('tipUp');
+      const lead = won ? t('wonLead') + ' ' + (medal ? `<span class="medal">${t('medalLine', { medal: t(medal), n: money(profit) })}</span>` : t('noMedal', { n: money(E.MEDALS.bronze - profit) })) : t('lostLead', { n: E.levelOf(game.index), tip });
+      const row = (k, v) => `<tr><td>${t(k)}</td><td>${money(v)}</td></tr>`;
+      open('dEnd', `<h2 id="endTitle">${t(won ? 'wonTitle' : 'lostTitle')}</h2><p>${lead}</p>
+        <table class="ledger">${row('lSales', s.sales)}${row('lFees', s.fees)}${row('lBonus', s.bonus)}${row('lInterest', s.interest)}${row('lFines', -s.fines)}${row('lBuilt', profit - income)}<tr class="sum"><td>${t('profit')}</td><td>${money(profit)}</td></tr></table>
+        ${medal ? `<label class="field">${t('nameLabel')}<input id="mallName" maxlength="24" autocomplete="off" value="${t('nameDefault')}"></label>` : ''}
+        <div class="row">${medal ? `<button class="btn main" type="button" data-enter>${t('enter')}</button>` : ''}<button class="btn${medal ? '' : ' main'}" type="button" data-again>${t('again')}</button></div>`);
+      const target = $('dEnd').querySelector('#mallName, [data-again]'); target.focus(); if (target.select) target.select();
+    }
+
+    function enterHall() {
+      const name = $('mallName').value.trim() || t('nameDefault');
+      const list = [...hall(), { name: name.slice(0, 24), profit: E.profit(game), difficulty: game.difficulty }].sort((a, b) => b.profit - a.profit);
+      write(HALL_KEY, Object.keys(E.DIFFICULTIES).flatMap((d) => list.filter((h) => h.difficulty === d).slice(0, HALL_SIZE)));
+      $('dEnd').close(); openHall(game.difficulty);
+    }
+
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const d = b.dataset;
+      if (d.shop) pickShop(d.shop);
+      else if (d.do) act(d.do);
+      else if ('close' in d) b.closest('dialog').close();
+      else if ('keep' in d) begin(E.load(read(SAVE_KEY)) || E.create('normal'));
+      else if ('new' in d) { write(SAVE_KEY, null); begin(E.create($('dStart').querySelector('input:checked').value)); }
+      else if ('help' in d) openHelp();
+      else if (d.bank) { E[d.bank](game, Number(d.sum)); play('coin'); showStats(); keep(); openBank(); ($('dBank').querySelector(`[data-bank="${d.bank}"][data-sum="${d.sum}"]:enabled`) || $('dBank').querySelector('[data-close]')).focus(); }
+      else if (d.clear === 'ask') { openHall($('dHall').querySelector('input:checked').value, true); $('dHall').querySelector('[data-clear]').focus(); }
+      else if (d.clear) { const gone = $('dHall').querySelector('input:checked').value; write(HALL_KEY, hall().filter((h) => h.difficulty !== gone)); openHall(gone); }
+      else if ('enter' in d) enterHall();
+      else if ('again' in d) { $('dEnd').close(); openStart(); }
+    });
+    // The start page leaves the header free, so language, sound and theme can be set before playing.
+    function closeStart() { $('dStart').close(); document.querySelector('main').inert = false; }
+    $('dStart').addEventListener('keydown', (e) => { if (e.key === 'Escape' && game.phase !== 'won' && game.phase !== 'lost') closeStart(); });
+    $('dEnd').addEventListener('cancel', (e) => e.preventDefault());
+    $('dHall').addEventListener('close', () => { if (game.phase === 'won' || game.phase === 'lost') openStart(); });
+
+    $('go').addEventListener('click', go);
+    $('speed').addEventListener('click', nextSpeed);
+    $('openBank').addEventListener('click', openBank);
+    $('openRound').addEventListener('click', openRound);
+    $('openHelp').addEventListener('click', openHelp);
+    $('openHall').addEventListener('click', () => openHall());
+    $('openStart').addEventListener('click', openStart);
+
+    $('langToggle').addEventListener('click', () => {
+      lang = lang === 'de' ? 'en' : 'de';
+      try { localStorage.setItem('manualai_lang', lang); } catch (e) {}
+      showAll();
+    });
+    $('soundToggle').addEventListener('click', () => {
+      sound = !sound;
+      try { localStorage.setItem('manualai_sound', sound ? 'true' : 'false'); } catch (e) {}
+      showAll(); play('coin');
+    });
+    function setTheme(next) {
+      theme = next;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#121916' : '#f3efe5');
+      stale = true;
+    }
+    $('themeToggle').addEventListener('click', () => {
+      setTheme(theme === 'dark' ? 'light' : 'dark');
+      try { localStorage.setItem('manualai_theme', theme); } catch (e) {}
+      showAll();
+    });
+
+    // ---------- Board input ----------
+    function tileAt(e) {
+      const box = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - box.left) / tile), y = Math.floor((e.clientY - box.top) / tile);
+      const [c, r] = upright ? [y, x] : [x, y];
+      return c >= 0 && c < E.COLS && r >= 0 && r < E.ROWS ? { c, r } : null;
+    }
+    // Press, slide and let go: the spot and the range are visible before anything is built.
+    let pressed = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      pressed = true; keyboard = false; hover = tileAt(e);
+      try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    canvas.addEventListener('pointermove', (e) => { if (pressed || e.pointerType === 'mouse') { keyboard = false; hover = tileAt(e); } });
+    canvas.addEventListener('pointerup', (e) => {
+      if (!pressed) return;
+      pressed = false;
+      const at = tileAt(e);
+      if (e.pointerType !== 'mouse') hover = null;
+      if (at) { cursor = at; useTile(at.c, at.r); }
+    });
+    canvas.addEventListener('pointercancel', () => { pressed = false; hover = null; });
+    canvas.addEventListener('pointerleave', () => { if (!pressed) hover = null; });
+    canvas.addEventListener('blur', () => { keyboard = false; });
+
+    function tell() { // says out loud what the keyboard selection is on
+      const { c, r } = cursor, s = E.shopAt(game, c, r), at = { c: c + 1, r: r + 1 };
+      const is = (list) => list.some(([x, y]) => x === c && y === r);
+      const door = (r === E.START.r && c === E.START.c) || (r === E.END.r && c === E.END.c);
+      $('spot').textContent = s ? (s.type === 'sign' ? t('cellSign', at) : t('cellShop', { ...at, shop: shopName(s.type), n: s.level + 1 }))
+        : is(E.FOUNTAIN) || is(E.PLANTERS) ? t('cellFixed', at) : door ? t('cellDoor', at) : t(way.some((p) => p.c === c && p.r === r) ? 'cellPath' : 'cellFree', at);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+      const onButton = document.activeElement && document.activeElement.closest('button, a, input');
+      const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (arrows[e.key]) {
+        const [dx, dy] = arrows[e.key], [dc, dr] = upright ? [dy, dx] : [dx, dy];
+        if (keyboard) cursor = { c: Math.min(E.COLS - 1, Math.max(0, cursor.c + dc)), r: Math.min(E.ROWS - 1, Math.max(0, cursor.r + dr)) };
+        keyboard = true; canvas.focus({ preventScroll: true }); tell();
+      } else if (e.key === 'Enter' && !onButton) {
+        if (keyboard) { useTile(cursor.c, cursor.r); tell(); } else { keyboard = true; canvas.focus({ preventScroll: true }); tell(); }
+      } else if (e.key === ' ' && !onButton) go();
+      else if (/^[1-7]$/.test(e.key)) pickShop(E.SHOP_KEYS[e.key - 1]);
+      else if (e.key === 'Escape') act('close');
+      else if (/^[ux]$/i.test(e.key)) { act(/u/i.test(e.key) ? 'upgrade' : 'sell'); if (keyboard) tell(); }
+      else if (/^t$/i.test(e.key)) nextSpeed();
+      else if (/^b$/i.test(e.key)) openBank();
+      else return;
+      e.preventDefault();
+    });
+
+    // ---------- Loop ----------
+    function listen(now) {
+      for (const e of game.events) {
+        if (e.type === 'shot') { kicks.set(e.id, now); play(e.shop); }
+        else if (e.type === 'money') { play('coin'); if (e.euros > 2 && floats.length < 40) floats.push({ x: e.x, y: e.y, at: now, text: '+' + e.euros, size: e.kind === 'bonus' ? .5 : .3, color: COLORS[theme].good }); }
+        else if (e.type === 'stopped') { play('stopped'); if (e.euros) floats.push({ x: e.x, y: e.y, at: now, text: '+' + e.euros, size: .42, color: COLORS[theme].good }); }
+        else if (e.type === 'seal') play('seal');
+        else if (e.type === 'leak') { lastFoe = e.foe; play('leak'); toast(t('tLeak', { foe: MallText[lang].foes[e.foe][0], stamps: e.stamps, fine: money(e.fine) })); }
+        else if (e.type === 'cleared') {
+          play('cleared');
+          if (game.phase === 'break') toast((e.reward ? t('tCleared', { n: money(e.reward) }) : t('tBonusDone')) + (e.interest ? t('tInterest', { n: money(e.interest) }) : ''), 3200);
+          showNotice(); showGo(); showChosen(); keep();
+        } else if (e.type === 'won' || e.type === 'lost') { play(e.type); write(SAVE_KEY, null); picked = null; showChosen(); showStats(); openEnd(); }
+      }
+      game.events.length = 0;
+    }
+
+    let last = performance.now(), rest = 0;
+    function loop(now) {
+      const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
+      if (game.phase === 'round' && !paused) {
+        rest += dt * speed;
+        while (rest >= STEP) { rest -= STEP; E.step(game, STEP); }
+        showStats();
+      }
+      if (game.events.length) listen(now);
+      paint(now);
+      requestAnimationFrame(loop);
+    }
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden && game.phase === 'round') { paused = true; showGo(); } });
+    window.addEventListener('resize', layout);
+    setTheme(theme);
+    showAll();
+    dockHeight = $('dock').offsetHeight;
+    layout();
+    openStart();
+    requestAnimationFrame(loop);
+  })();
   </script>
 </body>
 </html>

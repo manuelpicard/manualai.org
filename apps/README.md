@@ -11,7 +11,7 @@ apps/
 ├── TaubenVSKrähen/   # 05. Urban District Strategy (Pigeons vs. Crows)
 ├── biomancer/        # 06. Legion TD Adaptation (Bio-lane defense, King reactor & mercenary income)
 ├── riftvanguard/     # 07. Hero Line Wars Adaptation (Two lanes, three heroes, monster sends vs. computer)
-├── malltd/           # 08. Shopping Mall TD Adaptation (Open-maze kiosks & shopper hordes)
+├── malltd/           # 08. Shopping Maul Adaptation (Maze of shops against made-up authorities)
 ├── citadelwars/      # 09. Castle Wars Adaptation (Dual fortress barracks & siege warfare)
 └── celestialarena/   # 10. Angel Arena Adaptation (Heroes, monster camps, item combining & duels vs. a computer rival)
 ```
@@ -64,9 +64,9 @@ apps/
    - **Features**: Two lanes against a computer opponent that plays by the same rules, three heroes with three spells each, 12 monsters in four tiers, income every 10 s (6 s in short matches), shop, a climb of ten computer rivals with their own styles, short and long matches, running match survives a reload. Phone first.
    - **Rules without DOM**: script block `#rift-engine`, tested headless in `apps/test/riftvanguard.test.mjs`. Background: `docs/ai-context/riftvanguard/`.
 
-8. **`malltd/`** (Shopping Mall TD Adaptation)
+8. **`malltd/`** (Shopping Maul Adaptation)
    - **Entrypoint**: `apps/malltd/index.html`
-   - **Features**: Open 18x12 grid mazing, Espresso bar / Clearance rack / Segway security towers, BFS dynamic pathfinding.
+   - **Features**: Free mazing on a 17x11 grid (upright on phones), 6 shops with 3 levels plus wet floor signs, 20 rounds and 3 bonus rounds, bank with interest, saved game and local hall of fame. Rules (`MallEngine`) and texts (`MallText`) sit in their own script blocks and are tested in `apps/test/malltd.test.mjs`. Background: `docs/ai-context/malltd/`.
 
 9. **`citadelwars/`** (Castle Wars Adaptation)
    - **Entrypoint**: `apps/citadelwars/index.html`

@@ -95,10 +95,10 @@ Each app folder also holds `manifest.webmanifest`, `sw.js` and `icons/`, which m
 
 ---
 
-### 8. MegaMall Rush TD (Shopping Mall TD Adaptation)
+### 8. MegaMall Rush (Shopping Maul Adaptation)
 - **Directory**: `/apps/malltd/`
 - **Main Files**:
-  - `apps/malltd/index.html`: 18x12 open tile mazing grid, BFS live pathfinding, 4 specialized kiosk towers (Espresso, Clearance, Segway, Perfume), 12 customer hordes.
+  - `apps/malltd/index.html`: 17x11 mazing grid with live pathfinding, 6 upgradable shops plus wet floor signs, 20 rounds of made-up authorities, 3 bonus rounds, paying customers, bank and local hall of fame.
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/malltd/index.html` as the root `/index.html`.
@@ -139,6 +139,6 @@ Each app folder also holds `manifest.webmanifest`, `sw.js` and `icons/`, which m
 | **TaubenVSKrähen** | `/apps/TaubenVSKrähen/` | Board Tactics | Park District Conquest |
 | **Biomancer Garrison** | `/apps/biomancer/` | Tactical TD | Legion TD |
 | **Rift Vanguard** | `/apps/riftvanguard/` | Action Line Wars | Hero Line Wars |
-| **MegaMall Rush TD** | `/apps/malltd/` | Open Mazing TD | Shopping Mall TD |
+| **MegaMall Rush** | `/apps/malltd/` | Open Mazing TD | Shopping Maul |
 | **Citadel Dominion** | `/apps/citadelwars/` | Auto-Battler Clash | Castle Wars |
 | **Celestial Colosseum** | `/apps/celestialarena/` | Hero Arena | Angel Arena |
