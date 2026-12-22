@@ -62,6 +62,13 @@ Eingestellt mit simulierten Kämpfen. Die ersten drei Fuchsdörfer fallen mit ei
 - 22.12.2026 (Manuel): „ok mach alles was gestartet wurde fertig, stoppe dann aber“. Nach dem Einsetzen der Fragenpakete beginnt keine neue Stufe.
 - Offene Ideen, nicht begonnen: mehr Inhalt nach Teichkern 5, ein Held, Dorf im Ganzen umstellen, Angriffe zwischen echten Spielern.
 
+## Nachtrag 22.12.2026: Fragen aus der großen Datenbank
+
+- Im Quizduell stehen jetzt 1.261 Fragen aus 22 Kategorien (`quizfragen/`, PR 100), Stufe 1 bis 5, Deutsch und Englisch. Die ersten 77 Fragen haben ihre ids behalten, einige Texte wurden verbessert.
+- 22.12.2026 (Claude, vorläufig): Alle Fragen sind eingebettet, damit das Duell auch ohne Netz geht. Die Seite ist dadurch 1 MB groß, gepackt rund 340 KB.
+- Neu einsetzen nach Änderungen an der Datenbank: `node quizfragen/export.mjs --into apps/pwnd/index.html --block quiz-questions`
+- Wie die Fragen geprüft wurden, steht in `quizfragen/README.md`.
+
 ## Nicht geprüft
 
 - Schwierigkeit und Tempo mit echten Spielern, vor allem die ersten 15 Minuten.
@@ -71,6 +78,6 @@ Eingestellt mit simulierten Kämpfen. Die ersten drei Fuchsdörfer fallen mit ei
 
 ## Nächste Schritte
 
-- Claude: Fragenpakete aus der großen Datenbank einsetzen. Danach ruht der Ausbau, bis Manuel ihn wieder startet.
+- Der Ausbau ruht, bis Manuel ihn wieder startet.
 - Manuel: das Dorf ein paar Tage spielen und sagen, was zu schnell, zu langsam oder unklar ist.
 - offen: Angriffe zwischen echten Spielern brauchen einen Server mit Datenbank und Konten.
