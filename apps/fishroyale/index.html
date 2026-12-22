@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3efe5">
   <title>Fish Royale · Kartenduell auf drei Bahnen | manualAI</title>
-  <meta name="description" content="Fish Royale: Echtzeit-Kartenduell gegen den Computer. Drei Bahnen, 16 Karten, fünf Rivalen. Ohne Konto, ohne Käufe, ohne Loot.">
+  <meta name="description" content="Fish Royale: Echtzeit-Kartenduell gegen den Computer. Drei Bahnen, 24 Karten, fünf Rivalen, Offene See und Tagesflut. Ohne Konto, ohne Käufe.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script>
     (function () {
@@ -38,10 +38,10 @@
     canvas { display: block; }
 
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
-    .back { display: inline-flex; align-items: center; min-height: 40px; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 800; letter-spacing: -.03em; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 800; letter-spacing: -.03em; }
     .back:hover { color: var(--green); }
     .tools { display: flex; gap: 6px; }
-    .tool { min-width: 40px; height: 40px; padding: 0 10px; border-radius: 999px; display: inline-grid; place-items: center; font: 700 12px/1 var(--mono); border: 1px solid var(--line); background: var(--cream); }
+    .tool { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 999px; display: inline-grid; place-items: center; font: 700 12px/1 var(--mono); border: 1px solid var(--line); background: var(--cream); }
     .tool:hover { border-color: var(--line-strong); }
     .tool svg, .hud svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     [data-theme="light"] .moon, [data-theme="dark"] .sun { display: block; }
@@ -56,7 +56,25 @@
     .demo { grid-column: 2; grid-row: 1 / span 2; border-radius: 26px; overflow: hidden; aspect-ratio: 360 / 480; box-shadow: 0 24px 60px rgba(40, 52, 44, .2); }
     .demo canvas { width: 100%; height: 100%; object-fit: cover; }
     h2 { font-size: 22px; letter-spacing: -.03em; line-height: 1.2; }
-    .rivals { display: flex; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .modes { display: flex; width: max-content; margin-top: 14px; padding: 4px; border-radius: 999px; background: var(--paper-deep); }
+    .modes button { min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--muted); }
+    .modes button:hover { color: var(--ink); }
+    .modes button[aria-pressed="true"] { background: var(--cream); color: var(--ink); box-shadow: 0 1px 3px rgba(30, 40, 34, .18); }
+    [data-theme="dark"] .modes button[aria-pressed="true"] { background: #3a4a43; }
+    .modes .shut { font-weight: 500; }
+    .panel { min-height: 118px; margin-top: 14px; }
+    .log b { display: block; font-size: 22px; line-height: 1.2; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .log span { display: block; margin-top: 2px; color: var(--muted); font-size: 15px; line-height: 1.35; }
+    .harbours { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); justify-items: end; max-width: 420px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .harbours::before, .harbours::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--line-strong); }
+    .harbours::after { background: var(--green); transform-origin: 0 50%; transform: scaleX(var(--way)); }
+    .harbours li { position: relative; z-index: 1; border-radius: 50%; border: 2px solid var(--paper); box-shadow: 0 0 0 2px var(--line-strong); }
+    .harbours li.got { box-shadow: 0 0 0 2px var(--green); }
+    .harbours canvas { width: 32px; height: 32px; border-radius: 50%; }
+    .minis { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; max-width: 420px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .minis .card { border-radius: 9px; border-width: 1px; }
+    .minis .card .cost { left: 2px; top: 2px; min-width: 17px; height: 17px; padding: 0 3px; font-size: 11px; line-height: 17px; border-radius: 9px 9px 9px 2px; }
+    .rivals { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
     .rival { width: 76px; padding: 8px 4px 9px; border-radius: 16px; border: 2px solid transparent; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.2; }
     .rival canvas { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 6px; }
     .rival:hover:not(:disabled) { background: var(--paper-deep); }
@@ -65,11 +83,12 @@
     .rival .done { color: var(--green); }
     .about { min-height: 3em; margin-top: 12px; max-width: 44ch; color: var(--muted); font-size: 15px; }
     .primary { min-height: 54px; padding: 0 28px; border-radius: 999px; background: var(--green); color: var(--green-ink); font-weight: 800; font-size: 17px; letter-spacing: -.01em; }
-    .primary:hover { filter: brightness(1.08); }
+    .primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .primary:disabled { background: var(--paper-deep); color: var(--muted); cursor: default; font-size: 16px; font-weight: 700; }
     .primary:active, .second:active { transform: translateY(1px); }
     .second { min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--line-strong); font-weight: 700; }
     .second:hover { background: var(--paper-deep); }
-    #start { margin-top: 16px; }
+    .go { margin-top: 16px; }
 
     .deckarea { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto 1fr; gap: 30px 48px; align-items: start; }
     .deckhead { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
@@ -100,7 +119,7 @@
 
     /* Match */
     body.playing { overflow: hidden; overscroll-behavior: none; }
-    #match { position: relative; width: min(1120px, 100%); margin: 0 auto; height: calc(100vh - 61px); height: calc(100dvh - 61px); padding: 18px 20px; display: grid; gap: 14px 32px; justify-content: center;
+    #match { position: relative; width: min(1120px, 100%); margin: 0 auto; height: calc(100vh - 65px); height: calc(100dvh - 65px); padding: 18px 20px; display: grid; gap: 14px 32px; justify-content: center;
       grid-template-columns: 220px auto 260px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "hud stage hand" "hud stage tide"; user-select: none; -webkit-user-select: none; }
     .hud { grid-area: hud; display: flex; flex-direction: column; gap: 18px; justify-content: center; }
     .who { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -.02em; }
@@ -116,7 +135,7 @@
     .hud .tool { order: 4; width: max-content; padding: 0 16px 0 12px; display: inline-flex; gap: 8px; align-items: center; font: 700 14px/1 var(--sans); }
     .keys { order: 5; color: var(--muted); font-size: 14px; line-height: 1.5; }
     .stage { grid-area: stage; position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; height: 100%; }
-    #arena { border-radius: 20px; touch-action: none; cursor: crosshair; }
+    #arena { border-radius: 20px; touch-action: none; cursor: crosshair; box-shadow: 0 0 0 1px var(--line); }
     #arena:focus-visible { outline-offset: 3px; }
     .banner { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: max-content; max-width: 88%; padding: 10px 20px; border-radius: 999px; background: rgba(16, 30, 26, .86); color: #fdfaf2; font-weight: 800; font-size: 17px; line-height: 1.25; text-align: center; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
     .banner.on { opacity: 1; }
@@ -151,15 +170,20 @@
     .acts { display: grid; gap: 10px; margin-top: 24px; }
 
     @media (max-width: 899px) {
-      .bar { padding: 8px 14px; }
-      #home { width: calc(100% - 32px); padding: 18px 0 48px; }
-      .intro { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-      .demo { grid-column: 1; grid-row: auto; order: -1; aspect-ratio: auto; height: 24vh; min-height: 150px; border-radius: 20px; }
-      .lead { margin-top: 12px; }
-      .rivals { margin: 12px -16px 0; padding: 0 12px 4px; overflow-x: auto; gap: 2px; }
+      .bar { padding: 6px 14px; padding-top: max(6px, env(safe-area-inset-top)); }
+      #home { width: calc(100% - 32px); padding: 12px 0 calc(110px + env(safe-area-inset-bottom)); }
+      .intro { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .demo { grid-column: 1; grid-row: auto; order: -1; aspect-ratio: auto; height: 19vh; min-height: 112px; border-radius: 20px; box-shadow: none; }
+      h1 { font-size: 40px; }
+      .lead { margin-top: 8px; max-width: none; font-size: 16px; line-height: 1.4; }
+      .modes { width: 100%; margin-top: 2px; } .modes button { flex: 1; padding: 0 6px; }
+      .panel { margin-top: 12px; min-height: 112px; } .harbours, .minis { max-width: none; }
+      .rivals { margin: 0 -16px; padding: 0 12px 4px; overflow-x: auto; gap: 2px; }
       .rival { flex: 1 0 68px; width: auto; }
-      .about { min-height: 4.5em; }
-      #start { width: 100%; margin-top: 10px; }
+      .about { min-height: 4.5em; margin-top: 8px; }
+      /* the play button stays within reach of the thumb */
+      .go { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); }
+      #start { width: 100%; }
       .deckarea { margin-top: 40px; padding-top: 24px; grid-template-columns: minmax(0, 1fr); }
       .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .detail { grid-column: 1; grid-row: auto; }
@@ -212,10 +236,14 @@
         </div>
         <div class="demo"><canvas id="demo" role="img" data-label="demoLabel"></canvas></div>
         <div>
-          <h2 data-t="rivalsTitle"></h2>
-          <ul class="rivals" id="rivals"></ul>
+          <div class="modes" id="modes" role="group" data-label="modes"><button type="button" data-mode="reef" data-t="mReef"></button><button type="button" data-mode="sea" data-t="mSea"></button><button type="button" data-mode="day" data-t="mDay"></button></div>
+          <div class="panel">
+            <ul class="rivals" id="rivals"></ul>
+            <div id="route" hidden></div>
+            <div id="daily" hidden></div>
+          </div>
           <p class="about" id="about"></p>
-          <button class="primary" id="start" type="button"></button>
+          <div class="go"><button class="primary" id="start" type="button"></button></div>
         </div>
       </div>
       <div class="deckarea">
@@ -274,6 +302,9 @@
       match: 150,        // seconds of normal play
       spring: 45,        // the last seconds of it run with double tide
       storm: 60,         // extra time when the score is level
+      erode: 16,         // health every lane tower loses per second during the storm surge
+      erodeAlways: 0,    // the same, but for the whole match (tide of the day)
+      openGates: false,  // true: no coral gates, the sea lane leads straight to the clam
       tideMax: 10,
       tideStart: 5,
       tideEvery: 2.5,    // seconds per point of tide
@@ -285,13 +316,14 @@
     };
 
     // terrain: sea = middle lane only, land = outer lanes only, both = everywhere, air = flies everywhere
-    // hits: ground = everything that does not fly, all = also flyers, buildings = ignores units
+    // hits: ground = everything that does not fly, all = also flyers, buildings = ignores units, none = does not attack
+    // charge: distance after which the next hit is heavy · around: hits everything around itself · heal: helps friends nearby · gives: seconds per extra point of tide
     var CARDS = {
       herring:  { kind: 'unit', cost: 3, terrain: 'sea',  count: 5, hp: 98,   dmg: 43,  rate: 0.9, range: 8,  speed: 27, r: 7,  hits: 'ground', mass: 1 },
       archer:   { kind: 'unit', cost: 3, terrain: 'sea',  count: 2, hp: 215,  dmg: 58,  rate: 1.1, range: 84, speed: 18, r: 9,  hits: 'all', mass: 2, shot: 230, look: 'drop' },
       fiddler:  { kind: 'unit', cost: 2, terrain: 'land', count: 3, hp: 112,  dmg: 40,  rate: 1.0, range: 8,  speed: 25, r: 8,  hits: 'ground', mass: 1 },
       hermit:   { kind: 'unit', cost: 4, terrain: 'land', count: 1, hp: 760,  dmg: 118, rate: 1.2, range: 10, speed: 17, r: 13, hits: 'ground', mass: 6, shield: 420 },
-      turtle:   { kind: 'unit', cost: 5, terrain: 'both', count: 1, hp: 1720, dmg: 128, rate: 1.5, range: 10, speed: 13, r: 16, hits: 'ground', mass: 10 },
+      turtle:   { kind: 'unit', cost: 5, terrain: 'both', count: 1, hp: 1620, dmg: 124, rate: 1.5, range: 10, speed: 13, r: 16, hits: 'ground', mass: 10 },
       otter:    { kind: 'unit', cost: 3, terrain: 'both', count: 2, hp: 350,  dmg: 68,  rate: 0.9, range: 9,  speed: 25, r: 10, hits: 'ground', mass: 3 },
       gull:     { kind: 'unit', cost: 3, terrain: 'air',  count: 3, hp: 135,  dmg: 48,  rate: 1.0, range: 14, speed: 29, r: 9,  hits: 'all', mass: 1 },
       wave:     { kind: 'spell', cost: 2, terrain: 'any', radius: 60, dmg: 140, delay: 0.7, push: 46 },
@@ -302,15 +334,23 @@
       pelican:  { kind: 'unit', cost: 5, terrain: 'air',  count: 1, hp: 860,  dmg: 114, rate: 1.6, range: 14, speed: 18, r: 15, hits: 'ground', mass: 6, splash: 28 },
       puffer:   { kind: 'unit', cost: 4, terrain: 'sea',  count: 1, hp: 980,  dmg: 92,  rate: 1.3, range: 9,  speed: 15, r: 14, hits: 'ground', mass: 6, burst: { radius: 46, dmg: 210 } },
       ink:      { kind: 'spell', cost: 3, terrain: 'any', radius: 52, dmg: 28, delay: 0.5, lasts: 5, slow: 0.5 },
-      ray:      { kind: 'unit', cost: 5, terrain: 'sea',  count: 1, hp: 620,  dmg: 58,  rate: 1.5, range: 70, speed: 17, r: 16, hits: 'all', mass: 5, chain: 3, stun: 0.35 }
+      ray:      { kind: 'unit', cost: 5, terrain: 'sea',  count: 1, hp: 620,  dmg: 58,  rate: 1.5, range: 70, speed: 17, r: 16, hits: 'all', mass: 5, chain: 3, stun: 0.35 },
+      hopper:   { kind: 'unit', cost: 1, terrain: 'land', count: 4, hp: 50,   dmg: 24,  rate: 0.9, range: 7,  speed: 31, r: 5.5, hits: 'ground', mass: 0.6 },
+      heron:    { kind: 'unit', cost: 4, terrain: 'land', count: 1, hp: 500,  dmg: 180, rate: 1.9, range: 48, speed: 16, r: 11, hits: 'all', mass: 4 },
+      sword:    { kind: 'unit', cost: 5, terrain: 'sea',  count: 1, hp: 900,  dmg: 135, rate: 1.4, range: 12, speed: 21, r: 13, hits: 'ground', mass: 6, charge: 58, heavy: 2.2 },
+      cleaner:  { kind: 'unit', cost: 3, terrain: 'sea',  count: 1, hp: 340,  dmg: 0,   rate: 1,   range: 14, speed: 24, r: 8,  hits: 'none', mass: 2, heal: 38, healRadius: 58 },
+      rain:     { kind: 'spell', cost: 4, terrain: 'any', radius: 36, dmg: 360, delay: 0.9, air: true },
+      octopus:  { kind: 'unit', cost: 5, terrain: 'both', count: 1, hp: 1060, dmg: 94,  rate: 1.3, range: 12, speed: 16, r: 14, hits: 'ground', mass: 7, around: 34 },
+      jelly:    { kind: 'unit', cost: 3, terrain: 'sea',  count: 3, hp: 205,  dmg: 34,  rate: 1.5, range: 16, speed: 13, r: 9,  hits: 'all', mass: 2, stun: 0.5 },
+      oyster:   { kind: 'building', cost: 5, terrain: 'sea', count: 1, hp: 620, dmg: 0, rate: 1, range: 0, r: 15, hits: 'none', life: 45, gives: 6.2 }
     };
     var CARD_IDS = Object.keys(CARDS);
     var STARTER = ['herring', 'archer', 'fiddler', 'hermit', 'turtle', 'otter', 'gull', 'wave'];
 
     var TOWERS = {
-      castle: { hp: 900,  dmg: 40, rate: 0.8, range: 98,  r: 22, shot: 240, look: 'sand' },
-      gate:   { hp: 900,  dmg: 40, rate: 0.8, range: 98,  r: 23, shot: 240, look: 'bubble' },
-      clam:   { hp: 1600, dmg: 48, rate: 1.0, range: 112, r: 38, shot: 220, look: 'pearl' }
+      castle: { hp: 700,  dmg: 36, rate: 0.8, range: 98,  r: 22, shot: 240, look: 'sand' },
+      gate:   { hp: 700,  dmg: 36, rate: 0.8, range: 98,  r: 23, shot: 240, look: 'bubble' },
+      clam:   { hp: 1500, dmg: 48, rate: 1.0, range: 112, r: 38, shot: 220, look: 'pearl' }
     };
 
     // Rivals follow the same rules and get the same tide. They only differ in deck and skill.
@@ -321,6 +361,18 @@
       { id: 'mo',     think: 1.4,  react: 1.1, err: 0.2,  attackAt: 8.8, deck: ['gull', 'pelican', 'puffer', 'hermit', 'archer', 'otter', 'urchin', 'wave'], gives: ['pelican', 'puffer'] },
       { id: 'tinte',  think: 1.0,  react: 0.7, err: 0.1,  attackAt: 9.0, deck: ['ink', 'ray', 'shrimp', 'turtle', 'fiddler', 'gull', 'otter', 'wave'], gives: ['ink', 'ray'] },
       { id: 'moray',  think: 0.6,  react: 0.3, err: 0.02, attackAt: 9.0, deck: ['ray', 'skipper', 'hermit', 'pelican', 'gull', 'fiddler', 'ink', 'urchin'], gives: [] }
+    ];
+
+    // Open Sea: every hundred miles is a harbour with one new card.
+    var HARBOUR = 100, HARBOUR_CARDS = ['hopper', 'heron', 'sword', 'cleaner', 'rain', 'octopus', 'jelly', 'oyster'];
+    // Tide of the day: one changed rule, and both sides play the same deck.
+    var TIDES = [
+      { id: 'spring', rules: { spring: 150 } },
+      { id: 'gates', rules: { openGates: true } },
+      { id: 'small', rules: {}, only: function (c) { return c.cost <= 3; } },
+      { id: 'storm', rules: { erodeAlways: 2.5 } },
+      { id: 'quick', rules: { match: 75, spring: 30, tideStart: 8 } },
+      { id: 'big', rules: { tideEvery: 1.8 }, only: function (c) { return c.cost >= 4; } }
     ];
 
     function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -356,13 +408,14 @@
     }
 
     function create(opts) {
-      var rnd = makeRng(opts.seed || 1);
-      var g = { t: 0, rnd: rnd, sides: [], units: [], towers: [], shots: [], zones: [], events: [], phase: 'calm', over: false, winner: null, reason: '', nextId: 1 };
+      var rnd = makeRng(opts.seed || 1), R = Object.assign({}, RULES, opts.rules);
+      var g = { t: 0, R: R, rnd: rnd, sides: [], units: [], towers: [], shots: [], zones: [], events: [], phase: 'calm', over: false, winner: null, reason: '', nextId: 1 };
       for (var s = 0; s < 2; s++) {
         var order = shuffle(opts.decks[s], rnd);
-        g.sides.push({ tide: RULES.tideStart, hand: order.slice(0, RULES.hand), queue: order.slice(RULES.hand), pearls: 0, played: 0, spent: 0 });
+        g.sides.push({ tide: R.tideStart, hand: order.slice(0, R.hand), queue: order.slice(R.hand), pearls: 0, gifts: 0, played: 0, spent: 0 });
         g.towers.push(makeTower(s, 'castle', 0), makeTower(s, 'gate', 1), makeTower(s, 'castle', 2), makeTower(s, 'clam', 1));
       }
+      if (R.openGates) g.towers.forEach(function (t) { if (t.tower === 'gate') { t.dead = true; t.hp = 0; } if (t.tower === 'clam') t.awake = true; });
       return g;
     }
 
@@ -375,6 +428,9 @@
       return null;
     }
 
+    // A lane opens for new units beyond the middle once its tower has fallen.
+    function laneOpen(g, side, lane) { return laneTower(g, 1 - side, lane).dead && !(lane === 1 && g.R.openGates); }
+
     // Where a card may land. Returns the nearest allowed point, or null when there is none.
     function snap(g, side, cardId, x, y) {
       var c = CARDS[cardId];
@@ -384,8 +440,7 @@
       var lane = laneAt(x, y);
       if (c.terrain === 'sea') lane = 1;
       if (c.terrain === 'land' && lane === 1) lane = x < CX ? 0 : 2;
-      var fallen = laneTower(g, 1 - side, lane).dead;
-      var top = fallen ? 178 : MID + 14;
+      var top = laneOpen(g, side, lane) ? 178 : MID + 14;
       ly = clamp(ly, top, H - 16);
       if (lane === 1 && c.terrain !== 'air') ly = Math.min(ly, 422);     // the clam fills the end of the sea lane
       var wy = side === 0 ? ly : H - ly, h = waterHalf(wy);
@@ -409,7 +464,7 @@
           id: g.nextId++, card: cardId, side: side, lane: lane, terrain: c.terrain, air: c.terrain === 'air', building: c.kind === 'building',
           x: x + Math.cos(a) * off, y: y + Math.sin(a) * off, r: c.r, hp: c.hp, max: c.hp, shield: c.shield || 0, shieldMax: c.shield || 0,
           dmg: c.dmg, rate: c.rate, range: c.range, speed: c.speed || 0, hits: c.hits, mass: c.mass || 50, shot: c.shot || 0, splash: c.splash || 0,
-          look: c.look || '', cd: 0, tgt: null, near: false, wait: RULES.spawn, slow: 0, stun: 0, kb: 0, age: 0, life: c.life || 0,
+          look: c.look || '', cd: 0, tgt: null, near: false, wait: RULES.spawn, charge: c.charge || 0, run: 0, around: c.around || 0, stuns: c.chain ? 0 : c.stun || 0, give: c.gives || 0, slow: 0, stun: 0, kb: 0, age: 0, life: c.life || 0,
           dead: false, hurt: -9, struck: -9, face: side === 0 ? 0 : Math.PI, value: c.cost / n, moving: false
         };
         confine(u); u.px = u.x; u.py = u.y;
@@ -450,7 +505,7 @@
       return gap(p, t) <= u.range + 2;
     }
     function canHit(u, t) {
-      if (t.dead) return false;
+      if (t.dead || u.hits === 'none') return false;
       if (t.air) return u.hits === 'all';
       return u.hits !== 'buildings' || t.building;
     }
@@ -545,7 +600,15 @@
         g.events.push({ type: 'shoot', look: u.look, x: u.x, y: u.y, side: u.side, tower: !!u.tower });
         return;
       }
-      g.events.push({ type: 'hit', x: (u.x + t.x) / 2, y: (u.y + t.y) / 2, side: u.side, card: u.card });
+      if (u.around) {
+        g.events.push({ type: 'swirl', x: u.x, y: u.y, r: u.around + u.r, side: u.side });
+        splash(g, u.side, u.x, u.y, u.around + u.r, u.dmg, false);
+        return;
+      }
+      var heavy = u.charge && u.run >= u.charge;
+      g.events.push({ type: heavy ? 'crash' : 'hit', x: (u.x + t.x) / 2, y: (u.y + t.y) / 2, side: u.side, card: u.card });
+      if (heavy) { u.run = 0; hurt(g, t, u.dmg * CARDS[u.card].heavy); return; }
+      if (u.stuns && !t.tower) t.stun = Math.max(t.stun, u.stuns);
       if (u.splash) splash(g, u.side, t.x, t.y, u.splash, u.dmg, u.hits === 'all');
       else hurt(g, t, u.dmg);
     }
@@ -565,10 +628,16 @@
       }
       if (u.kb) { u.y += u.kb * dt * 6; u.kb *= 0.82; if (Math.abs(u.kb) < 1) u.kb = 0; }
       if (u.wait > 0) { u.wait -= dt; return; }
-      if (u.stun > 0) { u.stun -= dt; return; }
+      if (u.stun > 0) { u.stun -= dt; u.run = 0; return; }
+      if (u.give) {
+        u.give -= dt;
+        if (u.give <= 0) { u.give = CARDS[u.card].gives; var own = g.sides[u.side]; own.tide = Math.min(g.R.tideMax, own.tide + 1); own.gifts++; g.events.push({ type: 'gift', x: u.x, y: u.y, side: u.side }); }
+        return;
+      }
       var f = 1;
       if (u.slow > 0) { u.slow -= dt; f = CARDS.ink.slow; }
       u.cd -= dt * f;
+      if (CARDS[u.card].heal) { stepHealer(g, u, dt, f); return; }
       if (!u.tgt || u.tgt.dead || !u.near || gap(u, u.tgt) > u.range + 6) u.tgt = pickTarget(g, u);
       var t = u.tgt;
       if (!t) { u.near = false; return; }
@@ -580,11 +649,35 @@
         return;
       }
       u.near = false;
-      if (!u.speed) return;
+      if (u.charge) { u.run = u.kb ? 0 : u.run + u.speed * f * dt; if (u.run >= u.charge) f *= 1.7; }
+      if (u.speed) walk(u, t, u.speed * f * dt);
+    }
+    function walk(u, t, way) {
       var p = { x: t.x, y: t.y, r: u.r, lane: u.lane, terrain: u.terrain };
       if (u.terrain === 'sea' || u.terrain === 'land') confine(p);
-      var dx = p.x - u.x, dy = p.y - u.y, n = Math.sqrt(dx * dx + dy * dy) || 1, v = Math.min(u.speed * f * dt, n);
+      var dx = p.x - u.x, dy = p.y - u.y, n = Math.sqrt(dx * dx + dy * dy) || 1, v = Math.min(way, n);
       u.x += dx / n * v; u.y += dy / n * v; u.moving = true;
+    }
+
+    // The cleaner fish never attacks. It follows the nearest friend and heals everyone around it.
+    function stepHealer(g, u, dt, f) {
+      var c = CARDS[u.card], i, o, best = null, bd = 190, healed = [];
+      for (i = 0; i < g.units.length; i++) {
+        o = g.units[i];
+        if (o === u || o.side !== u.side || o.dead || o.building || CARDS[o.card].heal) continue;
+        var d = gap(u, o);
+        if (d <= c.healRadius && o.hp < o.max) healed.push(o);
+        if (d < bd && reachable({ x: o.x, y: o.y, r: u.r, lane: u.lane, terrain: u.terrain, range: 60 }, o)) { bd = d; best = o; }
+      }
+      if (u.cd <= 0 && healed.length) {
+        u.cd = u.rate; u.struck = g.t;
+        healed.forEach(function (h) { h.hp = Math.min(h.max, h.hp + c.heal); });
+        g.events.push({ type: 'heal', x: u.x, y: u.y, r: c.healRadius, side: u.side });
+      }
+      var goal = best || laneTower(g, 1 - u.side, u.lane), keep = best ? u.range : 110;
+      if (goal.dead) goal = clamOf(g, 1 - u.side);
+      turn(u, goal.x, goal.y);
+      if (gap(u, goal) > keep) walk(u, goal, u.speed * f * dt);
     }
 
     function stepTower(g, t, dt) {
@@ -607,6 +700,16 @@
       }
     }
 
+    // Walkers that push against a building of their own side slip past it instead of standing behind it.
+    function slide(u, wall, dx) {
+      if (!wall.building || u.building || !u.moving) return;
+      var way = Math.abs(dx) < 3 ? (u.id % 2 ? 1 : -1) : dx > 0 ? -1 : 1, h = waterHalf(u.y);
+      // not into the shore: where the gap is too narrow, take the other side
+      var lo = u.terrain === 'sea' ? CX - h : u.lane === 2 && u.terrain === 'land' ? CX + h : 0, hi = u.terrain === 'sea' ? CX + h : u.lane === 0 && u.terrain === 'land' ? CX - h : W, room = wall.r + 2 * u.r;
+      if (way > 0 && wall.x + room > hi) way = -1; else if (way < 0 && wall.x - room < lo) way = 1;
+      u.x += way * 0.7;
+    }
+
     function separate(g) {
       var us = g.units, i, j, a, b, dx, dy, d, o;
       for (i = 0; i < us.length; i++) {
@@ -622,6 +725,7 @@
           var ma = a.mass * (a.near ? 4 : 1), mb = b.mass * (b.near ? 4 : 1), k = (o - d) * 0.45 / d, wa = mb / (ma + mb), wb = ma / (ma + mb);
           if (!a.building) { a.x -= dx * k * wa; a.y -= dy * k * wa; }
           if (!b.building) { b.x += dx * k * wb; b.y += dy * k * wb; }
+          if (a.side === b.side) { slide(a, b, dx); slide(b, a, -dx); }
         }
         if (!a.air && !a.building) {
           for (j = 0; j < g.towers.length; j++) {
@@ -657,12 +761,11 @@
       for (var i = 0; i < g.zones.length; i++) {
         var z = g.zones[i], c = CARDS[z.card], j, u;
         if (z.wait > 0) { z.wait -= dt; if (z.wait > 0) continue; z.on = true; g.events.push({ type: 'spell', card: z.card, x: z.x, y: z.y, r: z.r, side: z.side }); }
-        if (z.card === 'wave') {
+        if (!c.lasts) {
           for (j = 0; j < g.units.length; j++) {
             u = g.units[j];
-            if (u.side === z.side || u.dead || u.air || dist(z, u) - u.r > z.r) continue;
-            if (!u.building) u.kb = (z.side === 0 ? -1 : 1) * c.push / Math.max(1, Math.sqrt(u.mass) / 1.6);
-            u.near = false; u.tgt = null;
+            if (u.side === z.side || u.dead || (u.air && !c.air) || dist(z, u) - u.r > z.r) continue;
+            if (c.push) { if (!u.building) u.kb = (z.side === 0 ? -1 : 1) * c.push / Math.max(1, Math.sqrt(u.mass) / 1.6); u.near = false; u.tgt = null; }
             hurt(g, u, c.dmg);
           }
           zoneOnTowers(g, z, c.dmg);
@@ -699,11 +802,20 @@
       return m;
     }
 
+    // The storm surge gnaws at every lane tower, so the most damaged one falls first.
+    function erode(g, perSecond, dt) {
+      if (!perSecond || g.over) return;
+      var down = g.towers.filter(function (t) { if (t.dead || t.tower === 'clam') return false; t.hp -= perSecond * dt; return t.hp <= 0; });
+      var both = down.some(function (t) { return t.side === 0; }) && down.some(function (t) { return t.side === 1; });
+      if (both && g.phase === 'storm') { down.forEach(function (t) { t.hp = 0; t.dead = true; g.sides[1 - t.side].pearls++; g.events.push({ type: 'fall', tower: t.tower, side: t.side, lane: t.lane, x: t.x, y: t.y }); }); finish(g, -1, 'storm'); return; }
+      down.forEach(function (t) { kill(g, t); });
+    }
+
     function step(g) {
       if (g.over) return;
       var dt = STEP, i;
       g.t += dt;
-      var phase = g.t < RULES.match - RULES.spring ? 'calm' : g.t < RULES.match ? 'spring' : 'storm';
+      var phase = g.t < g.R.match - g.R.spring ? 'calm' : g.t < g.R.match ? 'spring' : 'storm';
       if (phase !== g.phase) {
         if (phase === 'storm') {
           var p0 = g.sides[0].pearls, p1 = g.sides[1].pearls;
@@ -711,20 +823,20 @@
         }
         g.phase = phase; g.events.push({ type: 'phase', phase: phase });
       }
-      var f = phase === 'calm' ? 1 : RULES.springFactor;
-      for (i = 0; i < 2; i++) g.sides[i].tide = Math.min(RULES.tideMax, g.sides[i].tide + dt / RULES.tideEvery * f);
+      var f = phase === 'calm' ? 1 : g.R.springFactor;
+      for (i = 0; i < 2; i++) g.sides[i].tide = Math.min(g.R.tideMax, g.sides[i].tide + dt / g.R.tideEvery * f);
       for (i = 0; i < g.units.length; i++) if (!g.units[i].dead) stepUnit(g, g.units[i], dt);
       for (i = 0; i < g.towers.length; i++) stepTower(g, g.towers[i], dt);
-      stepShots(g, dt); stepZones(g, dt);
+      stepShots(g, dt); stepZones(g, dt); erode(g, phase === 'storm' ? g.R.erode : g.R.erodeAlways, dt);
       g.units = g.units.filter(alive); g.shots = g.shots.filter(alive); g.zones = g.zones.filter(alive);
       separate(g);
-      if (!g.over && g.t >= RULES.match + RULES.storm) {
+      if (!g.over && g.t >= g.R.match + g.R.storm) {
         var a = weakest(g, 0), b = weakest(g, 1);
         finish(g, Math.abs(a - b) < 0.005 ? -1 : a > b ? 0 : 1, 'weakest');
       }
     }
 
-    function timeLeft(g) { return Math.max(0, g.t < RULES.match ? RULES.match - g.t : RULES.match + RULES.storm - g.t); }
+    function timeLeft(g) { return Math.max(0, g.t < g.R.match ? g.R.match - g.t : g.R.match + g.R.storm - g.t); }
 
     /* ---- Computer player. It only sees what is on the board and pays for every card like the player. ---- */
     function makeBot(level) {
@@ -760,19 +872,19 @@
         if (c.kind !== 'spell') continue;
         var best = null, bv = 0;
         g.units.forEach(function (o) {
-          if (o.side === side || (o.air && id === 'wave')) return;
+          if (o.side === side || (o.air && c.push)) return;
           var lead = o.moving ? o.speed * c.delay : 0, px = o.x, py = o.y + (o.side === 0 ? -lead : lead), v = 0;
           g.units.forEach(function (k) {
-            if (k.side === side || (k.air && id === 'wave')) return;
+            if (k.side === side || (k.air && c.push)) return;
             if (dist({ x: px, y: py }, k) > c.radius * 0.85) return;
-            var total = id === 'wave' ? c.dmg : c.dmg * 3.2;
-            v += k.value * Math.min(1, total / (k.hp + k.shield)) + (id === 'ink' ? k.value * 0.18 : 0);
+            var total = c.lasts ? c.dmg * 3.2 : c.dmg;
+            v += k.value * Math.min(1, total / (k.hp + k.shield)) + (c.slow ? k.value * 0.18 : 0);
           });
           if (v > bv) { bv = v; best = { x: px, y: side === 0 ? py : H - py }; }
         });
         if (best && bv >= c.cost * 0.95) return { slot: ready[i], x: best.x, y: best.y };
         for (var k = 0; k < g.towers.length; k++) {
-          var tw = g.towers[k], sum = (id === 'wave' ? c.dmg : c.dmg * c.lasts) * RULES.spellOnBuilding;
+          var tw = g.towers[k], sum = c.dmg * (c.lasts || 1) * RULES.spellOnBuilding;
           if (tw.side !== side && !tw.dead && tw.hp < sum * 0.9) return { slot: ready[i], x: tw.x, y: ly(tw) };
         }
       }
@@ -789,7 +901,7 @@
           var w = u.value * (0.35 + 0.65 * (u.hp + u.shield) / (u.max + u.shieldMax)) * (y > 300 ? 1.25 : 1);
           need[ln] += w; packs[ln].push(u);
           if (!lead[ln] || ly(lead[ln]) < y) lead[ln] = u;
-        } else if (y > MID - 70 && u.hits !== 'buildings') need[ln] -= u.value * 0.9 * (u.hp / u.max);
+        } else if (y > MID - 70 && u.hits !== 'buildings' && u.hits !== 'none') need[ln] -= u.value * 0.9 * (u.hp / u.max);
       }
       var lane = 0;
       for (i = 1; i < 3; i++) if (need[i] > need[lane]) lane = i;
@@ -799,17 +911,17 @@
         packs[lane].forEach(function (o) { if (o.air) air++; if (o.max < 160) small++; if (o.max > 900) big++; });
         for (i = 0; i < ready.length; i++) {
           var cc = CARDS[me.hand[ready[i]]];
-          if (cc.kind === 'spell' || cc.hits === 'buildings') continue;
+          if (cc.kind === 'spell' || cc.hits === 'buildings' || cc.hits === 'none') continue;
           if (cc.terrain === 'sea' && lane !== 1) continue;
           if (cc.terrain === 'land' && lane === 1) continue;
           if (foe.air && cc.hits !== 'all') continue;
           var sc = 2 - Math.abs(cc.cost - need[lane] - 0.5) * 0.55;
-          if (small >= 3 && (cc.splash || cc.chain)) sc += 2;
+          if (small >= 3 && (cc.splash || cc.chain || cc.around)) sc += 2;
           if (small >= 3 && cc.count >= 3) sc += 0.5;
           if (big && cc.count >= 2) sc += 1.4;
           if (big && cc.kind === 'building') sc += 0.8;
           if (foe.hits === 'buildings' && cc.kind === 'building') sc += 1.6;
-          if (foe.splash && cc.count >= 3) sc -= 2;
+          if ((foe.splash || foe.around) && cc.count >= 3) sc -= 2;
           if (air && cc.hits === 'all') sc += 1;
           sc += g.rnd() * 0.6;
           if (sc > ps) { ps = sc; pick = ready[i]; }
@@ -820,6 +932,10 @@
         }
         if (me.tide < 9.5) return null;       // wait for a card that helps
       }
+
+      // an oyster bed pays off when it is placed early and in peace
+      var bed = me.hand.indexOf('oyster');
+      if (bed >= 0 && me.tide >= 6.5 && need[lane] < 0.4 && timeLeft(g) > 45 && g.phase !== 'storm') return { slot: bed, x: CX + (g.rnd() < 0.5 ? -36 : 36), y: 400 };
 
       // attack: support a push that is on its way, otherwise wait for enough tide
       var push = [0, 0, 0], front = [H, H, H];
@@ -850,9 +966,10 @@
         if (ac.kind !== 'unit') continue;
         if (ac.terrain === 'sea' && goal !== 1) continue;
         if (ac.terrain === 'land' && goal === 1) continue;
+        if (ac.heal && (helpLane < 0 || push[goal] < 4)) continue;
         var v2 = g.rnd() * 1.2;
-        if (helpLane < 0) v2 += ac.hp / ac.count > 900 ? 1.6 : ac.hits === 'buildings' ? 1.2 : 0;
-        else v2 += ac.shot || ac.chain || ac.terrain === 'air' ? 1.4 : ac.hits === 'buildings' ? 1.1 : 0.4;
+        if (helpLane < 0) v2 += ac.hp / ac.count >= 900 ? 1.6 : ac.hits === 'buildings' ? 1.2 : 0;
+        else v2 += ac.heal ? 2 : ac.shot || ac.chain || ac.terrain === 'air' ? 1.4 : ac.hits === 'buildings' ? 1.1 : 0.4;
         if (v2 > vs) { vs = v2; slot = ready[i]; }
       }
       if (slot < 0) return null;
@@ -861,9 +978,34 @@
       return { slot: slot, x: gx + (g.rnd() - 0.5) * 34, y: gy };
     }
 
+    /* ---- Opponents for the Open Sea and the tide of the day ---- */
+    function usable(deck, lane) { return deck.filter(function (id) { var t = CARDS[id].terrain; return CARDS[id].kind !== 'spell' && CARDS[id].hits !== 'none' && (t === 'both' || t === 'air' || t === lane); }).length; }
+    // A random deck that can act in every lane and reach flyers.
+    function randomDeck(rnd, pool) {
+      for (var n = 0; n < 400; n++) {
+        var d = shuffle(pool, rnd).slice(0, RULES.deck), cost = 0, spells = 0, sky = 0;
+        d.forEach(function (id) { cost += CARDS[id].cost; if (CARDS[id].kind === 'spell') spells++; if (CARDS[id].hits === 'all') sky++; });
+        if (spells <= 2 && sky >= 2 && usable(d, 'sea') >= 4 && usable(d, 'land') >= 4 && (pool.length < 16 || (cost >= 23 && cost <= 33))) return d;
+      }
+      return pool.slice(0, RULES.deck);
+    }
+    // Skill grows with the miles, so players meet opponents of about their own strength.
+    function seaRival(miles, seed) {
+      var rnd = makeRng(seed), k = clamp(miles / 900, 0, 1), base = CARD_IDS.length - HARBOUR_CARDS.length;
+      function mix(a, b) { return a + (b - a) * k; }
+      var pool = CARD_IDS.slice(0, base).concat(HARBOUR_CARDS.slice(0, Math.floor(miles / HARBOUR) + 1));
+      return { id: 'sea', think: mix(3.4, 0.6), react: mix(3.2, 0.3), err: mix(0.66, 0.02), attackAt: mix(9.3, 9), deck: randomDeck(rnd, pool), gives: [] };
+    }
+    function dayTide(day) {
+      var tide = TIDES[((day % TIDES.length) + TIDES.length) % TIDES.length], rnd = makeRng(day * 7919 + 13);
+      var deck = randomDeck(rnd, CARD_IDS.filter(function (id) { return !tide.only || tide.only(CARDS[id]); }));
+      return { id: tide.id, rules: tide.rules, deck: deck, seed: day * 104729 + 7, rival: { id: 'tide', think: 1.6, react: 1.3, err: 0.24, attackAt: 8.8, deck: deck, gives: [] } };
+    }
+
     return {
+      HARBOUR: HARBOUR, HARBOUR_CARDS: HARBOUR_CARDS, TIDES: TIDES, seaRival: seaRival, dayTide: dayTide, randomDeck: randomDeck, makeRng: makeRng,
       W: W, H: H, MID: MID, CX: CX, STEP: STEP, RULES: RULES, CARDS: CARDS, CARD_IDS: CARD_IDS, STARTER: STARTER, TOWERS: TOWERS, RIVALS: RIVALS,
-      waterHalf: waterHalf, laneAt: laneAt, create: create, snap: snap, play: play, spawn: spawn, step: step, timeLeft: timeLeft,
+      waterHalf: waterHalf, laneAt: laneAt, create: create, snap: snap, laneOpen: laneOpen, play: play, spawn: spawn, step: step, timeLeft: timeLeft,
       makeBot: makeBot, botStep: botStep, laneTower: laneTower, clamOf: clamOf, clamp: clamp, dist: dist
     };
   })();
@@ -874,6 +1016,10 @@
   var Art = (function () {
     'use strict';
     var F = FishRoyale, TAU = Math.PI * 2;
+    // Older Safari versions have no roundRect.
+    if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      r = Math.max(0, Math.min(r, w / 2, h / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+    };
     var TEAM = [{ main: '#1f7a63', light: '#74d3b0', deep: '#125141' }, { main: '#cb5d42', light: '#f3a78f', deep: '#8c3a27' }];
 
     function ell(c, x, y, rx, ry, fill, rot) { c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); c.fill(); }
@@ -1055,8 +1201,68 @@
         [[0, 0, 9], [-7, 3, 6], [7, 2.4, 6.4], [-3.6, -6.4, 5.6], [4.6, -6, 5], [0.6, 7, 5.6]].forEach(function (b, i) { ell(c, b[0], b[1] + Math.sin((t || 0) * 1.6 + i) * 0.5, b[2], b[2] * 0.94, i % 2 ? '#3b3057' : '#2b2343'); });
         ell(c, -3, -3, 3, 1.8, 'rgba(180,165,220,.45)', -0.5); ell(c, 13, 9, 1.6, 1.6, '#3b3057'); ell(c, -13, -6, 1.3, 1.3, '#3b3057'); ell(c, 11, -11, 1.1, 1.1, '#2b2343');
       },
-      /* Portraits that are not cards */
-      octo: function (c, t) {
+      hopper: function (c, t) {
+        legs(c, 3, -3, 3.4, 8.4, '#b08a5a', 1.3, t);
+        line(c, [-1.4, -8, -4, -13, -7, -12], '#8c6a40', 1); line(c, [1.4, -8, 4, -13, 7, -12], '#8c6a40', 1);
+        ell(c, 0, 7.4, 3, 2.6, '#c7a271'); ell(c, 0, 4, 4.2, 3.4, '#dcbc8c'); ell(c, 0, 0, 5, 3.9, '#c7a271'); ell(c, 0, -4.4, 4.8, 4.4, '#dcbc8c');
+        ell(c, -2.4, -6.6, 1.2, 1.2, '#1c2624'); ell(c, 2.4, -6.6, 1.2, 1.2, '#1c2624');
+        line(c, [-2, 9, -4.6, 13], '#8c6a40', 1.5); line(c, [2, 9, 4.6, 13], '#8c6a40', 1.5);
+      },
+      heron: function (c, t, a) {
+        var n = -9 - a * 15, k = Math.sin(t * 6) * 1.6;
+        line(c, [-3, 6, -4.4, 11 + k, -6.6, 13 + k], '#b59a5a', 1.5); line(c, [3, 6, 4.4, 11 - k, 6.6, 13 - k], '#b59a5a', 1.5);
+        shape(c, '#6d8391', function () { c.moveTo(0, -7); c.bezierCurveTo(8.4, -5, 8.6, 5, 2, 12); c.lineTo(-2, 12); c.bezierCurveTo(-8.6, 5, -8.4, -5, 0, -7); });
+        shape(c, '#93a8b4', function () { c.moveTo(0, -6); c.bezierCurveTo(5, -4, 5, 3, 0, 8.4); c.bezierCurveTo(-5, 3, -5, -4, 0, -6); });
+        line(c, [-4.6, 0, -3.4, 9], '#3d4d57', 1.6); line(c, [4.6, 0, 3.4, 9], '#3d4d57', 1.6);
+        line(c, [0, -5, a > 0.1 ? 0 : 3.4, (n - 5) / 2, 0, n], '#eef2f0', 3.4);
+        ell(c, 0, n, 2.7, 3.2, '#f6f8f5'); line(c, [-1.8, n + 1.4, -2.6, n + 6], '#26333b', 1.2); line(c, [1.8, n + 1.4, 2.6, n + 6], '#26333b', 1.2);
+        shape(c, '#e3a23c', function () { c.moveTo(-1.2, n - 2); c.lineTo(0, n - 10.4); c.lineTo(1.2, n - 2); });
+        ell(c, -1.5, n - 0.8, 0.75, 0.75, '#1c2624'); ell(c, 1.5, n - 0.8, 0.75, 0.75, '#1c2624');
+      },
+      sword: function (c, t, a, u) {
+        var s = Math.sin(t * 13) * 2.4, fast = u && u.charge && u.run >= u.charge;
+        if (fast) { line(c, [-7, 2, -8.6, 15], 'rgba(255,255,255,.7)', 1.6); line(c, [7, 2, 8.6, 15], 'rgba(255,255,255,.7)', 1.6); line(c, [0, 14, 0, 21], 'rgba(255,255,255,.55)', 1.6); }
+        tail(c, 9, 6, 4.8, s, '#35536f');
+        shape(c, '#35536f', function () { c.moveTo(-3.6, -3); c.lineTo(-11, 3.6); c.lineTo(-3.6, 1.8); }); shape(c, '#35536f', function () { c.moveTo(3.6, -3); c.lineTo(11, 3.6); c.lineTo(3.6, 1.8); });
+        shape(c, '#8fa9bd', function () { c.moveTo(0, -9); c.bezierCurveTo(6.4, -7, 5.6, 4, 1.2, 11); c.lineTo(-1.2, 11); c.bezierCurveTo(-5.6, 4, -6.4, -7, 0, -9); });
+        shape(c, '#44678a', function () { c.moveTo(0, -9); c.bezierCurveTo(4.4, -6, 3.6, 4, 0.9, 11); c.lineTo(-0.9, 11); c.bezierCurveTo(-3.6, 4, -4.4, -6, 0, -9); });
+        shape(c, '#c9d6de', function () { c.moveTo(-1.5, -8); c.lineTo(0, -22); c.lineTo(1.5, -8); });
+        shape(c, '#35536f', function () { c.moveTo(0, -5); c.lineTo(1.3, 1); c.lineTo(-1.3, 1); }); eyes(c, 3.2, -5.6, 1.4);
+      },
+      cleaner: function (c, t, a) {
+        var s = Math.sin(t * 12) * 2.4;
+        if (a > 0.1) { c.save(); c.globalAlpha *= a; [[-10, -6], [10, -2], [-8, 7]].forEach(function (p) { line(c, [p[0] - 2.4, p[1], p[0] + 2.4, p[1]], '#e8fff2', 1.7); line(c, [p[0], p[1] - 2.4, p[0], p[1] + 2.4], '#e8fff2', 1.7); }); c.restore(); }
+        tail(c, 7, 4.4, 5, s, '#2f7fd0');
+        ell(c, -5.4, 0 + s * 0.3, 2.8, 1.5, '#bfe3f5', 0.5); ell(c, 5.4, 0 - s * 0.3, 2.8, 1.5, '#bfe3f5', -0.5);
+        shape(c, '#7cc6ee', function () { c.moveTo(0, -12); c.bezierCurveTo(5.6, -8, 5, 3, 1.2, 9); c.lineTo(-1.2, 9); c.bezierCurveTo(-5, 3, -5.6, -8, 0, -12); });
+        shape(c, '#1e2f4d', function () { c.moveTo(0, -12); c.bezierCurveTo(2, -7, 2.4, 3, 1.1, 9); c.lineTo(-1.1, 9); c.bezierCurveTo(-2.4, 3, -2, -7, 0, -12); });
+        eyes(c, 2.9, -7, 1.4);
+      },
+      rain: function (c) {
+        [[-7, 4, 5.6], [6.4, 6.4, 5], [1.4, -6, 6.4]].forEach(function (n, i) {
+          line(c, [n[0] - 2, n[1] - n[2] - 2, n[0] - 3.4, n[1] - n[2] - 7], '#c9b48b', 1.4); line(c, [n[0] + 2.4, n[1] - n[2] - 1, n[0] + 1.4, n[1] - n[2] - 5], '#c9b48b', 1.2);
+          ell(c, n[0], n[1], n[2], n[2] * 0.96, '#6b4a30'); ell(c, n[0] - n[2] * 0.2, n[1] - n[2] * 0.22, n[2] * 0.68, n[2] * 0.62, '#8c6543');
+          line(c, [n[0] - n[2] * 0.6, n[1] + n[2] * 0.3, n[0], n[1] + n[2] * 0.56, n[0] + n[2] * 0.6, n[1] + n[2] * 0.2], '#57391f', 0.9);
+          ell(c, n[0] - 1.5, n[1] - 1.2, 0.8, 0.8, '#3a2513'); ell(c, n[0] + 1.3, n[1] - 1.3, 0.8, 0.8, '#3a2513'); ell(c, n[0], n[1] + 0.9, 0.8, 0.8, '#3a2513');
+        });
+      },
+      jelly: function (c, t, a) {
+        var b = 1 + Math.sin(t * 4) * 0.09, i;
+        for (i = -2; i < 3; i++) line(c, [i * 2.8, 2, i * 3.4 + Math.sin(t * 3 + i) * 2.4, 8, i * 2.6 + Math.sin(t * 3 + i + 1) * 3, 14], i % 2 ? 'rgba(236,160,190,.85)' : 'rgba(250,205,222,.85)', 1.5);
+        c.save(); c.scale(b, 2 - b);
+        ell(c, 0, -2.4, 9.2, 8.8, 'rgba(226,142,178,.82)'); ell(c, 0, -3, 7.4, 6.8, 'rgba(246,196,216,.8)');
+        [[-2.8, -4.6], [2.8, -4.6], [-2.8, 0.2], [2.8, 0.2]].forEach(function (p) { c.strokeStyle = '#c0628f'; c.lineWidth = 1.2; c.beginPath(); c.arc(p[0], p[1], 1.7, 0, TAU); c.stroke(); });
+        c.restore(); if (a > 0.1) { c.strokeStyle = '#fff3a0'; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 13, 0, TAU); c.stroke(); }
+      },
+      oyster: function (c, t, a, u) {
+        [[-7.4, 3.4, -0.5, 6.4], [7.6, 2.6, 0.5, 6.2], [0, -6.6, 0, 6.6]].forEach(function (o, i) {
+          c.save(); c.translate(o[0], o[1]); c.rotate(o[2]);
+          ell(c, 0, 1, o[3] * 1.12, o[3], '#5d6569'); ell(c, 0, 0, o[3], o[3] * 0.88, '#8a9396'); ell(c, 0, 0.3, o[3] * 0.72, o[3] * 0.6, '#e4e0ea'); ell(c, 0.6, 0.8, 2.1, 2.1, '#fffdf8'); ell(c, 0, 0.1, 0.7, 0.6, '#ffffff');
+          c.restore();
+        });
+        ell(c, 0, 9, 5.6, 3.4, '#5d6569'); ell(c, 0, 8.2, 4.6, 2.5, '#9aa3a6');
+      },
+      octopus: function (c, t) {
         for (var i = 0; i < 8; i++) { var s = i < 4 ? -1 : 1, k = i % 4, w = Math.sin((t || 0) * 2 + i) * 1.4; line(c, [s * (2 + k * 1.4), 3, s * (4 + k * 3.4), 8 + k * 0.6 + w, s * (3 + k * 3.8), 14 - k * 2.6], k % 2 ? '#8a5f96' : '#7a5087', 3); }
         ell(c, 0, -3.6, 8.4, 9.4, '#9a6fa6'); ell(c, -2.6, -7, 3, 3.6, '#b28dbd', -0.4); eyes(c, 3.4, -0.4, 2.2);
         ell(c, 5, -8.6, 1.1, 1.1, '#7a5087'); ell(c, 2, -10.6, 0.8, 0.8, '#7a5087');
@@ -1138,6 +1344,38 @@
       light: { deep: '#4b9a9b', shallow: '#93cbc4', sand: '#eee1c3', sand2: '#e3d2ab', wet: '#d3bf94', foam: 'rgba(255,255,255,.85)', leaf: '#2f6d55', leaf2: '#4c8d6d', trunk: '#8a6a48', stone: '#a8a693', weed: 'rgba(34,99,92,.34)', dot: 'rgba(140,112,66,.32)', shade: 'rgba(16,38,34,.30)', glow: 'rgba(255,255,255,.26)', edge: 'rgba(255,255,255,.95)', ripple: 'rgba(255,255,255,.2)' },
       dark: { deep: '#123c46', shallow: '#22616a', sand: '#5d6157', sand2: '#51564d', wet: '#404740', foam: 'rgba(190,232,224,.5)', leaf: '#1b4637', leaf2: '#2b6350', trunk: '#4a3c2c', stone: '#5b605a', weed: 'rgba(8,36,40,.5)', dot: 'rgba(24,26,18,.34)', shade: 'rgba(4,12,12,.46)', glow: 'rgba(170,240,220,.17)', edge: 'rgba(190,245,228,.85)', ripple: 'rgba(160,230,225,.13)' }
     };
+    // Five coasts. Each one changes colours and plants, never the field itself.
+    var COASTS = {
+      lagoon: { plant: 'palm', light: {}, dark: {} },
+      pebble: { plant: 'pine', light: { deep: '#3f7f9b', shallow: '#86b9c6', sand: '#d5d3c6', sand2: '#c3c2b5', wet: '#a5a698', leaf: '#2d5a48', leaf2: '#437a5e', stone: '#8d9390', dot: 'rgba(80,86,82,.42)' }, dark: { deep: '#10344b', shallow: '#205a71', sand: '#4d544f', sand2: '#434a46', wet: '#353c39', leaf: '#173a2e', leaf2: '#24543f' } },
+      chalk: { plant: 'grass', light: { deep: '#3d93ae', shallow: '#9ad6d4', sand: '#f1ede0', sand2: '#e2ddca', wet: '#cbc8b6', leaf: '#6a9a4a', leaf2: '#87b45f', stone: '#cfcbbc' }, dark: { deep: '#123f52', shallow: '#276b7a', sand: '#6a6c66', sand2: '#5c5f5a', wet: '#484c48', leaf: '#34502a', leaf2: '#46683a', stone: '#7b7d75' } },
+      mangrove: { plant: 'mangrove', light: { deep: '#3e7f6b', shallow: '#86b795', sand: '#d9c79f', sand2: '#c9b488', wet: '#a99669', leaf: '#3b6a3a', leaf2: '#588a4c', stone: '#94896c', weed: 'rgba(24,70,48,.42)' }, dark: { deep: '#0f3a30', shallow: '#1f5a49', sand: '#565340', sand2: '#4a4837', wet: '#38392c', leaf: '#1c3a20', leaf2: '#2b5230' } },
+      lava: { plant: 'lava', light: { deep: '#2f8791', shallow: '#7fc3bd', sand: '#8b827c', sand2: '#7a716c', wet: '#625b58', leaf: '#4c4542', leaf2: '#5f5753', trunk: '#4a3a30', stone: '#5a5350', dot: 'rgba(40,32,30,.4)', ripple: 'rgba(255,255,255,.24)' }, dark: { deep: '#0c3440', shallow: '#1a5460', sand: '#3e3a3a', sand2: '#343132', wet: '#292727', leaf: '#2a2626', leaf2: '#363131', stone: '#4a4545' } }
+    };
+    var palCache = {};
+    function pal(theme, coast) { var k = theme + coast; return palCache[k] || (palCache[k] = Object.assign({}, PAL[theme], (COASTS[coast] || COASTS.lagoon)[theme])); }
+    var plants = {
+      palm: function (c, x, y, s, rot, p) { palm(c, x, y, s, rot, p); },
+      pine: function (c, x, y, s, rot, p) {
+        ell(c, x + 4 * s, y + 5 * s, 17 * s, 14 * s, 'rgba(30,40,36,.18)');
+        [18, 13, 7.6].forEach(function (R, n) { shape(c, n % 2 ? p.leaf2 : p.leaf, function () { for (var i = 0; i < 20; i++) { var an = rot + n * 0.2 + i / 20 * TAU, q = R * s * (i % 2 ? 0.68 : 1); c[i ? 'lineTo' : 'moveTo'](x + Math.cos(an) * q, y + Math.sin(an) * q); } }); });
+        ell(c, x, y, 2 * s, 2 * s, p.leaf2);
+      },
+      grass: function (c, x, y, s, rot, p) {
+        [[0, 0, 17], [10, 9, 11], [-9, 10, 10]].forEach(function (b, n) { ell(c, x + b[0] * s, y + b[1] * s, b[2] * s, b[2] * s * 0.8, n ? p.leaf2 : p.leaf, rot); });
+        for (var i = 0; i < 9; i++) { var an = rot + i * 2.4, q = (4 + i * 1.5) * s; ell(c, x + Math.cos(an) * q, y + Math.sin(an) * q, 1.3 * s, 1.3 * s, i % 3 ? '#fbf8ee' : '#eec25a'); }
+      },
+      mangrove: function (c, x, y, s, rot, p) {
+        for (var i = 0; i < 9; i++) { var an = rot + i / 9 * TAU; line(c, [x + Math.cos(an) * 8 * s, y + Math.sin(an) * 8 * s, x + Math.cos(an + 0.2) * 17 * s, y + Math.sin(an + 0.2) * 17 * s, x + Math.cos(an) * 24 * s, y + Math.sin(an) * 24 * s], p.trunk, 1.8 * s); }
+        [[0, 0, 13], [8, -6, 8], [-8, -5, 9], [6, 8, 8.6], [-7, 7, 8]].forEach(function (b, n) { ell(c, x + b[0] * s, y + b[1] * s, b[2] * s, b[2] * s * 0.92, n % 2 ? p.leaf2 : p.leaf); });
+      },
+      lava: function (c, x, y, s, rot, p) {
+        ell(c, x + 3 * s, y + 5 * s, 21 * s, 16 * s, 'rgba(20,14,12,.22)');
+        shape(c, p.leaf, function () { for (var i = 0; i < 9; i++) { var an = rot + i / 9 * TAU, q = (i % 2 ? 16 : 21) * s; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(an) * q, y + Math.sin(an) * q * 0.86); } });
+        shape(c, p.leaf2, function () { for (var i = 0; i < 7; i++) { var an = rot + 0.3 + i / 7 * TAU, q = (i % 2 ? 9 : 13) * s; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(an) * q, y - 1.5 * s + Math.sin(an) * q * 0.86); } });
+        line(c, [x - 9 * s, y + 3 * s, x - 1 * s, y - 2 * s, x + 4 * s, y + 5 * s], '#f0793a', 2 * s); line(c, [x - 1 * s, y - 1 * s, x + 6 * s, y - 7 * s], '#f0793a', 1.7 * s); line(c, [x - 6 * s, y + 1 * s, x, y - 1 * s, x + 2.6 * s, y + 3 * s], '#ffd27a', 0.8 * s);
+      }
+    };
     function shoreX(side, y, o) { return F.CX + side * (F.waterHalf(y) + (o || 0) + Math.sin(y * 0.062 + side) * 2.2 + Math.sin(y * 0.021) * 1.6); }
     function shorePath(c, o) {
       var y; c.beginPath(); c.moveTo(shoreX(-1, -4, o), -4);
@@ -1150,8 +1388,8 @@
       for (var i = 0; i < 9; i++) { var an = rot + i / 9 * TAU, ex = x + Math.cos(an) * 20 * s, ey = y + Math.sin(an) * 20 * s, nx = -Math.sin(an) * 4.4 * s, ny = Math.cos(an) * 4.4 * s; shape(c, i % 2 ? p.leaf : p.leaf2, function () { c.moveTo(x, y); c.quadraticCurveTo((x + ex) / 2 + nx, (y + ey) / 2 + ny, ex, ey); c.quadraticCurveTo((x + ex) / 2 - nx, (y + ey) / 2 - ny, x, y); }); }
       ell(c, x, y, 3 * s, 3 * s, p.trunk);
     }
-    function ground(c, theme) {
-      var p = PAL[theme], W = F.W, H = F.H, i, x, y, seed = 11;
+    function ground(c, theme, coast) {
+      var p = pal(theme, coast), plant = plants[(COASTS[coast] || COASTS.lagoon).plant], W = F.W, H = F.H, i, x, y, seed = 11;
       function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
       c.fillStyle = p.sand; c.fillRect(0, 0, W, H);
       for (i = 0; i < 16; i++) { x = i % 2 ? rnd() * 105 : W - rnd() * 105; ell(c, x, rnd() * H, 18 + rnd() * 22, 5 + rnd() * 7, p.sand2, rnd() * 0.6 - 0.3); }
@@ -1167,7 +1405,7 @@
       // the middle line: driftwood on the beach, buoys in the water
       [[14, 40], [52, 84], [W - 40, W - 14], [W - 84, W - 52]].forEach(function (d, n) { line(c, [d[0], F.MID + (n % 2), d[1], F.MID - 1 + (n % 3)], p.trunk, 3); line(c, [d[0] + 4, F.MID - 1, d[1] - 6, F.MID - 1.6], p.sand2, 0.8); });
       for (i = -2; i < 3; i++) { ell(c, F.CX + i * 22, F.MID + 1.4, 3.6, 3, 'rgba(0,40,45,.22)'); ell(c, F.CX + i * 22, F.MID, 3.2, 3.2, '#fbf6ea'); ell(c, F.CX + i * 22, F.MID, 1.4, 1.4, '#c66e50'); }
-      [[4, 214, 0.95, 0.2], [W - 3, 306, 0.95, 0.9], [2, 326, 0.7, 0.5], [W - 2, 196, 0.72, 0.1], [6, 16, 1, 0], [W - 6, 14, 0.95, 0.5], [6, H - 14, 0.95, 0.4], [W - 6, H - 16, 1, 0.2]].forEach(function (q) { palm(c, q[0], q[1], q[2], q[3], p); });
+      [[4, 214, 0.95, 0.2], [W - 3, 306, 0.95, 0.9], [2, 326, 0.7, 0.5], [W - 2, 196, 0.72, 0.1], [6, 16, 1, 0], [W - 6, 14, 0.95, 0.5], [6, H - 14, 0.95, 0.4], [W - 6, H - 16, 1, 0.2]].forEach(function (q) { plant(c, q[0], q[1], q[2], q[3], p); });
       [[104, 232, 5], [257, 292, 5.6], [98, 296, 3.6], [262, 226, 3.8]].forEach(function (s) { ell(c, s[0] + 1, s[1] + 2, s[2] * 1.2, s[2] * 0.9, 'rgba(30,40,30,.2)'); ell(c, s[0], s[1], s[2] * 1.15, s[2] * 0.9, p.stone); ell(c, s[0] - 1, s[1] - 1.2, s[2] * 0.6, s[2] * 0.4, 'rgba(255,255,255,.25)'); });
       [[30, 60], [92, 180], [22, 470], [330, 78], [272, 350], [338, 452], [94, 440]].forEach(function (s, n) { c.save(); c.translate(s[0], s[1]); c.rotate(n); for (var k = 0; k < 5; k++) { var an = k / 5 * TAU; ell(c, Math.cos(an) * 2.6, Math.sin(an) * 2.6, 2.4, 1.2, n % 2 ? '#d98a6e' : '#e9b98f', an); } c.restore(); });
     }
@@ -1190,12 +1428,12 @@
         c.fillStyle = sea; c.fillRect(0, 0, w, h);
         if (ter === 'both' && def) { shape(c, p.foam, function () { c.moveTo(0, h * 0.62); c.bezierCurveTo(w * 0.35, h * 0.72, w * 0.6, h * 0.3, w, h * 0.3); c.lineTo(w, h); c.lineTo(0, h); }); shape(c, p.sand, function () { c.moveTo(0, h * 0.66); c.bezierCurveTo(w * 0.37, h * 0.76, w * 0.62, h * 0.35, w, h * 0.35); c.lineTo(w, h); c.lineTo(0, h); }); }
       }
-      var n = def && def.count > 1 ? def.count : 1, s = Math.min(w, h), big = { turtle: 1.02, coconut: 1, ray: 0.98, pelican: 0.94, gull: 0.9 }[id] || 1.06;
+      var n = def && def.count > 1 ? def.count : 1, s = Math.min(w, h), big = { turtle: 1.02, coconut: 1, ray: 0.98, pelican: 0.94, gull: 0.9, sword: 0.92, heron: 0.98 }[id] || 1.06;
       var out = c, tmp;
       if (locked) { tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; c = tmp.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); }
       if (n === 1) creature(c, id, w / 2, h * 0.5, s * 0.29 * big, 0.28, 0.6, 0);
       else {
-        var spots = n === 2 ? [[-0.2, -0.13], [0.19, 0.15]] : n === 3 ? [[0, -0.2], [-0.25, 0.14], [0.25, 0.17]] : [[0, -0.27], [-0.25, -0.05], [0.25, -0.03], [-0.13, 0.24], [0.15, 0.26]];
+        var spots = n === 2 ? [[-0.2, -0.13], [0.19, 0.15]] : n === 3 ? [[0, -0.2], [-0.25, 0.14], [0.25, 0.17]] : n === 4 ? [[-0.2, -0.2], [0.2, -0.14], [-0.17, 0.2], [0.22, 0.24]] : [[0, -0.27], [-0.25, -0.05], [0.25, -0.03], [-0.13, 0.24], [0.15, 0.26]];
         spots.forEach(function (q, i) { creature(c, id, w / 2 + q[0] * s, h * 0.5 + q[1] * s, s * (n === 2 ? 0.2 : n === 3 ? 0.165 : 0.14), 0.2, 0.6 + i, 0); });
       }
       if (locked) shadowOnto(out, tmp, w, h);
@@ -1205,15 +1443,16 @@
       var k = tmp.getContext('2d'); k.globalCompositeOperation = 'source-in'; k.fillStyle = 'rgba(18,34,32,.45)'; k.fillRect(0, 0, w, h); out.drawImage(tmp, 0, 0, w, h);
     }
     function portrait(cv, id, theme, locked) {
+      var where = F.CARDS[id] ? F.CARDS[id].terrain : 'sea';
       var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 52, c = cv.getContext('2d'), p = PAL[theme];
       cv.width = cv.height = Math.round(w * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      c.fillStyle = id === 'fiddler' || id === 'otter' ? p.sand : id === 'gull' ? (theme === 'dark' ? '#3a4d5f' : '#c4dde4') : p.shallow; c.fillRect(0, 0, w, w);
+      c.fillStyle = where === 'land' || id === 'otter' ? p.sand : where === 'air' ? (theme === 'dark' ? '#3a4d5f' : '#c4dde4') : p.shallow; c.fillRect(0, 0, w, w);
       if (!locked) { creature(c, id, w / 2, w * 0.53, w * 0.29, 0, 0.7, 0); return; }
       var tmp = document.createElement('canvas'), k = tmp.getContext('2d'); tmp.width = tmp.height = cv.width; k.setTransform(dpr, 0, 0, dpr, 0, 0);
       creature(k, id, w / 2, w * 0.53, w * 0.29, 0, 0.7, 0); shadowOnto(c, tmp, w, w);
     }
 
-    return { TEAM: TEAM, PAL: PAL, ell: ell, line: line, shape: shape, creature: creature, castle: castle, gate: gate, clam: clam, ground: ground, shorePath: shorePath, lanePath: lanePath, card: card, portrait: portrait };
+    return { TEAM: TEAM, COASTS: Object.keys(COASTS), pal: pal, ell: ell, line: line, shape: shape, creature: creature, castle: castle, gate: gate, clam: clam, ground: ground, shorePath: shorePath, lanePath: lanePath, card: card, portrait: portrait };
   })();
 
   (function () {
@@ -1225,47 +1464,55 @@
     var T = {
       de: {
         title: 'Fish Royale · Kartenduell auf drei Bahnen | manualAI',
-        lead: 'Drei Bahnen, eine Lagune. Setz deine Tiere in Wasser, Sand und Luft und hol dir die Perle.',
+        lead: 'Drei Bahnen, eine Perle. Setz deine Tiere in Wasser, Sand und Luft.',
         demoLabel: 'Vorschau: zwei Computergegner spielen eine Partie auf drei Bahnen.',
         arenaLabel: 'Spielfeld mit drei Bahnen. Tasten 1 bis 4 wählen eine Karte, Pfeiltasten bewegen sie, Eingabe setzt sie, Escape legt sie zurück, P macht Pause.',
-        rivalsTitle: 'Wer wartet im Riff?', play: 'Gegen {n} spielen', locked: 'gesperrt', beaten: 'besiegt', gives: 'Ein Sieg bringt dir zwei neue Karten.', gave: 'Schon besiegt. Eine Revanche geht immer.', last: 'Die letzte Rivalin.',
-        deckTitle: 'Dein Deck', avg: 'im Schnitt {n} Flut', restTitle: 'Weitere Karten', restNote: '{n} von {m} gefunden', from: 'Bekommst du für einen Sieg gegen {n}.',
+        play: 'Gegen {n} spielen', locked: 'gesperrt', beaten: 'besiegt', gives: 'Ein Sieg bringt dir zwei neue Karten.', gave: 'Schon besiegt. Eine Revanche geht immer.', last: 'Die letzte Rivalin.',
+        modes: 'Spielart', mReef: 'Rivalen', mSea: 'Offene See', mDay: 'Tagesflut', opensLater: 'Erst einen Rivalen besiegen',
+        miles: '{n} Seemeilen', toHarbour: 'Noch {n} bis Hafen {m}', allHarbours: 'Alle Häfen erreicht. Dein Rekord: {n}', harbour: 'Hafen {n}', reached: 'erreicht', seaFoe: 'Nächster Computergegner: {n}. Sieg +30, Niederlage −20 Seemeilen.',
+        dayDeck: 'Deck des Tages', dayFoe: 'Echo spielt heute genau dasselbe Deck wie du.', dayDone: 'Heute schon geschafft.', dayCount: 'Gewonnene Tage: {n}', playDay: 'Tagesflut spielen',
+        milesUp: '+{n} Seemeilen. Du stehst bei {m}.', milesDown: '−{n} Seemeilen. Du stehst bei {m}.', milesStay: 'Du bleibst sicher im Hafen, bei {n} Seemeilen.', newHarbour: 'Hafen {n} erreicht. Neu für dein Deck:', openedSea: 'Neu für dich offen: Offene See und Tagesflut.', dayWon: 'Tagesflut geschafft. Morgen wartet eine andere.', dayLost: 'Du kannst es heute so oft versuchen, wie du magst.',
+        deckTitle: 'Dein Deck', avg: 'im Schnitt {n} Flut', restTitle: 'Weitere Karten', restNote: '{n} von {m} gefunden', from: 'Bekommst du für einen Sieg gegen {n}.', fromSea: 'Liegt in Hafen {n} auf der Offenen See.',
         take: 'Ins Deck nehmen', cancel: 'Abbrechen', swap: 'Welche Karte soll dafür raus?',
         you: 'Du', tide: 'Flut', pause: 'Pause', next: 'Danach', paused: 'Pause', resume: 'Weiterspielen', quit: 'Partie abbrechen', soundOn: 'Ton einschalten', soundOff: 'Ton ausschalten', toHome: 'Zum Deck',
         keys: 'Tasten: 1 bis 4 wählen, Pfeile bewegen, Eingabe setzt, P ist Pause.',
         calm: 'Flut steigt', spring: 'Springflut: doppelte Flut', storm: 'Sturmflut: der nächste Turm entscheidet',
-        bSpring: 'Springflut! Die Flut steigt doppelt so schnell', bStorm: 'Sturmflut! Der nächste Turm entscheidet', bFallFoe: 'Turm gefallen. Die Muschel von {n} ist offen', bFallMe: 'Einer deiner Türme ist gefallen', bGo: 'Los!',
+        bSpring: 'Springflut! Die Flut steigt doppelt so schnell', bStorm: 'Sturmflut! Sie nagt an allen Türmen, der nächste entscheidet', bFallFoe: 'Turm gefallen. Die Muschel von {n} ist offen', bFallMe: 'Einer deiner Türme ist gefallen', bGo: 'Los!',
         tip1: 'Wähl eine Karte.', tip2: 'Setz sie in eine helle Bahn auf deiner Hälfte.', tip3: 'Sie läuft von selbst. Deine Flut füllt sich wieder auf.', tip4: 'Fällt ein Turm, ist der Weg zur Perle frei.',
         waitTide: 'Es fehlt noch Flut für {n}.',
         win: 'Perle geholt!', winPlain: 'Gewonnen!', lose: 'Diesmal nicht.', draw: 'Unentschieden.',
-        rClam: 'Du hast die Muschel von {n} geknackt.', rClamL: '{n} hat deine Muschel geknackt.', rTime: 'Du hast mehr Türme zerstört.', rTimeL: '{n} hat mehr Türme zerstört.', rStorm: 'Dein Treffer in der Sturmflut hat entschieden.', rStormL: '{n} hat in der Sturmflut den entscheidenden Turm geholt.', rWeak: 'Gleich viele Türme, aber deine stehen besser da.', rWeakL: 'Gleich viele Türme, aber die von {n} stehen besser da.', rDraw: 'Beide Seiten stehen genau gleich gut da.',
-        loot: 'Neu für dein Deck', crown: 'Damit hast du alle fünf besiegt. Die Lagune gehört dir.', again: 'Noch einmal', onward: 'Weiter gegen {n}',
+        rClam: 'Du hast die Muschel von {n} geknackt.', rClamL: '{n} hat deine Muschel geknackt.', rTime: 'Du hast mehr Türme zerstört.', rTimeL: '{n} hat mehr Türme zerstört.', rStorm: 'In der Sturmflut fiel zuerst ein Turm von {n}.', rStormL: 'In der Sturmflut fiel zuerst einer deiner Türme.', rWeak: 'Gleich viele Türme, aber deine stehen besser da.', rWeakL: 'Gleich viele Türme, aber die von {n} stehen besser da.', rDraw: 'Die Sturmflut hat auf beiden Seiten gleichzeitig Türme geholt.', rEven: 'Beide Seiten stehen genau gleich gut da.',
+        loot: 'Neu für dein Deck', crown: 'Damit hast du alle fünf besiegt. Die Lagune gehört dir, draußen wartet die Offene See.', again: 'Noch einmal', onward: 'Weiter gegen {n}',
         sound: 'Ton', theme: 'Hell oder dunkel', lang: 'Switch to English',
         sea: 'Nur Seebahn', land: 'Nur Landbahnen', both: 'Alle drei Bahnen', air: 'Fliegt über alle Bahnen', any: 'Überall einsetzbar', costN: '{n} Flut',
-        sHp: 'Leben', sShield: 'Panzer', sDmg: 'Schaden', sRate: 'Schlägt alle', sHits: 'Trifft', sLife: 'Bleibt', sec: '{n} s', hGround: 'Wasser und Land', hAll: 'Wasser, Land und Luft', hBuildings: 'nur Gebäude', sTower: 'An Türmen',
-        pearlsOf: '{n} von 4 Bauwerken zerstört', tideOf: '{n} von 10 Flut'
+        sHp: 'Leben', sShield: 'Panzer', sDmg: 'Schaden', sRate: 'Schlägt alle', sHits: 'Trifft', sLife: 'Bleibt', sec: '{n} s', hGround: 'Wasser und Land', hAll: 'Wasser, Land und Luft', hBuildings: 'nur Gebäude', sTower: 'An Türmen', sHeal: 'Heilt', perHit: '{n} Leben alle {m} s', sGive: 'Bringt', giveN: '1 Flut alle {n} s', sCharge: 'Mit Anlauf',
+        pearlsOf: '{n} von {m} Bauwerken zerstört', tideOf: '{n} von 10 Flut'
       },
       en: {
         title: 'Fish Royale · Three-lane card duel | manualAI',
-        lead: 'Three lanes, one lagoon. Send your animals through water, sand and air, and take the pearl.',
+        lead: 'Three lanes, one pearl. Send your animals through water, sand and air.',
         demoLabel: 'Preview: two computer players in a match on three lanes.',
         arenaLabel: 'Battlefield with three lanes. Keys 1 to 4 pick a card, arrow keys move it, Enter places it, Escape puts it back, P pauses.',
-        rivalsTitle: 'Who is waiting in the reef?', play: 'Play against {n}', locked: 'locked', beaten: 'beaten', gives: 'A win brings you two new cards.', gave: 'Already beaten. A rematch is always on.', last: 'The last rival.',
-        deckTitle: 'Your deck', avg: '{n} tide on average', restTitle: 'More cards', restNote: '{n} of {m} found', from: 'Yours after a win against {n}.',
+        play: 'Play against {n}', locked: 'locked', beaten: 'beaten', gives: 'A win brings you two new cards.', gave: 'Already beaten. A rematch is always on.', last: 'The last rival.',
+        modes: 'Game mode', mReef: 'Rivals', mSea: 'Open Sea', mDay: 'Daily tide', opensLater: 'Beat a rival first',
+        miles: '{n} sea miles', toHarbour: '{n} more to harbour {m}', allHarbours: 'You have reached every harbour. Your record: {n}', harbour: 'Harbour {n}', reached: 'reached', seaFoe: 'Next computer opponent: {n}. Win +30, loss −20 sea miles.',
+        dayDeck: 'Deck of the day', dayFoe: 'Today, Echo plays exactly the same deck as you.', dayDone: 'Done for today.', dayCount: 'Days won: {n}', playDay: 'Play the daily tide',
+        milesUp: '+{n} sea miles. You are at {m}.', milesDown: '−{n} sea miles. You are at {m}.', milesStay: 'You stay safe in the harbour, at {n} sea miles.', newHarbour: 'You reached harbour {n}. New for your deck:', openedSea: 'Now open for you: Open Sea and the daily tide.', dayWon: 'Daily tide done. A different one is waiting tomorrow.', dayLost: 'You can try as often as you like today.',
+        deckTitle: 'Your deck', avg: '{n} tide on average', restTitle: 'More cards', restNote: '{n} of {m} found', from: 'Yours after a win against {n}.', fromSea: 'Waits in harbour {n} on the Open Sea.',
         take: 'Add to deck', cancel: 'Cancel', swap: 'Which card should go?',
         you: 'You', tide: 'Tide', pause: 'Pause', next: 'Next', paused: 'Paused', resume: 'Keep playing', quit: 'Leave match', soundOn: 'Turn sound on', soundOff: 'Turn sound off', toHome: 'To the deck',
         keys: 'Keys: 1 to 4 pick, arrows move, Enter places, P pauses.',
         calm: 'Tide is rising', spring: 'Spring tide: double tide', storm: 'Storm surge: next tower decides',
-        bSpring: 'Spring tide! Your tide rises twice as fast', bStorm: 'Storm surge! The next tower decides', bFallFoe: 'Tower down. {n}’s clam is open', bFallMe: 'One of your towers has fallen', bGo: 'Go!',
+        bSpring: 'Spring tide! Your tide rises twice as fast', bStorm: 'Storm surge! It gnaws at every tower, the next one decides', bFallFoe: 'Tower down. {n}’s clam is open', bFallMe: 'One of your towers has fallen', bGo: 'Go!',
         tip1: 'Pick a card.', tip2: 'Place it in a bright lane on your half.', tip3: 'It moves on its own. Your tide fills up again.', tip4: 'Once a tower falls, the way to the pearl is open.',
         waitTide: 'Not enough tide for {n} yet.',
         win: 'You got the pearl!', winPlain: 'You win!', lose: 'Not this time.', draw: 'A draw.',
-        rClam: 'You cracked {n}’s clam.', rClamL: '{n} cracked your clam.', rTime: 'You destroyed more towers.', rTimeL: '{n} destroyed more towers.', rStorm: 'Your hit in the storm surge decided it.', rStormL: '{n} took the deciding tower in the storm surge.', rWeak: 'Same number of towers, but yours are in better shape.', rWeakL: 'Same number of towers, but {n}’s are in better shape.', rDraw: 'Both sides are in exactly the same shape.',
-        loot: 'New for your deck', crown: 'That makes all five. The lagoon is yours.', again: 'Play again', onward: 'On to {n}',
+        rClam: 'You cracked {n}’s clam.', rClamL: '{n} cracked your clam.', rTime: 'You destroyed more towers.', rTimeL: '{n} destroyed more towers.', rStorm: 'In the storm surge, one of {n}’s towers fell first.', rStormL: 'In the storm surge, one of your towers fell first.', rWeak: 'Same number of towers, but yours are in better shape.', rWeakL: 'Same number of towers, but {n}’s are in better shape.', rDraw: 'The storm surge took towers on both sides at the same moment.', rEven: 'Both sides are in exactly the same shape.',
+        loot: 'New for your deck', crown: 'That makes all five. The lagoon is yours, and the Open Sea is waiting.', again: 'Play again', onward: 'On to {n}',
         sound: 'Sound', theme: 'Light or dark', lang: 'Auf Deutsch umschalten',
         sea: 'Sea lane only', land: 'Land lanes only', both: 'All three lanes', air: 'Flies over all lanes', any: 'Works anywhere', costN: '{n} tide',
-        sHp: 'Health', sShield: 'Shell', sDmg: 'Damage', sRate: 'Hits every', sHits: 'Targets', sLife: 'Stays', sec: '{n} s', hGround: 'water and land', hAll: 'water, land and air', hBuildings: 'buildings only', sTower: 'On towers',
-        pearlsOf: '{n} of 4 buildings destroyed', tideOf: '{n} of 10 tide'
+        sHp: 'Health', sShield: 'Shell', sDmg: 'Damage', sRate: 'Hits every', sHits: 'Targets', sLife: 'Stays', sec: '{n} s', hGround: 'water and land', hAll: 'water, land and air', hBuildings: 'buildings only', sTower: 'On towers', sHeal: 'Heals', perHit: '{n} health every {m} s', sGive: 'Brings', giveN: '1 tide every {n} s', sCharge: 'With a run-up',
+        pearlsOf: '{n} of {m} buildings destroyed', tideOf: '{n} of 10 tide'
       }
     };
     // Card names, what they do, and one true thing about the real animal (sources: docs/ai-context/fishroyale/)
@@ -1285,15 +1532,38 @@
       pelican: { de: ['Pelikan', 'Fliegt langsam heran und trifft mehrere auf einmal.', 'Nach dem Tauchen lässt ein Braunpelikan erst das Wasser aus dem Kehlsack laufen. Dann schluckt er.'], en: ['Pelican', 'Flies in slowly and hits several at once.', 'After a dive, a brown pelican drains the water from its pouch before it swallows.'] },
       puffer: { de: ['Kugelfisch', 'Zäh. Platzt am Ende und verletzt alle ringsum.', 'Kugelfische pumpen ihren sehr dehnbaren Magen mit Wasser voll, bis sie fast rund sind.'], en: ['Pufferfish', 'Tough. Bursts in the end and hurts everyone around.', 'Pufferfish fill their very stretchy stomach with water until they are almost round.'] },
       ink: { de: ['Tintenwolke', 'Bremst alle Gegner darin und schadet ihnen nach und nach.', 'Die Tinte von Kraken ist schwarz durch Melanin. Der Farbstoff steckt auch in unserer Haut.'], en: ['Ink cloud', 'Slows every rival inside and wears them down.', 'Octopus ink is black because of melanin, a pigment we have in our skin too.'] },
-      ray: { de: ['Zitterrochen', 'Sein Stromschlag springt auf bis zu drei Gegner über.', 'Der Atlantische Zitterrochen schafft bis zu 220 Volt. Ein römischer Arzt setzte solche Rochen gegen Kopfweh ein.'], en: ['Electric ray', 'Its shock jumps to as many as three rivals.', 'The Atlantic torpedo ray can reach 220 volts. A Roman doctor used such rays against headaches.'] }
+      ray: { de: ['Zitterrochen', 'Sein Stromschlag springt auf bis zu drei Gegner über.', 'Der Atlantische Zitterrochen schafft bis zu 220 Volt. Ein römischer Arzt setzte solche Rochen gegen Kopfweh ein.'], en: ['Electric ray', 'Its shock jumps to as many as three rivals.', 'The Atlantic torpedo ray can reach 220 volts. A Roman doctor used such rays against headaches.'] },
+      hopper: { de: ['Strandflöhe', 'Vier winzige Springer für eine einzige Flut.', 'Strandflöhe finden das Meer am Stand von Sonne und Mond. Lenken können sie ihre Sprünge nicht.'], en: ['Sandhoppers', 'Four tiny jumpers for a single point of tide.', 'Sandhoppers find the sea by the position of the sun and the moon. They cannot steer their jumps.'] },
+      heron: { de: ['Graureiher', 'Stößt weit und hart zu, aber selten. Erreicht auch Flieger.', 'Graureiher stehen reglos im flachen Wasser. Kommt ein Fisch nah genug, stoßen sie blitzschnell zu.'], en: ['Grey heron', 'Strikes far and hard, but not often. Reaches flyers too.', 'Grey herons stand motionless in shallow water. When a fish comes close enough, they strike in a flash.'] },
+      sword: { de: ['Schwertfisch', 'Nimmt Anlauf. Der erste Stoß trifft mehr als doppelt so hart.', 'Schwertfische heizen Augen und Gehirn. Ihre Augen sind 10 bis 15 Grad wärmer als das Wasser.'], en: ['Swordfish', 'Takes a run-up. The first thrust hits more than twice as hard.', 'Swordfish heat their eyes and brain. Their eyes are 10 to 15 °C warmer than the water.'] },
+      cleaner: { de: ['Putzerfisch', 'Greift nie an. Heilt alle deine Tiere um sich herum.', 'Putzerfische haben feste Putzstationen. Mit einem Tanz werben sie um Kunden, und die halten dann still.'], en: ['Cleaner wrasse', 'Never attacks. Heals all your animals around it.', 'Cleaner wrasses run fixed cleaning stations. They dance to attract clients, and the clients then hold still.'] },
+      rain: { de: ['Kokosregen', 'Drei Nüsse auf eine kleine Stelle. Trifft auch Flieger.', 'Die dicke Faserhülle lässt Kokosnüsse schwimmen. So treiben sie übers Meer zu neuen Stränden.'], en: ['Coconut rain', 'Three nuts on one small spot. Hits flyers too.', 'A thick husk of fibres keeps coconuts afloat. That is how they drift across the sea to new beaches.'] },
+      octopus: { de: ['Krake', 'Wirbelt mit acht Armen und trifft alle ringsum.', 'Kraken haben drei Herzen und bläuliches Blut. Die Farbe kommt vom Kupfer darin.'], en: ['Octopus', 'Whirls eight arms and hits everyone around.', 'Octopuses have three hearts and bluish blood. The colour comes from the copper in it.'] },
+      jelly: { de: ['Quallentrio', 'Drei langsame Treiber. Jeder Treffer lähmt kurz, auch Flieger.', 'Quallen haben kein Gehirn, nur ein Netz aus Nerven. Ihre Gallerte ist zu mindestens 95 Prozent Wasser.'], en: ['Jellyfish trio', 'Three slow drifters. Every hit stuns for a moment, even flyers.', 'Jellyfish have no brain, just a net of nerves. Their jelly is at least 95 percent water.'] },
+      oyster: { de: ['Austernbank', 'Kämpft nicht. Bringt dir alle paar Sekunden eine Flut dazu.', 'Eine Auster filtert am Tag im Schnitt 11 bis 45 Liter Wasser. Im Labor waren es bis zu 190.'], en: ['Oyster bed', 'Does not fight. Brings you extra tide every few seconds.', 'An oyster filters 11 to 45 litres of water a day on average. In the lab it was up to 190.'] }
     };
     var RIVAL = {
       kate: { art: 'fiddler', de: ['Käthe Kneif', 'Käthe', 'Bleibt am liebsten am Strand und lässt sich Zeit.'], en: ['Kate Pinch', 'Kate', 'Likes the beach best and takes her time.'] },
       otto: { art: 'otter', de: ['Otto Otter', 'Otto', 'Immer in Bewegung. Will schnell an deine Türme.'], en: ['Otto Otter', 'Otto', 'Always on the move. Wants your towers fast.'] },
       mo: { art: 'gull', de: ['Mo Möwe', 'Mo', 'Kommt von oben. Hast du Karten, die Flieger treffen?'], en: ['Mo Gull', 'Mo', 'Comes from above. Do you have cards that hit flyers?'] },
-      tinte: { art: 'octo', de: ['Tante Tinte', 'Tante Tinte', 'Acht Arme und sehr viel Geduld.'], en: ['Auntie Ink', 'Auntie Ink', 'Eight arms and a lot of patience.'] },
+      tinte: { art: 'octopus', de: ['Tante Tinte', 'Tante Tinte', 'Acht Arme und sehr viel Geduld.'], en: ['Auntie Ink', 'Auntie Ink', 'Eight arms and a lot of patience.'] },
       moray: { art: 'moray', de: ['Frau Muräne', 'Frau Muräne', 'Sieht jede Lücke und wartet nicht.'], en: ['Lady Moray', 'Lady Moray', 'Sees every gap and does not wait.'] }
     };
+
+    // Tide of the day: name and rule
+    var TIDE = {
+      spring: { de: ['Springflut', 'Die Flut steigt von Anfang an doppelt so schnell.'], en: ['Spring tide', 'The tide rises twice as fast from the start.'] },
+      gates: { de: ['Offene Tore', 'Die Korallentore fehlen. Die Seebahn führt direkt zur Muschel.'], en: ['Open gates', 'The coral gates are gone. The sea lane leads straight to the clam.'] },
+      small: { de: ['Kleine Fische', 'Heute gibt es nur Karten bis 3 Flut.'], en: ['Small fry', 'Only cards that cost up to 3 tide today.'] },
+      storm: { de: ['Dauersturm', 'Alle Türme verlieren von Anfang an langsam Leben.'], en: ['Endless storm', 'Every tower slowly loses health from the start.'] },
+      quick: { de: ['Blitzflut', 'Halb so viel Zeit, dafür startest du mit 8 Flut.'], en: ['Flash tide', 'Half the time, but you start with 8 tide.'] },
+      big: { de: ['Große Brocken', 'Nur Karten ab 4 Flut. Dafür steigt die Flut schneller.'], en: ['Heavyweights', 'Only cards from 4 tide up. In return, the tide rises faster.'] }
+    };
+    // Each rival lives on a coast of their own. Out on the Open Sea the coast changes.
+    var COAST = { kate: 'lagoon', otto: 'pebble', mo: 'chalk', tinte: 'mangrove', moray: 'lava' };
+    // Computer opponents on the Open Sea: invented first names
+    var SAILORS = ['Fiete', 'Jella', 'Knut', 'Smilla', 'Ole', 'Wiebke', 'Piet', 'Runa', 'Bjarne', 'Tomma', 'Enno', 'Lotte', 'Momme', 'Svea', 'Hauke', 'Inken'];
+    var WIN_MILES = 30, LOSS_MILES = 20, LAST_HARBOUR = F.HARBOUR * F.HARBOUR_CARDS.length;
 
     function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function write(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode: play on without saving */ } }
@@ -1310,17 +1580,21 @@
     function num(v, d) { return v.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
     /* ---- Saved progress ---- */
-    var save = { beaten: [], deck: F.STARTER.slice(), tips: 0 };
+    // miles, best: Open Sea now and at its highest · trips: matches finished there · day: last tide of the day won · days: how many in total
+    var save = { beaten: [], deck: F.STARTER.slice(), tips: 0, miles: 0, best: 0, trips: 0, day: 0, days: 0 };
+    function harbours() { return Math.min(F.HARBOUR_CARDS.length, Math.floor(save.best / F.HARBOUR)); }
     function owned() {
       var o = F.STARTER.slice();
       F.RIVALS.forEach(function (r) { if (save.beaten.indexOf(r.id) >= 0) o = o.concat(r.gives); });
-      return o;
+      return o.concat(F.HARBOUR_CARDS.slice(0, harbours()));
     }
     (function load() {
       try {
         var s = JSON.parse(read('fishroyale_save') || 'null');
         if (!s) return;
         if (Array.isArray(s.beaten)) save.beaten = F.RIVALS.map(function (r) { return r.id; }).filter(function (id) { return s.beaten.indexOf(id) >= 0; });
+        ['miles', 'best', 'trips', 'day', 'days'].forEach(function (k) { if (typeof s[k] === 'number' && isFinite(s[k]) && s[k] > 0) save[k] = Math.floor(s[k]); });
+        save.best = Math.max(save.best, save.miles);
         var own = owned(), d = Array.isArray(s.deck) ? s.deck.filter(function (id, i, a) { return own.indexOf(id) >= 0 && a.indexOf(id) === i; }) : [];
         if (d.length === F.RULES.deck) save.deck = d;
         save.tips = s.tips ? 1 : 0;
@@ -1328,9 +1602,29 @@
     })();
     function store() { write('fishroyale_save', JSON.stringify(save)); }
 
+    // Days are counted in local time, so the tide changes at midnight where the player lives.
+    function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+
     function rivalOpen(i) { return i === 0 || save.beaten.indexOf(F.RIVALS[i - 1].id) >= 0; }
     var rival = 0;
     while (rival < F.RIVALS.length - 1 && save.beaten.indexOf(F.RIVALS[rival].id) >= 0) rival++;
+
+    /* ---- Who is next? One description for all three ways to play ---- */
+    var mode = 'reef';
+    function modeOpen(m) { return m === 'reef' || save.beaten.length > 0; }
+    function opponent(m) {
+      if (m === 'sea') {
+        var seed = save.trips * 7717 + 41, L = F.seaRival(save.miles, seed), rnd = F.makeRng(seed + 5), who = SAILORS[(save.trips * 7 + 3) % SAILORS.length];
+        return { mode: m, level: L, deck: L.deck, mine: save.deck, art: face(L.deck, rnd), coast: Art.COASTS[Math.floor(rnd() * Art.COASTS.length)], name: function () { return who; } };
+      }
+      if (m === 'day') {
+        var D = F.dayTide(today());
+        return { mode: m, level: D.rival, deck: D.deck, mine: D.deck, rules: D.rules, tide: D.id, day: today(), art: face(D.deck, F.makeRng(D.seed)), coast: Art.COASTS[today() % Art.COASTS.length], name: function () { return 'Echo'; } };
+      }
+      var R = F.RIVALS[rival];
+      return { mode: m, level: R, deck: R.deck, mine: save.deck, art: RIVAL[R.id].art, coast: COAST[R.id], name: function () { return rivalText(R.id, 1); } };
+    }
+    function face(deck, rnd) { var a = deck.filter(function (id) { return F.CARDS[id].kind === 'unit'; }); return a[Math.floor(rnd() * a.length)]; }
 
     /* ---- Sound: everything is synthesised ---- */
     var Snd = (function () {
@@ -1364,6 +1658,7 @@
         no: function () { tone(200, 150, 0.12, 0.06, 'triangle'); },
         play: function (id) {
           var c = F.CARDS[id];
+          if (id === 'rain') { tone(900, 240, 0.8, 0.05); return; }
           if (c.kind === 'spell') { noise(id === 'wave' ? 400 : 1100, id === 'wave' ? 2200 : 180, 0.7, 0.13); return; }
           if (c.terrain === 'air') { tone(1050, 1500, 0.09, 0.035, 'triangle'); tone(1250, 900, 0.13, 0.035, 'triangle', 0.1); return; }
           if (c.terrain === 'land') { noise(2600, 700, 0.16, 0.06, 'bandpass'); tone(190, 120, 0.14, 0.09); return; }
@@ -1373,6 +1668,11 @@
         shoot: function () { if (rare('shoot', 110)) tone(620, 390, 0.06, 0.014); },
         pop: function () { if (rare('pop', 80)) tone(300, 640, 0.07, 0.028); },
         zap: function () { if (rare('zap', 120)) tone(1500, 260, 0.13, 0.018, 'sawtooth'); },
+        swirl: function () { if (rare('swirl', 160)) noise(500, 1300, 0.2, 0.05); },
+        crash: function () { noise(1300, 140, 0.28, 0.15); tone(170, 60, 0.24, 0.14); },
+        nuts: function () { [0, 0.08, 0.15].forEach(function (d) { tone(210, 85, 0.16, 0.12, 'triangle', d); }); noise(1500, 260, 0.3, 0.09); },
+        heal: function () { if (rare('heal', 900)) { tone(660, 720, 0.14, 0.018); tone(880, 940, 0.18, 0.018, 'sine', 0.09); } },
+        gift: function () { tone(520, 780, 0.12, 0.035, 'triangle'); },
         fall: function (mine) { noise(900, 90, 0.9, 0.2); tone(mine ? 220 : 294, mine ? 147 : 440, 0.5, 0.08, 'triangle'); },
         wake: function () { tone(330, 495, 0.32, 0.05, 'triangle'); },
         phase: function () { noise(300, 1500, 1.1, 0.1); tone(294, 294, 0.2, 0.05, 'triangle'); tone(392, 392, 0.32, 0.05, 'triangle', 0.2); },
@@ -1390,7 +1690,7 @@
     /* ---- Arena view: draws a running game into a canvas ---- */
     function View(cv) {
       var c = cv.getContext('2d'), bg = document.createElement('canvas'), bgKey = '', scale = 1, fx = [], shake = 0, open = [0, 0], self = {};
-      self.ghost = null; self.lanes = null;
+      self.ghost = null; self.lanes = null; self.coast = 'lagoon';
       self.size = function (w, h) {
         var dpr = Math.min(2, window.devicePixelRatio || 1);
         w = Math.max(60, Math.round(w * dpr)); h = Math.round(w * F.H / F.W);
@@ -1412,22 +1712,27 @@
           if (d.terrain === 'air') { ring(e.x, e.y, 4, 24, 'rgba(255,255,255,.7)', 0.4); return; }
           ring(e.x, e.y, 6, 30, wet ? 'rgba(255,255,255,.85)' : 'rgba(150,120,70,.55)', 0.5, 2.6); burst(e.x, e.y, 10, wet ? '#eafaf7' : '#cdb27a', 52, 2, 0.5);
         } else if (e.type === 'hit') burst(e.x, e.y, 3, '#fff7de', 44, 1.5, 0.25);
+        else if (e.type === 'crash') { burst(e.x, e.y, 16, '#f2fbf9', 130, 2.4, 0.45); ring(e.x, e.y, 6, 34, '#ffffff', 0.35, 5); }
+        else if (e.type === 'swirl') { ring(e.x, e.y, e.r * 0.5, e.r, wet ? 'rgba(255,255,255,.8)' : 'rgba(150,112,170,.7)', 0.32, 5); burst(e.x, e.y, 6, wet ? '#eafaf7' : '#cdb27a', 90, 1.8, 0.35); }
+        else if (e.type === 'heal') { ring(e.x, e.y, 10, e.r, '#bff3cf', 0.6, 3); for (var h = 0; h < (calm() ? 2 : 6); h++) { var w = Math.random() * 6.28, q = e.r * (0.3 + Math.random() * 0.6); add({ k: 'plus', x: e.x + Math.cos(w) * q, y: e.y + Math.sin(w) * q, t: 0, life: 0.7 }); } }
+        else if (e.type === 'gift') add({ k: 'gift', x: e.x, y: e.y - 14, side: e.side, t: 0, life: 1 });
         else if (e.type === 'land') { burst(e.x, e.y, e.r ? 8 : 3, e.look === 'sand' ? '#d9c08a' : e.look === 'spine' ? '#9c86bb' : '#e6f8f5', e.r ? 62 : 34, 1.6, 0.3); if (e.r) ring(e.x, e.y, 4, e.r, 'rgba(255,255,255,.7)', 0.3); }
         else if (e.type === 'die') { burst(e.x, e.y, 9, e.air ? '#ffffff' : wet ? '#d6f2ee' : '#d9c08a', 48, 2.1, 0.5); ring(e.x, e.y, 3, 15, 'rgba(255,255,255,.6)', 0.35); }
         else if (e.type === 'shield') { burst(e.x, e.y, 12, '#d8b48a', 70, 2.6, 0.6); ring(e.x, e.y, 6, 22, '#fff3d6', 0.4, 3); }
         else if (e.type === 'burst') { ring(e.x, e.y, 8, e.r, '#f2d27c', 0.45, 5); burst(e.x, e.y, 22, '#e9c566', 130, 2.4, 0.5); }
         else if (e.type === 'zap') add({ k: 'zap', path: e.path, t: 0, life: 0.24 });
-        else if (e.type === 'spell') { if (e.card === 'wave') { add({ k: 'wave', x: e.x, y: e.y, r: e.r, dir: e.side === 0 ? -1 : 1, t: 0, life: 0.7 }); burst(e.x, e.y, 20, '#f2fbf9', 120, 2.4, 0.6); } else ring(e.x, e.y, 8, e.r, '#3b3057', 0.5, 6); }
+        else if (e.type === 'spell') { if (e.card === 'wave') { add({ k: 'wave', x: e.x, y: e.y, r: e.r, dir: e.side === 0 ? -1 : 1, t: 0, life: 0.7 }); burst(e.x, e.y, 20, '#f2fbf9', 120, 2.4, 0.6); } else if (e.card === 'rain') { [0, 1, 2].forEach(function (n) { var s = nut(e, n); burst(s.x, s.y, 8, n % 2 ? '#8c6543' : '#f4ecdc', 95, 2.6, 0.5); }); ring(e.x, e.y, 6, e.r + 4, 'rgba(255,248,230,.9)', 0.4, 6); } else ring(e.x, e.y, 8, e.r, '#3b3057', 0.5, 6); }
         else if (e.type === 'wake') ring(e.x, e.y, 20, 60, '#fdfaf2', 0.7, 3);
         else if (e.type === 'fall') { burst(e.x, e.y, 34, e.tower === 'castle' ? '#d9c08a' : e.tower === 'gate' ? '#bba5cb' : '#f3ead8', 120, 3.2, 0.9); ring(e.x, e.y, 10, 70, 'rgba(255,255,255,.8)', 0.7, 4); shake = calm() ? 0 : 1; }
       };
+      function nut(z, n) { var an = n * 2.1 + 0.6; return { x: z.x + Math.cos(an) * z.r * 0.48, y: z.y + Math.sin(an) * z.r * 0.48 }; }
       function bar(x, y, w, frac, side, h) {
         c.fillStyle = 'rgba(18,30,27,.62)'; c.beginPath(); c.roundRect(x - w / 2 - 1, y - 1, w + 2, h + 2, (h + 2) / 2); c.fill();
         c.fillStyle = side === 0 ? '#5fd3aa' : '#f58c70'; c.beginPath(); c.roundRect(x - w / 2, y, Math.max(h, w * frac), h, h / 2); c.fill();
       }
       self.draw = function (g, a, clock, dt) {
-        var key = cv.width + theme, i, u, x, y, p = Art.PAL[theme], still = calm();
-        if (bgKey !== key) { bg.width = cv.width; bg.height = cv.height; var b = bg.getContext('2d'); b.setTransform(scale, 0, 0, scale, 0, 0); Art.ground(b, theme); bgKey = key; }
+        var key = cv.width + theme + self.coast, i, x, y, p = Art.pal(theme, self.coast), still = calm();
+        if (bgKey !== key) { bg.width = cv.width; bg.height = cv.height; var b = bg.getContext('2d'); b.setTransform(scale, 0, 0, scale, 0, 0); Art.ground(b, theme, self.coast); bgKey = key; }
         var sx = 0, sy = 0;
         if (shake > 0) { shake = Math.max(0, shake - dt * 2.2); sx = Math.sin(clock * 71) * shake * 4; sy = Math.cos(clock * 83) * shake * 4; }
         c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.setTransform(scale, 0, 0, scale, sx * scale, sy * scale);
@@ -1462,7 +1767,7 @@
         function unit(u) {
           x = u.px + (u.x - u.px) * a; y = u.py + (u.y - u.py) * a;
           var born = Math.min(1, u.age / F.RULES.spawn), lift = u.air ? 9 : 0, k = 0.6 + 0.4 * born, R = u.r * 1.12;
-          var hop = u.card === 'skipper' && u.moving && !still ? Math.abs(Math.sin(u.age * 7)) : 0;
+          var hop = (u.card === 'skipper' || u.card === 'hopper') && u.moving && !still ? Math.abs(Math.sin(u.age * 7)) : 0;
           c.globalAlpha = 0.35 + 0.65 * born;
           Art.ell(c, x + (u.air ? 5 : 1), y + (u.air ? 15 : 3 + hop * 5), u.r * 1.05, u.r * 0.86, 'rgba(12,34,32,.24)');
           c.strokeStyle = Art.TEAM[u.side].main; c.lineWidth = 2.4; c.beginPath(); c.arc(x, y + (u.air ? 12 : 0), u.r + 3, 0, 6.29); c.fillStyle = Art.TEAM[u.side].light; c.save(); c.globalAlpha *= 0.42; c.fill(); c.restore();
@@ -1472,6 +1777,7 @@
           if (g.t - u.hurt < 0.09) { c.globalAlpha = 0.5; Art.ell(c, x, y - lift, u.r, u.r, '#ffffff'); }
           if (u.slow > 0) { c.globalAlpha = 0.4; Art.ell(c, x, y - lift, u.r * 0.9, u.r * 0.9, '#3b3057'); }
           c.globalAlpha = 1;
+          if (u.stun > 0) { c.strokeStyle = '#fff3a0'; c.lineWidth = 1.6; for (var q = 0; q < 3; q++) { var an = q * 2.09 + (still ? 0 : clock * 9); c.beginPath(); c.arc(x, y - lift, u.r + 5, an, an + 0.8); c.stroke(); } }
         }
         var us = g.units.slice().sort(function (m, n) { return (m.air - n.air) || (m.y - n.y); });
         us.forEach(unit);
@@ -1491,12 +1797,21 @@
           else { var r = s.look === 'pearl' ? 4.6 : s.splash ? 5 : 3.8; Art.ell(c, x, y, r, r, s.look === 'pearl' ? '#fdfaf2' : 'rgba(224,247,246,.82)'); c.strokeStyle = s.look === 'pearl' ? '#c9b8cf' : '#5fb3b5'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, 6.29); c.stroke(); Art.ell(c, x - r * 0.3, y - r * 0.35, r * 0.28, r * 0.24, '#fff'); }
         });
 
+        // coconuts on their way down
+        g.zones.forEach(function (z) {
+          if (z.card !== 'rain' || z.on) return;
+          var k = Math.min(1, z.wait / F.CARDS.rain.delay);
+          for (i = 0; i < 3; i++) { var n = nut(z, i), up = k * k * 150 * (1 + i * 0.25); Art.ell(c, n.x, n.y + 3, 6 * (1 - k * 0.6), 4 * (1 - k * 0.6), 'rgba(12,24,22,.32)'); Art.ell(c, n.x, n.y - up, 6.4 + k * 3, 6.2 + k * 3, '#6b4a30'); Art.ell(c, n.x - 1.4, n.y - up - 1.5, 4.2 + k * 2, 3.8 + k * 2, '#8c6543'); }
+        });
+
         fx = fx.filter(function (f) { f.t += dt; return f.t < f.life; });
         fx.forEach(function (f) {
           var k = f.t / f.life, o = 1 - k;
           c.globalAlpha = o;
           if (f.k === 'dot') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.94; f.vy *= 0.94; Art.ell(c, f.x, f.y, f.r * (0.5 + o * 0.5), f.r * (0.5 + o * 0.5), f.color); }
           else if (f.k === 'ring') { c.strokeStyle = f.color; c.lineWidth = f.w * o + 0.4; c.beginPath(); c.arc(f.x, f.y, f.r0 + (f.r1 - f.r0) * (1 - o * o), 0, 6.29); c.stroke(); }
+          else if (f.k === 'plus') { y = f.y - k * 12; Art.line(c, [f.x - 3, y, f.x + 3, y], '#dcffe6', 2); Art.line(c, [f.x, y - 3, f.x, y + 3], '#dcffe6', 2); }
+          else if (f.k === 'gift') { y = f.y - k * 22; Art.shape(c, Art.TEAM[f.side].main, function () { c.moveTo(f.x, y - 9); c.bezierCurveTo(f.x + 8, y, f.x + 6, y + 7, f.x, y + 7); c.bezierCurveTo(f.x - 6, y + 7, f.x - 8, y, f.x, y - 9); }); Art.line(c, [f.x - 2.6, y + 1.4, f.x + 2.6, y + 1.4], '#fff', 1.6); Art.line(c, [f.x, y - 1.2, f.x, y + 4], '#fff', 1.6); }
           else if (f.k === 'zap') { for (var q = 0; q < 2; q++) { c.strokeStyle = q ? '#fffde0' : '#58c4e0'; c.lineWidth = q ? 1.4 : 4; c.beginPath(); f.path.forEach(function (n, j) { if (!j) return c.moveTo(n.x, n.y); var m = f.path[j - 1]; for (var s = 1; s < 5; s++) { var e = s < 4 ? (Math.sin(s * 9 + j * 5 + Math.floor(clock * 24)) * 5) : 0; c.lineTo(m.x + (n.x - m.x) * s / 4 + e, m.y + (n.y - m.y) * s / 4 + e * 0.6); } }); c.stroke(); } }
           else if (f.k === 'wave') { c.save(); c.beginPath(); c.arc(f.x, f.y, f.r, 0, 6.29); c.clip(); for (q = 0; q < 3; q++) { y = f.y - f.dir * f.r * 1.1 + f.dir * (k * 2.5 - q * 0.24) * f.r; c.strokeStyle = ['#f4fcfa', '#a9dcd8', '#5fb3b5'][q]; c.lineWidth = 13 - q * 2; c.beginPath(); for (var h = -6; h <= 6; h++) c[h > -6 ? 'lineTo' : 'moveTo'](f.x + h * f.r / 6, y + Math.sin(h * 1.1 + q) * 4 - f.dir * h * h * 0.5); c.stroke(); } c.restore(); }
         });
@@ -1505,9 +1820,10 @@
         if (self.ghost) {
           var gh = self.ghost, d = F.CARDS[gh.card];
           c.strokeStyle = p.edge; c.lineWidth = 2;
-          if (d.kind === 'spell') { c.fillStyle = gh.card === 'wave' ? 'rgba(120,200,205,.4)' : 'rgba(59,48,87,.42)'; c.beginPath(); c.arc(gh.x, gh.y, d.radius, 0, 6.29); c.fill(); c.stroke(); Art.creature(c, gh.card, gh.x, gh.y, 13, 0, 0.6, 0); }
+          if (d.kind === 'spell') { c.fillStyle = gh.card === 'wave' ? 'rgba(120,200,205,.4)' : gh.card === 'rain' ? 'rgba(140,101,67,.42)' : 'rgba(59,48,87,.42)'; c.beginPath(); c.arc(gh.x, gh.y, d.radius, 0, 6.29); c.fill(); c.stroke(); Art.creature(c, gh.card, gh.x, gh.y, 13, 0, 0.6, 0); }
           else {
-            if (d.range > 30) { c.setLineDash([3, 5]); c.beginPath(); c.arc(gh.x, gh.y, d.range + d.r, 0, 6.29); c.stroke(); c.setLineDash([]); }
+            var far = d.healRadius || (d.around ? d.around : d.range > 30 ? d.range : 0);
+            if (far) { c.setLineDash([3, 5]); c.beginPath(); c.arc(gh.x, gh.y, far + d.r, 0, 6.29); c.stroke(); c.setLineDash([]); }
             c.globalAlpha = gh.ready ? 0.92 : 0.5;
             for (i = 0; i < d.count; i++) { var an = d.count === 1 ? 0 : i / d.count * 6.2832 - 1.5708, off = d.count === 1 ? 0 : d.r * (d.count > 3 ? 1.9 : 1.25); Art.ell(c, gh.x + Math.cos(an) * off, gh.y + Math.sin(an) * off, d.r + 3, d.r + 3, 'rgba(116,211,176,.5)'); Art.creature(c, gh.card, gh.x + Math.cos(an) * off, gh.y + Math.sin(an) * off, d.r * 1.12, 0, 0.6, 0); }
             c.globalAlpha = 1;
@@ -1521,7 +1837,9 @@
     var demo = { view: View($('demo')), g: null, bots: null, acc: 0, n: 7 };
     function demoNew() {
       var L = { think: 0.9, react: 1, err: 0.12, attackAt: 6 };
-      demo.g = F.create({ seed: demo.n++, decks: [F.CARD_IDS.filter(function (c, i) { return i % 2 === demo.n % 2; }), F.RIVALS[demo.n % 5].deck] });
+      var rnd = F.makeRng(demo.n * 31);
+      demo.view.coast = Art.COASTS[(demo.n - 7) % Art.COASTS.length];
+      demo.g = F.create({ seed: demo.n++, decks: [F.randomDeck(rnd, F.CARD_IDS), F.randomDeck(rnd, F.CARD_IDS)] });
       demo.bots = [F.makeBot(L), F.makeBot(L)]; demo.view.reset();
       for (var i = 0; i < 1800 && (i < 600 || demo.g.units.length < 7); i++) tick(demo.g, demo.bots);
       demo.g.events.length = 0;
@@ -1540,12 +1858,20 @@
     }
     function paint(root, lockedFn) { root.querySelectorAll('[data-card]').forEach(function (b) { Art.card(b.querySelector('canvas'), b.dataset.card, theme, lockedFn ? lockedFn(b.dataset.card) : false); }); }
 
-    function renderHome() {
-      var ul = $('rivals'), own = owned();
+    function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+    function renderModes() {
+      document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); b.classList.toggle('shut', !modeOpen(b.dataset.mode)); });
+      $('rivals').hidden = mode !== 'reef'; $('route').hidden = mode !== 'sea'; $('daily').hidden = mode !== 'day';
+      ({ reef: renderRivals, sea: renderRoute, day: renderDaily })[mode]();
+      $('start').disabled = !modeOpen(mode);
+      if (!modeOpen(mode)) $('start').textContent = t('opensLater');
+    }
+    function renderRivals() {
+      var ul = $('rivals');
       ul.textContent = '';
       F.RIVALS.forEach(function (r, i) {
-        var li = document.createElement('li'), b = document.createElement('button'), won = save.beaten.indexOf(r.id) >= 0;
-        b.type = 'button'; b.className = 'rival'; b.disabled = !rivalOpen(i); b.setAttribute('aria-pressed', String(i === rival));
+        var li = make('li'), b = make('button', 'rival'), won = save.beaten.indexOf(r.id) >= 0;
+        b.type = 'button'; b.disabled = !rivalOpen(i); b.setAttribute('aria-pressed', String(i === rival));
         b.innerHTML = '<canvas aria-hidden="true"></canvas>'; b.appendChild(document.createTextNode(rivalOpen(i) ? rivalText(r.id, 1) : '?'));
         if (won) b.insertAdjacentHTML('beforeend', ' <span class="done" aria-hidden="true">✓</span>');
         b.setAttribute('aria-label', rivalOpen(i) ? rivalText(r.id, 0) + (won ? ', ' + t('beaten') : '') : t('locked'));
@@ -1555,6 +1881,36 @@
       var R = F.RIVALS[rival], beat = save.beaten.indexOf(R.id) >= 0;
       $('about').textContent = rivalText(R.id, 2) + ' ' + (beat ? t('gave') : R.gives.length ? t('gives') : t('last'));
       $('start').textContent = t('play', rivalText(R.id, 1));
+    }
+    // The route: eight harbours, each with a card that is still a shadow until you get there.
+    function renderRoute() {
+      var box = $('route'), got = harbours(), o = opponent('sea'), top = make('p', 'log'), ol = make('ol', 'harbours');
+      box.textContent = '';
+      top.appendChild(make('b', '', t('miles', num(save.miles, 0)))); top.appendChild(make('span', '', got < F.HARBOUR_CARDS.length ? t('toHarbour', (got + 1) * F.HARBOUR - save.miles, got + 1) : t('allHarbours', num(save.best, 0))));
+      ol.style.setProperty('--way', Math.min(1, save.miles / LAST_HARBOUR).toFixed(3));
+      F.HARBOUR_CARDS.forEach(function (id, i) {
+        var li = make('li', i < got ? 'got' : ''), cv = make('canvas'); li.setAttribute('aria-label', t('harbour', i + 1) + ': ' + (i < got ? cardText(id, 0) + ', ' + t('reached') : '?'));
+        li.appendChild(cv); ol.appendChild(li);
+      });
+      box.appendChild(top); box.appendChild(ol);
+      ol.querySelectorAll('canvas').forEach(function (cv, i) { Art.portrait(cv, F.HARBOUR_CARDS[i], theme, i >= got); });
+      $('about').textContent = t('seaFoe', o.name());
+      $('start').textContent = t('play', o.name());
+    }
+    function renderDaily() {
+      var box = $('daily'), o = opponent('day'), top = make('p', 'log'), row = make('ul', 'minis');
+      box.textContent = '';
+      top.appendChild(make('b', '', TIDE[o.tide][lang][0])); top.appendChild(make('span', '', TIDE[o.tide][lang][1]));
+      row.setAttribute('aria-label', t('dayDeck'));
+      o.deck.forEach(function (id) { var li = make('li', 'card'); li.dataset.card = id; li.setAttribute('aria-label', cardText(id, 0) + ', ' + t('costN', F.CARDS[id].cost)); li.innerHTML = '<canvas aria-hidden="true"></canvas><span class="cost" aria-hidden="true">' + F.CARDS[id].cost + '</span>'; row.appendChild(li); });
+      box.appendChild(top); box.appendChild(row); paint(row);
+      $('about').textContent = t('dayFoe') + (save.day === o.day ? ' ' + t('dayDone') : '') + (save.days ? ' ' + t('dayCount', save.days) + '.' : '');
+      $('start').textContent = t('playDay');
+    }
+
+    function renderHome() {
+      var own = owned();
+      renderModes();
 
       var deck = $('deck'), rest = $('rest'), others = F.CARD_IDS.filter(function (id) { return save.deck.indexOf(id) < 0; });
       others.sort(function (a, b) { return (own.indexOf(b) >= 0) - (own.indexOf(a) >= 0); });
@@ -1585,16 +1941,19 @@
       box.textContent = '';
       var cv = el('canvas'); cv.setAttribute('aria-hidden', 'true');
       if (lock) {
-        var from = F.RIVALS.filter(function (r) { return r.gives.indexOf(id) >= 0; })[0], open = rivalOpen(F.RIVALS.indexOf(from));
-        el('h3', '?'); el('p', t('from', open ? rivalText(from.id, 1) : '?')); Art.card(cv, id, theme, true); return;
+        var at = F.HARBOUR_CARDS.indexOf(id), from = F.RIVALS.filter(function (r) { return r.gives.indexOf(id) >= 0; })[0];
+        el('h3', '?'); el('p', at >= 0 ? t('fromSea', at + 1) : t('from', rivalOpen(F.RIVALS.indexOf(from)) ? rivalText(from.id, 1) : '?')); Art.card(cv, id, theme, true); return;
       }
       el('h3', cardText(id, 0)); el('p', t('costN', d.cost) + ' · ' + t(d.terrain), 'where'); el('p', cardText(id, 1));
       var many = d.count > 1 ? d.count + ' × ' : '';
       if (d.hp) rows.push([t('sHp'), many + num(d.hp, 0)]);
       if (d.shield) rows.push([t('sShield'), num(d.shield, 0)]);
-      rows.push([t('sDmg'), (d.kind === 'spell' && d.lasts ? num(d.dmg * d.lasts, 0) : many + num(d.dmg, 0))]);
-      if (d.rate) rows.push([t('sRate'), t('sec', num(d.rate, 1))]);
-      if (d.hits) rows.push([t('sHits'), t(d.hits === 'all' ? 'hAll' : d.hits === 'buildings' ? 'hBuildings' : 'hGround')]);
+      if (d.dmg) rows.push([t('sDmg'), (d.kind === 'spell' && d.lasts ? num(d.dmg * d.lasts, 0) : many + num(d.dmg, 0))]);
+      if (d.heavy) rows.push([t('sCharge'), num(d.dmg * d.heavy, 0)]);
+      if (d.heal) rows.push([t('sHeal'), t('perHit', d.heal, num(d.rate, 0))]);
+      if (d.gives) rows.push([t('sGive'), t('giveN', num(d.gives, 1))]);
+      if (d.rate && d.dmg) rows.push([t('sRate'), t('sec', num(d.rate, 1))]);
+      if (d.hits && d.hits !== 'none') rows.push([t('sHits'), t(d.hits === 'all' ? 'hAll' : d.hits === 'buildings' ? 'hBuildings' : 'hGround')]);
       if (d.kind === 'spell') rows.push([t('sTower'), Math.round(F.RULES.spellOnBuilding * 100) + ' %']);
       if (d.life || d.lasts) rows.push([t('sLife'), t('sec', num(d.life || d.lasts, 0))]);
       var dl = el('dl', '', 'stats'); rows.forEach(function (r) { var a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = r[0]; b.textContent = r[1]; dl.appendChild(a); dl.appendChild(b); });
@@ -1609,21 +1968,23 @@
     /* ---- Match ---- */
     var M = null, arena = $('arena'), view = View(arena);
     function startMatch() {
-      var R = F.RIVALS[rival], seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-      M = { g: F.create({ seed: seed, decks: [save.deck, R.deck] }), bots: [null, F.makeBot(R)], rival: R, sel: -1, acc: 0, paused: false, hand: [], key: null, drag: null, tip: save.tips ? 0 : 1, sec: -1, done: false, note: 0 };
+      if (!modeOpen(mode)) return;
+      var o = opponent(mode), seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+      M = { g: F.create({ seed: seed, decks: [o.mine, o.deck], rules: o.rules }), bots: [null, F.makeBot(o.level)], foe: o, rival: rival, sel: -1, acc: 0, paused: false, hand: [], key: null, drag: null, tip: save.tips ? 0 : 1, sec: -1, done: false };
+      view.coast = o.coast;
       document.body.classList.add('playing'); $('home').hidden = true; $('match').hidden = false; $('endSheet').hidden = true; $('pauseSheet').hidden = true;
       view.reset(); view.ghost = null; view.lanes = null; window.scrollTo(0, 0);
-      buildHand(); matchTexts(); fit(); drawFaces(); hud(true); say(M.tip ? t('tip1') : ''); banner(t('bGo'), 900); Snd.sea(true); arena.focus({ preventScroll: true });
+      buildHand(); matchTexts(); fit(); drawFaces(); hud(true); say(M.tip ? t('tip1') : ''); banner(o.tide ? TIDE[o.tide][lang][1] : t('bGo'), o.tide ? 3200 : 900); Snd.sea(true); arena.focus({ preventScroll: true });
     }
     function leaveMatch() { M = null; Snd.sea(false); document.body.classList.remove('playing'); $('match').hidden = true; $('home').hidden = false; view.ghost = null; view.lanes = null; fitDemo(); renderHome(); $('start').focus({ preventScroll: true }); }
 
     function matchTexts() {
       if (!M) return;
-      $('foeName').textContent = rivalText(M.rival.id, 1); $('pauseSound').textContent = t(soundOn ? 'soundOff' : 'soundOn');
+      $('foeName').textContent = M.foe.name(); $('pauseSound').textContent = t(soundOn ? 'soundOff' : 'soundOn');
       $('pause').setAttribute('aria-label', t('pause'));
       M.sec = -1; for (var i = 0; i < 4; i++) M.hand[i] = null; M.nextId = null;
     }
-    function drawFaces() { if (M) Art.portrait($('foeFace'), RIVAL[M.rival.id].art, theme); }
+    function drawFaces() { if (M) Art.portrait($('foeFace'), M.foe.art, theme); }
 
     function buildHand() {
       var h = $('hand'); h.textContent = '';
@@ -1654,7 +2015,7 @@
       view.lanes = [0, 1, 2].map(function (l) {
         if (d.kind === 'spell') return 0;
         if (d.terrain === 'sea' && l !== 1 || d.terrain === 'land' && l === 1) return null;
-        return F.laneTower(M.g, 1, l).dead ? 178 : F.MID + 6;
+        return F.laneOpen(M.g, 0, l) ? 178 : F.MID + 6;
       });
     }
     function aim(x, y) {
@@ -1697,7 +2058,7 @@
         $('phase').textContent = t(g.phase); $('clock').classList.toggle('hot', g.phase !== 'calm');
       }
       var tide = me.tide, whole = Math.floor(tide);
-      $('tideBar').style.transform = 'scaleX(' + (tide / F.RULES.tideMax) + ')';
+      $('tideBar').style.transform = 'scaleX(' + (tide / M.g.R.tideMax) + ')';
       if (M.whole !== whole || force) { M.whole = whole; $('tideNum').textContent = whole; $('tideBox').setAttribute('aria-label', t('tideOf', whole)); }
       var cards = $('hand').children;
       for (i = 0; i < 4; i++) {
@@ -1712,12 +2073,12 @@
       if (force || M.p0 !== me.pearls || M.p1 !== g.sides[1].pearls) { M.p0 = me.pearls; M.p1 = g.sides[1].pearls; pips($('myPearls'), M.p0); pips($('foePearls'), M.p1); }
       if (view.ghost) view.ghost.ready = tide >= F.CARDS[view.ghost.card].cost;
     }
-    function pips(el, n) { el.innerHTML = [0, 1, 2, 3].map(function (i) { return '<i' + (i < n ? ' class="on"' : '') + '></i>'; }).join(''); el.setAttribute('aria-label', t('pearlsOf', n)); }
+    function pips(el, n) { var all = M.g.R.openGates ? 3 : 4; el.innerHTML = [0, 1, 2, 3].slice(0, all).map(function (i) { return '<i' + (i < n ? ' class="on"' : '') + '></i>'; }).join(''); el.setAttribute('aria-label', t('pearlsOf', n, all)); }
 
     function onEvent(e) {
       view.event(e);
-      if (e.type === 'play') Snd.play(e.card); else if (e.type === 'hit') Snd.hit(); else if (e.type === 'shoot') Snd.shoot(); else if (e.type === 'die') Snd.pop(); else if (e.type === 'zap') Snd.zap();
-      else if (e.type === 'fall') { Snd.fall(e.side === 0); if (e.tower !== 'clam') banner(e.side === 0 ? t('bFallMe') : t('bFallFoe', rivalText(M.rival.id, 1))); if (M.sel >= 0) zones(M.g.sides[0].hand[M.sel]); }
+      if (e.type === 'play') Snd.play(e.card); else if (e.type === 'hit') Snd.hit(); else if (e.type === 'shoot') Snd.shoot(); else if (e.type === 'die') Snd.pop(); else if (e.type === 'zap') Snd.zap(); else if (Snd[e.type] && /^(swirl|crash|heal|gift)$/.test(e.type)) Snd[e.type](); else if (e.type === 'spell' && e.card === 'rain') Snd.nuts();
+      else if (e.type === 'fall') { Snd.fall(e.side === 0); if (e.tower !== 'clam') banner(e.side === 0 ? t('bFallMe') : t('bFallFoe', M.foe.name())); if (M.sel >= 0) zones(M.g.sides[0].hand[M.sel]); }
       else if (e.type === 'wake') Snd.wake();
       else if (e.type === 'phase') { Snd.phase(); banner(t(e.phase === 'spring' ? 'bSpring' : 'bStorm'), 2800); M.sec = -1; }
       else if (e.type === 'end') endMatch(e);
@@ -1725,25 +2086,43 @@
 
     function endMatch(e) {
       M.done = true; M.sel = -1; view.ghost = null; view.lanes = null; say(''); Snd.sea(false);
-      var won = e.winner === 0, m = M, fresh = won && save.beaten.indexOf(M.rival.id) < 0;
-      if (fresh) { save.beaten.push(M.rival.id); }
+      var won = e.winner === 0, m = M;
+      M.end = [e, won, settle(e.winner)];
       save.tips = 1; store();
-      setTimeout(function () { if (M === m) showEnd(e, won, fresh); }, 1300);
+      setTimeout(function () { if (M === m) showEnd(); }, 1300);
       Snd.end(won ? 1 : e.winner < 0 ? 0 : -1);
     }
-    function showEnd(e, won, fresh) {
-      M.end = [e, won, fresh];
-      var n = rivalText(M.rival.id, 1), key = { clam: 'rClam', time: 'rTime', storm: 'rStorm', weakest: 'rWeak' }[e.reason], idx = F.RIVALS.indexOf(M.rival), loot = $('loot');
+    // Books the result and says what is new: cards, miles, a harbour, the day.
+    function settle(winner) {
+      var won = winner === 0, news = { cards: [] };
+      if (M.foe.mode === 'reef') {
+        var R = F.RIVALS[M.rival];
+        if (won && save.beaten.indexOf(R.id) < 0) { news.opened = !save.beaten.length; save.beaten.push(R.id); news.cards = R.gives; news.crown = save.beaten.length === F.RIVALS.length; }
+      } else if (M.foe.mode === 'sea') {
+        var from = save.miles, was = harbours();
+        save.miles = won ? from + WIN_MILES : winner === 1 ? Math.max(was * F.HARBOUR, from - LOSS_MILES) : from;
+        save.best = Math.max(save.best, save.miles); save.trips++;
+        news.change = save.miles - from; news.at = save.miles;
+        if (harbours() > was) { news.harbour = harbours(); news.cards = [F.HARBOUR_CARDS[news.harbour - 1]]; }
+      } else if (won && save.day !== M.foe.day) { save.day = M.foe.day; save.days++; }
+      return news;
+    }
+    function showEnd() {
+      var e = M.end[0], won = M.end[1], news = M.end[2], o = M.foe, n = o.name(), key = { clam: 'rClam', time: 'rTime', storm: 'rStorm', weakest: 'rWeak' }[e.reason], loot = $('loot'), say = [e.winner < 0 ? t(e.reason === 'storm' ? 'rDraw' : 'rEven') : t(key + (won ? '' : 'L'), n)];
       $('endTitle').textContent = t(e.winner < 0 ? 'draw' : won ? (e.reason === 'clam' ? 'win' : 'winPlain') : 'lose');
       $('endScore').textContent = M.g.sides[0].pearls + ' : ' + M.g.sides[1].pearls;
-      var gives = fresh && M.rival.gives.length, last = fresh && idx === F.RIVALS.length - 1;
-      $('endText').textContent = (e.winner < 0 ? t('rDraw') : t(key + (won ? '' : 'L'), n)) + (last ? ' ' + t('crown') : '') + (gives ? ' ' + t('loot') + ':' : '');
-      loot.textContent = ''; loot.hidden = !gives;
+      if (o.mode === 'sea') say.push(news.change > 0 ? t('milesUp', news.change, num(news.at, 0)) : news.change < 0 ? t('milesDown', -news.change, num(news.at, 0)) : t('milesStay', num(news.at, 0)));
+      if (o.mode === 'day') say.push(t(won ? 'dayWon' : 'dayLost'));
+      if (news.crown) say.push(t('crown'));
+      if (news.opened) say.push(t('openedSea'));
+      if (news.cards.length) say.push(news.harbour ? t('newHarbour', news.harbour) : t('loot') + ':');
+      $('endText').textContent = say.join(' ');
+      loot.textContent = ''; loot.hidden = !news.cards.length;
       $('endSheet').hidden = false;
-      if (gives) M.rival.gives.forEach(function (id) { var f = document.createElement('figure'), k = document.createElement('div'), cap = document.createElement('figcaption'); k.className = 'card'; k.dataset.card = id; k.innerHTML = '<canvas aria-hidden="true"></canvas><span class="cost" aria-hidden="true">' + F.CARDS[id].cost + '</span>' + lanesHtml(id); cap.textContent = cardText(id, 0); f.appendChild(k); f.appendChild(cap); loot.appendChild(f); });
+      news.cards.forEach(function (id) { var f = make('figure'), k = make('div', 'card'); k.dataset.card = id; k.innerHTML = '<canvas aria-hidden="true"></canvas><span class="cost" aria-hidden="true">' + F.CARDS[id].cost + '</span>' + lanesHtml(id); f.appendChild(k); f.appendChild(make('figcaption', '', cardText(id, 0))); loot.appendChild(f); });
       paint(loot);
-      M.onward = won && idx < F.RIVALS.length - 1 ? idx + 1 : idx;
-      $('again').textContent = M.onward === idx ? t('again') : t('onward', rivalText(F.RIVALS[M.onward].id, 1));
+      M.onward = o.mode === 'reef' && won && M.rival < F.RIVALS.length - 1 ? M.rival + 1 : M.rival;
+      $('again').textContent = o.mode === 'sea' ? t('onward', opponent('sea').name()) : M.onward === M.rival ? t('again') : t('onward', rivalText(F.RIVALS[M.onward].id, 1));
       $('again').focus({ preventScroll: true });
     }
 
@@ -1798,11 +2177,12 @@
       e.preventDefault();
     });
 
+    document.querySelectorAll('#modes button').forEach(function (b) { b.addEventListener('click', function () { mode = b.dataset.mode; Snd.pick(); renderModes(); }); });
     $('start').addEventListener('click', startMatch);
     $('pause').addEventListener('click', function () { pauseMatch(true); });
     $('resume').addEventListener('click', function () { pauseMatch(false); });
     $('quit').addEventListener('click', leaveMatch);
-    $('toHome').addEventListener('click', function () { if (M && M.end[1]) rival = M.onward; leaveMatch(); $('deck').scrollIntoView({ block: 'center' }); });
+    $('toHome').addEventListener('click', function () { if (M) rival = M.onward; leaveMatch(); $('deck').scrollIntoView({ block: 'center' }); });
     $('again').addEventListener('click', function () { rival = M.onward; startMatch(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) pauseMatch(true); });
 
@@ -1813,7 +2193,7 @@
       document.querySelectorAll('[data-label]').forEach(function (e) { e.setAttribute('aria-label', t(e.dataset.label)); });
       $('langToggle').textContent = lang === 'de' ? 'EN' : 'DE'; $('langToggle').setAttribute('aria-label', t('lang'));
       $('soundToggle').setAttribute('aria-label', t('sound')); $('soundToggle').setAttribute('aria-pressed', String(soundOn)); $('themeToggle').setAttribute('aria-label', t('theme'));
-      if (M) { matchTexts(); hud(true); $('banner').classList.remove('on'); say(M.tip && !M.done ? t('tip' + M.tip) : ''); if (M.end) showEnd.apply(null, M.end); } else renderHome();
+      if (M) { matchTexts(); hud(true); $('banner').classList.remove('on'); say(M.tip && !M.done ? t('tip' + M.tip) : ''); if (!$('endSheet').hidden) showEnd(); } else renderHome();
     }
     function applyTheme() {
       doc.setAttribute('data-theme', theme); document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#121916' : '#f3efe5');
@@ -1845,7 +2225,7 @@
     var lastTime = 0, still = true;
     function frame(now) {
       requestAnimationFrame(frame);
-      var dt = Math.min(0.1, (now - lastTime) / 1000 || 0); lastTime = now;
+      var dt = Math.max(0, Math.min(0.1, (now - lastTime) / 1000 || 0)); lastTime = now;
       if (M) {
         if (!M.paused) {
           M.acc += dt;

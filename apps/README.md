@@ -42,7 +42,7 @@ apps/
 4. **`fishroyale/`**
    - **Type**: Real-Time Three-Lane Card Duel vs. Computer
    - **Entrypoint**: `apps/fishroyale/index.html`
-   - **Features**: One sea lane between two land lanes, 16 cards, deck of 8, refilling tide, 5 rivals, 2:30 matches with spring tide and storm surge. No accounts, purchases or loot.
+   - **Features**: One sea lane between two land lanes, 24 cards, deck of 8, refilling tide, 5 rivals with their own coasts, a solo league (Open Sea) and a daily rule (Tagesflut), 2:30 matches with spring tide and storm surge. No accounts, purchases or loot.
    - **Structure**: `<script id="engine">` holds the pure rules without DOM. `apps/test/fishroyale.test.mjs` loads it and plays whole matches.
 
 5. **`TaubenVSKrähen/`**
