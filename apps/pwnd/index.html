@@ -171,6 +171,10 @@
     .price { display: inline-flex; flex-wrap: wrap; gap: 3px 9px; font-variant-numeric: tabular-nums; } .price span { white-space: nowrap; } .price .ic { width: 1em; height: 1em; }
     .price .short { color: var(--coral); }
 
+    .quick { display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 7px; width: min(100%, 470px); }
+    .quick .chip { min-height: 42px; padding: 0 14px; font-size: 14px; } .quick .goal { padding: 7px 14px; }
+    .quick .count { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--coral); color: var(--on); font-size: 12px; line-height: 20px; text-align: center; }
+
     /* sheets */
     #veil { position: absolute; inset: 0; background: rgba(16, 32, 27, .45); }
     .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: min(76vh, 720px); display: flex; flex-direction: column; background: var(--paper); border-radius: 22px 22px 0 0; box-shadow: var(--shade); animation: rise .22s ease-out; }
@@ -181,6 +185,26 @@
     .body { overflow-y: auto; overscroll-behavior: contain; padding: 2px 18px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; align-content: start; }
     .sheet.modal { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 28px)); max-height: calc(100% - 40px); border-radius: 22px; animation: none; }
     .sheet.modal .body { padding-top: 4px; }
+    .grab { display: none; }
+    @media (max-width: 700px) {
+      .sheet.modal { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+      .sheet header { position: relative; } .sheet:not(.modal) header { touch-action: none; } .sheet:not(.modal) .grab { display: block; position: absolute; top: 6px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--paper-3); }
+    }
+
+    /* quiz duel */
+    .versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; font-weight: 700; } .versus > :last-child { justify-self: end; text-align: right; } .versus strong { font-size: 26px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .side-name { display: grid; justify-items: end; font-size: 12.5px; line-height: 1.2; } .side-name .thumb.face { width: 36px; height: 36px; justify-self: end; }
+    .marks { display: grid; gap: 6px; } .marks > div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 13.5px; text-align: center; }
+    .marks span { display: flex; gap: 4px; }
+    .marks i { width: 22px; height: 22px; border-radius: 7px; background: var(--paper-3); display: grid; place-items: center; font-size: 13px; font-style: normal; } .marks i.yes { background: var(--green); color: var(--on); } .marks i.no { background: var(--coral); color: var(--on); }
+    .ask { font-size: 19px; line-height: 1.3; letter-spacing: -.01em; font-weight: 700; min-height: 3.9em; display: grid; align-content: center; text-wrap: balance; outline: none; }
+    .answers { display: grid; gap: 8px; } .answers .btn { min-height: 52px; justify-content: flex-start; text-align: left; font-size: 15.5px; padding: 8px 14px; }
+    .answers .btn:disabled { color: var(--ink); } .answers .right:disabled { background: var(--green); color: var(--on); } .answers .wrong:disabled { background: var(--coral); color: var(--on); } .answers .dim:disabled { opacity: .55; }
+    .answers .thumb.face { width: 30px; height: 30px; margin-left: auto; flex: none; background: var(--paper); border-radius: 9px; }
+    .limit { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 20px; } .limit .bar { flex: 1; height: 6px; color: var(--green); } .limit b { min-width: 1.4em; text-align: right; color: var(--ink); }
+    .topics { display: grid; gap: 8px; } .topics .btn { min-height: 56px; font-size: 16px; }
+    @media (max-height: 700px) { .ask { min-height: 2.6em; } .answers .btn, .topics .btn { min-height: 46px; } .answers, .topics { gap: 6px; } .sheet.modal .body { gap: 10px; padding-bottom: 14px; } }
+    .check { display: flex; align-items: center; gap: 10px; min-height: 42px; font-weight: 620; font-size: 14.5px; } .check input { width: 22px; height: 22px; accent-color: var(--green); }
     .tabs { display: flex; gap: 4px; background: var(--paper-2); border-radius: 13px; padding: 4px; }
     .tabs button { flex: 1; min-height: 38px; border-radius: 10px; font-weight: 650; font-size: 14px; } .tabs [aria-selected="true"] { background: var(--paper); box-shadow: 0 1px 4px rgba(20, 40, 33, .16); color: var(--green); }
     .muted { color: var(--muted); font-size: 14px; } .small { font-size: 13px; }
@@ -225,6 +249,11 @@
     }
     @media (min-width: 900px) { #app.side #homeBottom { right: 446px; } }
     @media (max-width: 400px) { .stores li { padding: 4px 6px 5px; font-size: 12.5px; column-gap: 3px; } .brand-link { padding: 0 10px; } .brand-link b { margin-left: 7px; padding-left: 7px; } }
+    @media (max-height: 520px) and (min-width: 560px) {
+      .sheet.duo { width: min(720px, calc(100% - 28px)); top: auto; bottom: 8px; transform: translateX(-50%); max-height: calc(100% - 16px); } .sheet.duo header { padding: 6px 8px 0 18px; }
+      .sheet.modal.duo .body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: min-content; gap: 8px 20px; } .duo .body > * { grid-column: 1; } .duo .body > .answers, .duo .body > .topics { grid-column: 2; grid-row: 1 / span 6; align-content: start; }
+      .duo .body > .hero { grid-column: 2; grid-row: 1 / span 3; } .duo .body > .two { grid-column: 2; grid-row: 4; } .duo .ask { min-height: 0; font-size: 17px; }
+    }
     @media (max-height: 520px) { .dock button { min-height: 44px; } .dock .ic { width: 18px; height: 18px; } .sheet:not(.modal) { max-height: 92vh; } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
@@ -250,6 +279,7 @@
     </div>
 
     <div class="bottom" id="homeBottom">
+      <div class="quick" id="quick"></div>
       <section class="context plate" id="context" hidden></section>
       <nav class="dock plate" id="dock"></nav>
     </div>
@@ -416,7 +446,7 @@
       buildings: [], obstacles: [], nextObstacle: now + OBSTACLE_EVERY,
       troops: {}, troopLv: {}, queue: [], unitStart: null, unitEnd: null, research: null, lastArmy: null,
       pearls: 0, shield: now + 24 * HOUR, stages: {}, stageLoot: {}, raids: 0, foxRaids: 0,
-      quests: {}, reports: [],
+      quests: {}, reports: [], quiz: { stock: DUEL.stock, next: null, duels: 0, wins: 0, right: 0, seen: {}, known: {} },
       stats: { collected: 0, trained: 0, wins: 0, raidWins: 0, held: 0, cleared: 0, researched: 0, best: 0 }
     };
     TROOP_TYPES.forEach(t => { s.troops[t] = 0; s.troopLv[t] = 1; });
@@ -793,6 +823,7 @@
         s.nextObstacle = at + OBSTACLE_EVERY;
       }
     }
+    refillDuels(s, now);
     s.last = now;
     return events;
   }
@@ -806,6 +837,7 @@
     { id: 'camp', need: 1, have: s => has(s, 'camp') ? 1 : 0, reward: { water: 300 } },
     { id: 'frogs', need: 15, have: s => s.stats.trained, reward: { love: 5 } },
     { id: 'first', need: 1, have: s => s.stages.s1 > 0 ? 1 : 0, reward: { energy: 400, water: 400 } },
+    { id: 'duel', need: 1, have: s => s.quiz.wins, reward: { love: 8 } },
     { id: 'sling', need: 1, have: s => has(s, 'pebble_sling') ? 1 : 0, reward: { energy: 300 } },
     { id: 'walls', need: 8, have: s => countOf(s, 'reed_wall'), reward: { energy: 300, love: 3 } },
     { id: 'clear', need: 3, have: s => s.stats.cleared, reward: { love: 6 } },
@@ -819,6 +851,7 @@
     { id: 'core3', need: 3, have: coreLevel, reward: { love: 40 } },
     { id: 'owl', need: 1, have: s => s.stats.researched, reward: { love: 15 } },
     { id: 'hold', need: 1, have: s => s.stats.held, reward: { love: 12 } },
+    { id: 'wise', need: 30, have: s => Object.keys(s.quiz.known).length, reward: { love: 20 } },
     { id: 'league', need: 350, have: s => s.stats.best, reward: { love: 25 } },
     { id: 'stages8', need: 8, have: wonStages, reward: { love: 40 } },
     { id: 'core4', need: 4, have: coreLevel, reward: { love: 60 } },
@@ -1362,6 +1395,93 @@
     return out;
   }
 
+  // ---------------------------------------------------------------- quiz duel
+  // Nine questions against a fox. The questions come from outside as a list of
+  // { id, cat, level }, so new packs need no change here. The right answer is number 0.
+  const DUEL = { rounds: 3, per: 3, choices: 3, seconds: 20, stock: 3, every: 2 * HOUR, supplies: [250, 600, 1500, 3500, 7000],
+    share: { win: 1, draw: 0.6, loss: 0.35 }, love: { win: 5, draw: 3, loss: 1 }, step: 10, stepLove: 5 };
+  function refillDuels(s, now) {
+    const q = s.quiz;
+    if (q.stock >= DUEL.stock) { q.next = null; return; }
+    if (!q.next) q.next = now + DUEL.every;
+    if (q.next > now + DUEL.every) q.next = now + DUEL.every; // clock was set back
+    while (q.stock < DUEL.stock && q.next <= now) { q.stock++; q.next += DUEL.every; }
+    if (q.stock >= DUEL.stock) q.next = null;
+  }
+  // The fox gets better with every duel you win, but never perfect.
+  const foxWit = s => clamp(0.4 + s.quiz.wins * 0.015, 0.4, 0.8);
+  function startDuel(s, now) {
+    refillDuels(s, now);
+    const paid = s.quiz.stock > 0;
+    if (paid) { s.quiz.stock--; refillDuels(s, now); }
+    s.quiz.duels++;
+    const seed = mix(s.seed, s.quiz.duels, 919);
+    return { no: s.quiz.duels, seed, paid, fox: FOXES[seed % 3], wit: foxWit(s), rounds: [], over: false };
+  }
+  const shuffled = (list, r) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+  // Three topics to choose from. Topics with nothing new come later, topics already played in this duel last.
+  function duelTopics(s, duel, questions) {
+    const n = {}, fresh = {}; questions.forEach(q => { n[q.cat] = (n[q.cat] || 0) + 1; if (!s.quiz.seen[q.id]) fresh[q.cat] = (fresh[q.cat] || 0) + 1; });
+    const used = duel.rounds.map(e => e.cat), rank = c => used.includes(c) ? 2 : (fresh[c] || 0) >= DUEL.per ? 0 : 1;
+    return shuffled(Object.keys(n).filter(c => n[c] >= DUEL.per).sort(), rng(mix(duel.seed, duel.rounds.length, 71))).map((c, i) => [rank(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(e => e[2]).slice(0, DUEL.choices);
+  }
+  // The second round belongs to the fox. It takes the topic you know least about.
+  const foxPicks = duel => duel.rounds.length % 2 === 1;
+  function foxTopic(s, duel, questions) {
+    const score = c => { let known = 0, all = 0; questions.forEach(q => { if (q.cat === c) { all++; if (s.quiz.known[q.id]) known++; } }); return known / all; };
+    return duelTopics(s, duel, questions).map((c, i) => [score(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2];
+  }
+  function duelRound(s, duel, questions, cat) {
+    const r = rng(mix(duel.seed, duel.rounds.length, 72)), seen = s.quiz.seen, taken = [];
+    // New questions first, then those not seen for longest. Easier ones open the round.
+    const pool = shuffled(questions.filter(q => q.cat === cat), r).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0));
+    const wish = clamp(1 + Math.floor(s.quiz.wins / 4), 1, 4);
+    [wish, wish, wish + 1].forEach(lv => {
+      const left = pool.filter(e => !taken.includes(e)), fresh = left.filter(q => !seen[q.id]);
+      taken.push((fresh.length ? fresh : left.slice(0, 3)).sort((a, b) => Math.abs(a.level - lv) - Math.abs(b.level - lv))[0]);
+    });
+    taken.sort((a, b) => a.level - b.level);
+    const items = taken.map(q => {
+      const right = r() < clamp(duel.wit + (2 - q.level) * 0.08, 0.15, 0.92);
+      seen[q.id] = duel.no;
+      return { id: q.id, order: shuffled([0, 1, 2, 3], r), fox: right ? 0 : 1 + Math.floor(r() * 3), you: null };
+    });
+    duel.rounds.push({ cat, by: foxPicks(duel) ? 'fox' : 'you', items });
+    return done();
+  }
+  // choice: 0 is right, 1 to 3 are wrong, -1 means time ran out.
+  function duelAnswer(s, duel, choice) {
+    const item = duel.rounds.length ? duel.rounds[duel.rounds.length - 1].items.find(i => i.you === null) : null;
+    if (!item || duel.over) return fail('unknown');
+    item.you = choice;
+    let love = 0;
+    if (choice === 0) {
+      s.quiz.right++;
+      if (!s.quiz.known[item.id]) { s.quiz.known[item.id] = 1; if (knownCount(s) % DUEL.step === 0) { love = DUEL.stepLove; s.res.love += love; } }
+    }
+    return done({ right: choice === 0, love });
+  }
+  const knownCount = s => Object.keys(s.quiz.known).length;
+  function duelScore(duel) {
+    let you = 0, fox = 0;
+    duel.rounds.forEach(e => e.items.forEach(i => { if (i.you === null) return; if (i.you === 0) you++; if (i.fox === 0) fox++; }));
+    return { you, fox };
+  }
+  const roundDone = duel => !duel.rounds.length || duel.rounds[duel.rounds.length - 1].items.every(i => i.you !== null);
+  function finishDuel(s, duel) {
+    if (duel.over || duel.rounds.length < DUEL.rounds || !roundDone(duel)) return fail('unknown');
+    duel.over = true;
+    const n = duelScore(duel), res = n.you > n.fox ? 'win' : n.you < n.fox ? 'loss' : 'draw';
+    if (res === 'win') s.quiz.wins++;
+    let got = {}, full = false;
+    if (duel.paid) {
+      const k = Math.round(DUEL.supplies[coreLevel(s) - 1] * DUEL.share[res]);
+      got = gain(s, { energy: k, water: k, love: DUEL.love[res] });
+      full = got.energy < k || got.water < k;
+    }
+    return done(Object.assign({ res, got, full }, n));
+  }
+
   // ---------------------------------------------------------------- saving
   function pack(s) { return JSON.stringify(s); }
   // Reads a saved village. Files can come from anywhere, so every value is checked
@@ -1414,6 +1534,9 @@
     QUESTS.forEach(q => { if ((raw.quests || {})[q.id]) s.quests[q.id] = 1; });
     Object.keys(s.stats).forEach(k => { s.stats[k] = num((raw.stats || {})[k]) ? Math.max(0, raw.stats[k]) : 0; });
 
+    const q = raw.quiz || {}, ids = (o, hi) => { const out = {}; Object.keys(o && typeof o === 'object' ? o : {}).slice(0, 5000).forEach(k => { if (/^[a-z0-9_-]{1,40}$/i.test(k) && num(o[k])) out[k] = int(o[k], 1, hi, 1); }); return out; };
+    s.quiz = { stock: int(q.stock, 0, DUEL.stock, DUEL.stock), next: time(q.next, null), duels: int(q.duels, 0, 1e9, 0), wins: int(q.wins, 0, 1e9, 0), right: int(q.right, 0, 1e9, 0), seen: ids(q.seen, 1e9), known: ids(q.known, 1) };
+
     s.reports = list(raw.reports).slice(0, 8).map(r => {
       const p = r.replay, stage = r.kind === 'stage' && STAGES.some(st => st.id === r.ref);
       if (!p || !p.base || !Array.isArray(p.base.buildings) || !p.base.buildings.every(b => b && house(b)) || !Array.isArray(p.log)) return null;
@@ -1440,6 +1563,7 @@
     placeError, areaError, buildCost, nextUnlock, build, move, upgradeInfo, upgrade, upgradeWalls, cancelJob, hurryCost, hurry, collect,
     armyRoom, armyUsed, queuedSpace, poolLevel, owlLevel, trainTime, trainError, train, untrain, trainingLeft, researchInfo, research, clearObstacle, advance, comeBack,
     questState, claimQuest, leagueOf, makeBase, stageBase, stageOpen, raidBase, skipCost, skipRaid, ownBase, createBattle, simulate, feed, foxPlan, foxArmy, foxLevels, foxVisit, applyFoxRaid, finishAttack,
+    DUEL, refillDuels, startDuel, duelTopics, foxPicks, foxTopic, duelRound, duelAnswer, duelScore, roundDone, finishDuel, knownCount,
     pack, unpack
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1509,9 +1633,10 @@
     result: { win: 'Sieg', lose: 'Nicht geschafft', triple: 'Alles erobert', loot: 'Erbeutet', bonus: 'Bonus', full: 'Ein Teil passte nicht mehr ins Lager.', home: 'Zurück ins Dorf', again: 'Nochmal', next: 'Nächster Nachbar', none: 'Keine Beute', tip: 'Tipp: Schildkröten zuerst, Fische dahinter.', heldT: 'Dein Dorf hat gehalten', fellT: 'Der Fuchs war stärker', practice: 'Nur eine Übung. Du hast nichts verloren.', replayT: 'Ende der Wiederholung', improve: 'Dorf verbessern' },
     reports: { title: 'Berichte', none: 'Noch keine Kämpfe.', attack: 'Dein Angriff auf {n}', defense: '{n} hat dein Dorf angegriffen', watch: 'Ansehen', lost: 'Verloren', ago: 'vor {t}', now: 'gerade eben' },
     goals: { title: 'Ziele', claim: 'Abholen', done: 'Geschafft', now: 'Jetzt', later: 'Danach', finished: 'Erledigt' },
-    q: { collect: 'Sammle Energie oder Wasser ein', pool: 'Baue ein Laichbecken', camp: 'Baue ein Uferlager', frogs: 'Bilde 15 Tiere aus', first: 'Gewinne in der Kieselbucht', sling: 'Baue eine Kieselschleuder', walls: 'Setze 8 Schilfwälle', clear: 'Räume 3 Hindernisse weg', core2: 'Bringe den Teichkern auf Stufe 2', windmill: 'Baue ein Schilf-Windrad', near: 'Nutze einen Nachbarschaftsbonus', heron: 'Baue eine Reiherwacht', raid: 'Gewinne einen Streifzug', stages4: 'Schlage 4 Fuchsdörfer', triple: 'Hole 3 Blüten in einem Fuchsdorf', core3: 'Bringe den Teichkern auf Stufe 3', owl: 'Erforsche eine stärkere Truppe', hold: 'Halte einem Fuchsangriff ganz stand', league: 'Erreiche 350 Perlen', stages8: 'Schlage 8 Fuchsdörfer', core4: 'Bringe den Teichkern auf Stufe 4', core5: 'Bringe den Teichkern auf Stufe 5', stages12: 'Schlage alle 12 Fuchsdörfer' },
-    menuS: { list: 'Gebäudeliste', help: 'So geht es', quiz: 'Quizbattle spielen', quizText: 'Das frühere pwnd-Quiz. Es ist noch nicht mit dem Dorf verbunden.', save: 'Spielstand sichern', load: 'Spielstand laden', reset: 'Neu anfangen', saveText: 'Dein Dorf liegt nur in diesem Browser. Sichere es ab und zu als Datei.', resetSure: 'Dein Dorf wird gelöscht. Wirklich neu anfangen?', resetYes: 'Ja, löschen', keep: 'Behalten', loaded: 'Spielstand geladen.', bad: 'Diese Datei passt nicht.', options: 'Einstellungen', soundOn: 'Ton an', soundOff: 'Ton aus', light: 'Hell', dark: 'Dunkel', loadSure: 'Der geladene Stand ersetzt dein jetziges Dorf.', loadYes: 'Ersetzen' },
-    help: [['Bauen', 'Tippe auf „Bauen“, wähle ein Gebäude und ziehe es an seinen Platz. Jeder Bau braucht einen freien Biber und etwas Zeit. Die Zeit läuft weiter, wenn du weg bist.'], ['Sammeln', 'Seerose, Quelle, Windrad und Bienen arbeiten von allein. Tippe auf die Blase darüber. Passende Nachbarn bringen 25 % mehr.'], ['Angreifen', 'Bilde Tiere aus und greife Computerdörfer an. Eine Blüte gibt es für die Hälfte der Gebäude, eine für den Teichkern und eine für alles.'], ['Schützen', 'Ab Teichkern Stufe 2 kommt manchmal ein Fuchs, wenn du mehr als drei Stunden weg bist. Er nimmt einen kleinen Teil deiner Vorräte mit, aber nie deine Liebe. Danach hast du einige Stunden Ruhe.'], ['Liebe', 'Liebe beschleunigt Arbeiten und bringt neue Biber. Du bekommst sie nur im Spiel. Kaufen kann man hier nichts.'], ['Tastatur', 'B Bauen, T Truppen, A Angriff, Z Ziele, R Berichte, C Einsammeln. Pfeile bewegen, Eingabe wählt, Escape schließt, + und − zoomen. Im Kampf wählen 1 bis 7 die Tiere.']],
+    q: { collect: 'Sammle Energie oder Wasser ein', pool: 'Baue ein Laichbecken', camp: 'Baue ein Uferlager', frogs: 'Bilde 15 Tiere aus', first: 'Gewinne in der Kieselbucht', duel: 'Gewinne ein Quizduell', wise: 'Löse 30 verschiedene Quizfragen', sling: 'Baue eine Kieselschleuder', walls: 'Setze 8 Schilfwälle', clear: 'Räume 3 Hindernisse weg', core2: 'Bringe den Teichkern auf Stufe 2', windmill: 'Baue ein Schilf-Windrad', near: 'Nutze einen Nachbarschaftsbonus', heron: 'Baue eine Reiherwacht', raid: 'Gewinne einen Streifzug', stages4: 'Schlage 4 Fuchsdörfer', triple: 'Hole 3 Blüten in einem Fuchsdorf', core3: 'Bringe den Teichkern auf Stufe 3', owl: 'Erforsche eine stärkere Truppe', hold: 'Halte einem Fuchsangriff ganz stand', league: 'Erreiche 350 Perlen', stages8: 'Schlage 8 Fuchsdörfer', core4: 'Bringe den Teichkern auf Stufe 4', core5: 'Bringe den Teichkern auf Stufe 5', stages12: 'Schlage alle 12 Fuchsdörfer' },
+    duel: { title: 'Quizduell', chip: 'Quizduell', intro: 'Neun Fragen gegen den Fuchs. In Runde 1 und 3 wählst du das Thema, in Runde 2 wählt er. Wer mehr weiß, gewinnt.', paid: 'Für einen Sieg', stock: '{n} von {m} Duellen mit Belohnung', nextIn: 'Das nächste in {t}', free: 'Gerade gibt es keine Vorräte zu gewinnen. Du kannst trotzdem spielen und dazulernen.', go: 'Duell starten', timer: 'Ohne Zeitdruck spielen', known: 'Du hast {a} von {b} Fragen gelöst.', knownMore: 'Für je 10 neue gibt es 5 Liebe.', you: 'Du', pick: 'Wähle ein Thema', round: 'Runde {n} von {m}', foxPick: '{f} wählt: {c}', start: 'Fragen zeigen', right: 'Richtig', wrong: 'Leider falsch', late: 'Zeit abgelaufen', foxToo: '{f} wusste es auch.', foxNot: '{f} lag daneben.', next: 'Weiter', toResult: 'Zum Ergebnis', left: 'Noch {n} Sekunden', love: '10 neue Fragen gelöst: +5 Liebe', win: 'Du hast gewonnen', draw: 'Unentschieden', loss: 'Der Fuchs wusste mehr', again: 'Neues Duell', foxMark: 'Antwort des Fuchses', played: 'Den Fuchs spielt der Computer.' },
+    menuS: { list: 'Gebäudeliste', help: 'So geht es', quiz: 'Quizduell', quizOld: 'Zum früheren Quizbattle', save: 'Spielstand sichern', load: 'Spielstand laden', reset: 'Neu anfangen', saveText: 'Dein Dorf liegt nur in diesem Browser. Sichere es ab und zu als Datei.', resetSure: 'Dein Dorf wird gelöscht. Wirklich neu anfangen?', resetYes: 'Ja, löschen', keep: 'Behalten', loaded: 'Spielstand geladen.', bad: 'Diese Datei passt nicht.', options: 'Einstellungen', soundOn: 'Ton an', soundOff: 'Ton aus', light: 'Hell', dark: 'Dunkel', loadSure: 'Der geladene Stand ersetzt dein jetziges Dorf.', loadYes: 'Ersetzen' },
+    help: [['Bauen', 'Tippe auf „Bauen“, wähle ein Gebäude und ziehe es an seinen Platz. Jeder Bau braucht einen freien Biber und etwas Zeit. Die Zeit läuft weiter, wenn du weg bist.'], ['Sammeln', 'Seerose, Quelle, Windrad und Bienen arbeiten von allein. Tippe auf die Blase darüber. Passende Nachbarn bringen 25 % mehr.'], ['Angreifen', 'Bilde Tiere aus und greife Computerdörfer an. Eine Blüte gibt es für die Hälfte der Gebäude, eine für den Teichkern und eine für alles.'], ['Schützen', 'Ab Teichkern Stufe 2 kommt manchmal ein Fuchs, wenn du mehr als drei Stunden weg bist. Er nimmt einen kleinen Teil deiner Vorräte mit, aber nie deine Liebe. Danach hast du einige Stunden Ruhe.'], ['Quizduell', 'Neun Fragen gegen den Fuchs bringen Vorräte und Liebe. Alle zwei Stunden kommt ein Duell mit Belohnung dazu. Höchstens drei warten auf dich.'], ['Liebe', 'Liebe beschleunigt Arbeiten und bringt neue Biber. Du bekommst sie nur im Spiel. Kaufen kann man hier nichts.'], ['Tastatur', 'B Bauen, T Truppen, A Angriff, Z Ziele, R Berichte, C Einsammeln, Q Quizduell. Pfeile bewegen, Eingabe wählt, Escape schließt, + und − zoomen. Im Kampf wählen 1 bis 7 die Tiere, im Quiz 1 bis 4 die Antwort.']],
     welcome: { title: 'Willkommen an deinem Teich', text: 'Hier entsteht dein Dorf. Bau es aus, sammle Vorräte und bilde Tiere aus. Drei Füchse haben sich am Fluss breitgemacht. Hol dir ihre Beute.', note: 'Alle Gegner steuert der Computer. Dein Dorf wird nur in diesem Browser gespeichert.', go: 'Los geht es' },
     back2: { title: 'Schön, dass du wieder da bist', built: 'Fertig: {b}', trained: '{n} Tiere ausgebildet', research: 'Erforscht: {t}' },
     tab: { title: 'pwnd läuft in einem anderen Tab', text: 'Damit nichts verloren geht, spielst du immer nur in einem Tab.', go: 'Hier weiterspielen' },
@@ -1577,9 +1702,10 @@
     result: { win: 'Victory', lose: 'Not this time', triple: 'Total victory', loot: 'Loot', bonus: 'Bonus', full: 'Some of it did not fit into your storage.', home: 'Back to the village', again: 'Again', next: 'Next neighbour', none: 'No loot', tip: 'Tip: turtles first, fish behind them.', heldT: 'Your village held', fellT: 'The fox was stronger', practice: 'Only practice. You lost nothing.', replayT: 'End of the replay', improve: 'Improve the village' },
     reports: { title: 'Reports', none: 'No battles yet.', attack: 'Your attack on {n}', defense: '{n} attacked your village', watch: 'Watch', lost: 'Lost', ago: '{t} ago', now: 'just now' },
     goals: { title: 'Goals', claim: 'Claim', done: 'Done', now: 'Now', later: 'Next', finished: 'Finished' },
-    q: { collect: 'Collect energy or water', pool: 'Build a Spawning Pool', camp: 'Build a Shore Camp', frogs: 'Train 15 animals', first: 'Win at Pebble Cove', sling: 'Build a Pebble Sling', walls: 'Plant 8 reed walls', clear: 'Clear away 3 obstacles', core2: 'Bring the Pond Core to level 2', windmill: 'Build a Reed Windmill', near: 'Use a neighbour bonus', heron: 'Build a Heron Watch', raid: 'Win a raid', stages4: 'Beat 4 fox villages', triple: 'Earn 3 blossoms in one fox village', core3: 'Bring the Pond Core to level 3', owl: 'Research a stronger troop', hold: 'Fully hold off a fox attack', league: 'Reach 350 pearls', stages8: 'Beat 8 fox villages', core4: 'Bring the Pond Core to level 4', core5: 'Bring the Pond Core to level 5', stages12: 'Beat all 12 fox villages' },
-    menuS: { list: 'List of buildings', help: 'How to play', quiz: 'Play the quiz battle', quizText: 'The earlier pwnd quiz. It is not connected to the village yet.', save: 'Save to a file', load: 'Load a file', reset: 'Start over', saveText: 'Your village lives only in this browser. Save it to a file now and then.', resetSure: 'Your village will be deleted. Really start over?', resetYes: 'Yes, delete', keep: 'Keep it', loaded: 'Village loaded.', bad: 'This file does not fit.', options: 'Settings', soundOn: 'Sound on', soundOff: 'Sound off', light: 'Light', dark: 'Dark', loadSure: 'The loaded village replaces your current one.', loadYes: 'Replace' },
-    help: [['Building', 'Tap “Build”, pick a building and drag it into place. Every job needs a free beaver and some time. Time keeps running while you are away.'], ['Collecting', 'Lily, spring, windmill and bees work on their own. Tap the bubble above them. The right neighbours add 25 %.'], ['Attacking', 'Train animals and attack computer villages. You earn one blossom for half of the buildings, one for the Pond Core and one for everything.'], ['Defending', 'From Pond Core level 2 a fox may visit when you are away for more than three hours. It takes a small part of your supplies, but never your love. After that you have some hours of peace.'], ['Love', 'Love speeds up work and brings new beavers. You earn it only by playing. There is nothing to buy here.'], ['Keyboard', 'B build, T troops, A attack, Z goals, R reports, C collect. Arrows move, Enter selects, Escape closes, + and − zoom. In battle 1 to 7 pick the animals.']],
+    q: { collect: 'Collect energy or water', pool: 'Build a Spawning Pool', camp: 'Build a Shore Camp', frogs: 'Train 15 animals', first: 'Win at Pebble Cove', duel: 'Win a quiz duel', wise: 'Solve 30 different quiz questions', sling: 'Build a Pebble Sling', walls: 'Plant 8 reed walls', clear: 'Clear away 3 obstacles', core2: 'Bring the Pond Core to level 2', windmill: 'Build a Reed Windmill', near: 'Use a neighbour bonus', heron: 'Build a Heron Watch', raid: 'Win a raid', stages4: 'Beat 4 fox villages', triple: 'Earn 3 blossoms in one fox village', core3: 'Bring the Pond Core to level 3', owl: 'Research a stronger troop', hold: 'Fully hold off a fox attack', league: 'Reach 350 pearls', stages8: 'Beat 8 fox villages', core4: 'Bring the Pond Core to level 4', core5: 'Bring the Pond Core to level 5', stages12: 'Beat all 12 fox villages' },
+    duel: { title: 'Quiz duel', chip: 'Quiz duel', intro: 'Nine questions against the fox. You pick the topic in rounds 1 and 3, the fox picks in round 2. Whoever knows more wins.', paid: 'For a win', stock: '{n} of {m} duels with a reward', nextIn: 'Next one in {t}', free: 'There are no supplies to win right now. You can still play and learn.', go: 'Start duel', timer: 'Play without a time limit', known: 'You have solved {a} of {b} questions.', knownMore: 'Every 10 new ones give 5 love.', you: 'You', pick: 'Pick a topic', round: 'Round {n} of {m}', foxPick: '{f} picks: {c}', start: 'Show questions', right: 'Correct', wrong: 'Not quite', late: 'Out of time', foxToo: '{f} knew it too.', foxNot: '{f} got it wrong.', next: 'Next', toResult: 'See result', left: '{n} seconds left', love: '10 new questions solved: +5 love', win: 'You won', draw: 'A draw', loss: 'The fox knew more', again: 'New duel', foxMark: 'The fox’s answer', played: 'The computer plays the fox.' },
+    menuS: { list: 'List of buildings', help: 'How to play', quiz: 'Quiz duel', quizOld: 'To the earlier quiz battle', save: 'Save to a file', load: 'Load a file', reset: 'Start over', saveText: 'Your village lives only in this browser. Save it to a file now and then.', resetSure: 'Your village will be deleted. Really start over?', resetYes: 'Yes, delete', keep: 'Keep it', loaded: 'Village loaded.', bad: 'This file does not fit.', options: 'Settings', soundOn: 'Sound on', soundOff: 'Sound off', light: 'Light', dark: 'Dark', loadSure: 'The loaded village replaces your current one.', loadYes: 'Replace' },
+    help: [['Building', 'Tap “Build”, pick a building and drag it into place. Every job needs a free beaver and some time. Time keeps running while you are away.'], ['Collecting', 'Lily, spring, windmill and bees work on their own. Tap the bubble above them. The right neighbours add 25 %.'], ['Attacking', 'Train animals and attack computer villages. You earn one blossom for half of the buildings, one for the Pond Core and one for everything.'], ['Defending', 'From Pond Core level 2 a fox may visit when you are away for more than three hours. It takes a small part of your supplies, but never your love. After that you have some hours of peace.'], ['Quiz duel', 'Nine questions against the fox bring supplies and love. A duel with a reward is added every two hours. Up to three wait for you.'], ['Love', 'Love speeds up work and brings new beavers. You earn it only by playing. There is nothing to buy here.'], ['Keyboard', 'B build, T troops, A attack, Z goals, R reports, C collect, Q quiz duel. Arrows move, Enter selects, Escape closes, + and − zoom. In battle 1 to 7 pick the animals, in the quiz 1 to 4 pick the answer.']],
     welcome: { title: 'Welcome to your pond', text: 'This is where your village grows. Build it up, gather supplies and train animals. Three foxes have settled along the river. Go and take their loot.', note: 'All opponents are run by the computer. Your village is saved only in this browser.', go: 'Let’s go' },
     back2: { title: 'Good to have you back', built: 'Finished: {b}', trained: '{n} animals trained', research: 'Researched: {t}' },
     tab: { title: 'pwnd is open in another tab', text: 'To keep your village safe, you can play in one tab at a time.', go: 'Play here instead' },
@@ -2005,6 +2131,88 @@
   root.PwndArt = { C, tone, kit, sprite, drawAnimal, fox, ground };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
   </script>
+  <script type="application/json" id="quiz-questions">
+{"cats":{"pond":{"de":"Teich","en":"Pond"},"animal":{"de":"Tiere","en":"Animals"},"water":{"de":"Wasser","en":"Water"},"air":{"de":"Luft und Wetter","en":"Air and weather"},"energy":{"de":"Energie","en":"Energy"}},
+"q":[
+{"id":"wasser-001","cat":"pond","level":1,"de":{"q":"Wie nehmen Frösche Wasser auf?","a":["Durch die Haut","Mit der Zunge","Durch die Nase","Mit den Zehen"],"why":"Frösche nehmen Wasser und auch Sauerstoff direkt durch die Haut auf."},"en":{"q":"How do frogs take in water?","a":["Through the skin","With the tongue","Through the nose","With the toes"],"why":"Frogs absorb water, and oxygen too, directly through their skin."}},
+{"id":"wasser-002","cat":"pond","level":1,"de":{"q":"Womit atmen Kaulquappen am Anfang?","a":["Mit Kiemen","Mit Lungen","Mit dem Schwanz","Mit dem Maul an der Luft"],"why":"Kaulquappen beginnen mit äußeren Kiemen. Später liegen die Kiemen innen."},"en":{"q":"What do tadpoles breathe with at first?","a":["Gills","Lungs","Their tail","Their mouth, at the surface"],"why":"Tadpoles start with external gills. Later the gills are inside."}},
+{"id":"landtiere-001","cat":"animal","level":3,"de":{"q":"Der Waldfrosch kann eingefroren überleben. Was schützt seine Organe?","a":["Viel Traubenzucker","Eine dicke Fettschicht","Salz im Blut","Warme Luftblasen"],"why":"Viel Glukose im Körper schützt die lebenswichtigen Organe vor dem Gefrieren."},"en":{"q":"The wood frog can survive being frozen. What protects its organs?","a":["Lots of glucose","A thick layer of fat","Salt in the blood","Warm air bubbles"],"why":"A high concentration of glucose protects the vital organs from freezing."}},
+{"id":"wasser-003","cat":"pond","level":1,"de":{"q":"Wo leben die Larven der Libellen?","a":["Im Wasser","In Baumrinde","In der Erde","In Blüten"],"why":"Libellenlarven verbringen den größten Teil ihres Lebens unter Wasser."},"en":{"q":"Where do dragonfly larvae live?","a":["In the water","In tree bark","In the soil","In flowers"],"why":"Dragonfly larvae spend most of their lives under water."}},
+{"id":"landtiere-002","cat":"animal","level":1,"de":{"q":"Wie viele Flügel hat eine Libelle?","a":["Vier","Zwei","Sechs","Acht"],"why":"Libellen haben zwei Flügelpaare, also vier Flügel."},"en":{"q":"How many wings does a dragonfly have?","a":["Four","Two","Six","Eight"],"why":"Dragonflies have two pairs of wings, so four in total."}},
+{"id":"landtiere-003","cat":"animal","level":2,"de":{"q":"Wie oft fängt eine Libelle die Beute, der sie nachjagt? Eine Studie fand bis zu …","a":["95 Prozent","50 Prozent","25 Prozent","10 Prozent"],"why":"Eine Studie an einer Segellibelle fand bis zu 95 Prozent Erfolg. Kaum ein Jäger ist besser."},"en":{"q":"How often does a dragonfly catch the prey it chases? One study found up to …","a":["95 percent","50 percent","25 percent","10 percent"],"why":"A study of one skimmer species found success rates of up to 95 percent."}},
+{"id":"landtiere-004","cat":"animal","level":3,"de":{"q":"Wie groß war die Spannweite der größten Urzeit-Verwandten der Libelle?","a":["Etwa 75 Zentimeter","Etwa 15 Zentimeter","Etwa 2 Meter","Etwa 5 Meter"],"why":"Die ausgestorbene Meganeuropsis hatte rund 75 Zentimeter Spannweite."},"en":{"q":"How wide were the wings of the largest ancient relatives of dragonflies?","a":["About 75 centimetres","About 15 centimetres","About 2 metres","About 5 metres"],"why":"The extinct Meganeuropsis had a wingspan of around 75 centimetres."}},
+{"id":"wasser-004","cat":"pond","level":1,"de":{"q":"Warum bauen Biber Dämme?","a":["Um einen Schutzteich zu stauen","Um Fische zu fangen","Um über den Fluss zu gehen","Um Holz zu trocknen"],"why":"Der Damm staut das Wasser. Der Teich ist Lebensraum und Schutz zugleich."},"en":{"q":"Why do beavers build dams?","a":["To make a pond for protection","To catch fish","To walk across the river","To dry wood"],"why":"The dam holds back water. The pond is both home and protection."}},
+{"id":"landtiere-005","cat":"animal","level":2,"de":{"q":"Warum sind Biberzähne orange?","a":["Im Zahnschmelz steckt Eisen","Vom Karottenfressen","Von Baumharz","Weil sie faulen"],"why":"Eisenverbindungen färben den harten Zahnschmelz orange bis rotbraun."},"en":{"q":"Why are beaver teeth orange?","a":["The enamel contains iron","From eating carrots","From tree resin","Because they rot"],"why":"Iron compounds colour the hard enamel orange to reddish brown."}},
+{"id":"landtiere-006","cat":"animal","level":2,"de":{"q":"Was macht der Biber mit seinem Schwanz nicht?","a":["Bäume fällen","Beim Schwimmen steuern","Fett für den Winter speichern","Sich im Stehen abstützen"],"why":"Der Schwanz ist Ruder, Stütze und Fettspeicher. Bäume fällt der Biber mit den Zähnen."},"en":{"q":"Which of these does a beaver not do with its tail?","a":["Fell trees","Steer while swimming","Store fat for winter","Prop itself up when standing"],"why":"The tail is a rudder, a support and a fat store. Trees are felled with the teeth."}},
+{"id":"wasser-005","cat":"pond","level":2,"de":{"q":"Wo ist der Eingang einer Biberburg?","a":["Unter Wasser","Ganz oben","Auf der Sonnenseite","In einem hohlen Baum"],"why":"Man kommt nur tauchend hinein. Das hält viele Feinde fern."},"en":{"q":"Where is the entrance of a beaver lodge?","a":["Under water","At the very top","On the sunny side","In a hollow tree"],"why":"You have to dive to get in. That keeps many enemies out."}},
+{"id":"wasser-006","cat":"animal","level":2,"de":{"q":"Welches Tier hat das dichteste Fell?","a":["Der Seeotter","Der Eisbär","Das Schaf","Der Polarfuchs"],"why":"Beim Seeotter wachsen bis zu 150.000 Haare auf einem Quadratzentimeter."},"en":{"q":"Which animal has the densest fur?","a":["The sea otter","The polar bear","The sheep","The arctic fox"],"why":"A sea otter has up to 150,000 hairs on a single square centimetre."}},
+{"id":"wasser-007","cat":"animal","level":1,"de":{"q":"Womit knacken Seeotter Muscheln?","a":["Mit einem Stein","Mit dem Schwanz","Mit heißem Wasser","Mit den Hinterpfoten"],"why":"Seeotter nutzen Steine als Werkzeug. Den Stein tragen sie in einer Hauttasche unter dem Vorderbein."},"en":{"q":"What do sea otters use to crack shells?","a":["A stone","Their tail","Hot water","Their hind feet"],"why":"Sea otters use stones as tools and carry them in a pouch under the foreleg."}},
+{"id":"wasser-008","cat":"pond","level":3,"de":{"q":"Seeotter fressen Seeigel. Wem hilft das besonders?","a":["Den Tangwäldern","Den Walen","Den Seemöwen","Den Korallen"],"why":"Ohne Seeotter fressen zu viele Seeigel die Tangwälder kahl."},"en":{"q":"Sea otters eat sea urchins. Who benefits most?","a":["The kelp forests","The whales","The seagulls","The corals"],"why":"Without sea otters, too many urchins destroy the kelp forests."}},
+{"id":"wasser-009","cat":"pond","level":1,"de":{"q":"Wie jagt ein Hecht?","a":["Er lauert und stößt dann zu","Er jagt im Schwarm","Er gräbt im Schlamm","Er filtert das Wasser"],"why":"Hechte sind Lauerjäger. Sie stehen lange still und stoßen dann blitzschnell zu."},"en":{"q":"How does a pike hunt?","a":["It lurks, then strikes","It hunts in a school","It digs in the mud","It filters the water"],"why":"Pike are ambush hunters. They hold still for long periods and then strike fast."}},
+{"id":"landtiere-007","cat":"animal","level":2,"de":{"q":"Woher stammt der Bisam ursprünglich?","a":["Aus Nordamerika","Aus Afrika","Aus Australien","Aus Indien"],"why":"Der Bisam kommt aus Nordamerika. Nach Europa haben ihn Menschen gebracht."},"en":{"q":"Where does the muskrat originally come from?","a":["North America","Africa","Australia","India"],"why":"The muskrat is native to North America. People brought it to Europe."}},
+{"id":"landtiere-008","cat":"animal","level":3,"de":{"q":"Wie lange kann ein Bisam unter Wasser schwimmen?","a":["12 bis 17 Minuten","Etwa 1 Minute","Etwa 1 Stunde","Gar nicht"],"why":"Zwölf bis siebzehn Minuten sind möglich."},"en":{"q":"How long can a muskrat swim under water?","a":["12 to 17 minutes","About 1 minute","About 1 hour","Not at all"],"why":"Twelve to seventeen minutes are possible."}},
+{"id":"landtiere-009","cat":"animal","level":1,"de":{"q":"Kann eine Schildkröte ihren Panzer ausziehen?","a":["Nein, er ist festgewachsen","Ja, einmal im Jahr","Ja, wenn sie schläft","Nur Jungtiere können das"],"why":"Der Panzer gehört zum Skelett. Er besteht vor allem aus Knochen."},"en":{"q":"Can a turtle take off its shell?","a":["No, it is part of the skeleton","Yes, once a year","Yes, when it sleeps","Only young ones can"],"why":"The shell is part of the skeleton. It is mostly bone."}},
+{"id":"landtiere-010","cat":"animal","level":3,"de":{"q":"Was entscheidet bei den meisten Schildkröten, ob Männchen oder Weibchen schlüpfen?","a":["Die Temperatur im Nest","Die Größe des Eis","Der Mond","Das Futter der Mutter"],"why":"Bei den meisten Arten bestimmt die Temperatur beim Ausbrüten das Geschlecht."},"en":{"q":"In most turtles, what decides whether males or females hatch?","a":["The nest temperature","The size of the egg","The moon","What the mother ate"],"why":"In most species the incubation temperature determines the sex."}},
+{"id":"landtiere-011","cat":"animal","level":1,"de":{"q":"Wie weit können Eulen den Kopf drehen?","a":["Etwa 270 Grad","Etwa 90 Grad","Genau 360 Grad","Gar nicht"],"why":"Rund 270 Grad in jede Richtung. Das sind drei Viertel einer ganzen Drehung."},"en":{"q":"How far can owls turn their heads?","a":["About 270 degrees","About 90 degrees","Exactly 360 degrees","Not at all"],"why":"Roughly 270 degrees either way. That is three quarters of a full turn."}},
+{"id":"landtiere-012","cat":"animal","level":2,"de":{"q":"Warum drehen Eulen ständig den Kopf?","a":["Ihre Augen sind unbeweglich","Um warm zu bleiben","Weil sie schlecht hören","Um die Federn zu ordnen"],"why":"Eulenaugen sitzen fest im Kopf. Wer zur Seite schauen will, muss den ganzen Kopf drehen."},"en":{"q":"Why do owls keep turning their heads?","a":["They cannot move their eyes","To stay warm","Because they hear badly","To tidy their feathers"],"why":"Owl eyes are fixed in place. To look sideways, the whole head has to turn."}},
+{"id":"landtiere-013","cat":"air","level":2,"de":{"q":"Warum fliegen Eulen fast lautlos?","a":["Gezackte Federn dämpfen","Sie schlagen nie mit den Flügeln","Sie fliegen nur bei Wind","Ihre Knochen sind aus Knorpel"],"why":"Gezackte Kanten und eine samtige Oberfläche schlucken das Geräusch."},"en":{"q":"Why do owls fly almost silently?","a":["Serrated feathers muffle it","They never flap their wings","They only fly when it is windy","Their bones are cartilage"],"why":"Serrated edges and a velvety surface swallow the sound."}},
+{"id":"landtiere-014","cat":"animal","level":1,"de":{"q":"Was verrät der Schwänzeltanz der Honigbiene?","a":["Den Weg zum Futter","Das Wetter von morgen","Das Alter der Königin","Die Zahl der Bienen"],"why":"So erfahren die anderen, wohin und wie weit sie fliegen müssen."},"en":{"q":"What does the waggle dance of honey bees tell?","a":["The way to food","Tomorrow's weather","The age of the queen","The number of bees"],"why":"It tells the others where to fly and how far."}},
+{"id":"landtiere-015","cat":"animal","level":1,"de":{"q":"Woraus machen Bienen Honig?","a":["Aus Nektar","Aus Wachs","Aus Morgentau","Aus Blättern"],"why":"Bienen sammeln Nektar, verarbeiten ihn und lagern ihn in Waben."},"en":{"q":"What do bees make honey from?","a":["Nectar","Wax","Morning dew","Leaves"],"why":"Bees collect nectar, process it and store it in honeycombs."}},
+{"id":"landtiere-016","cat":"animal","level":2,"de":{"q":"Wer erledigt die Arbeit im Bienenstock?","a":["Weibliche Bienen","Männliche Bienen","Nur die Königin","Junge und alte Männchen"],"why":"Alle Arbeiterinnen sind Weibchen."},"en":{"q":"Who does the work in a beehive?","a":["Female bees","Male bees","Only the queen","Young and old males"],"why":"All worker bees are female."}},
+{"id":"landtiere-017","cat":"energy","level":2,"de":{"q":"Wie halten Honigbienen ihren Stock im Winter warm?","a":["Sie kuscheln sich an und zittern","Sie fliegen in den Süden","Sie schlafen im Boden","Sie bauen dickere Waben"],"why":"Die Wintertraube zittert mit den Muskeln. Die Kraft dafür kommt aus dem Honig."},"en":{"q":"How do honey bees keep warm in winter?","a":["They huddle together and shiver","They fly south","They sleep in the ground","They build thicker combs"],"why":"The winter cluster shivers to make heat. Honey supplies the energy."}},
+{"id":"landtiere-018","cat":"animal","level":2,"de":{"q":"Welches Raubtier ist am weitesten verbreitet?","a":["Der Rotfuchs","Der Löwe","Der Braunbär","Der Dachs"],"why":"Kein anderes Mitglied der Raubtiere lebt in so vielen Gegenden. In Südamerika und der Antarktis fehlt er."},"en":{"q":"Which carnivoran is the most widespread?","a":["The red fox","The lion","The brown bear","The badger"],"why":"No other member of the order lives in so many regions. It is missing in South America and Antarctica."}},
+{"id":"landtiere-019","cat":"animal","level":1,"de":{"q":"Wie fängt ein Rotfuchs Mäuse im hohen Gras?","a":["Er springt von oben auf sie","Er gräbt lange Fallen","Er lockt sie mit Futter","Er wartet, bis sie schlafen"],"why":"Er ortet die Maus nach Gehör, springt hoch und lenkt mit dem Schwanz."},"en":{"q":"How does a red fox catch mice in tall grass?","a":["It leaps on them from above","It digs long traps","It lures them with food","It waits until they sleep"],"why":"It locates the mouse by sound, leaps high and steers with its tail."}},
+{"id":"landtiere-020","cat":"animal","level":1,"de":{"q":"Was macht das Fell des weißen Polarfuchses im Sommer?","a":["Es wird braun","Es bleibt weiß","Es fällt ganz aus","Es wird grün"],"why":"Im Sommer ist er meist braun, im Winter ganz weiß."},"en":{"q":"What does the white arctic fox's fur do in summer?","a":["It turns brown","It stays white","It falls out completely","It turns green"],"why":"It is generally brown in summer and entirely white in winter."}},
+{"id":"landtiere-021","cat":"animal","level":1,"de":{"q":"Wozu braucht der Wüstenfuchs so große Ohren?","a":["Zum Kühlen und zum Lauschen","Zum Graben","Als Sonnenschirm für Junge","Zum Wasserholen"],"why":"Die Ohren geben Wärme ab. Außerdem hört er damit Beute unter dem Sand."},"en":{"q":"Why does the fennec fox have such large ears?","a":["For cooling and for listening","For digging","As a sunshade for its young","For fetching water"],"why":"The ears give off heat and help it hear prey under the sand."}},
+{"id":"landtiere-022","cat":"animal","level":2,"de":{"q":"Welcher ist der kleinste aller Wildhunde und Füchse?","a":["Der Wüstenfuchs","Der Rotfuchs","Der Polarfuchs","Der Schakal"],"why":"Der Wüstenfuchs, auch Fennek genannt, wiegt oft weniger als zwei Kilogramm."},"en":{"q":"Which is the smallest of all canids?","a":["The fennec fox","The red fox","The arctic fox","The jackal"],"why":"The fennec fox often weighs less than two kilograms."}},
+{"id":"pflanzen-001","cat":"pond","level":1,"de":{"q":"Wofür nutzen Menschen Schilf seit langem?","a":["Für Dächer","Für Brillen","Für Nägel","Für Glas"],"why":"Reetdächer aus Schilf gibt es in vielen Gegenden."},"en":{"q":"What have people long used reed for?","a":["For roofs","For glasses","For nails","For glass"],"why":"Thatched roofs made of reed are found in many regions."}},
+{"id":"pflanzen-002","cat":"pond","level":2,"de":{"q":"Wie hilft Schilf in Pflanzenkläranlagen?","a":["Mit Bakterien an den Wurzeln","Es kocht das Wasser ab","Es saugt den Teich leer","Es färbt das Wasser klar"],"why":"An den Wurzeln leben Bakterien. Sie nehmen einen Teil der Nährstoffe aus dem Abwasser."},"en":{"q":"How does reed help in wetland water treatment?","a":["With bacteria on its roots","It boils the water","It drains the pond","It dyes the water clear"],"why":"Bacteria live on its roots and take some of the nutrients out of the wastewater."}},
+{"id":"stoffe-001","cat":"water","level":2,"de":{"q":"Bei welcher Temperatur ist Wasser am dichtesten?","a":["Bei etwa 4 Grad","Bei 0 Grad","Bei 20 Grad","Bei 100 Grad"],"why":"Bei knapp 4 Grad Celsius ist Wasser am schwersten und sinkt nach unten."},"en":{"q":"At what temperature is water densest?","a":["At about 4 °C","At 0 °C","At 20 °C","At 100 °C"],"why":"At just under 4 °C water is at its heaviest and sinks."}},
+{"id":"stoffe-002","cat":"water","level":1,"de":{"q":"Warum schwimmt Eis?","a":["Es ist weniger dicht als Wasser","Es enthält Fett","Kaltes steigt immer auf","Es ist hohl"],"why":"Beim Gefrieren wird Wasser um rund 9 Prozent weniger dicht."},"en":{"q":"Why does ice float?","a":["It is less dense than water","It contains fat","Cold things always rise","It is hollow"],"why":"Water becomes about 9 percent less dense when it freezes."}},
+{"id":"erde-001","cat":"water","level":2,"de":{"q":"Wie viel vom Wasser der Erde ist Süßwasser?","a":["Etwa 2,5 Prozent","Etwa 25 Prozent","Etwa 50 Prozent","Etwa 75 Prozent"],"why":"Nur ein kleiner Teil ist Süßwasser, und davon ist das meiste Eis oder Grundwasser."},"en":{"q":"How much of Earth's water is fresh water?","a":["About 2.5 percent","About 25 percent","About 50 percent","About 75 percent"],"why":"Only a small part is fresh, and most of that is ice or groundwater."}},
+{"id":"erde-002","cat":"water","level":3,"de":{"q":"Wie viel vom Süßwasser liegt offen in Seen, Flüssen und Sümpfen?","a":["Etwa 0,3 Prozent","Etwa 10 Prozent","Etwa 40 Prozent","Etwa 90 Prozent"],"why":"Das meiste Süßwasser steckt in Eis, Schnee und im Boden."},"en":{"q":"How much of the fresh water is liquid and at the surface?","a":["About 0.3 percent","About 10 percent","About 40 percent","About 90 percent"],"why":"Most fresh water is locked in ice, snow and the ground."}},
+{"id":"wasser-010","cat":"pond","level":1,"de":{"q":"Warum kann der Wasserläufer auf dem Wasser stehen?","a":["Die Wasseroberfläche trägt ihn","Er hat Luftblasen an den Füßen","Er schwimmt sehr schnell","Er steht auf Algen"],"why":"Die Oberflächenspannung trägt ihn. Seine langen Beine stoßen Wasser ab."},"en":{"q":"Why can a water strider stand on water?","a":["The water surface carries it","It has air bubbles on its feet","It swims very fast","It stands on algae"],"why":"Surface tension carries it. Its long legs repel water."}},
+{"id":"wasser-011","cat":"pond","level":2,"de":{"q":"Wie bemerkt der Wasserläufer seine Beute?","a":["Er spürt die kleinen Wellen","Er riecht sie","Er sieht sie unter Wasser","Er hört ihr Summen"],"why":"Zappelt ein Insekt im Wasser, spürt er die Wellen mit den Vorderbeinen."},"en":{"q":"How does a water strider notice its prey?","a":["It feels the ripples","It smells it","It sees it under water","It hears it buzz"],"why":"When an insect struggles, it feels the ripples with its front legs."}},
+{"id":"erde-003","cat":"water","level":2,"de":{"q":"Wie viel Salz steckt im Schnitt in einem Liter Meerwasser?","a":["Etwa 35 Gramm","Etwa 3 Gramm","Etwa 150 Gramm","Etwa 350 Gramm"],"why":"Das sind rund 3,5 Prozent."},"en":{"q":"How much salt is in one litre of seawater on average?","a":["About 35 grams","About 3 grams","About 150 grams","About 350 grams"],"why":"That is around 3.5 percent."}},
+{"id":"erde-004","cat":"water","level":3,"de":{"q":"Bei welcher Temperatur gefriert normales Meerwasser?","a":["Bei etwa −2 Grad","Bei 0 Grad","Bei etwa −20 Grad","Bei 4 Grad"],"why":"Das Salz senkt den Gefrierpunkt um rund 2 Grad."},"en":{"q":"At what temperature does typical seawater freeze?","a":["At about −2 °C","At 0 °C","At about −20 °C","At 4 °C"],"why":"The salt lowers the freezing point by about 2 °C."}},
+{"id":"erde-005","cat":"air","level":1,"de":{"q":"Woraus besteht trockene Luft zum größten Teil?","a":["Aus Stickstoff","Aus Sauerstoff","Aus Kohlendioxid","Aus Wasserstoff"],"why":"Rund 78 Prozent sind Stickstoff, rund 21 Prozent Sauerstoff."},"en":{"q":"What is dry air mostly made of?","a":["Nitrogen","Oxygen","Carbon dioxide","Hydrogen"],"why":"About 78 percent is nitrogen, about 21 percent oxygen."}},
+{"id":"erde-006","cat":"air","level":2,"de":{"q":"In welcher Schicht der Luft spielt sich fast das ganze Wetter ab?","a":["In der Troposphäre","In der Stratosphäre","In der Mesosphäre","In der Exosphäre"],"why":"Die unterste Schicht enthält fast den ganzen Wasserdampf."},"en":{"q":"In which layer of the air does nearly all weather happen?","a":["The troposphere","The stratosphere","The mesosphere","The exosphere"],"why":"The lowest layer holds nearly all the water vapour."}},
+{"id":"erde-007","cat":"air","level":2,"de":{"q":"Was hält die Ozonschicht zurück?","a":["UV-Strahlung der Sonne","Regenwolken","Schall","Mondlicht"],"why":"Ozon nimmt ultraviolette Strahlung auf. Dabei wird die Schicht wärmer."},"en":{"q":"What does the ozone layer hold back?","a":["UV radiation from the Sun","Rain clouds","Sound","Moonlight"],"why":"Ozone absorbs ultraviolet radiation, which also warms that layer."}},
+{"id":"erde-008","cat":"air","level":1,"de":{"q":"Wie entsteht Wind?","a":["Durch Unterschiede im Luftdruck","Durch schwankende Bäume","Durch die Kraft des Mondes","Durch Wolken, die zusammenstoßen"],"why":"Luft strömt von hohem zu niedrigem Druck. Die Unterschiede entstehen vor allem durch Temperatur."},"en":{"q":"How does wind form?","a":["From air pressure differences","From swaying trees","From the pull of the moon","From clouds colliding"],"why":"Air flows from high to low pressure. The differences come mainly from temperature."}},
+{"id":"erde-009","cat":"air","level":2,"de":{"q":"Woher weht der Seewind an einem warmen Tag?","a":["Vom Meer aufs Land","Vom Land aufs Meer","Immer aus Norden","Von oben nach unten"],"why":"Das Land wird schneller warm. Warme Luft steigt dort auf und kühle Luft vom Meer strömt nach."},"en":{"q":"Where does the sea breeze blow from on a warm day?","a":["From the sea to the land","From the land to the sea","Always from the north","Straight down"],"why":"Land warms faster. Warm air rises there and cooler air flows in from the sea."}},
+{"id":"stoffe-003","cat":"air","level":2,"de":{"q":"Wo ist Schall schneller?","a":["Im Wasser","In der Luft","Überall gleich schnell","Im leeren Weltall"],"why":"Im Wasser ist er mehr als viermal so schnell wie in der Luft."},"en":{"q":"Where does sound travel faster?","a":["In water","In air","The same everywhere","In empty space"],"why":"In water it is more than four times as fast as in air."}},
+{"id":"erde-010","cat":"air","level":2,"de":{"q":"Warum ist der Himmel am Tag blau?","a":["Luft streut blaues Licht stärker","Er spiegelt das Meer","Das Weltall ist blau","Ozon ist blau angemalt"],"why":"Stickstoff und Sauerstoff lenken blaues Licht stärker in alle Richtungen als rotes."},"en":{"q":"Why is the daytime sky blue?","a":["Air scatters blue light more","It mirrors the sea","Space is blue","Ozone is painted blue"],"why":"Nitrogen and oxygen scatter blue light in all directions more than red."}},
+{"id":"pflanzen-003","cat":"air","level":1,"de":{"q":"Was geben Pflanzen bei der Photosynthese ab?","a":["Sauerstoff","Kohlendioxid","Stickstoff","Helium"],"why":"Pflanzen nehmen Kohlendioxid und Wasser auf und geben Sauerstoff ab."},"en":{"q":"What do plants release during photosynthesis?","a":["Oxygen","Carbon dioxide","Nitrogen","Helium"],"why":"Plants take in carbon dioxide and water and release oxygen."}},
+{"id":"pflanzen-004","cat":"energy","level":2,"de":{"q":"Warum sehen Blätter grün aus?","a":["Sie werfen grünes Licht zurück","Sie leuchten von selbst","Sie saugen Farbe aus der Erde","Wasser ist innen grün"],"why":"Chlorophyll nimmt rotes und blaues Licht auf und wirft grünes zurück."},"en":{"q":"Why do leaves look green?","a":["They reflect green light","They glow by themselves","They draw dye from the soil","Water is green inside"],"why":"Chlorophyll absorbs red and blue light and reflects green."}},
+{"id":"weltall-001","cat":"energy","level":2,"de":{"q":"Woher kommt die Energie der Sonne?","a":["Wasserstoff wird zu Helium","Kohle verbrennt","Blitze schlagen ein","Vulkane brechen aus"],"why":"Im Kern läuft Kernfusion. Ein kleiner Teil der Masse wird dabei zu Energie."},"en":{"q":"Where does the Sun's energy come from?","a":["Hydrogen fuses into helium","Coal burns","Lightning strikes","Volcanoes erupt"],"why":"Nuclear fusion runs in the core. A small part of the mass turns into energy."}},
+{"id":"weltall-002","cat":"energy","level":2,"de":{"q":"Wie lange braucht Sonnenlicht bis zur Erde?","a":["Etwa 8 Minuten","Etwa 1 Sekunde","Etwa 1 Stunde","Etwa 1 Tag"],"why":"Rund 8 Minuten und 20 Sekunden. Du siehst die Sonne also immer, wie sie vorhin war."},"en":{"q":"How long does sunlight take to reach Earth?","a":["About 8 minutes","About 1 second","About 1 hour","About 1 day"],"why":"Around 8 minutes and 20 seconds. You always see the Sun as it was a moment ago."}},
+{"id":"weltall-003","cat":"energy","level":3,"de":{"q":"Wie viele Erden passen nebeneinander quer durch die Sonne?","a":["Etwa 109","Etwa 10","Etwa 1.000","Etwa 1 Million"],"why":"Der Durchmesser der Sonne ist rund 109-mal so groß wie der der Erde."},"en":{"q":"How many Earths fit side by side across the Sun?","a":["About 109","About 10","About 1,000","About 1 million"],"why":"The Sun's diameter is about 109 times that of Earth."}},
+{"id":"technik-001","cat":"energy","level":1,"de":{"q":"Was macht eine Solarzelle?","a":["Sie macht aus Licht Strom","Sie macht aus Strom Licht","Sie speichert Wärme im Glas","Sie kühlt das Dach"],"why":"Licht wird direkt in elektrischen Strom umgewandelt. Meist geschieht das in Silizium."},"en":{"q":"What does a solar cell do?","a":["It turns light into electricity","It turns electricity into light","It stores heat in glass","It cools the roof"],"why":"Light is converted directly into electricity, mostly in silicon."}},
+{"id":"zahlen-001","cat":"energy","level":2,"de":{"q":"Was bedeutet 1 Watt?","a":["1 Joule pro Sekunde","1 Joule pro Stunde","1 Liter pro Sekunde","1 Grad pro Minute"],"why":"Watt misst Leistung, also Energie pro Zeit. Der Name kommt von James Watt."},"en":{"q":"What does 1 watt mean?","a":["1 joule per second","1 joule per hour","1 litre per second","1 degree per minute"],"why":"The watt measures power, energy per time. It is named after James Watt."}},
+{"id":"stoffe-004","cat":"energy","level":1,"de":{"q":"Was passiert mit Energie, wenn du eine Lampe einschaltest?","a":["Sie wird umgewandelt","Sie verschwindet","Sie entsteht neu","Sie wird älter"],"why":"Energie entsteht nie neu und geht nie verloren. Sie wechselt nur ihre Form."},"en":{"q":"What happens to energy when you switch on a lamp?","a":["It changes form","It disappears","It is newly created","It gets older"],"why":"Energy is never created or destroyed. It only changes form."}},
+{"id":"erde-011","cat":"water","level":1,"de":{"q":"Wo steht die Sonne, wenn du einen Regenbogen siehst?","a":["Hinter dir","Genau im Bogen","Links vom Bogen","Sie ist untergegangen"],"why":"Das Licht kommt von hinten und wird in den Tropfen gebrochen und zurückgeworfen."},"en":{"q":"Where is the Sun when you see a rainbow?","a":["Behind you","Right inside the arc","To the left of the arc","It has already set"],"why":"Light comes from behind you and is refracted and reflected in the droplets."}},
+{"id":"erde-012","cat":"water","level":2,"de":{"q":"Welche Farbe liegt beim Hauptregenbogen ganz außen?","a":["Rot","Blau","Grün","Violett"],"why":"Außen ist Rot, innen Violett."},"en":{"q":"Which colour is on the outer edge of a primary rainbow?","a":["Red","Blue","Green","Violet"],"why":"Red is outside, violet inside."}},
+{"id":"wasser-012","cat":"pond","level":2,"de":{"q":"Warum kann zu viel Dünger einen Teich umkippen lassen?","a":["Algen rauben den Sauerstoff","Das Wasser wird zu kalt","Die Fische wachsen zu schnell","Das Wasser verdunstet"],"why":"Zu viele Nährstoffe lassen Algen wuchern. Am Ende fehlt den Fischen Sauerstoff."},"en":{"q":"Why can too much fertiliser ruin a pond?","a":["Algae use up the oxygen","The water gets too cold","The fish grow too fast","The water evaporates"],"why":"Too many nutrients make algae bloom. In the end the fish lack oxygen."}},
+{"id":"wasser-013","cat":"pond","level":1,"de":{"q":"Was können Molche nachwachsen lassen?","a":["Ganze Beine","Nur Zähne","Nur Haut","Gar nichts"],"why":"Molche können Gliedmaßen und sogar Teile von Organen neu bilden."},"en":{"q":"What can newts regrow?","a":["Whole legs","Only teeth","Only skin","Nothing at all"],"why":"Newts can regrow limbs and even parts of organs."}},
+{"id":"landtiere-023","cat":"pond","level":2,"de":{"q":"Woran erkennst du einen fliegenden Graureiher?","a":["Der Hals ist eingezogen","Der Hals ist lang gestreckt","Er fliegt auf dem Rücken","Er schlägt nie mit den Flügeln"],"why":"Störche und Kraniche strecken den Hals, der Graureiher legt ihn wie ein S zusammen."},"en":{"q":"How do you recognise a grey heron in flight?","a":["The neck is pulled in","The neck is stretched out","It flies on its back","It never flaps its wings"],"why":"Storks and cranes stretch their necks. The heron folds it into an S."}},
+{"id":"landtiere-024","cat":"pond","level":1,"de":{"q":"Welche Stechmücken stechen?","a":["Nur die Weibchen","Nur die Männchen","Männchen und Weibchen","Nur die Larven"],"why":"Die Weibchen brauchen Eiweiß aus dem Blut für ihre Eier. Männchen trinken Nektar."},"en":{"q":"Which mosquitoes bite?","a":["Only the females","Only the males","Males and females","Only the larvae"],"why":"Females need protein from blood for their eggs. Males drink nectar."}},
+{"id":"erde-013","cat":"water","level":1,"de":{"q":"Woraus bestehen Wolken?","a":["Aus Tröpfchen und Eiskristallen","Aus Rauch","Aus Watte","Aus reinem Sauerstoff"],"why":"Die Tropfen und Kristalle sind so klein, dass sie in der Luft schweben."},"en":{"q":"What are clouds made of?","a":["Tiny droplets and ice crystals","Smoke","Cotton","Pure oxygen"],"why":"The droplets and crystals are so small that they float in the air."}},
+{"id":"erde-014","cat":"air","level":1,"de":{"q":"Wie entsteht Donner?","a":["Der Blitz erhitzt die Luft","Wolken prallen aufeinander","Regen trommelt auf die Wolke","Der Wind reißt die Luft auf"],"why":"Die heiße Luft dehnt sich schlagartig aus. Die Druckwelle hörst du als Donner."},"en":{"q":"What causes thunder?","a":["Lightning heats the air","Clouds crash into each other","Rain drums on the cloud","Wind tears the air apart"],"why":"The hot air expands suddenly. You hear the shock wave as thunder."}},
+{"id":"erde-015","cat":"air","level":2,"de":{"q":"Zwischen Blitz und Donner zählst du 6 Sekunden. Wie weit ist der Blitz weg?","a":["Etwa 2 Kilometer","Etwa 6 Kilometer","Etwa 200 Meter","Etwa 20 Kilometer"],"why":"Teile die Sekunden durch drei. Dann hast du die Kilometer."},"en":{"q":"You count 6 seconds between lightning and thunder. How far away was it?","a":["About 2 kilometres","About 6 kilometres","About 200 metres","About 20 kilometres"],"why":"Divide the seconds by three to get kilometres."}},
+{"id":"wasser-014","cat":"water","level":2,"de":{"q":"Wo laicht der Europäische Aal?","a":["In der Sargassosee","In der Nordsee","Im Bodensee","Im Mittelmeer"],"why":"Sie liegt im Atlantik. Die Larven treiben rund 300 Tage bis nach Europa."},"en":{"q":"Where does the European eel spawn?","a":["In the Sargasso Sea","In the North Sea","In Lake Constance","In the Mediterranean"],"why":"It is part of the Atlantic. The larvae drift for around 300 days to reach Europe."}},
+{"id":"wasser-015","cat":"pond","level":2,"de":{"q":"Wo lebt der Axolotl in freier Natur?","a":["In Mexiko","In Japan","In Ägypten","In Norwegen"],"why":"Nur im Tal von Mexiko, heute vor allem in den Kanälen von Xochimilco."},"en":{"q":"Where does the axolotl live in the wild?","a":["In Mexico","In Japan","In Egypt","In Norway"],"why":"Only in the Valley of Mexico, today mainly in the canals of Xochimilco."}},
+{"id":"wasser-016","cat":"pond","level":3,"de":{"q":"Was ist am erwachsenen Axolotl besonders?","a":["Er behält seine Kiemen","Er verliert die Beine","Er lebt auf Bäumen","Er bekommt Flügel"],"why":"Er wird erwachsen, ohne sich zu verwandeln, und bleibt im Wasser."},"en":{"q":"What is special about an adult axolotl?","a":["It keeps its gills","It loses its legs","It lives in trees","It grows wings"],"why":"It matures without metamorphosis and stays in the water."}},
+{"id":"wasser-017","cat":"pond","level":1,"de":{"q":"Wohin wandern viele Erdkröten im Frühling?","a":["Zu ihrem Geburtsteich","Ins Gebirge","Ans Meer","In warme Keller"],"why":"Oft ist es genau der Teich, aus dem sie selbst stammen."},"en":{"q":"Where do many common toads travel in spring?","a":["To the pond where they hatched","Into the mountains","To the seaside","Into warm cellars"],"why":"It is often the very pond they came from themselves."}},
+{"id":"erde-016","cat":"water","level":2,"de":{"q":"Woher kommt das meiste Wasser, das auf der Erde verdunstet?","a":["Aus den Meeren","Aus den Flüssen","Aus den Wäldern","Aus Pfützen"],"why":"Rund 86 Prozent verdunsten aus den Meeren."},"en":{"q":"Where does most of the water that evaporates on Earth come from?","a":["The oceans","The rivers","The forests","Puddles"],"why":"About 86 percent evaporates from the oceans."}},
+{"id":"erde-017","cat":"water","level":1,"de":{"q":"Was treibt den Wasserkreislauf an?","a":["Die Sonne","Der Mond","Die Pumpen der Städte","Die Fische"],"why":"Sonnenenergie lässt Wasser verdunsten. Danach fällt es als Regen oder Schnee zurück."},"en":{"q":"What drives the water cycle?","a":["The Sun","The moon","City pumps","The fish"],"why":"Solar energy makes water evaporate. It then falls back as rain or snow."}},
+{"id":"technik-002","cat":"energy","level":1,"de":{"q":"Was macht ein Windrad mit dem Wind?","a":["Es macht aus Bewegung Strom","Es macht den Wind schneller","Es kühlt die Luft","Es sammelt Sauerstoff"],"why":"Die Bewegungsenergie der Luft wird zu elektrischer Energie."},"en":{"q":"What does a wind turbine do with the wind?","a":["It turns motion into electricity","It speeds up the wind","It cools the air","It collects oxygen"],"why":"The kinetic energy of the air becomes electrical energy."}},
+{"id":"technik-003","cat":"energy","level":3,"de":{"q":"Wie viel der Windenergie kann ein Windrad höchstens nutzen?","a":["Etwa 59 Prozent","Etwa 10 Prozent","Etwa 85 Prozent","100 Prozent"],"why":"Das ist das Betzsche Gesetz. Würde man alles entnehmen, stünde die Luft still."},"en":{"q":"What is the most a wind turbine can take from the wind?","a":["About 59 percent","About 10 percent","About 85 percent","100 percent"],"why":"This is Betz's law. Taking everything would bring the air to a halt."}},
+{"id":"landtiere-025","cat":"pond","level":1,"de":{"q":"Wie fängt der Eisvogel Fische?","a":["Er stürzt sich ins Wasser","Er läuft durch flaches Wasser","Er taucht stundenlang","Er stiehlt sie anderen Vögeln"],"why":"Er wartet auf einem Ast und taucht dann steil ein, meist nur 25 Zentimeter tief."},"en":{"q":"How does the kingfisher catch fish?","a":["It dives in from above","It wades through the shallows","It dives for hours","It steals them from other birds"],"why":"It waits on a perch and dives steeply, usually no deeper than 25 centimetres."}},
+{"id":"landtiere-026","cat":"pond","level":3,"de":{"q":"Wo brütet der Eisvogel?","a":["In einer Röhre im Steilufer","In einem Baumnest","Auf dem Wasser","Auf Hausdächern"],"why":"Er gräbt einen Gang in die senkrechte Uferwand. Am Ende liegt das Nest."},"en":{"q":"Where does the kingfisher nest?","a":["In a tunnel in the riverbank","In a tree nest","On the water","On rooftops"],"why":"It digs a burrow into a vertical bank. The nest is at the end."}},
+{"id":"wasser-018","cat":"water","level":3,"de":{"q":"Was muss der Schützenfisch beim Zielen ausgleichen?","a":["Wasser lenkt das Licht ab","Die Drehung der Erde","Die Farbe des Himmels","Das Salz im Wasser"],"why":"Unter Wasser sieht ein Ziel in der Luft verschoben aus. Der Fisch rechnet das ein."},"en":{"q":"What must an archerfish correct for when aiming?","a":["Light bends at the water surface","The rotation of the Earth","The colour of the sky","The salt in the water"],"why":"From under water, a target in the air appears shifted. The fish allows for that."}},
+{"id":"wasser-019","cat":"pond","level":2,"de":{"q":"Wie hoch trifft ein Schützenfisch mit seinem Wasserstrahl?","a":["Bis zu 3 Meter","Bis zu 10 Zentimeter","Bis zu 30 Meter","Bis zu 100 Meter"],"why":"Bis zu 3 Meter über dem Wasser holt er Insekten herunter."},"en":{"q":"How high can an archerfish hit with its jet of water?","a":["Up to 3 metres","Up to 10 centimetres","Up to 30 metres","Up to 100 metres"],"why":"It can bring down insects up to 3 metres above the water."}}
+]}
+  </script>
   <script id="pwnd-app">
 /* pwnd app: canvas, touch, keyboard and panels. The rules live in PwndEngine. */
 (function () {
@@ -2129,7 +2337,7 @@
       '<button type="button" data-act="open" data-name="' + d[0] + '"' + (d[0] === 'attack' ? ' class="main"' : '') + '>' + icon(d[1]) + '<span>' + L.dock[d[0]] + '</span><span class="badge" id="badge-' + d[0] + '" hidden></span></button>').join('');
     $('#stores').innerHTML = E.RESOURCES.map(k => '<li id="r-' + k + '" title="' + L.res[k] + '">' + icon(k) + '<span><span class="sr">' + L.res[k] + ': </span><span class="n"></span></span>' + (k === 'love' ? '<div class="bar" style="visibility:hidden"></div>' : '<div class="bar i-' + k + '"><i></i></div>') + '</li>').join('');
   }
-  let chipHtml = '';
+  let chipHtml = '', quickHtml = '';
   function hud() {
     if (!S) return;
     const cap = E.capacity(S), core = E.coreLevel(S);
@@ -2143,10 +2351,12 @@
     const league = E.leagueOf(S.pearls);
     let html = '<span class="chip plate" title="' + L.builders + '">' + icon('beaver') + '<span class="sr">' + L.builders + ' </span>' + Math.max(0, E.freeBuilders(S)) + ' / ' + E.builders(S) + '</span>' +
       '<span class="chip plate" title="' + L.pearls + ' · ' + L.league[league.id] + '">' + icon('pearl') + '<span class="sr">' + L.pearls + ' </span>' + num(S.pearls) + '</span>' +
-      (S.shield > now() && core >= 2 ? '<span class="chip plate" title="' + L.shield + '">' + icon('shield') + '<span class="sr">' + L.shield + ' </span>' + span(Math.ceil((S.shield - now()) / 60000) * 60000) + '</span>' : '') +
-      (waiting > 1 ? '<button type="button" class="chip plate" id="collectAll" data-act="collectAll">' + icon('check') + L.collectAll + '</button>' : '') +
+      (S.shield > now() && core >= 2 ? '<span class="chip plate" title="' + L.shield + '">' + icon('shield') + '<span class="sr">' + L.shield + ' </span>' + span(Math.ceil((S.shield - now()) / 60000) * 60000) + '</span>' : '');
+    const quick = (waiting > 1 ? '<button type="button" class="chip plate" id="collectAll" data-act="collectAll">' + icon('check') + L.collectAll + '</button>' : '') +
+      '<button type="button" class="chip plate" data-act="open" data-name="duel">' + icon('owl') + L.duel.chip + (S.quiz.stock ? '<span class="count">' + S.quiz.stock + '</span>' : '') + '</button>' +
       (next ? '<button type="button" class="chip goal plate' + (next.ready ? ' ready" data-act="claim" data-name="' + next.id : '" data-act="open" data-name="goals') + '">' + icon(next.ready ? 'check' : 'flag') + '<span>' + (next.ready ? L.toast.quest + ': ' : '') + L.q[next.id] + (!next.ready && next.need > 1 && next.need < 50 ? ' (' + next.have + '/' + next.need + ')' : '') + '</span></button>' : '');
-    if (html !== chipHtml) { const f = document.activeElement && document.activeElement.dataset && $('#chips').contains(document.activeElement) ? document.activeElement.dataset.act + (document.activeElement.dataset.name || '') : null; $('#chips').innerHTML = chipHtml = html; if (f) { const b = [...$('#chips').querySelectorAll('button')].find(e => e.dataset.act + (e.dataset.name || '') === f); if (b) b.focus(); } }
+    if (html !== chipHtml) $('#chips').innerHTML = chipHtml = html;
+    if (quick !== quickHtml) { const a = document.activeElement, f = a && a.dataset && $('#quick').contains(a) ? a.dataset.act + (a.dataset.name || '') : null; $('#quick').innerHTML = quickHtml = quick; if (f) { const b = [...$('#quick').querySelectorAll('button')].find(e => e.dataset.act + (e.dataset.name || '') === f); if (b) b.focus(); } }
     const badge = (id, n) => { const b = $('#badge-' + id); if (b) { b.hidden = !n; b.textContent = n; } };
     badge('goals', ready.length); badge('reports', S.reports.filter(r => r.unread).length); badge('army', S.queue.reduce((n, q) => n + q.n, 0));
     context();
@@ -2187,7 +2397,7 @@
       }
     }
     if (html !== ctxHtml) { const a = document.activeElement, keep = box.contains(a) ? a.dataset.act : null; box.innerHTML = ctxHtml = html; if (keep) { const b = box.querySelector('[data-act="' + keep + '"]') || box.querySelector('button'); if (b) b.focus(); } }
-    box.hidden = !html; $('#dock').hidden = !!ghost; clocks();
+    box.hidden = !html; $('#dock').hidden = !!ghost; $('#quick').hidden = !!html; clocks();
   }
   function clocks() {
     document.querySelectorAll('[data-until]').forEach(e => { const t = span(+e.dataset.until - now()); if (e.textContent !== t) e.textContent = t; });
@@ -2208,17 +2418,17 @@
   }
   function shut(force) {
     if (!sheet || (sheet.modal && SHEETS[sheet.name].stay && !force)) return;
-    const after = SHEETS[sheet.name].after; sheet = null; sheetHtml = ''; $('#sheet').hidden = true; $('#veil').hidden = true; $('#app').classList.remove('side'); $('#sheet').innerHTML = '';
+    const after = SHEETS[sheet.name].after; if (sheet.name === 'duel' && duel && duel.phase === 'end') duel = null; sheet = null; sheetHtml = ''; $('#sheet').hidden = true; $('#veil').hidden = true; $('#app').classList.remove('side'); $('#sheet').innerHTML = '';
     if (opener && document.contains(opener) && opener.offsetParent) opener.focus({ preventScroll: true }); else canvas.focus({ preventScroll: true });
     opener = null; if (after && !force) after(); hud();
   }
   function drawSheet() {
     if (!sheet) return;
-    const def = SHEETS[sheet.name], el = $('#sheet'), html = '<header><h2 id="sheetTitle" tabindex="-1">' + def.title(sheet.arg) + '</h2>' + (def.stay ? '' : '<button type="button" data-act="close" aria-label="' + L.close + '">' + icon('close') + '</button>') + '</header><div class="body">' + def.body(sheet.arg) + '</div>';
+    const def = SHEETS[sheet.name], el = $('#sheet'), html = '<header><h2 id="sheetTitle" tabindex="-1">' + def.title(sheet.arg) + '</h2>' + (def.stay ? '' : '<button type="button" data-act="close" aria-label="' + L.close + '">' + icon('close') + '</button>') + '<span class="grab" aria-hidden="true"></span></header><div class="body">' + def.body(sheet.arg) + '</div>';
     if (html === sheetHtml) return clocks();
     const old = el.querySelector('.body'), top = old && sheetHtml ? old.scrollTop : 0, a = document.activeElement;
     const list = () => [...el.querySelectorAll('button, a, input, [tabindex]')], i = el.contains(a) ? list().indexOf(a) : -1, key = i >= 0 ? a.dataset.act + '|' + a.dataset.name + '|' + a.dataset.id : null;
-    el.innerHTML = sheetHtml = html; el.querySelector('.body').scrollTop = top;
+    el.classList.toggle('duo', sheet.name === 'duel' && !!duel); el.innerHTML = sheetHtml = html; el.querySelector('.body').scrollTop = top;
     if (i >= 0) { const l = list(), same = l.find(e => e.dataset.act + '|' + e.dataset.name + '|' + e.dataset.id === key && !e.disabled) || l[Math.min(i, l.length - 1)]; if (same) same.focus({ preventScroll: true }); }
     thumbs(el); clocks();
   }
@@ -2341,13 +2551,43 @@
     },
     menu: {
       title: () => L.menu,
-      body: () => '<div class="two">' + button('open', L.menuS.help, { name: 'help' }) + button('open', L.menuS.list, { name: 'list' }) + '</div><div class="stack"><a class="btn wide" href="/pwnd/quiz/">' + L.menuS.quiz + '</a><p class="muted small">' + L.menuS.quizText + '</p></div><div class="stack"><div class="two">' + button('export', L.menuS.save) + button('import', L.menuS.load) + '</div><p class="muted small">' + L.menuS.saveText + '</p>' + button('ask', L.menuS.reset, { name: 'reset' }) + '</div><input type="file" id="file" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">'
+      body: () => '<div class="two">' + button('open', L.menuS.help, { name: 'help' }) + button('open', L.menuS.list, { name: 'list' }) + '</div><div class="stack">' + button('open', L.menuS.quiz, { name: 'duel', cls: 'wide', icon: 'owl' }) + '</div><div class="stack"><div class="two">' + button('export', L.menuS.save) + button('import', L.menuS.load) + '</div><p class="muted small">' + L.menuS.saveText + '</p>' + button('ask', L.menuS.reset, { name: 'reset' }) + '<p class="small"><a href="/pwnd/quiz/" class="muted">' + L.menuS.quizOld + '</a></p></div><input type="file" id="file" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">'
     },
     list: {
       title: () => L.menuS.list,
       body() { const by = {}; S.buildings.forEach(b => { if (b.type !== 'reed_wall') (by[b.type] = by[b.type] || []).push(b); }); return '<div class="stack">' + E.BUILDING_TYPES.filter(t => by[t]).map(t => by[t].map(b => button('find', bName(t) + (E.BUILDINGS[t].levels === 1 ? '' : ', ' + L.lv + ' ' + Math.max(1, b.lv)) + (b.job ? ', ' + (b.lv ? L.upgrading : L.building) : ''), { id: b.id })).join('')).join('') + '</div>'; }
     },
     help: { title: () => L.menuS.help, body: () => '<div class="help stack">' + L.help.map(h => '<div><h3>' + h[0] + '</h3><p>' + h[1] + '</p></div>').join('') + '</div>' },
+    duel: {
+      modal: true, live: false, title: () => L.duel.title,
+      body() {
+        const T = L.duel, D = E.DUEL, me = duel;
+        const solved = '<p class="muted small">' + fill(T.known, { a: E.knownCount(S), b: QUESTIONS.length }) + ' ' + T.knownMore + '</p>';
+        if (!me) {
+          const n = S.quiz.stock, k = D.supplies[E.coreLevel(S) - 1];
+          return '<p>' + T.intro + ' ' + T.played + '</p>' + (n ? '<div class="sum"><b>' + T.paid + '</b>' + price({ energy: k, water: k, love: D.love.win }) + '</div>' : '<p><b>' + T.free + '</b></p>') +
+            '<p class="muted small">' + fill(T.stock, { n, m: D.stock }) + '.' + (S.quiz.next ? ' ' + fill(T.nextIn, { t: '<span data-until="' + S.quiz.next + '"></span>' }) + '.' : '') + '</p>' + solved +
+            '<label class="check"><input type="checkbox" id="untimed"' + (untimed ? ' checked' : '') + '>' + T.timer + '</label>' + button('duelGo', T.go, { cls: 'go wide' });
+        }
+        const score = E.duelScore(me), fox = L.fox[me.fox], round = me.rounds[me.rounds.length - 1], face = pic('fox', me.fox, 1, 'thumb face');
+        const head = '<div class="versus"><span>' + T.you + '</span><strong>' + score.you + ' : ' + score.fox + '</strong><span class="side-name">' + face + fox + '</span></div>';
+        const mark = v => v === null ? '<i></i>' : v === 0 ? '<i class="yes">✓</i>' : '<i class="no">✗</i>';
+        const marks = '<div class="marks">' + [0, 1, 2].map(n => { const e = me.rounds[n], row = who => '<span>' + [0, 1, 2].map(k => mark(e && e.items[k].you !== null ? e.items[k][who] : null)).join('') + '</span>'; return '<div>' + row('you') + '<b>' + (e ? catName(e.cat) : '') + '</b>' + row('fox') + '</div>'; }).join('') + '</div>';
+        if (me.phase === 'end') {
+          const r = me.result;
+          return head + marks + '<div class="hero"><strong>' + T[r.res] + '</strong>' + (Object.values(r.got).some(Boolean) ? loot(r.got) : '') + (r.full ? '<p class="muted small">' + L.result.full + '</p>' : '') + solved + '</div><div class="two">' + button('duelNew', T.again) + button('close', L.result.home, { cls: 'go' }) + '</div>';
+        }
+        if (me.phase === 'pick') {
+          const n = '<p class="muted small">' + fill(T.round, { n: me.rounds.length + 1, m: D.rounds }) + '</p>';
+          if (E.foxPicks(me)) return head + marks + n + '<p><b>' + fill(T.foxPick, { f: fox, c: catName(me.topic) }) + '</b></p>' + button('duelTopic', T.start, { cls: 'go wide', name: me.topic });
+          return head + marks + n + '<p><b>' + T.pick + '</b></p><div class="topics">' + E.duelTopics(S, me, QUESTIONS).map(c => button('duelTopic', catName(c), { name: c })).join('') + '</div>';
+        }
+        const item = me.item, at = round.items.indexOf(item), q = BY_ID[item.id][lang], told = me.phase === 'told';
+        return head + '<div class="limit"><span>' + catName(round.cat) + ' ' + (at + 1) + '/' + D.per + '</span>' + (told || untimed ? '' : '<div class="bar"><i id="timeBar"></i></div><b id="timeText"></b>') + '</div>' +
+          '<p class="ask" id="ask" tabindex="-1">' + esc(q.q) + '</p><div class="answers">' + item.order.map(a => '<button type="button" class="btn' + (!told ? '' : a === 0 ? ' right' : a === item.you ? ' wrong' : ' dim') + '" data-act="duelAnswer" data-id="' + a + '"' + (told ? ' disabled' : '') + '><span>' + esc(q.a[a]) + '</span>' + (told && a === item.fox ? '<span class="sr"> (' + T.foxMark + ')</span>' + face : '') + '</button>').join('') + '</div>' +
+          (told ? '<div class="stack"><p role="status"><b>' + (item.you === 0 ? T.right : item.you < 0 ? T.late : T.wrong) + '.</b> ' + esc(q.why) + ' <span class="muted">' + fill(item.fox === 0 ? T.foxToo : T.foxNot, { f: fox }) + '</span></p>' + button('duelNext', me.last ? T.toResult : T.next, { cls: 'go wide' }) + '</div>' : '');
+      }
+    },
     welcome: { modal: true, title: () => L.welcome.title, body: () => '<div class="hero">' + pic('b', 'core', 1, 'big') + '</div><p>' + L.welcome.text + '</p><p class="muted small">' + L.welcome.note + '</p>' + button('close', L.welcome.go, { cls: 'go wide' }) },
     tab: { modal: true, stay: true, live: false, title: () => L.tab.title, body: () => '<p>' + L.tab.text + '</p>' + button('takeTab', L.tab.go, { cls: 'go wide' }) },
     ask: {
@@ -2369,6 +2609,36 @@
         (a.league ? '<p><b>' + fill(L.leagueUp, { l: L.league[a.league] }) + '</b></p>' : '') + (a.full ? '<p class="muted small">' + L.result.full + '</p>' : '') + '</div>' + (a.again ? '<div class="two">' + button('again2', L.result.again) + button('home', L.result.home, { cls: 'go' }) + '</div>' : button('home', L.result.home, { cls: 'go wide' }))
     }
   };
+
+  // ------------------------------------------------------------ quiz duel
+  // The questions live in their own block (id="quiz-questions"): { cats, q: [{ id, cat, level, de, en }] }.
+  const BANK = JSON.parse($('#quiz-questions').textContent), QUESTIONS = BANK.q, BY_ID = {}; QUESTIONS.forEach(q => { BY_ID[q.id] = q; });
+  const catName = c => esc((BANK.cats[c] || {})[lang] || c);
+  let duel = null, untimed = store.get('pwnd_quiz_untimed') === 'true', clock = null;
+  function startClock() {
+    clearInterval(clock); if (untimed) return; const all = E.DUEL.seconds * 1000; if (duel.left == null) duel.left = all; let t = performance.now();
+    const tick = () => {
+      const n = performance.now(), on = sheet && sheet.name === 'duel' && !document.hidden; if (on) duel.left -= Math.min(1000, n - t); t = n; if (!on) return; // a closed panel stops the clock
+      const b = $('#timeBar'), s = $('#timeText'), sec = Math.max(0, Math.ceil(duel.left / 1000)); if (b) b.style.width = Math.max(0, duel.left / all * 100) + '%'; if (s && s.textContent !== String(sec)) { s.textContent = sec; s.setAttribute('aria-label', fill(L.duel.left, { n: sec })); }
+      if (duel.left <= 0) answer(-1);
+    };
+    tick(); clock = setInterval(tick, 250);
+  }
+  function showQuestion() {
+    const round = duel.rounds[duel.rounds.length - 1]; duel.item = round.items.find(i => i.you === null); duel.last = duel.rounds.length === E.DUEL.rounds && round.items.indexOf(duel.item) === E.DUEL.per - 1;
+    duel.phase = 'ask'; duel.left = null; drawSheet(); startClock(); $('#ask').focus({ preventScroll: true });
+  }
+  function answer(choice) {
+    if (!duel || duel.phase !== 'ask') return; clearInterval(clock); const r = E.duelAnswer(S, duel, choice); if (!r.ok) return;
+    duel.phase = 'told'; duel.toldAt = performance.now(); play(r.right ? 'bloom' : 'no'); if (r.love) toast(L.duel.love, true); commit(); drawSheet(); const b = $('#sheet [data-act=duelNext]'); if (b) b.focus();
+  }
+  function duelNext() {
+    if (!duel || duel.phase !== 'told' || performance.now() - duel.toldAt < 350) return; // a double tap must not skip the explanation
+    if (!E.roundDone(duel)) return showQuestion();
+    if (duel.rounds.length < E.DUEL.rounds) { duel.phase = 'pick'; duel.topic = E.foxPicks(duel) ? E.foxTopic(S, duel, QUESTIONS) : null; }
+    else { duel.result = E.finishDuel(S, duel); duel.phase = 'end'; play(duel.result.res === 'loss' ? 'no' : 'ready'); commit(); }
+    drawSheet(); $('#sheetTitle').focus({ preventScroll: true });
+  }
 
   // ------------------------------------------------------------ actions
   const tell = (r, ok) => { if (!r.ok) { refuse(r); return false; } if (ok) play(ok); commit(); return true; };
@@ -2395,12 +2665,16 @@
     untrain: d => { tell(E.untrain(S, +d.id, now()), 'tap'); drawSheet(); },
     again() { let err = null, any = false; E.TROOP_TYPES.forEach(t => { const n = (S.lastArmy[t] || 0) - S.troops[t] - S.queue.reduce((k, q) => k + (q.type === t ? q.n : 0), 0); if (n > 0) { const r = E.train(S, t, n, now()); if (r.ok) any = true; else err = err || r; } }); if (any) { play('tap'); commit(); } else refuse(err || { err: 'room' }); drawSheet(); },
     research: d => { if (tell(E.research(S, d.name, now()), 'ready')) drawSheet(); },
-    claim: d => { const r = E.claimQuest(S, d.name); if (tell(r, 'bloom')) { toast('+ ' + Object.keys(r.got).map(k => num(r.got[k]) + ' ' + L.res[k]).join(', '), true); drawSheet(); const c = $('#chips .goal'); if (!sheet && c) c.focus({ preventScroll: true }); } },
+    claim: d => { const r = E.claimQuest(S, d.name); if (tell(r, 'bloom')) { toast('+ ' + Object.keys(r.got).map(k => num(r.got[k]) + ' ' + L.res[k]).join(', '), true); drawSheet(); const c = $('#quick .goal'); if (!sheet && c) c.focus({ preventScroll: true }); } },
     find: d => { const b = E.byId(S, +d.id); shut(true); sel = b.id; const z = E.BUILDINGS[b.type].size / 2; cam.x = b.x + z; cam.y = b.y + z; hud(); const f = $('#context button'); if (f) f.focus({ preventScroll: true }); },
     ask: d => open('ask', { name: d.name }),
+    duelGo: () => { duel = E.startDuel(S, now()); duel.phase = 'pick'; commit(); drawSheet(); $('#sheetTitle').focus({ preventScroll: true }); },
+    duelNew: () => { duel = null; drawSheet(); $('#sheetTitle').focus({ preventScroll: true }); },
+    duelTopic: d => { E.duelRound(S, duel, QUESTIONS, d.name); commit(); showQuestion(); },
+    duelAnswer: d => answer(+d.id), duelNext,
     yes(d) {
-      if (d.name === 'reset') { S = E.newVillage(now(), (Math.random() * 4e9) >>> 0); sel = null; shut(true); commit(); open('welcome'); }
-      else if (d.name === 'load') { S = pendingLoad; pendingLoad = null; sel = null; shut(true); E.advance(S, now()); commit(); toast(L.menuS.loaded, true); }
+      if (d.name === 'reset') { duel = null; S = E.newVillage(now(), (Math.random() * 4e9) >>> 0); sel = null; shut(true); commit(); open('welcome'); }
+      else if (d.name === 'load') { duel = null; S = pendingLoad; pendingLoad = null; sel = null; shut(true); E.advance(S, now()); commit(); toast(L.menuS.loaded, true); }
       else { shut(true); if (battle) battle.B.end('stopped'); }
     },
     export() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([E.pack(S)], { type: 'application/json' })); a.download = 'pwnd-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(L.toast.saved, true); },
@@ -2702,6 +2976,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey || !S) return; const onCanvas = document.activeElement === canvas || document.activeElement === document.body, k = e.key;
     if (sheet && sheet.modal && k === 'Tab') { const l = [...$('#sheet').querySelectorAll('button:not([disabled]), a')]; if (!l.length) return; const f = l[0], z = l[l.length - 1], a = document.activeElement; if (e.shiftKey && (a === f || !l.includes(a))) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && (a === z || !$('#sheet').contains(a))) { e.preventDefault(); f.focus(); } return; }
     if (k === 'Escape') { if (sheet) shut(); else if (ghost) ACT.placeNo(); else if (battle) ACT.endBattle(); else if (sel != null) { sel = null; hud(); canvas.focus(); } return; }
+    if (sheet && sheet.name === 'duel' && /^[1-4]$/.test(k)) { const b = $('#sheet').querySelectorAll('.answers .btn:not(:disabled), .topics .btn')[k - 1]; if (b) { e.preventDefault(); b.click(); } return; }
     if (sheet && sheet.modal) return;
     const move = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
     if (onCanvas && move) {
@@ -2713,16 +2988,22 @@
     if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (k === '+' || k === '=') return zoom(1.2, W / 2, H / 2); if (k === '-') return zoom(1 / 1.2, W / 2, H / 2);
     if (battle) { const n = +k; if (n >= 1 && !battle.show) { const c = $('#hand').children[n - 1]; if (c && !c.disabled) { battle.pick = c.dataset.name; hand(); speak(tName(battle.pick)); } } return; }
-    const go = { b: 'build', t: 'army', a: 'attack', z: 'goals', g: 'goals', r: 'reports', m: 'menu' }[k.toLowerCase()]; if (go && !ghost) { e.preventDefault(); if (sheet && sheet.name === go) shut(true); else open(go); } else if (k.toLowerCase() === 'c') collectAll();
+    const go = { b: 'build', t: 'army', a: 'attack', z: 'goals', g: 'goals', r: 'reports', m: 'menu', q: 'duel' }[k.toLowerCase()]; if (go && !ghost) { e.preventDefault(); if (sheet && sheet.name === go) shut(true); else open(go); } else if (k.toLowerCase() === 'c') collectAll();
   });
   $('#app').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const f = ACT[b.dataset.act]; if (f) { play('tap'); f(b.dataset); } });
   $('#veil').addEventListener('click', () => shut());
+  // On phones a panel can be pulled down to close it.
+  let pull = null; const panel = $('#sheet');
+  panel.addEventListener('pointerdown', e => { if (!sheet || sheet.modal || W > 700 || !e.target.closest('header') || e.target.closest('button')) return; pull = { y: e.clientY, d: 0 }; try { panel.setPointerCapture(e.pointerId); } catch (x) {} });
+  panel.addEventListener('pointermove', e => { if (!pull) return; pull.d = Math.max(0, e.clientY - pull.y); panel.style.transform = 'translateY(' + pull.d + 'px)'; });
+  const letGo = () => { if (!pull) return; const far = pull.d > 70; pull = null; panel.style.transform = ''; if (far) shut(true); };
+  panel.addEventListener('pointerup', letGo); panel.addEventListener('pointercancel', letGo);
   let pendingLoad = null;
-  $('#app').addEventListener('change', e => { if (e.target.id !== 'file' || !e.target.files[0]) return; e.target.files[0].text().then(t => { const s = E.unpack(t); if (!s) return toast(L.menuS.bad); pendingLoad = s; open('ask', { name: 'load' }); }); });
+  $('#app').addEventListener('change', e => { if (e.target.id === 'untimed') { untimed = e.target.checked; store.set('pwnd_quiz_untimed', String(untimed)); sheetHtml = ''; return; } if (e.target.id !== 'file' || !e.target.files[0]) return; e.target.files[0].text().then(t => { const s = E.unpack(t); if (!s) return toast(L.menuS.bad); pendingLoad = s; open('ask', { name: 'load' }); }); });
 
   // ------------------------------------------------------------ switches shared with the hub
   $('#soundToggle').addEventListener('click', () => { sound = !sound; store.set('manualai_sound', String(sound)); chrome(); hud(); play('tap'); });
-  $('#langToggle').addEventListener('click', () => { lang = lang === 'de' ? 'en' : 'de'; L = TEXT[lang]; store.set('manualai_lang', lang); try { localStorage.setItem('manualai_lang', lang); } catch (e) {} chrome(); chipHtml = ctxHtml = sheetHtml = ''; hud(); if (sheet) drawSheet(); });
+  $('#langToggle').addEventListener('click', () => { lang = lang === 'de' ? 'en' : 'de'; L = TEXT[lang]; store.set('manualai_lang', lang); try { localStorage.setItem('manualai_lang', lang); } catch (e) {} chrome(); chipHtml = quickHtml = ctxHtml = sheetHtml = ''; hud(); if (sheet) drawSheet(); });
   $('#themeToggle').addEventListener('click', () => { night = !night; store.set('manualai_theme', night ? 'dark' : 'light'); root.setAttribute('data-theme', night ? 'dark' : 'light'); land = A.ground(44, night, 5, E); chrome(); hud(); dirty = true; });
   window.addEventListener('resize', () => { resize(); within(); });
   if (calm.addEventListener) calm.addEventListener('change', () => { dirty = true; });
