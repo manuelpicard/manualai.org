@@ -484,6 +484,7 @@
       var cash = 240;
       var atriumHp = 100;
       var waveRunning = false;
+      var pendingSpawns = 0; // shoppers of the running wave that have not entered yet
 
       var dispWave = document.getElementById('dispWave');
       var dispCash = document.getElementById('dispCash');
@@ -612,9 +613,11 @@
         var baseHp = 70 + currentWave * 35;
         var baseSpd = 45 + Math.random() * 15;
 
+        pendingSpawns = count;
         for (var i = 0; i < count; i++) {
           (function(idx) {
             setTimeout(function() {
+              pendingSpawns--;
               shoppers.push({
                 c: START.c, r: START.r,
                 x: START.c * TILE + TILE/2,
@@ -736,7 +739,7 @@
         }
 
         // Wave End Check
-        if (waveRunning && shoppers.length === 0) {
+        if (waveRunning && pendingSpawns === 0 && shoppers.length === 0) {
           waveRunning = false;
           currentWave++;
           btnStartWave.disabled = false;
