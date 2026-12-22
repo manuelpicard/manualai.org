@@ -12,5 +12,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.137.0",
     "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0"
   }
 }
