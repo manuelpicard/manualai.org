@@ -262,3 +262,29 @@ Die Sätze am Ende stammen aus früheren Entscheidungen: „Vielleicht doch ein 
 
 1. **Claude:** nächster Durchgang.
 2. **Nutzer:** Anbieter für das Impressum nennen.
+
+## Nachtrag 22.12.2026, Rechtstexte und Abschluss
+
+- **Entscheidung Nutzer, 22.12.2026:** Anbieter von MyDog, MyCat und Cats & Dogs ist die **PICARD Leathergoods GmbH**. Impressum und Datenschutz werden damit veröffentlicht. Vorher hatte er gemeldet: PICARD hat freigegeben.
+- **Warum neue Texte:** Freigegeben hatte PICARD laut Repo am 02.10.2026 die Texte für die frühere PWA (Branch `chore/mydog-preflight-picard-approved`). Dort stehen die PICARD Lederwaren GmbH & Co. KG und Vercel. Das [PICARD-Impressum](https://picard-fashion.com/pages/impressum) nennt am 22.12.2026 die PICARD Leathergoods GmbH, die den Geschäftsbetrieb seit dem 01.10.2026 führt ([FashionUnited](https://fashionunited.de/nachrichten/business/investorenlosung-gefunden-picard-bleibt-in-familienhand/2026100268786)). Die Apps liegen jetzt bei GitHub Pages.
+- **Neu** (Wortlaut: Claude): `apps/mydog/legal/` und `apps/mycat/legal/`, jeweils `privacy.html` und `impressum.html`. Sie beschreiben nur, was die Apps heute tun, auch die Kopie für den Start ohne Netz und den Link in Cats & Dogs. Tests prüfen, dass jeder Speicherschlüssel dort genannt ist.
+- Die Seiten sind auch ohne Netz lesbar (`mobile/apps.json`, Feld `offline`).
+- **Lücke geschlossen:** Wer einen Cats-&-Dogs-Link geöffnet, aber noch keinen Test gemacht hat, kann die Werte der anderen Person jetzt ebenfalls löschen.
+- Die Texte gibt es nur auf Deutsch. Eine Übersetzung bräuchte eine eigene Freigabe.
+- **Entscheidung Nutzer, 22.12.2026:** Begonnenes fertig machen, dann stoppen. Die Verbesserungsrunden sind damit beendet.
+
+### Gefunden, aber nicht mehr geändert
+
+- Im Test fehlt ein Knopf für eine Pause. Der Stand wird zwar gespeichert, der Weg hinaus führt aber nur über „Zurück“ oder den Hub.
+- Wer bei „Was wäre, wenn …?“ ein Tier öffnet, verliert die geänderten Antworten.
+- Die Farbe der Statusleiste folgt dem dunklen Design nicht.
+
+### Nicht geprüft
+
+- Ob PICARD den neuen Wortlaut gelesen hat. Keine Rechtsberatung.
+- Echte Handys und Screenreader.
+
+### Nächste Schritte
+
+1. **Nutzer:** PICARD die beiden veröffentlichten Seiten zeigen. Änderungswünsche setzt Claude um.
+2. **Claude:** die Punkte oben, sobald der Nutzer weitermachen will.

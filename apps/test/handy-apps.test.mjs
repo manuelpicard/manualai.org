@@ -44,7 +44,7 @@ describe('Handy-Apps: Installation', () => {
       assert.ok(app.name.length <= 30, 'Google Play erlaubt 30 Zeichen');
       for (const lang of ['de', 'en']) assert.ok(app[lang].length > 0 && app[lang].length <= 80, 'Google Play erlaubt 80 Zeichen in der Kurzbeschreibung');
       assert.match(app.package, /^org\.manualai\.[a-z]+$/);
-      for (const extra of app.offline) assert.ok(extra === 'cats&dogs/' || fs.existsSync(file(app, extra, 'index.html')), extra);
+      for (const extra of app.offline) assert.ok(extra === 'cats&dogs/' || fs.existsSync(file(app, extra, extra.endsWith('/') ? 'index.html' : '')), extra);
     });
   }
 
@@ -52,7 +52,7 @@ describe('Handy-Apps: Installation', () => {
     for (const folder of ['mydog', 'mycat']) {
       const app = apps.find((entry) => entry.folder === folder);
       assert.ok(text(app, 'index.html').includes(`dating: '/${folder}/cats%26dogs/'`));
-      assert.deepStrictEqual(app.offline, ['cats&dogs/']);
+      assert.deepStrictEqual(app.offline, ['cats&dogs/', 'legal/privacy.html', 'legal/impressum.html']);
     }
     const deploy = fs.readFileSync(path.join(root, '.github', 'workflows', 'deploy.yml'), 'utf8');
     assert.ok(deploy.includes('"mydog/cats&dogs"'), 'deploy.yml muss die Seite auch unter /mydog/ ausliefern');
