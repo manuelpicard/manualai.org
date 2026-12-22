@@ -22,7 +22,6 @@ const PAGES = [
 
 const ALL = ['width', 'buttons', 'text', 'language', 'theme', 'sound', 'back', 'dialogs'];
 const OPEN = {
-  pwnd: ['buttons'],
   'pwnd/quiz': ALL,
   mydog: ['text'],
   mycat: ['text'],
