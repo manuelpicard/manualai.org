@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="de" data-theme="dark">
+<html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Citadel Dominion — Castle Wars Taktik | manualAI</title>
-  <meta name="description" content="Citadel Dominion: Errichte Produktionskasernen, entsende autonome Armeewellen und vernichte die gegnerische Festung mit Belagerungswaffen und Zaubern.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5eddc">
+  <title>Citadel Dominion · Bauen, bis die Burg fällt | manualAI</title>
+  <meta name="description" content="Citadel Dominion: Baue Truppenhäuser, deine Truppen kämpfen von selbst. Drei Völker, 15 Truppen, ein Computergegner. Ohne Konto, ohne Käufe.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <!-- handy-app:start · erzeugt von mobile/build.mjs, nicht von Hand ändern -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -86,767 +87,1566 @@
     })();
   </script>
   <!-- handy-app:end -->
+  <script>
+    (function () {
+      var theme = null, lang = null;
+      try { theme = localStorage.getItem('manualai_theme'); lang = localStorage.getItem('manualai_lang'); } catch (e) { /* storage blocked: use the device settings */ }
+      theme = theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      lang = lang || (String(navigator.language || 'de').toLowerCase().indexOf('de') === 0 ? 'de' : 'en');
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'de');
+    })();
+  </script>
   <style>
     :root {
-      --bg: #141210;
-      --card-bg: #211c18;
-      --panel-bg: rgba(33, 28, 24, 0.94);
-      --accent: #d97706;
-      --accent-glow: rgba(217, 119, 6, 0.35);
-      --blue: #3b82f6;
-      --red: #ef4444;
-      --gold: #fbbf24;
-      --text: #fef3c7;
-      --text-muted: #a89f91;
-      --line: #453930;
+      color-scheme: light;
+      --paper: #f5eddc; --sheet: #fffaf0; --deep: #e9dcc2; --ink: #2b231b; --muted: #6d5f50; --line: rgba(43, 35, 27, .16); --line2: rgba(43, 35, 27, .34);
+      --me: #2a7256; --me-ink: #fff; --me-soft: #d5e6d4; --foe: #b9482f; --foe-soft: #f3d5c8; --gold: #8a5d0f; --gold-soft: #f6e2ad;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    [data-theme="light"] {
-      --bg: #fdfaf3;
-      --card-bg: #ffffff;
-      --panel-bg: rgba(255, 255, 255, 0.96);
-      --accent: #b45309;
-      --accent-glow: rgba(180, 83, 9, 0.2);
-      --blue: #2563eb;
-      --red: #dc2626;
-      --gold: #d97706;
-      --text: #321c08;
-      --text-muted: #786958;
-      --line: #edd5be;
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #17140f; --sheet: #242019; --deep: #322b21; --ink: #f5ecda; --muted: #b5a894; --line: rgba(245, 236, 218, .15); --line2: rgba(245, 236, 218, .34);
+      --me: #6cc39c; --me-ink: #0f1f18; --me-soft: #20392e; --foe: #f08a6e; --foe-soft: #45271e; --gold: #efc05c; --gold-soft: #41341a;
     }
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
+    body { background: var(--paper); color: var(--ink); font: 400 16px/1.45 var(--sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--me); outline-offset: 2px; }
+    canvas { display: block; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.12; letter-spacing: -.01em; text-wrap: balance; }
+    .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      user-select: none;
-    }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(6px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left)); }
+    .back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px 0 2px; color: inherit; text-decoration: none; font-weight: 700; }
+    .back:hover { color: var(--me); }
+    .tools { display: flex; gap: 6px; }
+    .tool { min-width: 44px; height: 44px; border-radius: 14px; display: inline-grid; place-items: center; font-weight: 700; font-size: 14px; border: 1px solid var(--line); background: var(--sheet); }
+    .tool:hover { border-color: var(--line2); }
+    [data-theme="light"] .sun, [data-theme="dark"] .moon, .tool[aria-pressed="true"] .mute, .tool[aria-pressed="false"] .waves { display: none; }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 24px;
-      border-bottom: 1px solid var(--line);
-      background: var(--panel-bg);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: inherit;
-    }
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--accent), var(--gold));
-      display: grid;
-      place-items: center;
-      font-weight: bold;
-      color: #000;
-    }
-    .brand-title {
-      font-weight: 700;
-      font-size: 1.15rem;
-    }
-    .brand-title small {
-      font-size: 0.75rem;
-      color: var(--gold);
-      margin-left: 6px;
-      text-transform: uppercase;
-    }
+    /* Start page */
+    #home { width: min(1080px, 100%); margin: 0 auto; padding: 4px 16px calc(108px + env(safe-area-inset-bottom)); }
+    .poster { width: 100%; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: var(--deep); }
+    .poster canvas { width: 100%; height: 100%; }
+    h1 { margin-top: 18px; font-size: clamp(38px, 11vw, 68px); letter-spacing: -.025em; line-height: .98; }
+    .lead { margin-top: 10px; max-width: 40ch; font-size: 17px; color: var(--muted); }
+    .ask { margin-top: 26px; border: 0; padding: 0; min-width: 0; }
+    .ask legend, .ask h2 { padding: 0; font: 700 21px/1.2 var(--serif); }
+    .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+    .pick { min-height: 48px; padding: 8px 3px; border-radius: 16px; border: 2px solid var(--line); background: var(--sheet); font-weight: 700; font-size: 14.5px; letter-spacing: -.01em; line-height: 1.2; text-align: center; }
+    .pick:hover { border-color: var(--line2); }
+    .pick[aria-checked="true"] { border-color: var(--me); background: var(--me-soft); }
+    .pick canvas { width: 100%; height: 58px; object-fit: contain; margin-bottom: 4px; }
+    .pick small { display: block; margin-top: 2px; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+    .say { margin-top: 10px; color: var(--muted); font-size: 15px; max-width: 56ch; min-height: 2.9em; }
+    .go { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; padding: 22px 16px calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; background: linear-gradient(to top, var(--paper) 72%, transparent); }
+    .main, .second { min-height: 54px; padding: 0 22px; border-radius: 17px; font-weight: 800; font-size: 17px; }
+    .main { background: var(--me); color: var(--me-ink); }
+    .main:hover { filter: brightness(1.07); }
+    .second { border: 2px solid var(--line2); background: var(--sheet); }
+    .main:active, .second:active, .card:active { transform: translateY(1px); }
+    .go .main { flex: 1; max-width: 420px; }
+    .how { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
+    .how ol { margin: 12px 0 0; padding-left: 1.3em; max-width: 60ch; }
+    .how li { margin-top: 7px; padding-left: 4px; }
+    .how li::marker { font-family: var(--serif); font-weight: 700; color: var(--me); }
+    .book { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
+    .leaf { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .leaf > canvas { width: 84px; height: 72px; object-fit: contain; }
+    .leaf h3 { font-size: 19px; }
+    .leaf p { font-size: 15px; }
+    .leaf .tags { color: var(--muted); font-size: 14px; }
+    .versus { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 4px; font-size: 14px; }
+    .versus span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; min-height: 30px; }
+    .versus canvas { width: 28px; height: 28px; }
+    .versus b { font-weight: 700; margin-right: 3px; white-space: nowrap; } .versus .good b { color: var(--me); } .versus .bad b { color: var(--foe); }
 
-    .top-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .btn-toggle {
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-    .btn-toggle:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    /* Match. Portrait first: field on top, everything to press at the bottom where the thumb is. */
+    body.playing { overflow: hidden; overscroll-behavior: none; position: fixed; inset: 0; }
+    body.playing > .bar { display: none; }
+    #game { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    .hud { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto minmax(0, 1fr) 44px; gap: 8px; align-items: center; padding: 4px 8px; }
+    .hud .tool { border-radius: 12px; }
+    .life { min-width: 0; font-size: 12.5px; line-height: 1.2; font-weight: 700; }
+    .life div { display: flex; justify-content: space-between; gap: 4px; white-space: nowrap; }
+    .life i { display: block; height: 9px; margin-top: 3px; border-radius: 5px; background: var(--deep); overflow: hidden; }
+    .life i::after { content: ""; display: block; height: 100%; width: 100%; border-radius: 5px; background: var(--c); transform-origin: var(--o) 50%; transform: scaleX(var(--v, 1)); }
+    .life.me { --c: var(--me); --o: 0%; } .life.foe { --c: var(--foe); --o: 100%; }
+    .life.foe div { flex-direction: row-reverse; }
+    .clock { font: 700 19px/1.1 var(--serif); font-variant-numeric: tabular-nums; text-align: center; min-width: 48px; }
+    .clock small { display: block; font: 700 11.5px/1.2 var(--sans); color: var(--muted); }
+    .clock.late { color: var(--foe); }
+    .stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+    #citadelCanvas { width: 100%; height: 100%; touch-action: manipulation; }
+    .plot { position: absolute; transform: translate(-50%, -50%); border-radius: 12px; border: 2px solid transparent; }
+    .plot.open { border: 2px dashed var(--line2); }
+    .placing .plot.open { border: 2px solid var(--me); background: color-mix(in srgb, var(--me) 26%, transparent); }
+    .placing .plot.open::after { content: "+"; font: 700 22px/1 var(--sans); color: var(--ink); }
+    .plot.sel { border: 3px solid var(--gold); }
+    .banner { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); max-width: 92%; width: max-content; padding: 6px 14px; border-radius: 12px; background: rgba(28, 22, 16, .88); color: #fdf6e6; font: 700 16px/1.25 var(--serif); text-align: center; pointer-events: none; opacity: 0; transition: opacity .2s; }
+    .banner.on { opacity: 1; }
+    .dock { padding: 6px 8px 8px; background: var(--sheet); border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .purse { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+    .gold { display: flex; align-items: center; gap: 6px; font: 700 25px/1 var(--serif); font-variant-numeric: tabular-nums; min-width: 82px; }
+    .coin { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fbe7a4 0 22%, #e6b34a 40% 70%, #a9782a); flex: none; }
+    .pay { flex: 1; min-width: 0; font-size: 13px; line-height: 1.25; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .pay i { display: block; height: 5px; margin-top: 4px; border-radius: 3px; background: var(--deep); overflow: hidden; }
+    .pay i::after { content: ""; display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(var(--v, 0)); }
+    #ring { min-height: 44px; padding: 0 14px 0 10px; border-radius: 14px; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14.5px; background: var(--gold-soft); border: 2px solid var(--gold); }
+    #ring:disabled { cursor: default; background: none; border-color: var(--line); color: var(--muted); font-weight: 600; }
+    #ring.now { animation: call .9s ease-in-out infinite alternate; }
+    @keyframes call { to { box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 40%, transparent); } }
+    .info { min-height: 50px; display: flex; align-items: center; gap: 8px; font-size: 13.5px; line-height: 1.3; }
+    .info > div { flex: 1; min-width: 0; }
+    .info b.nm { font: 700 15.5px/1.2 var(--serif); }
+    .info .versus { margin-top: 1px; font-size: 12.5px; gap: 0 10px; } .info .versus span { min-height: 24px; } .info .versus canvas { width: 24px; height: 24px; }
+    .act { min-height: 46px; padding: 3px 10px; border-radius: 13px; border: 2px solid var(--line2); font-weight: 800; font-size: 13px; line-height: 1.15; text-align: center; background: var(--paper); white-space: nowrap; }
+    .act.up { background: var(--me); border-color: var(--me); color: var(--me-ink); }
+    .act:disabled { cursor: default; background: var(--deep); border-color: transparent; color: var(--muted); }
+    .act.sure { background: var(--foe-soft); border-color: var(--foe); }
+    .tray { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .card { position: relative; height: clamp(48px, 7.6vh, 68px); border-radius: 14px; border: 2px solid var(--line); background: var(--paper); display: flex; align-items: center; justify-content: center; gap: 1px; padding: 0 3px; }
+    .card canvas { height: 86%; aspect-ratio: 1; }
+    .card .cost { font-weight: 800; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+    .card .nm { display: none; }
+    .card[aria-pressed="true"] { border-color: var(--me); background: var(--me-soft); }
+    .card.poor .cost { color: var(--foe); } .card.poor canvas { opacity: .55; }
+    .card.shut canvas { opacity: .26; filter: grayscale(1); } .card.shut .cost { color: var(--muted); font-weight: 600; }
+    .card.hint { box-shadow: 0 0 0 3px var(--gold); }
 
-    main {
-      flex: 1;
-      max-width: 1400px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 16px;
-    }
-    @media (max-width: 1024px) {
-      main { grid-template-columns: 1fr; }
-    }
+    dialog { margin: auto; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 22px; border: 0; border-radius: 24px; background: var(--sheet); color: var(--ink); box-shadow: 0 20px 70px rgba(0, 0, 0, .4); }
+    dialog::backdrop { background: rgba(20, 15, 10, .58); }
+    dialog h2 { font-size: 30px; }
+    dialog p { margin-top: 8px; }
+    .stack { display: grid; gap: 8px; margin-top: 18px; }
+    .stack .tools { justify-content: space-between; }
+    .stack .tools .tool { flex: 1; height: 50px; }
+    .facts { margin-top: 14px; display: grid; grid-template-columns: 1fr auto auto; gap: 5px 18px; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .facts b { text-align: right; } .facts .h { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .tip { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--gold-soft); font-size: 15px; }
+    table { margin-top: 12px; width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { font-weight: 600; text-align: left; padding: 7px 4px; } thead th:not(:first-child), td { text-align: center; } thead th { font-size: 13px; color: var(--muted); }
+    tbody tr { border-top: 1px solid var(--line); } td { font-weight: 800; padding: 7px 2px; }
+    td.pp { color: var(--me); } td.mm { color: var(--foe); } td.no { color: var(--muted); font-weight: 500; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .keys { color: var(--muted); font-size: 14px; }
+    @media (pointer: coarse) { .keys { display: none; } }
 
-    .citadel-container {
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+    /* Field lies sideways as soon as the screen does. */
+    @media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
+      #game { grid-template-columns: minmax(0, 1fr) clamp(236px, 27vw, 340px); grid-template-rows: auto minmax(0, 1fr); }
+      .hud { grid-column: 1 / -1; padding: 6px 12px; } .hud .life { max-width: 420px; width: 100%; } .hud .life.foe { justify-self: end; }
+      .dock { border-top: 0; border-left: 1px solid var(--line); align-content: start; padding: 8px 10px; overflow: auto; }
+      .tray { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    .citadel-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 18px;
-      background: var(--panel-bg);
-      border-bottom: 1px solid var(--line);
-      font-weight: 600;
-      flex-wrap: wrap;
-      gap: 10px;
+    @media (orientation: landscape) and (max-height: 560px) {
+      #game { grid-template-columns: minmax(0, 1fr) clamp(264px, 34vw, 340px); }
+      .hud { padding-block: 2px; } .dock { gap: 6px; padding-block: 6px; align-content: space-between; }
+      .purse { flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; } .pay { order: 3; flex: 1 1 100%; }
+      .info { flex-wrap: wrap; gap: 6px; min-height: 92px; align-content: center; } .info > div { flex-basis: 100%; } .info .act { flex: 1; min-height: 44px; }
+      .tray { grid-template-columns: repeat(3, minmax(0, 1fr)); } .card { height: 44px; }
     }
-    .stat-badge span.val {
-      color: var(--gold);
-      font-weight: 700;
-      font-family: monospace;
-      font-size: 1.1rem;
+    @media (min-width: 900px) and (min-height: 561px) {
+      .dock { gap: 14px; padding: 18px; } .gold { font-size: 34px; } .coin { width: 26px; height: 26px; }
+      .tray { gap: 8px; } .card { height: 92px; flex-wrap: wrap; align-content: center; } .card canvas { height: 46px; } .card .nm { display: block; flex-basis: 100%; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.15; }
+      .info { min-height: 108px; font-size: 15px; align-items: flex-start; flex-wrap: wrap; } .info > div { flex-basis: 100%; } .info b.nm { font-size: 20px; } .info .versus { font-size: 14px; margin-top: 6px; } .info .act { flex: 1; }
+      #home { padding-inline: 24px; } .poster { aspect-ratio: 5 / 2; }
+      .choices { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0 48px; } .ask.wide { grid-row: 1 / span 3; } #pickFoe { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+      .pick canvas { height: 96px; } .leaves { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
     }
-
-    .canvas-wrap {
-      position: relative;
-      flex: 1;
-      min-height: 480px;
-      background: #110d0a;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      touch-action: manipulation;
-    }
-    canvas#citadelCanvas {
-      display: block;
-      background: #17120d;
-      cursor: crosshair;
-      max-width: 100%;
-      height: auto;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .spell-bar {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 18px;
-      background: var(--panel-bg);
-      border-top: 1px solid var(--line);
-    }
-    .spell-btn {
-      background: rgba(0,0,0,0.3);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      color: var(--text);
-      min-width: 90px;
-      transition: all 0.2s;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    @media (max-width: 768px) {
-      .canvas-wrap { min-height: 360px; }
-      .citadel-top { font-size: 0.8rem; padding: 8px 12px; }
-      .spell-btn { min-width: 75px; padding: 6px 10px; }
-    }
-    .spell-btn:hover {
-      border-color: var(--accent);
-      background: rgba(217, 119, 6, 0.1);
-    }
-
-    /* Side Panel */
-    .side-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .panel-box {
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .panel-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .building-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .building-card {
-      background: rgba(0,0,0,0.2);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .building-card:hover {
-      border-color: var(--accent);
-      background: rgba(217, 119, 6, 0.08);
-    }
-    .building-info { display: flex; flex-direction: column; gap: 2px; }
-    .building-name { font-weight: 700; font-size: 0.88rem; }
-    .building-count { font-size: 0.75rem; color: var(--gold); }
-    .building-cost {
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-    }
-    /* Respect the system setting "reduce motion" */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
-
+    @media (max-width: 420px) { .pick { font-size: 13.5px; } .leaf { grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; } .leaf > canvas { width: 64px; height: 60px; } .versus { gap: 2px 8px; } }
+    @media (max-width: 560px) { #pickFoe { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }
+    @media (max-height: 600px) and (orientation: portrait) { .card { height: 44px; } .info { min-height: 44px; } .dock { gap: 4px; padding-block: 4px 6px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-  <header>
-    <a href="/" class="brand" title="manualAI Startseite">
-      <div class="brand-mark">🏰</div>
-      <div class="brand-title">
-        manualAI <small>Citadel Dominion</small>
-      </div>
-    </a>
-    <div class="top-controls">
-      <button id="langToggle" class="btn-toggle" type="button">DE / EN</button>
-      <button id="soundToggle" class="btn-toggle" type="button">🔊 Ton</button>
-      <button id="themeToggle" class="btn-toggle" type="button">🌓</button>
+  <header class="bar">
+    <a class="back" href="/" data-t-aria="back" aria-label="Zurück zu manualAI"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>manualAI</a>
+    <div class="tools">
+      <button class="tool" id="langToggle" type="button">EN</button>
+      <button class="tool" id="soundToggle" type="button" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z"/><path class="waves" d="M15.6 9a4.4 4.4 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/><path class="mute" d="M16 9.6l5 5M21 9.6l-5 5"/></svg></button>
+      <button class="tool" id="themeToggle" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/></g></svg></button>
     </div>
   </header>
 
-  <main>
-    <section class="citadel-container">
-      <div class="citadel-top">
-        <div class="stat-badge">
-          <span data-i18n="gold">Gold</span>:
-          <span class="val" id="dispGold">200</span>
-        </div>
-        <div class="stat-badge">
-          <span data-i18n="waveTimer">Nächste Welle in</span>:
-          <span class="val" id="dispWaveTimer">12s</span>
-        </div>
-        <div class="stat-badge">
-          <span data-i18n="playerCitadel">Deine Festung</span>:
-          <span class="val" id="dispPlayerHp" style="color:var(--blue)">100%</span>
-        </div>
-        <div class="stat-badge">
-          <span data-i18n="enemyCitadel">Feindliche Festung</span>:
-          <span class="val" id="dispEnemyHp" style="color:var(--red)">100%</span>
-        </div>
-      </div>
-
-      <div class="canvas-wrap">
-        <canvas id="citadelCanvas" width="880" height="520"></canvas>
-      </div>
-
-      <!-- Commander Spells -->
-      <div class="spell-bar">
-        <div class="spell-btn" id="btnSpellMeteor">
-          <span style="font-size:1.3rem">☄️</span>
-          <span style="font-size:0.8rem; font-weight:700">Meteorschlag</span>
-          <span style="font-size:0.7rem; color:var(--gold)" id="cdMeteor">Bereit</span>
-        </div>
-        <div class="spell-btn" id="btnSpellShield">
-          <span style="font-size:1.3rem">🛡️</span>
-          <span style="font-size:0.8rem; font-weight:700">Göttlicher Schutz</span>
-          <span style="font-size:0.7rem; color:var(--gold)" id="cdShield">Bereit</span>
-        </div>
-        <div class="spell-btn" id="btnSpellHorn">
-          <span style="font-size:1.3rem">📯</span>
-          <span style="font-size:0.8rem; font-weight:700">Kriegshorn</span>
-          <span style="font-size:0.7rem; color:var(--gold)" id="cdHorn">Bereit</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Side Panel -->
-    <aside class="side-panel">
-      <div class="panel-box">
-        <div class="panel-title" data-i18n="production">Truppen-Kasernen</div>
-        <div class="building-list">
-          <div class="building-card" data-bldg="infantry">
-            <div class="building-info">
-              <span class="building-name">⚔️ Eisenwächter-Kaserne</span>
-              <span class="building-count" id="countInfantry">Gebaut: 1</span>
-            </div>
-            <span class="building-cost">80g</span>
-          </div>
-          <div class="building-card" data-bldg="archer">
-            <div class="building-info">
-              <span class="building-name">🏹 Falken-Bogenschützen</span>
-              <span class="building-count" id="countArcher">Gebaut: 0</span>
-            </div>
-            <span class="building-cost">110g</span>
-          </div>
-          <div class="building-card" data-bldg="gryphon">
-            <div class="building-info">
-              <span class="building-name">🦅 Greifen-Horst</span>
-              <span class="building-count" id="countGryphon">Gebaut: 0</span>
-            </div>
-            <span class="building-cost">160g</span>
-          </div>
-          <div class="building-card" data-bldg="catapult">
-            <div class="building-info">
-              <span class="building-name">💥 Katapult-Werkstatt</span>
-              <span class="building-count" id="countCatapult">Gebaut: 0</span>
-            </div>
-            <span class="building-cost">220g</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel-box">
-        <div class="panel-title" data-i18n="tacticsTitle">Strategische Aufstellung</div>
-        <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.4;">
-          Alle gebauten Kasernen rekrutieren automatisch Einheiten für den nächsten Wellen-Ansturm (alle 12 Sekunden).
-          Zerstöre die feindlichen Tore und die Hauptfestung, um die Vorherrschaft zu sichern!
-        </p>
-      </div>
-    </aside>
+  <main id="home">
+    <div class="poster"><canvas id="poster" aria-hidden="true"></canvas></div>
+    <h1>Citadel Dominion</h1>
+    <p class="lead" data-t="lead"></p>
+    <div class="choices">
+      <div class="ask wide"><h2 id="hMe" data-t="yourPeople"></h2><div class="row" id="pickMe" role="radiogroup" aria-labelledby="hMe"></div><p class="say" id="sayMe"></p></div>
+      <div class="ask"><h2 id="hLv" data-t="opponent"></h2><div class="row" id="pickLevel" role="radiogroup" aria-labelledby="hLv"></div><p class="say" id="sayLevel"></p></div>
+      <div class="ask"><h2 id="hFoe" data-t="theirPeople"></h2><div class="row" id="pickFoe" role="radiogroup" aria-labelledby="hFoe"></div></div>
+      <div class="ask"><h2 id="hNeed" data-t="length"></h2><div class="row" id="pickNeed" role="radiogroup" aria-labelledby="hNeed"></div></div>
+    </div>
+    <section class="how"><h2 data-t="howTitle"></h2><ol id="howList"></ol><p style="margin-top:16px"><button class="second" type="button" data-open="help" data-t="table"></button></p></section>
+    <section class="book"><h2 id="bookTitle"></h2><div class="leaves" id="leaves"></div></section>
+    <div class="go"><button class="second" id="resume" type="button" hidden data-t="resume"></button><button class="main" id="start" type="button" data-t="start"></button></div>
   </main>
 
+  <main id="game" hidden>
+    <div class="hud">
+      <button class="tool" id="pauseBtn" type="button" data-t-aria="pause"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
+      <div class="life me" id="lifeMe"><div><span data-t="you"></span><span id="hpMe"></span></div><i></i></div>
+      <div class="clock" id="clock"><span id="time">0:00</span><small id="score"></small></div>
+      <div class="life foe" id="lifeFoe"><div><span data-t="foe"></span><span id="hpFoe"></span></div><i></i></div>
+      <button class="tool" id="speedBtn" type="button">1×</button>
+    </div>
+    <div class="stage" id="stage"><canvas id="citadelCanvas" aria-hidden="true"></canvas><div id="plots" role="group" data-t-aria="plots"></div><div class="banner" id="banner"></div></div>
+    <div class="dock">
+      <div class="purse">
+        <div class="gold" id="goldBox"><span class="coin" aria-hidden="true"></span><span id="gold">0</span></div>
+        <div class="pay" id="pay"><span id="payText"></span><i></i></div>
+        <button id="ring" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5c1.4-1.5 1.6-3.3 1.6-6a4.4 4.4 0 0 1 8.8 0c0 2.7.2 4.5 1.6 6zM10.4 19.5a1.8 1.8 0 0 0 3.2 0M12 4V6"/></svg><span id="ringText"></span></button>
+      </div>
+      <div class="info" id="info"></div>
+      <div class="tray" id="tray" role="group" data-t-aria="tray"></div>
+    </div>
+  </main>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+  <dialog id="pause" aria-labelledby="pauseTitle">
+    <h2 id="pauseTitle" data-t="paused"></h2>
+    <div class="stack">
+      <button class="main" id="goOn" type="button" data-t="goOn"></button>
+      <button class="second" type="button" data-open="help" data-t="table"></button>
+      <div class="tools"><button class="tool" id="langToggle2" type="button"></button><button class="tool" id="soundToggle2" type="button"></button><button class="tool" id="themeToggle2" type="button"></button></div>
+      <button class="second" id="quit" type="button" data-t="quit"></button>
+    </div>
+    <p class="keys" data-t="keys"></p>
+  </dialog>
+  <dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle" data-t="tableTitle"></h2><p data-t="tableText"></p><div id="mulTable"></div><p data-t="tableNote"></p><div class="stack"><button class="main" type="button" data-close data-t="ok"></button></div></dialog>
+  <dialog id="result" aria-labelledby="resTitle"><h2 id="resTitle"></h2><p id="resText"></p><div class="facts" id="facts"></div><p class="tip" id="tip"></p><div class="stack"><button class="main" id="again" type="button"></button><button class="second" id="leave" type="button" data-t="home"></button></div></dialog>
+
+  <script id="engine">
+  /* Rules only, no DOM: the tests load this block and play whole rounds with it.
+     Side 0 has its citadel at x = 0, side 1 at x = L. Both sides are point-symmetric. */
+  var CitadelDominion = (function () {
+    'use strict';
+    var L = 840, W = 520, MID = L / 2, TICK = 1 / 30;
+    var RULES = {
+      startGold: 320, payEvery: 10, basePay: 30, share: 0.07, buildTime: 4,
+      refund: 0.5, razeBounty: 0.1, killShare: 0.035, maxLevel: 3, backing: 2, maxTowers: 3,
+      dusk: 300, duskPerMinute: 0.9, end: 600, mendAfter: 8, mendRate: 0.012
+    };
+    /* Damage by kind of attack (row) and armour (column). 0 means: cannot reach it. */
+    var MUL = {
+      blade: { light: 1.25, heavy: 0.8, air: 0, stone: 0.35 },
+      arrow: { light: 1, heavy: 0.6, air: 1.6, stone: 0.2 },
+      magic: { light: 0.9, heavy: 1.6, air: 1, stone: 0.2 },
+      siege: { light: 0.7, heavy: 0.6, air: 0, stone: 1.8 }
+    };
+    var LV_HP = [0, 1, 1.9, 3.3], LV_DMG = [0, 1, 1.55, 2.3], LV_COST = [0, 1, 0.9, 1.3];
+
+    /* Troops: cost of the building, seconds between two spawns, soldiers per spawn, then the soldier itself. */
+    var UNITS = {
+      shield:  { cost: 110, every: 13, count: 1, hp: 223, dmg: 13.2, cd: 1,   range: 10,  spd: 44, r: 12, atk: 'blade', armor: 'heavy', front: true },
+      hazel:   { cost: 120, every: 13, count: 1, hp: 107, dmg: 19.3, cd: 1.2, range: 150, spd: 46, r: 10, atk: 'arrow', armor: 'light' },
+      spring:  { cost: 180, every: 15, count: 1, hp: 223, dmg: 37.5, cd: 1.5, range: 135, spd: 44, r: 10, atk: 'magic', armor: 'light', heal: 22 },
+      owl:     { cost: 210, every: 16, count: 1, hp: 233, dmg: 28.4, cd: 1.1, range: 60,  spd: 66, r: 13, atk: 'arrow', armor: 'air' },
+      sling:   { cost: 230, every: 18, count: 1, hp: 208, dmg: 54.8, cd: 2.6, range: 230, spd: 32, r: 15, atk: 'siege', armor: 'heavy', splash: 44 },
+
+      cog:     { cost: 100, every: 12, count: 2, hp: 69,  dmg: 8.9, cd: 0.8, range: 10,  spd: 58, r: 9,  atk: 'blade', armor: 'light', front: true },
+      anvil:   { cost: 160, every: 16, count: 1, hp: 434, dmg: 20.7, cd: 1.3, range: 10,  spd: 34, r: 15, atk: 'blade', armor: 'heavy', front: true },
+      bolt:    { cost: 130, every: 14, count: 1, hp: 123, dmg: 27.6, cd: 1.7, range: 165, spd: 42, r: 10, atk: 'arrow', armor: 'light' },
+      spark:   { cost: 170, every: 15, count: 1, hp: 123, dmg: 28.6, cd: 1.6, range: 135, spd: 42, r: 10, atk: 'magic', armor: 'light', splash: 26 },
+      balloon: { cost: 230, every: 18, count: 1, hp: 257, dmg: 53.3, cd: 2.2, range: 26,  spd: 42, r: 14, atk: 'siege', armor: 'air', splash: 36 },
+
+      mud:     { cost: 100, every: 13, count: 3, hp: 60,  dmg: 7,  cd: 0.9, range: 10,  spd: 50, r: 8,  atk: 'blade', armor: 'light', front: true },
+      toad:    { cost: 130, every: 14, count: 1, hp: 165, dmg: 14, cd: 1.3, range: 135, spd: 40, r: 11, atk: 'arrow', armor: 'light', poison: 5 },
+      wisp:    { cost: 170, every: 14, count: 2, hp: 90, dmg: 14, cd: 1.1, range: 66,  spd: 68, r: 9,  atk: 'magic', armor: 'air' },
+      weaver:  { cost: 180, every: 15, count: 1, hp: 185, dmg: 30, cd: 1.5, range: 140, spd: 42, r: 10, atk: 'magic', armor: 'light', slow: 0.62 },
+      hulk:    { cost: 230, every: 19, count: 1, hp: 679, dmg: 47.9, cd: 1.9, range: 12,  spd: 32, r: 17, atk: 'siege', armor: 'heavy', front: true }
+    };
+    /* Who beats whom for the same gold, measured in simulated fights: 9 wins clearly, -9 loses clearly. Order as in UNITS.
+       After changing numbers above, measure again: docs/ai-context/citadelwars/balance.mjs */
+    var DUEL = {
+      shield:  [ 0,  7, -4, -4,  6,  6,  0,  7, -4, -5,  6,  6, -6, -7,  3],
+      hazel:   [-7,  0,  9,  4, -4,  0, -6, -3,  6,  5, -8,  6,  7,  5,  0],
+      spring:  [ 4, -9,  0,  7,  4, -9,  9, -9, -3,  9, -9,  0, -4,  5,  9],
+      owl:     [ 4, -4, -7,  0,  4,  6,  5, -6,  1,  3,  6, -7,  4, -3,  4],
+      sling:   [-6,  4, -4, -4,  0,  5, -3,  4, -5, -8,  6,  3, -4, -5, -7],
+      cog:     [-6,  0,  9, -6, -5,  0, -6,  9,  5, -9, -5,  6, -6,  9, -3],
+      anvil:   [ 0,  6, -9, -5,  3,  6,  0,  6, -4, -5,  4,  6, -6, -7,  2],
+      bolt:    [-7,  3,  9,  6, -4, -9, -6,  0,  6,  6, -9,  6,  7,  6, -7],
+      spark:   [ 4, -6,  3, -1,  5, -5,  4, -6,  0,  4, -2, -5,  5, -5,  5],
+      balloon: [ 5, -5, -9, -3,  8,  9,  5, -6, -4,  0,  8, -6, -6, -5,  2],
+      mud:     [-6,  8,  9, -6, -6,  5, -4,  9,  2, -8,  0,  8, -6,  9,  4],
+      toad:    [-6, -6,  0,  7, -3, -6, -6, -6,  5,  6, -8,  0,  8,  7, -4],
+      wisp:    [ 6, -7,  4, -4,  4,  6,  6, -7, -5,  6,  6, -8,  0, -2,  6],
+      weaver:  [ 7, -5, -5,  3,  5, -9,  7, -6,  5,  5, -9, -7,  2,  0,  7],
+      hulk:    [-3,  0, -9, -4,  7,  3, -2,  7, -5, -2, -4,  4, -6, -7,  0]
+    };
+    var UNIT_IDS = Object.keys(UNITS);
+    var HOUSES = {
+      tower: { cost: 140, hp: 820, dmg: 30, cd: 1, range: 185 },
+      vault: { cost: 110, hp: 460, prices: [0, 110, 190, 280], pays: [0, 35, 80, 140] },
+      horn:  { cost: 240, hp: 520, every: 14, range: 300, lasts: [0, 7, 9, 11] },
+      ember: { cost: 260, hp: 520, every: 13, dmg: [0, 115, 175, 250] },
+      mist:  { cost: 240, hp: 520, every: 14, radius: [0, 70, 82, 94], dmg: [0, 12, 18, 25], lasts: 6 }
+    };
+    var FACTIONS = {
+      wood:  { troops: ['shield', 'hazel', 'spring', 'owl', 'sling'], special: 'horn' },
+      forge: { troops: ['cog', 'bolt', 'anvil', 'spark', 'balloon'], special: 'ember' },
+      moor:  { troops: ['mud', 'toad', 'wisp', 'weaver', 'hulk'], special: 'mist' }
+    };
+    var FACTION_IDS = ['wood', 'forge', 'moor'];
+    var CASTLE = { hp: 3000, r: 44, dmg: 40, cd: 0.9, range: 180 };
+    var PLOTS = [];
+    [[262, 0], [162, 1], [60, 2]].forEach(function (c) { [60, 160, 260, 360, 460].forEach(function (y, row) { if (c[1] < 2 || row === 0 || row === 4) PLOTS.push({ x: c[0], y: y, col: c[1], row: row }); }); });
+
+    function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+    function makeRng(seed) {
+      var s = (seed >>> 0) || 1;
+      return function () { s = (s + 0x6D2B79F5) | 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    }
+    function spot(side, plot) { var p = PLOTS[plot]; return side ? { x: L - p.x, y: W - p.y } : { x: p.x, y: p.y }; }
+    function kindsOf(faction) { var f = FACTIONS[faction]; return f.troops.concat([f.special, 'tower', 'vault']); }
+    function isTroop(kind) { return !!UNITS[kind]; }
+    function isSpecial(kind) { return kind === 'horn' || kind === 'ember' || kind === 'mist'; }
+    function price(kind, lvl) {
+      if (kind === 'vault') return HOUSES.vault.prices[lvl];
+      return Math.round((UNITS[kind] || HOUSES[kind]).cost * LV_COST[lvl] / 5) * 5;
+    }
+    function payOf(b) {
+      if (b.kind === 'vault') return HOUSES.vault.pays[b.lvl];
+      return isTroop(b.kind) ? Math.round(b.spent * RULES.share) : 0;
+    }
+    function houseHp(kind, lvl) { return Math.round((HOUSES[kind] ? HOUSES[kind].hp : 520) * [0, 1, 1.45, 2][lvl]); }
+
+    function create(opts) {
+      opts = opts || {};
+      var g = {
+        t: 0, over: false, winner: -1, reason: '', seed: opts.seed || 1, rnd: makeRng(opts.seed || 1), next: 1,
+        units: [], houses: [], shots: [], fogs: [], events: [], pay: RULES.payEvery,
+        sides: [0, 1].map(function (s) {
+          return { gold: RULES.startGold, faction: (opts.factions || ['wood', 'wood'])[s], extra: (opts.extra || [1, 1])[s], bell: true, plots: PLOTS.map(function () { return null; }), slain: 0, lost: 0, razed: 0, earned: 0 };
+        })
+      };
+      [0, 1].forEach(function (s) {
+        var c = { id: g.next++, side: s, kind: 'castle', castle: true, house: true, x: s ? L - 50 : 50, y: W / 2, r: CASTLE.r, hp: CASTLE.hp, max: CASTLE.hp, lvl: 1, cd: 0, calm: 0, build: 0 };
+        g.sides[s].castle = c; g.houses.push(c);
+      });
+      return g;
+    }
+
+    function income(g, side) {
+      return Math.round(g.sides[side].plots.reduce(function (sum, b) { return b && !b.build ? sum + payOf(b) : sum; }, RULES.basePay) * g.sides[side].extra);
+    }
+    function count(g, side, test) { return g.sides[side].plots.filter(function (b) { return b && test(b); }).length; }
+
+    /* Why a building cannot be placed: '' means it can. */
+    function refuse(g, side, kind) {
+      var me = g.sides[side];
+      if (g.over || kindsOf(me.faction).indexOf(kind) < 0) return 'no';
+      if (kind === 'vault' && count(g, side, function (b) { return b.kind === 'vault'; })) return 'one';
+      if (isSpecial(kind) && count(g, side, function (b) { return b.kind === kind; })) return 'one';
+      if (isSpecial(kind) && count(g, side, function (b) { return isTroop(b.kind); }) < RULES.backing) return 'backing';
+      if (kind === 'tower' && count(g, side, function (b) { return b.kind === 'tower'; }) >= RULES.maxTowers) return 'towers';
+      if (me.plots.indexOf(null) < 0) return 'full';
+      return me.gold < price(kind, 1) ? 'gold' : '';
+    }
+    function build(g, side, kind, plot) {
+      var me = g.sides[side];
+      if (!PLOTS[plot] || me.plots[plot] || refuse(g, side, kind)) return null;
+      var p = spot(side, plot), hp = houseHp(kind, 1), cost = price(kind, 1);
+      me.gold -= cost;
+      var b = { id: g.next++, house: true, side: side, plot: plot, kind: kind, lvl: 1, x: p.x, y: p.y, r: 28, hp: hp, max: hp, build: RULES.buildTime, wait: 0, cd: 0, calm: 99, spent: cost };
+      b.wait = isTroop(kind) ? 1.5 : isSpecial(kind) ? 5 : 0;
+      me.plots[plot] = b; g.houses.push(b);
+      g.events.push({ t: 'build', side: side, x: b.x, y: b.y, kind: kind });
+      return b;
+    }
+    function upgrade(g, side, plot) {
+      var me = g.sides[side], b = me.plots[plot];
+      if (g.over || !b || b.build || b.lvl >= RULES.maxLevel) return false;
+      var cost = price(b.kind, b.lvl + 1);
+      if (me.gold < cost) return false;
+      me.gold -= cost; b.spent += cost; b.lvl++;
+      var max = houseHp(b.kind, b.lvl); b.hp += max - b.max; b.max = max;
+      g.events.push({ t: 'upgrade', side: side, x: b.x, y: b.y });
+      return true;
+    }
+    function sell(g, side, plot) {
+      var me = g.sides[side], b = me.plots[plot];
+      if (g.over || !b) return 0;
+      var back = Math.floor(b.spent * RULES.refund * (b.hp / b.max));
+      me.gold += back; me.plots[plot] = null; b.dead = true;
+      g.houses.splice(g.houses.indexOf(b), 1);
+      g.events.push({ t: 'sell', side: side, x: b.x, y: b.y });
+      return back;
+    }
+    /* Once per round: every enemy soldier on the own half falls. */
+    function ring(g, side) {
+      var me = g.sides[side];
+      if (g.over || !me.bell) return -1;
+      me.bell = false;
+      var n = 0;
+      g.units.forEach(function (u) { if (u.side !== side && !u.dead && (side ? u.x > MID : u.x < MID)) { slay(g, u, side); n++; } });
+      g.events.push({ t: 'bell', side: side, n: n });
+      return n;
+    }
+
+    function worth(kind, lvl) { var d = UNITS[kind]; return d.cost * (lvl === 1 ? 1 : lvl === 2 ? 1.9 : 3.2) / d.count; }
+    function spawn(g, side, kind, lvl, x, y) {
+      var d = UNITS[kind], hp = Math.round(d.hp * LV_HP[lvl]);
+      var u = { id: g.next++, side: side, kind: kind, lvl: lvl, x: x, y: y, r: d.r + (lvl - 1) * 1.2, hp: hp, max: hp, dmg: d.dmg * LV_DMG[lvl], cd: 0.3, aim: null, look: g.rnd() * 0.25, slow: 0, haste: 0, venom: 0, sting: 0, air: d.armor === 'air', swing: 0, hurt: 0, going: true, face: side ? -1 : 1 };
+      g.units.push(u);
+      return u;
+    }
+    function slay(g, u, by) {
+      if (u.dead) return;
+      u.dead = true;
+      var bounty = Math.max(1, Math.round(worth(u.kind, u.lvl) * RULES.killShare));
+      g.sides[u.side].lost++; g.sides[by].slain++; g.sides[by].gold += bounty; g.sides[by].earned += bounty;
+      g.events.push({ t: 'die', side: u.side, x: u.x, y: u.y, air: u.air, r: u.r });
+    }
+    function duskFactor(g) { return 1 + Math.max(0, g.t - RULES.dusk) / 60 * RULES.duskPerMinute; }
+    function hit(g, o, dmg, atk, by) {
+      if (o.dead) return;
+      var stone = !!o.house;
+      var m = MUL[atk][stone ? 'stone' : UNITS[o.kind].armor];
+      o.hp -= dmg * m * (stone ? duskFactor(g) : 0.85 + g.rnd() * 0.3);
+      if (stone) o.calm = 0; else o.hurt = 0.16;
+      if (o.hp > 0) return;
+      if (!stone) { slay(g, o, by); return; }
+      o.hp = 0; o.dead = true;
+      if (o.castle) { finish(g, by, 'castle'); return; }
+      g.sides[o.side].plots[o.plot] = null;
+      g.houses.splice(g.houses.indexOf(o), 1);
+      var bounty = Math.round(o.spent * RULES.razeBounty);
+      g.sides[by].gold += bounty; g.sides[by].earned += bounty; g.sides[by].razed++;
+      g.events.push({ t: 'raze', side: o.side, x: o.x, y: o.y, kind: o.kind });
+    }
+    function finish(g, winner, reason) {
+      if (g.over) return;
+      g.over = true; g.winner = winner; g.reason = reason;
+      g.events.push({ t: 'over', winner: winner });
+    }
+
+    function edge(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy) - a.r - b.r; }
+    function reaches(u, o) { return MUL[UNITS[u.kind].atk][o.air ? 'air' : o.house ? 'stone' : UNITS[o.kind].armor] > 0; }
+    function nearestHouse(g, u, limit) {
+      var best = null, bd = limit;
+      for (var i = 0; i < g.houses.length; i++) { var h = g.houses[i]; if (h.side === u.side) continue; var d = edge(u, h); if (d < bd) { bd = d; best = h; } }
+      return best;
+    }
+    function pickAim(g, u) {
+      var d = UNITS[u.kind], sight = Math.max(d.range + 30, 160), best = null, bd = sight, i, o, e;
+      if (d.atk === 'siege') { best = nearestHouse(g, u, Math.max(d.range, 150)); if (best) return best; }
+      for (i = 0; i < g.units.length; i++) { o = g.units[i]; if (o.side === u.side || o.dead || !reaches(u, o)) continue; e = edge(u, o); if (e < bd) { bd = e; best = o; } }
+      return best || nearestHouse(g, u, Math.max(d.range, 110));
+    }
+    function shoot(g, from, o, dmg, atk, spd, extra) {
+      var s = { x: from.x, y: from.y, aim: o, tx: o.x, ty: o.y, side: from.side, dmg: dmg, atk: atk, spd: spd, splash: 0, from: from.kind, up: from.air ? 1 : 0, sx: from.x, sy: from.y };
+      for (var k in extra) s[k] = extra[k];
+      g.shots.push(s);
+    }
+    function strike(g, u, o) {
+      var d = UNITS[u.kind];
+      u.cd = d.cd / (u.haste > 0 ? 1.5 : 1); u.swing = 0.22;
+      if (Math.abs(o.x - u.x) > 2) u.face = o.x > u.x ? 1 : -1;
+      if (d.range > 30) shoot(g, u, o, u.dmg, d.atk, d.atk === 'siege' ? 210 : d.atk === 'magic' ? 260 : 380, { splash: d.splash || 0, poison: d.poison ? d.poison * LV_DMG[u.lvl] : 0, slow: d.slow || 0 });
+      else if (d.splash) blast(g, u.side, o.x, o.y, d.splash, u.dmg, d.atk);
+      else { hit(g, o, u.dmg, d.atk, u.side); g.events.push({ t: 'hit', x: (o.x * 2 + u.x) / 3, y: (o.y * 2 + u.y) / 3, stone: !!o.house }); }
+    }
+    function blast(g, side, x, y, radius, dmg, atk) {
+      var list = g.units.concat(g.houses);
+      list.forEach(function (o) {
+        if (o.side === side || o.dead || (o.air && MUL[atk].air === 0)) return;
+        var e = Math.sqrt((o.x - x) * (o.x - x) + (o.y - y) * (o.y - y)) - o.r;
+        if (e < radius) hit(g, o, dmg * (e < radius * 0.4 ? 1 : 0.6), atk, side);
+      });
+      g.events.push({ t: 'blast', x: x, y: y, r: radius, atk: atk });
+    }
+    function walk(u, x, y, dt) {
+      var dx = x - u.x, dy = y - u.y, d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 1) return;
+      var v = UNITS[u.kind].spd * (u.slow > 0 ? 0.62 : 1) * (u.haste > 0 ? 1.3 : 1) * dt;
+      u.x += dx / d * Math.min(v, d); u.y += dy / d * Math.min(v, d); u.going = true;
+      if (Math.abs(dx) > 4) u.face = dx > 0 ? 1 : -1;
+    }
+    function tryHeal(g, u, d) {
+      var best = null, low = 0.86;
+      g.units.forEach(function (o) { if (o.side === u.side && o !== u && !o.dead && o.hp / o.max < low && edge(u, o) < d.range) { low = o.hp / o.max; best = o; } });
+      if (!best) return false;
+      best.hp = Math.min(best.max, best.hp + d.heal * LV_DMG[u.lvl]); u.cd = d.cd; u.swing = 0.22;
+      g.events.push({ t: 'heal', x: best.x, y: best.y, fx: u.x, fy: u.y });
+      return true;
+    }
+    function stepUnit(g, u, dt) {
+      var d = UNITS[u.kind];
+      u.going = false;
+      if (u.cd > 0) u.cd -= dt;
+      if (u.slow > 0) u.slow -= dt;
+      if (u.haste > 0) u.haste -= dt;
+      if (u.swing > 0) u.swing -= dt;
+      if (u.hurt > 0) u.hurt -= dt;
+      if (u.venom > 0) { u.venom -= dt; u.hp -= u.sting * dt; if (u.hp <= 0) { slay(g, u, 1 - u.side); return; } }
+      u.look -= dt;
+      if (u.look <= 0 || !u.aim || u.aim.dead) { u.look = 0.3; u.aim = pickAim(g, u); }
+      if (d.heal && u.cd <= 0 && tryHeal(g, u, d)) return;
+      if (u.aim) {
+        if (edge(u, u.aim) <= d.range) { if (u.cd <= 0) strike(g, u, u.aim); }
+        else walk(u, u.aim.x, u.aim.y, dt);
+        return;
+      }
+      walk(u, u.side ? 50 : L - 50, W / 2, dt);
+    }
+    function separate(g) {
+      var a = g.units, i, j, u, o, dx, dy, d, m, push;
+      for (i = 0; i < a.length; i++) {
+        u = a[i];
+        for (j = i + 1; j < a.length; j++) {
+          o = a[j]; if (u.air !== o.air) continue;
+          dx = o.x - u.x; m = (u.r + o.r) * 0.86; if (dx > m || dx < -m) continue;
+          dy = o.y - u.y; if (dy > m || dy < -m) continue;
+          d = Math.sqrt(dx * dx + dy * dy); if (d >= m) continue;
+          if (d < 0.01) { dx = 0; dy = (u.id % 2) ? 1 : -1; d = 1; }
+          push = Math.min(0.9, (m - d) * 0.3); dx = dx / d * push; dy = dy / d * push;
+          u.x -= dx; u.y -= dy; o.x += dx; o.y += dy;
+        }
+        if (!u.air) {
+          for (j = 0; j < g.houses.length; j++) {
+            o = g.houses[j]; m = o.r + u.r * 0.8; dx = u.x - o.x; dy = u.y - o.y;
+            if (Math.abs(dx) > m || Math.abs(dy) > m) continue;
+            d = Math.sqrt(dx * dx + dy * dy); if (d >= m) continue;
+            if (Math.abs(dy) < o.r * 0.5) dy += (dy > 0 || (dy === 0 && u.id % 2) ? 1 : -1) * o.r * 0.6;
+            d = Math.sqrt(dx * dx + dy * dy) || 1; push = Math.min(1.7, m - Math.min(d, m) + 0.4);
+            u.x += dx / d * push; u.y += dy / d * push;
+          }
+        }
+        u.x = clamp(u.x, 8, L - 8); u.y = clamp(u.y, 14, W - 14);
+      }
+    }
+    function crowd(g, side, radius) {
+      var best = null, bs = 0;
+      g.units.forEach(function (u) {
+        if (u.side === side || u.dead) return;
+        var s = 0;
+        g.units.forEach(function (o) { if (o.side !== side && !o.dead && Math.abs(o.x - u.x) < radius && Math.abs(o.y - u.y) < radius) s += worth(o.kind, o.lvl); });
+        if (s > bs) { bs = s; best = u; }
+      });
+      return best;
+    }
+    function guard(g, b, dmg, cd, range, dt) {
+      if (b.cd > 0) { b.cd -= dt; return; }
+      var best = null, bd = range;
+      g.units.forEach(function (o) { if (o.side !== b.side && !o.dead) { var e = edge(b, o); if (e < bd) { bd = e; best = o; } } });
+      if (!best) return;
+      b.cd = cd; shoot(g, b, best, dmg, 'arrow', 420, { up: 1.4 });
+    }
+    function stepHouse(g, b, dt) {
+      b.calm += dt;
+      if (b.castle) { guard(g, b, CASTLE.dmg, CASTLE.cd, CASTLE.range, dt); return; }
+      if (b.build > 0) { b.build = Math.max(0, b.build - dt); if (!b.build) g.events.push({ t: 'ready', side: b.side, x: b.x, y: b.y }); return; }
+      if (b.calm > RULES.mendAfter && b.hp < b.max) b.hp = Math.min(b.max, b.hp + b.max * RULES.mendRate * dt);
+      if (b.kind === 'tower') { guard(g, b, HOUSES.tower.dmg * LV_DMG[b.lvl], HOUSES.tower.cd, HOUSES.tower.range, dt); return; }
+      if (b.kind === 'vault') return;
+      b.wait -= dt;
+      if (b.wait > 0) return;
+      var d = UNITS[b.kind], dir = b.side ? -1 : 1, h = HOUSES[b.kind], n = 0;
+      if (d) {
+        b.wait = d.every;
+        for (var i = 0; i < d.count; i++) spawn(g, b.side, b.kind, b.lvl, b.x + dir * (b.r + 8 + (i % 2) * 6), clamp(b.y + (i - (d.count - 1) / 2) * 17, 16, W - 16));
+        g.events.push({ t: 'spawn', side: b.side, x: b.x, y: b.y });
+        return;
+      }
+      b.wait = 0;
+      if (b.kind === 'horn') {
+        g.units.forEach(function (u) { if (u.side === b.side && u.aim && edge(b, u) < h.range + 250) n++; });
+        if (!n) return;
+        g.units.forEach(function (u) { if (u.side === b.side) u.haste = h.lasts[b.lvl]; });
+        b.wait = h.every; g.events.push({ t: 'horn', side: b.side, x: b.x, y: b.y });
+      } else if (b.kind === 'ember') {
+        var goals = g.houses.filter(function (o) { return o.side !== b.side && !o.castle; });
+        if (!goals.length) goals = [g.sides[1 - b.side].castle];
+        var o = goals[Math.floor(g.rnd() * goals.length)];
+        shoot(g, b, o, h.dmg[b.lvl] / MUL.siege.stone, 'siege', 300, { splash: 24, up: 3, big: true });
+        b.wait = h.every; g.events.push({ t: 'ember', side: b.side, x: b.x, y: b.y });
+      } else {
+        var c = crowd(g, b.side, h.radius[b.lvl]);
+        if (!c) return;
+        g.fogs.push({ side: b.side, x: c.x, y: c.y, r: h.radius[b.lvl], dmg: h.dmg[b.lvl], left: h.lasts });
+        b.wait = h.every; g.events.push({ t: 'mist', side: b.side, x: c.x, y: c.y });
+      }
+    }
+    function stepShots(g, dt) {
+      for (var i = g.shots.length - 1; i >= 0; i--) {
+        var s = g.shots[i], o = s.aim;
+        if (o && !o.dead) { s.tx = o.x; s.ty = o.y; }
+        var dx = s.tx - s.x, dy = s.ty - s.y, d = Math.sqrt(dx * dx + dy * dy), v = s.spd * dt;
+        if (d > v + 4) { s.x += dx / d * v; s.y += dy / d * v; continue; }
+        g.shots.splice(i, 1);
+        if (s.splash) { blast(g, s.side, s.tx, s.ty, s.splash, s.dmg, s.atk); continue; }
+        if (!o || o.dead) continue;
+        if (!o.house) { if (s.poison) { o.venom = 4; o.sting = Math.max(s.poison, o.venom > 0 ? o.sting : 0); } if (s.slow) o.slow = 2.5; }
+        hit(g, o, s.dmg, s.atk, s.side);
+        g.events.push({ t: 'land', x: s.tx, y: s.ty, atk: s.atk, stone: !!o.house });
+      }
+    }
+    function step(g) {
+      if (g.over) return;
+      var dt = TICK, i;
+      g.t += dt; g.pay -= dt;
+      if (g.pay <= 0) {
+        g.pay += RULES.payEvery;
+        [0, 1].forEach(function (s) { var n = income(g, s); g.sides[s].gold += n; g.sides[s].earned += n; });
+        g.events.push({ t: 'pay' });
+      }
+      g.houses.slice().forEach(function (b) { if (!b.dead) stepHouse(g, b, dt); });
+      for (i = 0; i < g.units.length && !g.over; i++) if (!g.units[i].dead) stepUnit(g, g.units[i], dt);
+      stepShots(g, dt);
+      for (i = g.fogs.length - 1; i >= 0; i--) {
+        var f = g.fogs[i]; f.left -= dt;
+        g.units.forEach(function (u) { if (u.side !== f.side && !u.dead && Math.abs(u.x - f.x) < f.r && Math.abs(u.y - f.y) < f.r) { u.slow = Math.max(u.slow, 0.3); u.hp -= f.dmg * dt; if (u.hp <= 0) slay(g, u, f.side); } });
+        if (f.left <= 0) g.fogs.splice(i, 1);
+      }
+      if (g.units.some(function (u) { return u.dead; })) g.units = g.units.filter(function (u) { return !u.dead; });
+      separate(g);
+      if (!g.over && g.t >= RULES.end) {
+        var a = g.sides[0].castle.hp, b = g.sides[1].castle.hp;
+        if (Math.round(a) === Math.round(b)) { a = g.sides[0].slain; b = g.sides[1].slain; }
+        finish(g, a === b ? -1 : a > b ? 0 : 1, 'time');
+      }
+    }
+
+    /* A running round as text, so that a phone may close the page in between. Aims are simply looked for again. */
+    function pack(g) {
+      return JSON.stringify(g, function (k, v) {
+        if (k === 'aim' || k === 'rnd') return undefined;
+        if (k === 'plots') return v.map(function (b) { return b ? b.id : null; });
+        if (k === 'castle' && v && v.id) return v.id;
+        if (k === 'events') return [];
+        return v;
+      });
+    }
+    function unpack(text) {
+      var g = JSON.parse(text), byId = {};
+      g.houses.forEach(function (b) { byId[b.id] = b; });
+      g.sides.forEach(function (s) { s.castle = byId[s.castle]; s.plots = s.plots.map(function (id) { return id === null ? null : byId[id]; }); });
+      g.units.forEach(function (u) { u.aim = null; });
+      g.shots.forEach(function (o) { o.aim = null; });
+      g.seed = (g.seed + Math.round(g.t * 30) + 1) >>> 0; g.rnd = makeRng(g.seed);
+      if (!g.sides[0].castle || !g.sides[1].castle || g.over) throw new Error('unusable round');
+      return g;
+    }
+
+    /* What a side is fielding, weighted by gold. Only counts what stands openly on the map, so player and computer know the same. */
+    function outlook(g, side) {
+      var o = { total: 0, kinds: {}, armor: { light: 0, heavy: 0, air: 0 }, atk: { blade: 0, arrow: 0, magic: 0, siege: 0 }, front: 0, vault: 0, towers: 0, troops: 0 };
+      g.sides[side].plots.forEach(function (b) {
+        if (!b) return;
+        if (b.kind === 'vault') o.vault = b.lvl;
+        if (b.kind === 'tower') o.towers++;
+        var d = UNITS[b.kind]; if (!d) return;
+        o.troops++; o.total += b.spent; o.kinds[b.kind] = (o.kinds[b.kind] || 0) + b.spent; o.armor[d.armor] += b.spent; o.atk[d.atk] += b.spent; if (d.front) o.front += b.spent;
+      });
+      if (o.total) { ['kinds', 'armor', 'atk'].forEach(function (k) { for (var n in o[k]) o[k][n] /= o.total; }); o.front /= o.total; }
+      return o;
+    }
+    function invaders(g, side) {
+      var foe = 0, own = 0;
+      g.units.forEach(function (u) { if (side ? u.x > MID : u.x < MID) { if (u.side === side) own += worth(u.kind, u.lvl); else foe += worth(u.kind, u.lvl); } });
+      return { foe: foe, own: own };
+    }
+
+    var LEVELS = {
+      calm:   { think: 5,   err: 0.9,  read: 0.2, spare: 1.5, bell: 0.35, upgrades: 0.4 },
+      steady: { think: 2.2, err: 0.35, read: 0.7, spare: 1,   bell: 0.7,  upgrades: 1 },
+      sharp:  { think: 0.8, err: 0.08, read: 1,   spare: 1,   bell: 1,    upgrades: 1, extra: 1.15 }
+    };
+    /* What the computer values. Found by letting many versions play against each other. */
+    var TASTE = { read: 0.74, front: 0.55, same: 0.227, vault: 0.742, vaultUp: 1.3, rush: 0.92, grow: 0.034, early: 0.35, tower: 0.136, guard: 0.336, special: 0.704, siege: 0.593 };
+    function makeBot(level, seed) { return { lv: LEVELS[level] || level, wait: 1, rnd: makeRng((seed || 1) * 7919), want: null, hold: 0 }; }
+    function bestPlot(g, side, kind, rnd) {
+      var d = UNITS[kind], col = kind === 'tower' || (d && d.front) ? 0 : d && d.range > 200 ? 1 : d ? 1 : 2, best = -1, bs = -1e9;
+      g.sides[side].plots.forEach(function (b, i) { if (b) return; var p = PLOTS[i], s = -Math.abs(p.col - col) * 3 - Math.abs(p.row - 2) * 0.4 + rnd(); if (s > bs) { bs = s; best = i; } });
+      return best;
+    }
+    function botStep(g, side, bot) {
+      if (g.over) return;
+      bot.wait -= TICK; bot.hold -= TICK;
+      if (bot.wait > 0) return;
+      var lv = bot.lv, me = g.sides[side], danger = invaders(g, side);
+      bot.wait = lv.think * (0.7 + bot.rnd() * 0.6);
+      if (me.bell && danger.foe > 0) {
+        var hurt = 1 - me.castle.hp / me.castle.max, lead = danger.foe - danger.own;
+        if (lead > (900 - hurt * 600) / lv.bell || (me.castle.hp < 700 && danger.foe > 150 && lead > 0 && bot.rnd() < lv.bell)) { ring(g, side); return; }
+      }
+      if (!bot.want || bot.hold <= 0) { bot.want = botPlan(g, side, bot, danger); bot.hold = 14; }
+      var w = bot.want;
+      if (!w) return;
+      if (w.plot !== undefined && (!me.plots[w.plot] || me.plots[w.plot].lvl !== w.lvl - 1)) { bot.want = null; return; }
+      if (me.gold < w.cost * lv.spare) return;
+      if (w.plot !== undefined) upgrade(g, side, w.plot);
+      else { var p = bestPlot(g, side, w.kind, bot.rnd); if (p >= 0) build(g, side, w.kind, p); }
+      bot.want = null;
+    }
+    /* How well a troop does against everything the other side is fielding, -1 to 1. */
+    function answer(kind, foe) {
+      var e = 0;
+      UNIT_IDS.forEach(function (k, i) { if (foe.kinds[k]) e += foe.kinds[k] * DUEL[kind][i] / 9; });
+      return e;
+    }
+    function botPlan(g, side, bot, danger) {
+      var me = g.sides[side], lv = bot.lv, w = lv.taste || TASTE, foe = outlook(g, 1 - side), own = outlook(g, side), list = [], F = FACTIONS[me.faction];
+      var free = me.plots.filter(function (b) { return !b; }).length, press = clamp((danger.foe - danger.own) / 400 + (foe.total - own.total) / 500, 0, 1.6);
+      function add(s, cost, o) { o.cost = cost; o.s = s * (1 + (bot.rnd() * 2 - 1) * lv.err); list.push(o); }
+      F.troops.forEach(function (k) {
+        var d = UNITS[k], s = 1 + lv.read * answer(k, foe) * w.read;
+        if (d.front) s += own.front < 0.35 ? w.front : own.front > 0.6 ? -w.front * 0.75 : 0; else s += own.front > 0.5 ? w.front * 0.6 : own.front < 0.2 ? -w.front * 0.6 : 0;
+        if (d.atk === 'siege') s += own.troops < 3 ? -0.5 : own.atk.siege === 0 ? w.siege : own.atk.siege > 0.3 ? -0.5 : 0;
+        s -= w.same * count(g, side, function (b) { return b.kind === k; });
+        if (free && !refuseButGold(g, side, k)) add(s, price(k, 1), { kind: k });
+        me.plots.forEach(function (b, i) { if (b && b.kind === k && !b.build && b.lvl < RULES.maxLevel) add((s + w.grow + (free < 4 ? 0.35 : 0) - (own.troops < 4 ? w.early : 0)) * lv.upgrades, price(k, b.lvl + 1), { plot: i, lvl: b.lvl + 1 }); });
+      });
+      me.plots.forEach(function (b, i) {
+        if (!b || b.build || b.lvl >= RULES.maxLevel || isTroop(b.kind)) return;
+        var s = b.kind === 'vault' ? (g.t < 200 ? w.vaultUp : 0.6) - press * w.rush : b.kind === 'tower' ? 0.45 + press * 0.4 : 0.95;
+        add(s * lv.upgrades, price(b.kind, b.lvl + 1), { plot: i, lvl: b.lvl + 1 });
+      });
+      if (free) {
+        if (!refuseButGold(g, side, 'vault')) add((own.troops > 1 ? w.vault : own.troops ? w.vault * 0.67 : w.vault * 0.45) - press * w.rush - (g.t > 240 ? 1.2 : 0), price('vault', 1), { kind: 'vault' });
+        if (!refuseButGold(g, side, 'tower')) add(w.tower + press * w.guard - own.towers * 0.35, price('tower', 1), { kind: 'tower' });
+        if (!refuseButGold(g, side, F.special)) add(own.troops >= 3 ? w.special : w.special * 0.45, price(F.special, 1), { kind: F.special });
+      }
+      list.sort(function (a, b) { return b.s - a.s; });
+      return list[0] || null;
+    }
+    function refuseButGold(g, side, kind) { var r = refuse(g, side, kind); return r === 'gold' ? '' : r; }
+
+    return {
+      L: L, W: W, MID: MID, TICK: TICK, RULES: RULES, MUL: MUL, DUEL: DUEL, UNITS: UNITS, UNIT_IDS: UNIT_IDS, HOUSES: HOUSES, FACTIONS: FACTIONS, FACTION_IDS: FACTION_IDS, CASTLE: CASTLE, PLOTS: PLOTS, LEVELS: LEVELS, TASTE: TASTE, LV_HP: LV_HP, LV_DMG: LV_DMG,
+      create: create, step: step, build: build, upgrade: upgrade, sell: sell, ring: ring, refuse: refuse, price: price, payOf: payOf, income: income, spawn: spawn, spot: spot,
+      kindsOf: kindsOf, isTroop: isTroop, isSpecial: isSpecial, outlook: outlook, answer: answer, invaders: invaders, duskFactor: duskFactor, makeBot: makeBot, botStep: botStep, pack: pack, unpack: unpack
+    };
+  })();
+  </script>
   <script>
-    (function() {
-      // Audio Synthesizer
-      var audioCtx = null;
-      var soundEnabled = localStorage.getItem('manualai_sound') !== 'false';
+  /* Drawing. Figures stand upright with their feet at (0, 0), look to the right and are about 34 units tall.
+     They are painted once into small canvases and then only copied, which keeps big battles smooth on phones. */
+  var Art = (function () {
+    'use strict';
+    var C = CitadelDominion, TAU = Math.PI * 2;
+    var TEAM = [
+      { main: '#2f7d5d', dark: '#1d5640', light: '#7fc3a2' },
+      { main: '#cf5b40', dark: '#8f3524', light: '#f2a68f' }
+    ];
+    var INK = '#2a211b', SKIN = '#e9bd95', WOOD = '#9a6b3f', WOOD2 = '#6f4a2b', IRON = '#8d949b', IRON2 = '#5a6169', BRASS = '#d2a24c', CREAM = '#f6ecd6';
 
-      function playSound(type) {
-        if (!soundEnabled) return;
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          var now = audioCtx.currentTime;
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
+    function el(c, x, y, rx, ry, fill, rot) { c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); c.fill(); }
+    function po(c, fill, p) { c.fillStyle = fill; c.beginPath(); for (var i = 0; i < p.length; i += 2) c[i ? 'lineTo' : 'moveTo'](p[i], p[i + 1]); c.closePath(); c.fill(); }
+    function sh(c, fill, fn) { c.fillStyle = fill; c.beginPath(); fn(c); c.closePath(); c.fill(); }
+    function ln(c, p, color, w) { c.strokeStyle = color; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); for (var i = 0; i < p.length; i += 2) c[i ? 'lineTo' : 'moveTo'](p[i], p[i + 1]); c.stroke(); }
+    function rr(c, x, y, w, h, r, fill) { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+    function eye(c, x, y, r) { el(c, x, y, r, r, INK); }
 
-          if (type === 'clash') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(180, now);
-            osc.frequency.exponentialRampToValueAtTime(70, now + 0.1);
-            gain.gain.setValueAtTime(0.18, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-            osc.start(now); osc.stop(now + 0.1);
-          } else if (type === 'horn') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(320, now);
-            osc.frequency.setValueAtTime(480, now + 0.15);
-            gain.gain.setValueAtTime(0.25, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-            osc.start(now); osc.stop(now + 0.4);
-          } else if (type === 'meteor') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(300, now);
-            osc.frequency.exponentialRampToValueAtTime(50, now + 0.5);
-            gain.gain.setValueAtTime(0.35, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-            osc.start(now); osc.stop(now + 0.5);
-          }
-        } catch (e) {}
+    var FIG = {
+      shield: function (c, T) {
+        ln(c, [-4, -8, -5, -1], WOOD2, 4.4); ln(c, [3, -8, 4, -1], WOOD2, 4.4);
+        sh(c, T.main, function () { c.moveTo(-8, -6); c.quadraticCurveTo(-9.5, -20, 0, -21); c.quadraticCurveTo(8, -20, 7, -6); });
+        el(c, 1, -23.5, 6, 6, SKIN); eye(c, 4, -23.4, 0.9);
+        sh(c, '#8a5a33', function () { c.moveTo(-7, -24); c.quadraticCurveTo(-6, -33.5, 1, -34); c.quadraticCurveTo(8, -33.5, 8.6, -24.6); });
+        ln(c, [1, -34, 1.6, -37], WOOD2, 2);
+        rr(c, 3, -20, 11, 18, 4.5, WOOD2); rr(c, 4.6, -18.4, 7.8, 14.8, 3, WOOD); sh(c, T.light, function () { c.moveTo(8.5, -16); c.quadraticCurveTo(13, -11, 8.5, -6); c.quadraticCurveTo(4, -11, 8.5, -16); });
+      },
+      hazel: function (c, T) {
+        ln(c, [-2, -9, -4, -1], '#5d4a35', 3.2); ln(c, [2, -9, 4, -1], '#5d4a35', 3.2);
+        sh(c, T.main, function () { c.moveTo(-6, -6); c.quadraticCurveTo(-6, -19, 0, -20); c.quadraticCurveTo(6, -19, 5.6, -6); });
+        el(c, 1, -23, 5.2, 5.4, SKIN); eye(c, 3.8, -23, 0.9);
+        sh(c, T.dark, function () { c.moveTo(-6, -18); c.quadraticCurveTo(-8, -31, 2, -31); c.quadraticCurveTo(6.6, -30, 6, -26); c.quadraticCurveTo(0, -27, -1, -18); });
+        c.strokeStyle = WOOD2; c.lineWidth = 2.4; c.beginPath(); c.arc(4, -15, 10.5, -1.25, 1.25); c.stroke(); ln(c, [7.3, -25, 7.3, -5], CREAM, 0.8);
+        ln(c, [0, -15, 16, -15], WOOD, 1.6); po(c, IRON2, [15, -17.4, 19.6, -15, 15, -12.6]); ln(c, [0, -15, 6, -14.6], SKIN, 2.6);
+      },
+      spring: function (c, T) {
+        sh(c, '#8cc0cf', function () { c.moveTo(-9, 0); c.quadraticCurveTo(-6, -14, -3, -21); c.lineTo(4, -21); c.quadraticCurveTo(7, -14, 10, 0); });
+        sh(c, T.main, function () { c.moveTo(-5.4, -13); c.lineTo(6, -16); c.lineTo(7.4, -12); c.lineTo(-6.6, -8.6); });
+        el(c, 0.6, -24.4, 5.2, 5.4, SKIN); eye(c, 3.4, -24.4, 0.9);
+        sh(c, '#e8e2cf', function () { c.moveTo(-6, -14); c.quadraticCurveTo(-8, -32, 1.6, -31); c.quadraticCurveTo(6.6, -30.4, 5.6, -26.4); c.quadraticCurveTo(0, -28, -2, -14); });
+        ln(c, [11, 0, 11, -24], WOOD2, 2.2); ln(c, [4, -16, 11, -14], SKIN, 2.6);
+        sh(c, '#3f8fb0', function () { c.moveTo(11, -37); c.quadraticCurveTo(17.6, -28, 11, -24); c.quadraticCurveTo(4.4, -28, 11, -37); }); el(c, 9.4, -28.4, 1.5, 2.2, '#d7f0f5');
+      },
+      owl: function (c, T) {
+        sh(c, '#7d6247', function () { c.moveTo(-4, -20); c.quadraticCurveTo(-24, -32, -27, -14); c.quadraticCurveTo(-18, -16, -15, -9); c.quadraticCurveTo(-10, -11, -5, -7); });
+        sh(c, '#94765a', function () { c.moveTo(4, -20); c.quadraticCurveTo(22, -33, 27, -16); c.quadraticCurveTo(18, -17, 15, -10); c.quadraticCurveTo(10, -11, 5, -7); });
+        el(c, 0, -15, 9.6, 12.4, '#b08f6e'); el(c, 0.8, -11.6, 6, 7.6, CREAM);
+        [[-2, -13], [3, -13], [0.6, -9]].forEach(function (p) { ln(c, [p[0] - 1.2, p[1], p[0], p[1] + 1.6, p[0] + 1.2, p[1]], '#b08f6e', 1.1); });
+        po(c, '#7d6247', [-9, -25, -9.4, -33, -2.6, -27]); po(c, '#7d6247', [9, -25, 9.4, -33, 2.6, -27]);
+        el(c, -3.6, -22, 4.2, 4.4, CREAM); el(c, 4, -22, 4.2, 4.4, CREAM); eye(c, -3, -21.8, 2); eye(c, 4.4, -21.8, 2);
+        po(c, '#e0963a', [-0.8, -20, 2.2, -20, 0.8, -16]);
+        rr(c, -8, -17, 16.4, 3.4, 1.6, T.main); po(c, T.main, [-6, -14, -2.6, -14, -6, -7]);
+      },
+      sling: function (c, T) {
+        ln(c, [-13, -5, 12, -5], WOOD2, 4.4); ln(c, [-8, -5, 0, -22, 8, -5], WOOD, 3.6);
+        ln(c, [11, -9, -14, -29], WOOD2, 3.4); el(c, -15, -30, 5.4, 4.2, '#5c7f49', -0.5); el(c, -15.4, -31.6, 3.8, 3.4, '#a8a294');
+        el(c, 11, -8, 4, 4, '#6d675d'); po(c, T.main, [0, -22, 0, -34, 12, -29.6, 0, -26]); ln(c, [0, -20, 0, -35], WOOD2, 1.6);
+        [-9, 9].forEach(function (x) { el(c, x, -4.6, 5, 5, WOOD2); el(c, x, -4.6, 2.8, 2.8, WOOD); el(c, x, -4.6, 1, 1, INK); });
+      },
+      cog: function (c, T) {
+        ln(c, [-3, -7, -4, -1, -1.4, -1], IRON2, 2.6); ln(c, [3, -7, 4, -1, 7, -1], IRON2, 2.6);
+        c.save(); c.translate(0, -15);
+        for (var i = 0; i < 8; i++) { c.rotate(TAU / 8); rr(c, -2.4, -12.4, 4.8, 6, 1, '#a97b2e'); }
+        c.restore();
+        el(c, 0, -15, 9.4, 9.4, BRASS); rr(c, -8.6, -20, 17.4, 6, 3, T.main); el(c, 3.6, -17, 2.7, 2.7, CREAM); el(c, -3, -17, 2.7, 2.7, CREAM); eye(c, 4.2, -17, 1.3); eye(c, -2.3, -17, 1.3);
+        ln(c, [-1, -10.6, 3.4, -10.6], INK, 1.2); ln(c, [9, -13, 15, -19], IRON2, 2); el(c, 15.6, -20, 3, 3, IRON); el(c, 16.6, -21, 1.4, 1.4, INK);
+      },
+      bolt: function (c, T) {
+        ln(c, [-5, -8, -7, -1], '#4d4238', 3.4); ln(c, [-1, -8, 0, -1], '#4d4238', 3.4);
+        rr(c, -9, -20, 11, 14, 4, '#7b5a45'); rr(c, -9, -11, 11, 3, 1, T.main);
+        el(c, -2.6, -24, 5.6, 5.6, SKIN); sh(c, T.main, function () { c.moveTo(-9, -24); c.quadraticCurveTo(-9, -31.6, -2.4, -31.6); c.quadraticCurveTo(3.4, -31.4, 3.8, -26); });
+        rr(c, -2.6, -26, 7.4, 3.8, 1.8, BRASS); el(c, 1.6, -24.1, 1.3, 1.3, INK);
+        ln(c, [9, -11, 5, 0], IRON2, 2.2); ln(c, [9, -11, 14, 0], IRON2, 2.2);
+        rr(c, -3, -16, 21, 4.6, 2, WOOD2); c.strokeStyle = IRON; c.lineWidth = 2.6; c.beginPath(); c.moveTo(12, -24); c.quadraticCurveTo(19, -14, 12, -4.6); c.stroke();
+        ln(c, [2, -17, 21, -17], IRON2, 1.6); po(c, IRON2, [20, -19.6, 25, -17, 20, -14.4]);
+      },
+      anvil: function (c, T) {
+        ln(c, [-5, -9, -6, -2], IRON2, 6); ln(c, [5, -9, 6, -2], IRON2, 6);
+        sh(c, IRON, function () { c.moveTo(-15, -29); c.lineTo(15, -29); c.quadraticCurveTo(14, -21, 7, -20); c.lineTo(9, -7); c.lineTo(-9, -7); c.lineTo(-7, -20); c.quadraticCurveTo(-15, -21, -15, -29); });
+        po(c, '#b4bbc1', [-14, -29, 15, -29, 13.6, -26, -13.4, -26]); rr(c, -7.4, -14, 15.4, 4.4, 1, T.main);
+        rr(c, -5.6, -38, 12, 11, 4, IRON2); ln(c, [-1, -32.6, 6, -32.6], INK, 2.2); el(c, 4, -32.6, 1, 1, '#ffb65c');
+        sh(c, T.main, function () { c.moveTo(-1, -37); c.quadraticCurveTo(-3, -47, -13, -42); c.quadraticCurveTo(-7, -40, -5, -35); });
+        ln(c, [13, -20, 18, -31], WOOD2, 3); c.save(); c.translate(18.6, -33); c.rotate(0.4); rr(c, -6.6, -4, 13.4, 8, 1.6, '#474d54'); c.restore();
+      },
+      spark: function (c, T) {
+        sh(c, '#6b4a3c', function () { c.moveTo(-8, 0); c.quadraticCurveTo(-6, -14, -3.6, -20); c.lineTo(4, -20); c.quadraticCurveTo(7, -12, 8.6, 0); });
+        sh(c, T.main, function () { c.moveTo(-3, -19); c.lineTo(4.4, -19); c.lineTo(6.8, -3); c.lineTo(-2.4, -3); });
+        el(c, 0.6, -23.8, 5.2, 5.4, SKIN); eye(c, 3.6, -23.8, 0.9);
+        sh(c, '#d8762f', function () { c.moveTo(-5.4, -19); c.quadraticCurveTo(-12, -28, -6, -31); c.quadraticCurveTo(-4, -37, 1, -33); c.quadraticCurveTo(7, -35, 6, -28); c.quadraticCurveTo(1, -29, -1.6, -24); });
+        ln(c, [11, 0, 12, -25], IRON2, 2.4); ln(c, [4, -15, 11.4, -14], SKIN, 2.6); el(c, 12, -28, 5.2, 5.2, '#ffe08a'); el(c, 12, -28, 2.8, 2.8, '#fffbe8');
+        ln(c, [12, -36, 13.4, -33.6], '#f7b733', 1.7); ln(c, [19, -31, 16.8, -29.6], '#f7b733', 1.7); ln(c, [18, -22, 16, -24], '#f7b733', 1.7);
+      },
+      balloon: function (c, T) {
+        ln(c, [-7, -17, -4, -8], WOOD2, 1.2); ln(c, [7, -17, 4, -8], WOOD2, 1.2);
+        sh(c, T.main, function () { c.moveTo(-5, -14); c.bezierCurveTo(-22, -24, -15, -46, 0, -46); c.bezierCurveTo(15, -46, 22, -24, 5, -14); });
+        sh(c, CREAM, function () { c.moveTo(-2.4, -14); c.bezierCurveTo(-11, -24, -8, -44, -1.6, -46); c.lineTo(1.6, -46); c.bezierCurveTo(8, -44, 11, -24, 2.4, -14); });
+        sh(c, T.main, function () { c.moveTo(-0.8, -14); c.bezierCurveTo(-3.6, -24, -2.6, -42, 0, -46); c.bezierCurveTo(2.6, -42, 3.6, -24, 0.8, -14); });
+        rr(c, -6, -9.6, 12, 8.6, 2, WOOD); ln(c, [-6, -6.6, 6, -6.6], WOOD2, 1.2);
+        el(c, 9.4, -2.6, 3.6, 3.6, '#3a3f45'); ln(c, [10.6, -6, 12.4, -8.4], '#e0963a', 1.5);
+      },
+      mud: function (c, T) {
+        sh(c, '#7a6147', function () { c.moveTo(-12, 0); c.quadraticCurveTo(-13, -8, -7, -12); c.quadraticCurveTo(-4, -21, 3, -20); c.quadraticCurveTo(11, -18, 11, -8); c.quadraticCurveTo(14, -4, 12, 0); });
+        el(c, -5, -4, 3.4, 2, '#93795b'); el(c, 2, -12.6, 2.9, 3.2, CREAM); el(c, 8, -12.6, 2.7, 3, CREAM); eye(c, 3, -12.4, 1.4); eye(c, 8.8, -12.4, 1.4); ln(c, [3.4, -6.6, 8.4, -6.8], INK, 1.3);
+        ln(c, [1, -19, 0, -26], '#4d6a37', 1.8); el(c, -4, -27.4, 4.8, 2.7, T.main, 0.5); el(c, 4.4, -28, 4.8, 2.7, T.light, -0.5);
+      },
+      toad: function (c, T) {
+        el(c, -8, -3.6, 7, 3.8, '#56713d'); el(c, 8, -2.6, 5.4, 2.8, '#56713d');
+        sh(c, '#718f4c', function () { c.moveTo(-14, -5); c.quadraticCurveTo(-13, -20, 0, -21); c.quadraticCurveTo(14, -21, 14.6, -9); c.quadraticCurveTo(12, -2, 0, -2); c.quadraticCurveTo(-11, -2, -14, -5); });
+        sh(c, '#dfd6a4', function () { c.moveTo(2, -3); c.quadraticCurveTo(14, -2, 14.4, -9); c.quadraticCurveTo(8, -9.4, 2, -3); });
+        [[-13, -10, -19, -15, -9.6, -15], [-10, -15, -14.6, -22, -5.6, -18], [-5.6, -18, -7.6, -26, -0.6, -20]].forEach(function (p) { po(c, '#d8cb95', p); });
+        sh(c, T.main, function () { c.moveTo(-11, -8); c.quadraticCurveTo(-7, -17, 0, -19); c.lineTo(3, -14); c.quadraticCurveTo(-3, -12, -5, -5); });
+        el(c, 8, -21, 4.4, 4.4, '#718f4c'); el(c, 8.6, -21.4, 2.9, 2.9, '#f1d467'); el(c, 9.4, -21.4, 1.1, 2.1, INK); ln(c, [7, -11.4, 14, -11], INK, 1.2);
+      },
+      wisp: function (c, T) {
+        el(c, 0, -18, 15, 15, T.main); el(c, 0, -18, 12, 12, T.light);
+        sh(c, '#fff3bd', function () { c.moveTo(0, -40); c.quadraticCurveTo(12, -26, 9, -16); c.quadraticCurveTo(7, -8, 0, -8); c.quadraticCurveTo(-7, -8, -9, -16); c.quadraticCurveTo(-10, -24, -3, -29); c.quadraticCurveTo(-1, -33, 0, -40); });
+        el(c, 1, -16, 5, 6, '#fffdf2'); eye(c, -0.6, -17, 1.3); eye(c, 4.4, -17, 1.3); ln(c, [0.6, -12.6, 3.4, -12.6], INK, 1);
+      },
+      weaver: function (c, T) {
+        sh(c, T.dark, function () { c.moveTo(-10, 0); c.quadraticCurveTo(-11, -20, -1, -33); c.quadraticCurveTo(8, -30, 8, -20); c.quadraticCurveTo(12, -8, 9.4, 0); });
+        sh(c, T.main, function () { c.moveTo(-4, 0); c.quadraticCurveTo(-2, -14, 3, -19); c.quadraticCurveTo(9, -10, 7.6, 0); });
+        el(c, 3.4, -23.6, 4.4, 5, '#3a332f'); el(c, 2.4, -23.6, 1.1, 1.3, '#ffe9a0'); el(c, 6, -23.6, 1.1, 1.3, '#ffe9a0');
+        c.strokeStyle = '#dfe7e2'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(6, -15); c.bezierCurveTo(16, -20, 10, -8, 18, -12); c.stroke(); c.beginPath(); c.moveTo(7, -11); c.bezierCurveTo(14, -12, 12, -2, 20, -5); c.stroke();
+        el(c, 7, -13.4, 2.3, 2.3, '#b9a78c');
+      },
+      hulk: function (c, T) {
+        ln(c, [-8, -8, -9, -2], '#4e5a3f', 8); ln(c, [6, -8, 7, -2], '#4e5a3f', 8);
+        sh(c, '#66754f', function () { c.moveTo(-17, -10); c.quadraticCurveTo(-21, -36, -2, -39); c.quadraticCurveTo(16, -38, 15, -18); c.quadraticCurveTo(14, -6, 0, -5); c.quadraticCurveTo(-13, -5, -17, -10); });
+        el(c, -9, -33, 8, 4.4, '#8aa05b', -0.4); el(c, 1, -38, 6, 3.2, '#8aa05b', 0.1);
+        rr(c, -14, -14, 27, 4.6, 2, T.main); po(c, T.main, [-3, -10, 5, -10, 1, -2.6]);
+        el(c, 6, -26, 2.5, 2.3, '#ffdf7a'); el(c, 12, -26, 2.2, 2.1, '#ffdf7a'); eye(c, 6.8, -26, 1.1); eye(c, 12.5, -26, 1.1); ln(c, [5, -19.6, 12.6, -19], INK, 1.7);
+        ln(c, [-14, -26, -19, -10], '#57664a', 7.4); ln(c, [13, -20, 20, -9], '#75855b', 8); el(c, 20.6, -6.6, 5.6, 5.4, '#75855b');
+        ln(c, [-6, -38, -9, -46], WOOD2, 2.2); el(c, -11, -47, 3.6, 2.2, '#8aa05b', 0.6);
       }
+    };
 
-      var soundBtn = document.getElementById('soundToggle');
-      function updateSoundBtn() {
-        soundBtn.textContent = soundEnabled ? '🔊 Ton' : '🔇 Stumm';
+    /* Houses: the walls show the people, roof and flag show the side. */
+    function hut(c, T, people) {
+      if (people === 'wood') {
+        rr(c, -21, -26, 42, 27, 2, WOOD); [-13, -5, 3, 11].forEach(function (x) { ln(c, [x, -24, x, 0], WOOD2, 1.1); });
+        po(c, T.main, [-27, -23, 0, -48, 27, -23]); po(c, T.dark, [-27, -23, 0, -48, 0, -43, -20, -23]);
+        rr(c, -6, -14, 12, 15, 5, INK);
+      } else if (people === 'forge') {
+        rr(c, 9, -51, 10, 27, 1.5, '#6c4a40'); rr(c, 7.4, -53, 13.2, 4.4, 1, '#4b332c');
+        rr(c, -22, -27, 44, 28, 2, '#a7654c'); [-20, -13, -6].forEach(function (y, i) { for (var x = -20 + (i % 2) * 5; x < 18; x += 10) ln(c, [x, y, x + 5, y], '#8a4e39', 1.3); });
+        po(c, T.main, [-26, -24, -21, -39, 21, -39, 26, -24]); po(c, T.dark, [-26, -24, -21, -39, -14, -39, -17, -24]);
+        rr(c, -7, -14, 14, 15, 2, INK); el(c, 0, -4, 4.6, 4.6, '#ff9d45'); el(c, 0, -3.4, 2.4, 2.4, '#ffe08a');
+      } else {
+        sh(c, '#d9caa6', function () { c.moveTo(-15, 1); c.quadraticCurveTo(-18, -14, -11, -27); c.lineTo(11, -27); c.quadraticCurveTo(18, -14, 15, 1); });
+        sh(c, T.main, function () { c.moveTo(-28, -21); c.quadraticCurveTo(-25, -49, 0, -50); c.quadraticCurveTo(25, -49, 28, -21); c.quadraticCurveTo(0, -30, -28, -21); });
+        el(c, -12, -34, 4.6, 3.2, CREAM, -0.5); el(c, 9, -40, 4, 2.7, CREAM, 0.3); el(c, 17, -29, 2.8, 2, CREAM, 0.5);
+        sh(c, INK, function () { c.moveTo(-6, 1); c.quadraticCurveTo(-7, -14, 0, -15); c.quadraticCurveTo(7, -14, 6, 1); });
       }
-      updateSoundBtn();
-      soundBtn.addEventListener('click', function() {
-        soundEnabled = !soundEnabled;
-        localStorage.setItem('manualai_sound', soundEnabled ? 'true' : 'false');
-        updateSoundBtn();
+    }
+    var HOUSE = {
+      tower: function (c, T) {
+        po(c, '#a39a8b', [-13, 1, -10, -42, 10, -42, 13, 1]); po(c, '#8a8173', [-13, 1, -10, -42, -4, -42, -5, 1]);
+        [[-2, -10], [4, -20], [-1, -30]].forEach(function (p) { ln(c, [p[0], p[1], p[0] + 6, p[1]], '#776e61', 1.4); });
+        rr(c, -14, -49, 28, 9, 1, '#b8af9f'); [-14, -4, 6].forEach(function (x) { rr(c, x, -54, 8, 7, 1, '#b8af9f'); });
+        rr(c, -2.4, -32, 5, 9, 2.4, INK); ln(c, [0, -52, 0, -70], WOOD2, 1.8); po(c, T.main, [0, -70, 17, -65, 0, -59]);
+      },
+      vault: function (c, T) {
+        rr(c, -23, -21, 46, 22, 3, '#8a6a42'); sh(c, T.main, function () { c.moveTo(-25, -20); c.quadraticCurveTo(-24, -40, 0, -41); c.quadraticCurveTo(24, -40, 25, -20); });
+        [-15, 15].forEach(function (x) { ln(c, [x, -36.6, x, 0], BRASS, 3); }); ln(c, [-24, -20, 24, -20], BRASS, 3); rr(c, -6, -24, 12, 13, 2.6, BRASS); el(c, 0, -19, 2, 2, INK); ln(c, [0, -18, 0, -14], INK, 1.7);
+        [[-22, 1], [-17, 2.6], [19, 1.6], [24, 0]].forEach(function (p) { el(c, p[0], p[1], 4.4, 2.8, '#e9bd55'); el(c, p[0], p[1] - 1, 3.4, 1.7, '#f8dd8d'); });
+      },
+      horn: function (c, T) {
+        po(c, WOOD2, [-15, 1, -5, -31, 5, -31, 15, 1, 9, 1, 0, -24, -9, 1]); ln(c, [-10, -10, 10, -10], WOOD, 3);
+        sh(c, '#e6d3a6', function () { c.moveTo(-23, -28); c.quadraticCurveTo(-10, -36, 4, -42); c.quadraticCurveTo(16, -47, 23, -59); c.lineTo(31, -37); c.quadraticCurveTo(16, -32, 5, -30); c.quadraticCurveTo(-10, -25, -22, -24); });
+        el(c, 27, -48, 4.4, 12, WOOD2, 0.35); ln(c, [-8, -34, -6.4, -26], BRASS, 3); ln(c, [6, -43, 9.6, -31], BRASS, 3); po(c, T.main, [-7, -27, 4, -30, 1, -13]);
+      },
+      ember: function (c, T) {
+        rr(c, -22, -19, 44, 20, 3, '#7c4a3a'); [-14, 0, 14].forEach(function (x) { ln(c, [x, -17, x, -1], '#5d352a', 1.4); });
+        c.save(); c.translate(0, -19); c.rotate(0.42); rr(c, -11, -34, 22, 36, 5, '#4a4e54'); rr(c, -13, -37, 26, 8, 3, '#6a7078'); el(c, 0, -36, 8, 3.2, '#ff9d45'); rr(c, -11.4, -17, 23, 5, 1, T.main); c.restore();
+        el(c, -8, -10, 4.4, 4.4, '#ff9d45'); el(c, -8, -9.4, 2.2, 2.2, '#ffe08a'); po(c, T.main, [9, -19, 22, -19, 15.6, -4]);
+      },
+      mist: function (c, T) {
+        el(c, 0, -3, 25, 9, '#8b8f84'); el(c, 0, -6, 25, 9, '#a9ada0'); el(c, 0, -6.6, 18.6, 6, '#4d7d80'); el(c, -4, -7.6, 8, 2, '#9cc9c4');
+        ln(c, [-19, -8, -17, -38], WOOD2, 3.2); ln(c, [19, -8, 17, -38], WOOD2, 3.2); po(c, T.main, [-25, -35, 0, -53, 25, -35]); po(c, T.dark, [-25, -35, 0, -53, 0, -48, -17, -35]);
+        c.globalAlpha = 0.9; el(c, -5, -17, 7.4, 4.6, '#eef3ee'); el(c, 5, -21, 8.6, 5.4, '#eef3ee'); el(c, -1, -27, 5.4, 3.7, '#eef3ee'); c.globalAlpha = 1;
+      },
+      castle: function (c, T) {
+        rr(c, -38, -40, 76, 42, 2, '#b9ad97'); rr(c, -38, -40, 20, 42, 2, '#a2967f');
+        [[-10, -14], [12, -24], [-28, -20], [22, -10], [-4, -30]].forEach(function (p) { ln(c, [p[0], p[1], p[0] + 8, p[1]], '#93876f', 1.5); });
+        for (var x = -38; x < 36; x += 13) rr(c, x, -47, 8.6, 9, 1, '#b9ad97');
+        rr(c, -17, -74, 34, 40, 2, '#cabfa9'); po(c, T.main, [-22, -72, 0, -101, 22, -72]); po(c, T.dark, [-22, -72, 0, -101, 0, -94, -15, -72]);
+        [-42, 42].forEach(function (p) { rr(c, p - 11, -60, 22, 62, 2, '#c4b8a1'); rr(c, p - 11, -60, 7, 62, 2, '#a99d86'); po(c, T.main, [p - 15, -58, p, -80, p + 15, -58]); po(c, T.dark, [p - 15, -58, p, -80, p, -75, p - 9, -58]); rr(c, p - 1.6, -46, 5, 9, 2.4, INK); });
+        sh(c, INK, function () { c.moveTo(-11, 2); c.lineTo(-11, -14); c.quadraticCurveTo(-10, -26, 0, -27); c.quadraticCurveTo(10, -26, 11, -14); c.lineTo(11, 2); });
+        [-6, 0, 6].forEach(function (p) { ln(c, [p, -22, p, 1], '#6d5a44', 1.5); }); ln(c, [-10, -10, 10, -10], '#6d5a44', 1.5);
+        el(c, 0, -57, 8.6, 9, INK);
+      }
+    };
+    function bell(c, x, y, s) {
+      c.save(); c.translate(x, y); c.scale(s, s);
+      sh(c, '#e4b04a', function () { c.moveTo(-6.4, 4); c.quadraticCurveTo(-4.6, 1, -4.4, -3); c.quadraticCurveTo(-3.6, -7, 0, -7); c.quadraticCurveTo(3.6, -7, 4.4, -3); c.quadraticCurveTo(4.6, 1, 6.4, 4); });
+      el(c, 0, 5.2, 1.8, 1.8, '#a9782a'); c.restore();
+    }
+
+    /* A painted cut-out with a dark rim, so that small figures stay readable on any ground. */
+    var cache = {}, scale = 2;
+    function cut(key, w, up, down, rim, paint) {
+      var id = key + '@' + scale; if (cache[id]) return cache[id];
+      var pw = Math.ceil(w * scale), ph = Math.ceil((up + down) * scale), a = document.createElement('canvas'), b = document.createElement('canvas');
+      a.width = b.width = pw; a.height = b.height = ph;
+      var c = a.getContext('2d'); c.setTransform(scale, 0, 0, scale, pw / 2, up * scale); paint(c);
+      var o = b.getContext('2d'), n = 12, r = rim * scale;
+      for (var i = 0; i < n; i++) o.drawImage(a, Math.cos(i / n * TAU) * r, Math.sin(i / n * TAU) * r);
+      o.globalCompositeOperation = 'source-in'; o.fillStyle = INK; o.fillRect(0, 0, pw, ph); o.globalCompositeOperation = 'source-over'; o.drawImage(a, 0, 0);
+      return (cache[id] = { cv: b, w: pw / scale, h: ph / scale, up: up });
+    }
+    function put(c, s, x, y, k, flip) {
+      if (flip) { c.save(); c.translate(x, y); c.scale(-1, 1); c.drawImage(s.cv, -s.w * k / 2, -s.up * k, s.w * k, s.h * k); c.restore(); }
+      else c.drawImage(s.cv, x - s.w * k / 2, y - s.up * k, s.w * k, s.h * k);
+    }
+    function figure(kind, side) { return cut('f' + kind + side, 66, 54, 6, 1.5, function (c) { FIG[kind](c, TEAM[side]); }); }
+    function peopleOf(kind) { return C.FACTION_IDS.filter(function (f) { return C.FACTIONS[f].troops.indexOf(kind) >= 0; })[0]; }
+    function house(kind, side) {
+      return cut('h' + kind + side, kind === 'castle' ? 124 : 76, kind === 'castle' ? 108 : 78, 10, 1.6, function (c) {
+        if (HOUSE[kind]) { HOUSE[kind](c, TEAM[side]); return; }
+        hut(c, TEAM[side], peopleOf(kind));
       });
+    }
+    /* Card and book picture: the troop in front of its house, or the house alone. */
+    function picture(cv, kind, side, big) {
+      var w = cv.width, h = cv.height, c = cv.getContext('2d'), k;
+      c.clearRect(0, 0, w, h);
+      if (FIG[kind]) {
+        k = h / 56; c.imageSmoothingQuality = 'high';
+        var n = C.UNITS[kind].count, z = n > 1 ? 1.2 : kind === 'owl' ? 0.98 : kind === 'balloon' || kind === 'hulk' || kind === 'anvil' ? 1.02 : 1.2;
+        if (big && n === 2) { put(c, figure(kind, side), w * 0.3, h * 0.86, k * 0.95); put(c, figure(kind, side), w * 0.68, h * 0.94, k * 1.1); return; }
+        if (big && n === 3) { put(c, figure(kind, side), w * 0.26, h * 0.84, k * 0.8); put(c, figure(kind, side), w * 0.74, h * 0.84, k * 0.8); }
+        put(c, figure(kind, side), w / 2, h * 0.92, k * z);
+      } else { k = h / (kind === 'tower' ? 82 : kind === 'castle' ? 116 : 68); put(c, house(kind, side), w / 2, h * 0.92, k); }
+    }
+    return { TEAM: TEAM, FIG: FIG, HOUSE: HOUSE, el: el, po: po, ln: ln, rr: rr, sh: sh, bell: bell, figure: figure, house: house, put: put, picture: picture, setScale: function (s) { scale = Math.max(1, Math.min(4, Math.ceil(s * 2) / 2)); } };
+  })();
 
-      var lang = localStorage.getItem('manualai_lang') || 'de';
-      var langBtn = document.getElementById('langToggle');
-      var I18N = {
-        de: {
-          gold: 'Gold', waveTimer: 'Nächste Welle in', playerCitadel: 'Deine Festung',
-          enemyCitadel: 'Feindliche Festung', production: 'Truppen-Kasernen',
-          tacticsTitle: 'Strategische Aufstellung'
-        },
-        en: {
-          gold: 'Gold', waveTimer: 'Next Wave in', playerCitadel: 'Your Citadel',
-          enemyCitadel: 'Enemy Citadel', production: 'Barracks & Foundries',
-          tacticsTitle: 'Tactical Deployment'
-        }
-      };
-      function updateLang() {
-        var t = I18N[lang] || I18N.de;
-        document.querySelectorAll('[data-i18n]').forEach(function(el) {
-          var k = el.getAttribute('data-i18n');
-          if (t[k]) el.textContent = t[k];
-        });
+  (function () {
+    'use strict';
+    var C = CitadelDominion, A = Art, $ = function (id) { return document.getElementById(id); };
+    var root = document.documentElement, L = C.L, W = C.W;
+
+    /* Texts */
+    var T = {
+      de: {
+        back: 'Zurück zu manualAI', lead: 'Du baust, deine Truppen kämpfen von selbst. Bring die Burg gegenüber zu Fall, bevor deine fällt.',
+        yourPeople: 'Dein Volk', opponent: 'Dein Gegner', theirPeople: 'Sein Volk', length: 'Wie lange?', surprise: 'Zufall',
+        need1: 'Eine Runde', need1s: '3 bis 6 Minuten', need2: 'Zwei Siege', need2s: 'höchstens 3 Runden', wins: '{n} Siege', win1: '1 Sieg', best: 'schnellster Sieg {t}',
+        howTitle: 'So geht’s', start: 'Losspielen', resume: 'Weiterspielen',
+        how: ['Setz Truppenhäuser auf freie Bauplätze. Jedes schickt immer wieder neue Kämpfer los.', 'Alle 10 Sekunden kommt Gold. Je mehr Häuser stehen, desto mehr.', 'Jede Truppe hat Stärken und Schwächen. Schau, was der Gegner baut, und antworte darauf.', 'Tippe auf ein Haus, um es auszubauen oder abzureißen.', 'Einmal pro Runde räumt deine Glocke alle Gegner aus deiner Hälfte.'],
+        table: 'Wer trifft wen?', tableTitle: 'Wer trifft wen?', tableText: 'Links steht die Waffe, oben das Ziel.', tableNote: '++ sehr stark, + stark, · normal, − schwach, × trifft nicht.', light: 'Leicht', heavy: 'Schwer', air: 'Luft', stone: 'Gebäude', blade: 'Nahkampf', arrow: 'Pfeile', magic: 'Magie', siege: 'Belagerung', ok: 'Verstanden',
+        book: 'Das Truppenbuch: {p}', good: 'Stark gegen', bad: 'Schwach gegen', perSpawn: '{n} alle {s} s',
+        you: 'Du', foe: 'Gegner', pause: 'Pause', speed: 'Tempo', plots: 'Deine Bauplätze', tray: 'Was du bauen kannst', paused: 'Pause', goOn: 'Weiter', quit: 'Zur Startseite', keys: 'Tasten: 1 bis 8 wählt ein Haus, Pfeile wechseln den Bauplatz, Enter baut. U baut aus, G läutet die Glocke, T ändert das Tempo, Esc macht Pause.',
+        bell: 'Glocke', bellOut: 'verbraucht', pay: '+{n} in {s} s', round: 'Runde {n}', late: 'Abendrot',
+        plotFree: 'Bauplatz {n}, frei', plotHas: '{k}, Stufe {l}, {h} %', plotBuild: '{k} im Bau', costs: '{k}, {n} Gold', up: 'Ausbauen', sell: 'Abreißen', sure: 'Sicher?', level: 'Stufe {n}', top: 'Höchste Stufe', building: 'Wird gebaut', foeHas: 'Gegner: {k}',
+        need_gold: 'Dafür fehlen noch {n} Gold.', need_backing: 'Braucht erst zwei Truppenhäuser.', need_one: 'Davon gibt es nur eins.', need_towers: 'Mehr als drei Türme gehen nicht.', need_full: 'Kein Bauplatz mehr frei. Bau aus oder reiß ab.',
+        c_pick: 'Wähle unten ein Haus.', c_place: 'Tippe auf ein Feld mit Plus. Von vorn sind Truppen schneller am Feind.', c_vault: 'Jetzt die Schatzkammer. Sie bringt alle 10 Sekunden Gold.', c_more: 'Bau weiter. Jedes Haus schickt von selbst Nachschub.', c_up: 'Tippe auf eines deiner Häuser, um es auszubauen.', c_bell: 'Zu viele Gegner bei dir? Die Glocke räumt deine Hälfte. Nur einmal pro Runde.',
+        s_none: 'Der Gegner hat noch keine Truppenhäuser.', s_has: 'Der Gegner baut:', b_start: 'Auf geht’s!', b_late: 'Abendrot: Mauern halten jetzt weniger aus', b_bell: 'Die Glocke räumt {n} Gegner ab', b_bell0: 'Die Glocke verhallt, niemand war da', b_foebell: 'Die Glocke des Gegners läutet', b_raze: 'Verloren: {k}', b_razed: 'Zerstört: {k}',
+        r_win: 'Die Burg fällt!', r_lose: 'Deine Burg ist gefallen', r_draw: 'Unentschieden', r_match: 'Gewonnen!', r_lost: 'Verloren', r_time: 'Die Zeit ist um. Es zählt, welche Burg besser dasteht.', r_wint: 'Nach {t} steht nur noch deine Burg.', r_loset: 'Nach {t} war Schluss.', r_score: 'Stand: {a} zu {b}.', f_slain: 'Besiegte Truppen', f_razed: 'Zerstörte Häuser', f_gold: 'Verdientes Gold', next: 'Nächste Runde', again: 'Noch einmal', home: 'Zur Startseite',
+        t_try: 'Zum Ausprobieren: {k} kommt gut gegen das an, was der Gegner gebaut hat.', t_trys: 'Zum Ausprobieren: {k} kommen gut gegen das an, was der Gegner gebaut hat.', t_vault: 'Du hattest keine Schatzkammer. Früh gebaut, zahlt sie sich schnell aus.', t_bell: 'Deine Glocke hat nie geläutet. Sie hätte deine Hälfte einmal leer geräumt.', t_up: 'Zu leicht? Der nächste Gegner baut schneller und achtet mehr auf deine Truppen.', t_other: 'Jedes Volk spielt sich anders. Wie wäre es mit {p}?',
+        soundOn: 'Ton ausschalten', soundOff: 'Ton einschalten', toLight: 'Helles Design', toDark: 'Dunkles Design', toLang: 'Switch to English', percent: '{n} %'
+      },
+      en: {
+        back: 'Back to manualAI', lead: 'You build, your troops fight on their own. Bring down the castle across the field before yours falls.',
+        yourPeople: 'Your people', opponent: 'Your opponent', theirPeople: 'Their people', length: 'How long?', surprise: 'Random',
+        need1: 'One round', need1s: '3 to 6 minutes', need2: 'Two wins', need2s: '3 rounds at most', wins: '{n} wins', win1: '1 win', best: 'fastest win {t}',
+        howTitle: 'How it works', start: 'Play', resume: 'Continue',
+        how: ['Put troop houses on free plots. Each one keeps sending out new fighters.', 'Gold arrives every 10 seconds. The more houses you have, the more you get.', 'Every troop has strengths and weaknesses. Watch what your opponent builds and answer it.', 'Tap a house to upgrade it or tear it down.', 'Once per round, your bell clears all enemies from your half.'],
+        table: 'Who hits whom?', tableTitle: 'Who hits whom?', tableText: 'Weapons on the left, targets on top.', tableNote: '++ very strong, + strong, · normal, − weak, × cannot hit.', light: 'Light', heavy: 'Heavy', air: 'Air', stone: 'Buildings', blade: 'Melee', arrow: 'Arrows', magic: 'Magic', siege: 'Siege', ok: 'Got it',
+        book: 'The troop book: {p}', good: 'Strong against', bad: 'Weak against', perSpawn: '{n} every {s} s',
+        you: 'You', foe: 'Enemy', pause: 'Pause', speed: 'Speed', plots: 'Your building plots', tray: 'What you can build', paused: 'Paused', goOn: 'Continue', quit: 'Back to start', keys: 'Keys: 1 to 8 picks a house, arrows move between plots, Enter builds. U upgrades, G rings the bell, T changes the speed, Esc pauses.',
+        bell: 'Bell', bellOut: 'used', pay: '+{n} in {s} s', round: 'Round {n}', late: 'Dusk',
+        plotFree: 'Plot {n}, free', plotHas: '{k}, level {l}, {h}%', plotBuild: '{k}, under construction', costs: '{k}, {n} gold', up: 'Upgrade', sell: 'Tear down', sure: 'Sure?', level: 'Level {n}', top: 'Top level', building: 'Under construction', foeHas: 'Enemy: {k}',
+        need_gold: 'You need {n} more gold for this.', need_backing: 'Needs two troop houses first.', need_one: 'You can only have one of these.', need_towers: 'Three towers is the limit.', need_full: 'No free plot left. Upgrade or tear down.',
+        c_pick: 'Pick a house below.', c_place: 'Tap a plot with a plus. Troops from the front reach the enemy sooner.', c_vault: 'Now the treasury. It pays gold every 10 seconds.', c_more: 'Keep building. Every house sends fighters on its own.', c_up: 'Tap one of your houses to upgrade it.', c_bell: 'Too many enemies on your side? The bell clears your half. Only once per round.',
+        s_none: 'Your opponent has no troop houses yet.', s_has: 'Your opponent is building:', b_start: 'Here we go!', b_late: 'Dusk: walls are weaker now', b_bell: 'The bell fells {n} enemies', b_bell0: 'The bell fades, nobody was there', b_foebell: 'Your opponent rings the bell', b_raze: 'Lost: {k}', b_razed: 'Destroyed: {k}',
+        r_win: 'The castle falls!', r_lose: 'Your castle has fallen', r_draw: 'A draw', r_match: 'You win!', r_lost: 'You lost', r_time: 'Time is up. The castle in better shape decides.', r_wint: 'After {t}, only your castle is standing.', r_loset: 'It was over after {t}.', r_score: 'Score: {a} to {b}.', f_slain: 'Troops defeated', f_razed: 'Houses destroyed', f_gold: 'Gold earned', next: 'Next round', again: 'Play again', home: 'Back to start',
+        t_try: 'Worth a try: {k} does well against what your opponent built.', t_trys: 'Worth a try: {k} do well against what your opponent built.', t_vault: 'You had no treasury. Built early, it soon pays for itself.', t_bell: 'You never rang your bell. It would have cleared your half once.', t_up: 'Too easy? The next opponent builds faster and pays more attention to your troops.', t_other: 'Every people plays differently. How about the {p}?',
+        soundOn: 'Turn sound off', soundOff: 'Turn sound on', toLight: 'Light design', toDark: 'Dark design', toLang: 'Auf Deutsch umschalten', percent: '{n}%'
       }
-      updateLang();
-      langBtn.addEventListener('click', function() {
-        lang = lang === 'de' ? 'en' : 'de';
-        localStorage.setItem('manualai_lang', lang);
-        updateLang();
-      });
+    };
+    /* name, what it does; plural marks names that take a plural verb */
+    var NAME = {
+      shield: { de: ['Eichenschilde', 'Halten vorn viel aus und decken die anderen.'], en: ['Oak Shields', 'Take a beating in front and cover the others.'], plural: true },
+      hazel: { de: ['Haselschützen', 'Treffen von weitem, auch in die Luft.'], en: ['Hazel Archers', 'Hit from afar, even up in the air.'], plural: true },
+      spring: { de: ['Quellhüterin', 'Heilt Verwundete und schwächt schwere Rüstung.'], en: ['Spring Keeper', 'Heals the wounded and wears down heavy armour.'] },
+      owl: { de: ['Rieseneule', 'Fliegt über Nahkämpfer einfach hinweg.'], en: ['Giant Owl', 'Simply flies over anyone with a blade.'] },
+      sling: { de: ['Baumschleuder', 'Zerlegt Gebäude aus großer Entfernung.'], en: ['Tree Sling', 'Takes buildings apart from a long way off.'] },
+      cog: { de: ['Zahnradwichte', 'Kommen zu zweit, schnell und billig.'], en: ['Cog Imps', 'Come in pairs, quick and cheap.'], plural: true },
+      bolt: { de: ['Bolzenwerfer', 'Schwere Bolzen, gut gegen Flieger.'], en: ['Bolt Thrower', 'Heavy bolts, good against flyers.'] },
+      anvil: { de: ['Ambossritter', 'Langsam, aber kaum umzuwerfen.'], en: ['Anvil Knight', 'Slow, but hard to knock over.'] },
+      spark: { de: ['Funkenwerferin', 'Ihre Funken treffen mehrere auf einmal.'], en: ['Spark Caster', 'Her sparks hit several at once.'] },
+      balloon: { de: ['Bombenballon', 'Wirft Bomben auf alles, was am Boden steht.'], en: ['Bomb Balloon', 'Drops bombs on anything on the ground.'] },
+      mud: { de: ['Schlammlinge', 'Drei auf einmal. Einzeln schwach, zusammen lästig.'], en: ['Mudlings', 'Three at once. Weak alone, a nuisance together.'], plural: true },
+      toad: { de: ['Dornkröte', 'Ihre Dornen vergiften und treffen auch Flieger.'], en: ['Thorn Toad', 'Its thorns are poisonous and reach flyers too.'] },
+      wisp: { de: ['Irrlichter', 'Schweben zu zweit und brennen durch Rüstung.'], en: ['Marsh Lights', 'Float in pairs and burn through armour.'], plural: true },
+      weaver: { de: ['Nebelweberin', 'Ihr Garn macht Gegner langsam.'], en: ['Mist Weaver', 'Her yarn slows enemies down.'] },
+      hulk: { de: ['Moorkoloss', 'Stampft nach vorn und reißt Häuser ein.'], en: ['Bog Colossus', 'Stomps ahead and tears down houses.'] },
+      tower: { de: ['Wachturm', 'Schießt auf alles in der Nähe, auch auf Flieger.'], en: ['Watchtower', 'Shoots at anything near it, flyers included.'] },
+      vault: { de: ['Schatzkammer', 'Schickt keine Truppen, bringt aber Gold: +35, +80, +140.'], en: ['Treasury', 'Sends no troops but pays gold: +35, +80, +140.'] },
+      horn: { de: ['Hornturm', 'Sein Ruf macht deine Truppen eine Weile schneller.'], en: ['Horn Tower', 'Its call makes your troops faster for a while.'] },
+      ember: { de: ['Glutwerfer', 'Wirft Glut auf Häuser des Gegners, egal wie weit.'], en: ['Ember Launcher', 'Hurls embers at enemy houses, however far.'] },
+      mist: { de: ['Nebelquell', 'Zäher Nebel legt sich auf die dichteste Gegnergruppe.'], en: ['Mist Spring', 'Thick fog settles on the densest enemy group.'] },
+      castle: { de: ['Burg', ''], en: ['Castle', ''] }
+    };
+    var PEOPLE = {
+      wood: { de: ['Waldwacht', 'Schilde vorn, Schützen dahinter, und jemand heilt. Verzeiht Fehler.'], en: ['Woodwatch', 'Shields in front, archers behind, and someone who heals. Forgives mistakes.'] },
+      forge: { de: ['Glutschmiede', 'Zähe Ritter und Maschinen, die Häuser einreißen.'], en: ['Emberforge', 'Tough knights and machines that tear houses down.'] },
+      moor: { de: ['Nebelmoor', 'Viele kleine Kämpfer, Gift und zäher Nebel.'], en: ['Mistmoor', 'Many small fighters, poison and thick fog.'] }
+    };
+    var LEVEL = {
+      calm: { de: ['Gemütlich', 'Baut langsam und achtet kaum auf dich. Gut für die ersten Runden.'], en: ['Easygoing', 'Builds slowly and hardly watches you. Good for your first rounds.'] },
+      steady: { de: ['Wachsam', 'Baut zügig und antwortet auf deine Truppen.'], en: ['Watchful', 'Builds steadily and answers your troops.'] },
+      sharp: { de: ['Gerissen', 'Zögert nie, findet zu fast allem ein Mittel und bekommt 15 % mehr Gold als du.'], en: ['Cunning', 'Never hesitates, has an answer to almost everything and gets 15% more gold than you.'] }
+    };
+    var LEVEL_IDS = ['calm', 'steady', 'sharp'];
 
-      var themeBtn = document.getElementById('themeToggle');
-      var curTheme = localStorage.getItem('manualai_theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', curTheme);
-      themeBtn.addEventListener('click', function() {
-        curTheme = curTheme === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', curTheme);
-        localStorage.setItem('manualai_theme', curTheme);
-      });
-
-      // Game State
-      var canvas = document.getElementById('citadelCanvas');
-      var ctx = canvas.getContext('2d');
-
-      var gold = 200;
-      var waveTimer = 12.0;
-      var playerHp = 1000, maxPlayerHp = 1000;
-      var enemyHp = 1000, maxEnemyHp = 1000;
-
-      var buildings = {
-        infantry: 1,
-        archer: 0,
-        gryphon: 0,
-        catapult: 0
-      };
-
-      var enemyBuildings = {
-        infantry: 1,
-        archer: 1,
-        gryphon: 0,
-        catapult: 0
-      };
-
-      var BLDG_COSTS = {
-        infantry: 80,
-        archer: 110,
-        gryphon: 160,
-        catapult: 220
-      };
-
-      var spells = {
-        meteor: { cd: 0, maxCd: 18.0 },
-        shield: { cd: 0, maxCd: 22.0 },
-        horn: { cd: 0, maxCd: 15.0 }
-      };
-
-      var units = [];
-      var particles = [];
-      // Respect the system setting "reduce motion": skip decorative hit/spark effects.
-      // The game loop, movement and timers keep running unchanged.
-      var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-
-      var dispGold = document.getElementById('dispGold');
-      var dispWaveTimer = document.getElementById('dispWaveTimer');
-      var dispPlayerHp = document.getElementById('dispPlayerHp');
-      var dispEnemyHp = document.getElementById('dispEnemyHp');
-
-      var cdMeteor = document.getElementById('cdMeteor');
-      var cdShield = document.getElementById('cdShield');
-      var cdHorn = document.getElementById('cdHorn');
-
-      function updateStatsUI() {
-        dispGold.textContent = gold;
-        dispWaveTimer.textContent = Math.ceil(waveTimer) + 's';
-        dispPlayerHp.textContent = Math.max(0, Math.round((playerHp / maxPlayerHp) * 100)) + '%';
-        dispEnemyHp.textContent = Math.max(0, Math.round((enemyHp / maxEnemyHp) * 100)) + '%';
-
-        document.getElementById('countInfantry').textContent = 'Gebaut: ' + buildings.infantry;
-        document.getElementById('countArcher').textContent = 'Gebaut: ' + buildings.archer;
-        document.getElementById('countGryphon').textContent = 'Gebaut: ' + buildings.gryphon;
-        document.getElementById('countCatapult').textContent = 'Gebaut: ' + buildings.catapult;
-
-        cdMeteor.textContent = spells.meteor.cd > 0 ? spells.meteor.cd.toFixed(1) + 's' : 'Bereit';
-        cdShield.textContent = spells.shield.cd > 0 ? spells.shield.cd.toFixed(1) + 's' : 'Bereit';
-        cdHorn.textContent = spells.horn.cd > 0 ? spells.horn.cd.toFixed(1) + 's' : 'Bereit';
-      }
-
-      // Building purchases
-      document.querySelectorAll('.building-card').forEach(function(card) {
-        card.addEventListener('click', function() {
-          var b = this.getAttribute('data-bldg');
-          var cost = BLDG_COSTS[b];
-          if (gold >= cost) {
-            gold -= cost;
-            buildings[b]++;
-            playSound('clash');
-            updateStatsUI();
-          }
-        });
-      });
-
-      // Spells
-      document.getElementById('btnSpellMeteor').addEventListener('click', function() {
-        if (spells.meteor.cd <= 0) {
-          spells.meteor.cd = spells.meteor.maxCd;
-          playSound('meteor');
-          // Damage all enemy units in middle/front
-          units.forEach(function(u) {
-            if (u.team === 'enemy') {
-              u.hp -= 140;
-              particles.push({ x: u.x, y: u.y, color: '#ef4444', life: 0.8 });
-            }
-          });
-          updateStatsUI();
-        }
-      });
-      document.getElementById('btnSpellHorn').addEventListener('click', function() {
-        if (spells.horn.cd <= 0) {
-          spells.horn.cd = spells.horn.maxCd;
-          playSound('horn');
-          units.forEach(function(u) {
-            if (u.team === 'player') u.speedBoost = 2.0;
-          });
-          updateStatsUI();
-        }
-      });
-
-      // Wave Spawner
-      function spawnWave() {
-        playSound('horn');
-        var lanes = [180, 260, 340];
-
-        // Player units
-        for (var b in buildings) {
-          var count = buildings[b];
-          for (var i = 0; i < count; i++) {
-            var lane = lanes[Math.floor(Math.random() * lanes.length)];
-            createUnit('player', b, 120, lane);
-          }
-        }
-
-        // Enemy units
-        for (var eb in enemyBuildings) {
-          var eCount = enemyBuildings[eb];
-          for (var j = 0; j < eCount; j++) {
-            var eLane = lanes[Math.floor(Math.random() * lanes.length)];
-            createUnit('enemy', eb, canvas.width - 120, eLane);
-          }
-        }
-
-        // Passive gold income per wave
-        gold += 60;
-        updateStatsUI();
-      }
-
-      function createUnit(team, type, x, y) {
-        var u = {
-          team: team,
-          type: type,
-          x: x, y: y,
-          speedBoost: 1.0,
-          cd: 0
-        };
-
-        if (type === 'infantry') {
-          u.hp = 180; u.maxHp = 180; u.dmg = 18; u.spd = 45; u.range = 22; u.color = team === 'player' ? '#3b82f6' : '#ef4444';
-        } else if (type === 'archer') {
-          u.hp = 100; u.maxHp = 100; u.dmg = 28; u.spd = 40; u.range = 140; u.color = team === 'player' ? '#60a5fa' : '#f87171';
-        } else if (type === 'gryphon') {
-          u.hp = 220; u.maxHp = 220; u.dmg = 35; u.spd = 65; u.range = 35; u.flying = true; u.color = team === 'player' ? '#93c5fd' : '#fca5a5';
-        } else if (type === 'catapult') {
-          u.hp = 260; u.maxHp = 260; u.dmg = 60; u.spd = 25; u.range = 160; u.color = team === 'player' ? '#fbbf24' : '#f97316';
-        }
-        units.push(u);
-      }
-
-      // Game Loop
-      var lastTime = performance.now();
-
-      function update(dt) {
-        waveTimer -= dt;
-        if (waveTimer <= 0) {
-          waveTimer = 12.0;
-          spawnWave();
-        }
-
-        for (var s in spells) {
-          if (spells[s].cd > 0) spells[s].cd = Math.max(0, spells[s].cd - dt);
-        }
-
-        // Units update
-        for (var ui = units.length - 1; ui >= 0; ui--) {
-          var u = units[ui];
-          if (u.cd > 0) u.cd -= dt;
-
-          // Find enemy target
-          var target = null;
-          var minDist = u.range;
-          for (var ti = 0; ti < units.length; ti++) {
-            var other = units[ti];
-            if (other.team !== u.team) {
-              var d = Math.hypot(other.x - u.x, other.y - u.y);
-              if (d < minDist) {
-                minDist = d;
-                target = other;
-              }
-            }
-          }
-
-          if (target) {
-            // Attack target
-            if (u.cd <= 0) {
-              target.hp -= u.dmg;
-              u.cd = 1.0;
-              playSound('clash');
-              particles.push({ x: target.x, y: target.y, color: '#fbbf24', life: 0.2 });
-            }
-          } else {
-            // March toward opposing citadel
-            var dir = u.team === 'player' ? 1 : -1;
-            u.x += dir * u.spd * u.speedBoost * dt;
-
-            // Attack enemy citadel if reached
-            if (u.team === 'player' && u.x >= canvas.width - 110) {
-              enemyHp -= u.dmg * dt * 2;
-              particles.push({ x: canvas.width - 90, y: u.y, color: '#ef4444', life: 0.3 });
-            } else if (u.team === 'enemy' && u.x <= 110) {
-              playerHp -= u.dmg * dt * 2;
-              particles.push({ x: 90, y: u.y, color: '#3b82f6', life: 0.3 });
-            }
-          }
-
-          // Death check
-          if (u.hp <= 0) {
-            particles.push({ x: u.x, y: u.y, color: u.color, life: 0.4 });
-            units.splice(ui, 1);
-            continue;
-          }
-        }
-
-        // Citadels defeat check
-        if (playerHp <= 0) {
-          alert('Deine Festung ist gefallen! Niederlage.');
-          playerHp = maxPlayerHp; enemyHp = maxEnemyHp;
-        } else if (enemyHp <= 0) {
-          alert('Sieg! Die feindliche Festung wurde zerstört!');
-          playerHp = maxPlayerHp; enemyHp = maxEnemyHp;
-        }
-
-        // Particles
-        for (var pIdx = particles.length - 1; pIdx >= 0; pIdx--) {
-          particles[pIdx].life -= dt;
-          if (particles[pIdx].life <= 0) particles.splice(pIdx, 1);
-        }
-
-        updateStatsUI();
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Ground Bridge Battlefield
-        ctx.fillStyle = 'rgba(69, 57, 48, 0.4)';
-        ctx.fillRect(100, 140, canvas.width - 200, 240);
-
-        // Lanes dividers
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([8, 8]);
-        ctx.beginPath(); ctx.moveTo(100, 220); ctx.lineTo(canvas.width - 100, 220); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(100, 300); ctx.lineTo(canvas.width - 100, 300); ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Player Citadel (Left)
-        ctx.fillStyle = '#1e3a8a';
-        ctx.fillRect(10, 120, 80, 280);
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(10, 120, 80, 280);
-
-        // Enemy Citadel (Right)
-        ctx.fillStyle = '#7f1d1d';
-        ctx.fillRect(canvas.width - 90, 120, 80, 280);
-        ctx.strokeStyle = '#ef4444';
-        ctx.strokeRect(canvas.width - 90, 120, 80, 280);
-
-        // Units
-        units.forEach(function(u) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(u.x, u.y, 11, 0, Math.PI * 2);
-          ctx.fillStyle = u.color;
-          ctx.fill();
-          ctx.strokeStyle = '#fff';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          // HP bar
-          var pct = Math.max(0, u.hp / u.maxHp);
-          ctx.fillStyle = 'rgba(0,0,0,0.5)';
-          ctx.fillRect(u.x - 12, u.y - 17, 24, 3);
-          ctx.fillStyle = u.team === 'player' ? '#3b82f6' : '#ef4444';
-          ctx.fillRect(u.x - 12, u.y - 17, 24 * pct, 3);
-          ctx.restore();
-        });
-
-        // Particles
-        if (!reduceMotion.matches) particles.forEach(function(p) {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 5 * p.life, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.fill();
-        });
-      }
-
-      function loop(now) {
-        var dt = Math.min(0.1, (now - lastTime) / 1000);
-        lastTime = now;
-        update(dt);
-        draw();
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-
-      updateStatsUI();
+    /* Settings and saved results */
+    function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function write(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode: play on without saving */ } }
+    var lang = root.lang === 'en' ? 'en' : 'de', theme = root.getAttribute('data-theme'), sound = read('manualai_sound') !== 'false';
+    var calmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var save = { me: 'wood', foe: 'any', level: 'calm', need: 1, speed: 1, wins: { calm: 0, steady: 0, sharp: 0 }, best: {}, seen: false };
+    (function load() {
+      try {
+        var s = JSON.parse(read('citadel_save') || '{}');
+        if (C.FACTIONS[s.me]) save.me = s.me;
+        if (C.FACTIONS[s.foe]) save.foe = s.foe;
+        if (LEVEL[s.level]) save.level = s.level;
+        if (s.need === 2) save.need = 2;
+        if (s.speed === 2) save.speed = 2;
+        LEVEL_IDS.forEach(function (l) { if (s.wins && s.wins[l] > 0) save.wins[l] = Math.floor(s.wins[l]); if (s.best && s.best[l] > 0) save.best[l] = +s.best[l]; });
+        save.seen = !!s.seen;
+      } catch (e) { /* unreadable: start fresh */ }
     })();
+    function store() { write('citadel_save', JSON.stringify(save)); }
+    function t(k, o) { var s = T[lang][k]; if (o) for (var n in o) s = s.replace('{' + n + '}', o[n]); return s; }
+    function nameOf(k) { return NAME[k][lang][0]; }
+    function mmss(sec) { sec = Math.floor(sec); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+    function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+    function pic(kind, side, px, big) { var cv = document.createElement('canvas'), d = Math.min(3, window.devicePixelRatio || 1); cv.width = Math.round(px * d * (big ? 1.5 : 1)); cv.height = Math.round(px * d); cv.setAttribute('aria-hidden', 'true'); A.picture(cv, kind, side, big); return cv; }
+
+    /* Sound, all synthesised */
+    var Snd = (function () {
+      var ac = null, last = {};
+      function on() {
+        if (!sound) return null;
+        try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return null; }
+        return ac;
+      }
+      function tone(f0, f1, dur, vol, type, at) {
+        var a = on(); if (!a) return;
+        var o = a.createOscillator(), g = a.createGain(), n = a.currentTime + (at || 0);
+        o.type = type || 'sine'; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), n + dur);
+        g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(vol, n + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, n + dur);
+        o.connect(g); g.connect(a.destination); o.start(n); o.stop(n + dur + 0.02);
+      }
+      function noise(f0, f1, dur, vol) {
+        var a = on(); if (!a) return;
+        var len = Math.max(1, Math.floor(a.sampleRate * dur)), b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0), n = a.currentTime;
+        for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+        s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), n + dur);
+        g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.0001, n + dur); s.connect(f); f.connect(g); g.connect(a.destination); s.start(n);
+      }
+      function rare(k, ms) { var n = performance.now(); if (n - (last[k] || -1e9) < ms) return false; last[k] = n; return true; }
+      return {
+        wake: on,
+        pick: function () { tone(420, 520, 0.06, 0.045, 'triangle'); },
+        no: function () { tone(190, 150, 0.13, 0.06, 'triangle'); },
+        build: function () { noise(900, 200, 0.12, 0.14); tone(180, 120, 0.12, 0.09, 'triangle'); noise(1200, 300, 0.08, 0.08); },
+        up: function () { [392, 523, 659].forEach(function (f, i) { tone(f, f, 0.16, 0.05, 'triangle', i * 0.07); }); },
+        coin: function () { tone(1180, 1180, 0.08, 0.022, 'triangle'); tone(1570, 1570, 0.16, 0.022, 'triangle', 0.06); },
+        hit: function () { if (rare('hit', 95)) noise(2400, 700, 0.045, 0.028); },
+        thud: function () { if (rare('thud', 110)) noise(500, 80, 0.22, 0.09); },
+        fall: function () { if (rare('fall', 90)) tone(260, 130, 0.12, 0.022, 'triangle'); },
+        raze: function (mine) { noise(700, 60, 0.7, 0.2); tone(mine ? 200 : 260, mine ? 98 : 390, 0.4, 0.06, 'triangle'); },
+        bell: function () { [[220, 0.13], [440, 0.09], [554, 0.05], [660, 0.045], [1108, 0.02]].forEach(function (p) { tone(p[0], p[0] * 0.995, 2.4, p[1], 'sine'); }); noise(1500, 200, 0.08, 0.1); },
+        horn: function (mine) { if (rare('horn', 900)) { tone(mine ? 196 : 147, mine ? 262 : 196, 0.55, 0.035, 'sawtooth'); } },
+        end: function (r) { (r > 0 ? [392, 523, 659, 784] : r < 0 ? [330, 294, 220] : [330, 330]).forEach(function (f, i) { tone(f, f, 0.42, 0.08, 'triangle', i * 0.17); }); }
+      };
+    })();
+
+    /* Language, sound, theme: shared keys with the hub and the other apps */
+    function labels() {
+      document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); });
+      document.querySelectorAll('[data-t-aria]').forEach(function (e) { e.setAttribute('aria-label', t(e.getAttribute('data-t-aria'))); });
+      ['', '2'].forEach(function (n) {
+        $('langToggle' + n).textContent = lang === 'de' ? 'EN' : 'DE'; $('langToggle' + n).setAttribute('aria-label', t('toLang'));
+        $('soundToggle' + n).setAttribute('aria-pressed', String(sound)); $('soundToggle' + n).setAttribute('aria-label', t(sound ? 'soundOn' : 'soundOff'));
+        $('themeToggle' + n).setAttribute('aria-label', t(theme === 'dark' ? 'toLight' : 'toDark'));
+      });
+    }
+    function setLang() { lang = lang === 'de' ? 'en' : 'de'; try { localStorage.setItem('manualai_lang', lang); } catch (e) { /* keep for this visit */ } root.setAttribute('lang', lang); paintHome(); if (game) { buildTray(); infoKey = ''; refresh(true); } }
+    function setSound() { sound = !sound; write('manualai_sound', sound ? 'true' : 'false'); labels(); if (sound) Snd.coin(); }
+    function setTheme() { theme = theme === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', theme); write('manualai_theme', theme); tint(); labels(); paintPoster(); if (game) { ground = null; draw(1); } }
+    function tint() { document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#17140f' : '#f5eddc'); }
+    ['soundToggle2', 'themeToggle2'].forEach(function (id) { $(id).innerHTML = $(id.slice(0, -1)).innerHTML; });
+    ['', '2'].forEach(function (n) { $('langToggle' + n).onclick = setLang; $('soundToggle' + n).onclick = setSound; $('themeToggle' + n).onclick = setTheme; });
+
+    /* Start page */
+    function radio(box, items, current, choose) {
+      box.textContent = '';
+      items.forEach(function (it) {
+        var b = make('button', 'pick'), on = it.id === current;
+        b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+        if (it.pic) b.appendChild(it.pic);
+        b.appendChild(document.createTextNode(it.name)); if (it.small) b.appendChild(make('small', '', it.small));
+        b.onclick = function () { Snd.pick(); choose(it.id); };
+        b.onkeydown = function (e) {
+          var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+          e.preventDefault(); var i = (items.indexOf(it) + d + items.length) % items.length; choose(items[i].id); box.children[i].focus();
+        };
+        box.appendChild(b);
+      });
+    }
+    function trio(people) {
+      var cv = document.createElement('canvas'); cv.width = 300; cv.height = 174; cv.setAttribute('aria-hidden', 'true');
+      var c = cv.getContext('2d'), f = C.FACTIONS[people].troops; A.setScale(3);
+      A.put(c, A.figure(f[people === 'wood' ? 1 : people === 'forge' ? 3 : 1], 0), 66, 160, 2.7); A.put(c, A.figure(f[people === 'wood' ? 3 : people === 'forge' ? 0 : 3], 0), 226, 160, people === 'wood' ? 2 : 2.5); A.put(c, A.figure(f[people === 'wood' ? 0 : people === 'forge' ? 2 : 4], 0), 148, 166, people === 'wood' ? 3.7 : 3.2);
+      return cv;
+    }
+    function paintHome() {
+      labels();
+      radio($('pickMe'), C.FACTION_IDS.map(function (f) { return { id: f, name: PEOPLE[f][lang][0], pic: trio(f) }; }), save.me, function (id) { save.me = id; store(); paintHome(); });
+      $('sayMe').textContent = PEOPLE[save.me][lang][1];
+      radio($('pickLevel'), LEVEL_IDS.map(function (l) { var n = save.wins[l]; return { id: l, name: LEVEL[l][lang][0], small: n ? (n === 1 ? t('win1') : t('wins', { n: n })) : '' }; }), save.level, function (id) { save.level = id; store(); paintHome(); });
+      $('sayLevel').textContent = LEVEL[save.level][lang][1] + (save.best[save.level] ? ' (' + t('best', { t: mmss(save.best[save.level]) }) + ')' : '');
+      radio($('pickFoe'), [{ id: 'any', name: t('surprise') }].concat(C.FACTION_IDS.map(function (f) { return { id: f, name: PEOPLE[f][lang][0] }; })), save.foe, function (id) { save.foe = id; store(); paintHome(); });
+      radio($('pickNeed'), [{ id: 1, name: t('need1'), small: t('need1s') }, { id: 2, name: t('need2'), small: t('need2s') }], save.need, function (id) { save.need = id; store(); paintHome(); });
+      $('howList').textContent = ''; T[lang].how.forEach(function (x) { $('howList').appendChild(make('li', '', x)); });
+      $('bookTitle').textContent = t('book', { p: PEOPLE[save.me][lang][0] });
+      $('leaves').textContent = ''; C.kindsOf(save.me).forEach(function (k) { $('leaves').appendChild(leaf(k)); });
+      $('resume').hidden = !read('citadel_round');
+      paintTable(); paintPoster();
+    }
+    /* Pictures of the troops this one beats or fears. Values come from simulated fights for the same gold. */
+    function versus(kind, among, side, most) {
+      var box = document.createDocumentFragment(), row = C.DUEL[kind];
+      [['good', 1], ['bad', -1]].forEach(function (p) {
+        var list = among.filter(function (k) { return row[C.UNIT_IDS.indexOf(k)] * p[1] >= 5; }).sort(function (a, b) { return p[1] * (row[C.UNIT_IDS.indexOf(b)] - row[C.UNIT_IDS.indexOf(a)]); }).slice(0, most);
+        if (!list.length) return;
+        var s = make('span', p[0]); s.appendChild(make('b', '', t(p[0])));
+        list.forEach(function (k) { var i = pic(k, side, 28); i.removeAttribute('aria-hidden'); i.setAttribute('role', 'img'); i.setAttribute('aria-label', nameOf(k)); i.title = nameOf(k); s.appendChild(i); });
+        box.appendChild(s);
+      });
+      return box;
+    }
+    function leaf(k) {
+      var e = make('article', 'leaf'), d = C.UNITS[k], b = make('div');
+      e.appendChild(pic(k, 0, 72, true)); b.appendChild(make('h3', '', nameOf(k))); b.appendChild(make('p', '', NAME[k][lang][1]));
+      if (d) {
+        b.appendChild(make('p', 'tags', t(d.atk) + ' · ' + t(d.armor) + ' · ' + t('perSpawn', { n: d.count, s: d.every })));
+        var v = make('div', 'versus'); v.appendChild(versus(k, C.UNIT_IDS.filter(function (o) { return C.FACTIONS[save.me].troops.indexOf(o) < 0; }), 1, 4)); b.appendChild(v);
+      }
+      e.appendChild(b); return e;
+    }
+    function paintTable() {
+      var tb = make('table'), h = make('tr'); h.appendChild(make('th'));
+      ['light', 'heavy', 'air', 'stone'].forEach(function (a) { var x = make('th', '', t(a)); x.scope = 'col'; h.appendChild(x); });
+      var head = make('thead'), body = make('tbody'); head.appendChild(h); tb.appendChild(head);
+      ['blade', 'arrow', 'magic', 'siege'].forEach(function (w) {
+        var r = make('tr'), x = make('th', '', t(w)); x.scope = 'row'; r.appendChild(x);
+        ['light', 'heavy', 'air', 'stone'].forEach(function (a) { var m = C.MUL[w][a]; r.appendChild(m === 0 ? make('td', 'no', '×') : make('td', m >= 1.2 ? 'pp' : m < 0.85 ? 'mm' : '', m >= 1.5 ? '++' : m >= 1.2 ? '+' : m < 0.85 ? '−' : '·')); });
+        body.appendChild(r);
+      });
+      tb.appendChild(body); $('mulTable').textContent = ''; $('mulTable').appendChild(tb);
+    }
+    function paintPoster() {
+      var cv = $('poster'), r = cv.parentNode.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1); if (!r.width) return;
+      cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+      var c = cv.getContext('2d'), k = r.height / 200, w = r.width / k; c.scale(d * k, d * k); A.setScale(Math.min(4, d * k * 1.6));
+      var p = PAL[theme], g = c.createLinearGradient(0, 0, 0, 130); g.addColorStop(0, p.sky[0]); g.addColorStop(1, p.sky[1]); c.fillStyle = g; c.fillRect(0, 0, w, 200);
+      A.el(c, w * 0.52, 62, 26, 26, p.sun);
+      A.sh(c, p.hill, function () { c.moveTo(0, 104); c.bezierCurveTo(w * 0.2, 62, w * 0.36, 110, w * 0.55, 90); c.bezierCurveTo(w * 0.72, 70, w * 0.86, 104, w, 84); c.lineTo(w, 200); c.lineTo(0, 200); });
+      A.sh(c, p.mine, function () { c.moveTo(0, 128); c.quadraticCurveTo(w * 0.3, 112, w * 0.54, 138); c.lineTo(w * 0.48, 200); c.lineTo(0, 200); });
+      A.sh(c, p.theirs, function () { c.moveTo(w, 122); c.quadraticCurveTo(w * 0.7, 112, w * 0.52, 137); c.lineTo(w * 0.46, 200); c.lineTo(w, 200); });
+      A.put(c, A.house('castle', 0), 62, 142, 0.98); A.put(c, A.house('castle', 1), w - 62, 138, 0.9, true);
+      var f = C.FACTIONS[save.me].troops, o = C.FACTIONS[save.foe === 'any' ? C.FACTION_IDS[(C.FACTION_IDS.indexOf(save.me) + 1) % 3] : save.foe].troops, m = w / 2;
+      [[f[4], -132, 156, 1], [f[1], -92, 176, 1.15], [f[2], -134, 192, 1.15], [f[3], -58, C.UNITS[f[3]].armor === 'air' ? 112 : 158, 1], [f[0], -34, 186, 1.5]].forEach(function (q) { A.put(c, A.figure(q[0], 0), m + q[1], q[2], q[3]); });
+      [[o[4], 126, C.UNITS[o[4]].armor === 'air' ? 118 : 154, 1], [o[1], 92, 174, 1.1], [o[2], 130, 190, 1.05], [o[0], 36, 184, 1.45]].forEach(function (q) { A.put(c, A.figure(q[0], 1), m + q[1], q[2], q[3], true); });
+    }
+
+    /* The match */
+    var PAL = {
+      light: { mine: '#cbd6a2', mine2: '#bccb90', theirs: '#e6cf9f', theirs2: '#dbbf8a', path: '#efe0bb', path2: '#dfcc9e', water: '#8cbcc0', water2: '#b5d8d6', plot: 'rgba(120, 88, 50, .26)', leaf: ['#7f9d58', '#96b06a'], leaf2: ['#c98a45', '#dda45b'], stone: '#b9ae99', sky: ['#f3dcb4', '#fbf0d6'], sun: '#f2b36a', hill: '#d9cda0', shade: 'rgba(60, 44, 24, .22)' },
+      dark: { mine: '#2f3f31', mine2: '#28372b', theirs: '#48382a', theirs2: '#3e3024', path: '#5a4e39', path2: '#4b412f', water: '#2c5660', water2: '#3f727a', plot: 'rgba(0, 0, 0, .3)', leaf: ['#3f5a3a', '#4c6a44'], leaf2: ['#7a4f2c', '#8c5e36'], stone: '#6a6355', sky: ['#1f2636', '#3b3442'], sun: '#e8c58a', hill: '#2c2f2f', shade: 'rgba(0, 0, 0, .34)' }
+    };
+    var game = null, bot = null, match = null, view = null, ground = null, fx = [], sel = null, running = false, last = 0, acc = 0, clock = 0, infoKey = '', note = null, plotEls = [], cards = {}, bellSwing = [0, 0], ending = 0, sinceUi = 0, sure = 0;
+    var ctx = $('citadelCanvas').getContext('2d');
+
+    function sx(x, y) { return view.ox + (view.tall ? y : x) * view.s; }
+    function sy(x, y) { return view.oy + (view.tall ? L - x : y) * view.s; }
+    function fit() {
+      var r = $('stage').getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1), tall = r.height > r.width * 0.95, cv = $('citadelCanvas');
+      if (r.width < 40 || r.height < 40) return;
+      cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+      var top = tall ? 30 : 26, s = tall ? Math.min(r.width / (W - 8), r.height / (L + top)) : Math.min(r.width / (L + 6), r.height / (W + top));
+      view = { w: r.width, h: r.height, d: d, tall: tall, s: s, ox: (r.width - (tall ? W : L) * s) / 2, oy: (r.height - ((tall ? L : W) + top) * s) / 2 + top * s };
+      A.setScale(s * d * 1.15); ground = null;
+      var size = Math.max(40, Math.min(74, 98 * s));
+      plotEls.forEach(function (b, i) { var p = C.spot(0, i); b.style.left = sx(p.x, p.y) + 'px'; b.style.top = sy(p.x, p.y) + 'px'; b.style.width = Math.max(40, Math.min(84, (tall ? 98 : 96) * s)) + 'px'; b.style.height = size + 'px'; });
+    }
+    function paintGround() {
+      var p = PAL[theme], d = view.d, g = document.createElement('canvas'), c, s = view.s, i, seed = 7;
+      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      g.width = $('citadelCanvas').width; g.height = $('citadelCanvas').height; c = g.getContext('2d');
+      c.fillStyle = p.mine; c.fillRect(0, 0, g.width, g.height);
+      if (view.tall) c.setTransform(0, -s * d, s * d, 0, view.ox * d, (view.oy + L * s) * d); else c.setTransform(s * d, 0, 0, s * d, view.ox * d, view.oy * d);
+      var far = 2600;
+      c.fillStyle = p.theirs; c.fillRect(C.MID, -far, far, far * 2);
+      for (i = 0; i < 46; i++) { var bx = rnd() * L, by = rnd() * (W + 500) - 250; if (Math.abs(bx - C.MID) > 105) A.el(c, bx, by, 30 + rnd() * 60, 16 + rnd() * 26, bx < C.MID ? p.mine2 : p.theirs2, rnd() * 3); }
+      function river(w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; c.beginPath(); c.moveTo(C.MID + 12, -far); c.lineTo(C.MID + 12, -40); c.bezierCurveTo(C.MID - 26, 90, C.MID + 34, 170, C.MID, W / 2); c.bezierCurveTo(C.MID - 34, 350, C.MID + 26, 430, C.MID - 12, W + 40); c.lineTo(C.MID - 12, far); c.stroke(); }
+      river(50, p.water2); river(40, p.water);
+      function road(y, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(70, W / 2); c.bezierCurveTo(230, W / 2, 230, y, C.MID - 70, y); c.lineTo(C.MID + 70, W - y > y ? y : y); c.bezierCurveTo(L - 230, y, L - 230, W / 2, L - 70, W / 2); c.stroke(); }
+      [110, W / 2, W - 110].forEach(function (y) { road(y, 40, p.path2); }); [110, W / 2, W - 110].forEach(function (y) { road(y, 32, p.path); });
+      [110, W / 2, W - 110].forEach(function (y) { c.fillStyle = '#8b643c'; c.fillRect(C.MID - 38, y - 23, 76, 46); c.fillStyle = '#a97e50'; for (var q = -36; q < 36; q += 12) c.fillRect(C.MID + q, y - 20, 9.6, 40); });
+      A.el(c, 50, W / 2, 62, 62, p.path); A.el(c, L - 50, W / 2, 62, 62, p.path);
+      [0, 1].forEach(function (side) { C.PLOTS.forEach(function (q, n) { var o = C.spot(side, n); A.rr(c, o.x - 40, o.y - 40, 80, 80, 15, p.plot); }); });
+      c.setTransform(d, 0, 0, d, 0, 0);
+      /* Upright trees and stones along the edges, never on a plot. */
+      var spots = [];
+      for (i = 0; i < 260 && spots.length < 60; i++) {
+        var x = rnd() * (L + 60) - 30, y = rnd() * (W + 900) - 450, free = Math.abs(x - C.MID) > 44 && (y < -14 || y > W + 14 || (x > 320 && x < L - 320 && Math.abs(y - 110) > 40 && Math.abs(y - W / 2) > 40 && Math.abs(y - W + 110) > 40 && rnd() < 0.3));
+        if (free) spots.push([x, y, rnd()]);
+      }
+      spots.sort(function (a, b) { return sy(a[0], a[1]) - sy(b[0], b[1]); }).forEach(function (q) {
+        var X = sx(q[0], q[1]), Y = sy(q[0], q[1]), z = s * (0.8 + q[2] * 0.6), l = q[0] < C.MID ? p.leaf : p.leaf2; if (Y < -10 || Y > view.h + 60 * s) return;
+        if (q[2] < 0.24) { A.el(c, X, Y, 11 * z, 7 * z, p.stone); A.el(c, X - 2 * z, Y - 2 * z, 6 * z, 3 * z, 'rgba(255,255,255,.2)'); return; }
+        A.el(c, X, Y + 2 * z, 17 * z, 6 * z, p.shade); A.rr(c, X - 2.6 * z, Y - 12 * z, 5.2 * z, 14 * z, 1.5 * z, '#7a5634'); A.el(c, X, Y - 26 * z, 16 * z, 19 * z, l[0]); A.el(c, X - 4 * z, Y - 31 * z, 9 * z, 10 * z, l[1]);
+      });
+      ground = g;
+    }
+    function bar(c, x, y, w, v, side) { c.fillStyle = 'rgba(28, 20, 12, .72)'; c.fillRect(x - w / 2 - 1, y - 1, w + 2, 5); c.fillStyle = side ? '#f0876a' : '#6fd0a2'; c.fillRect(x - w / 2, y, w * Math.max(0, v), 3); }
+    function drawHouse(c, b) {
+      var s = view.s, X = sx(b.x, b.y), Y = sy(b.x, b.y), k, i;
+      if (b.castle) {
+        k = s * 0.92; if (b.dead) { A.el(c, X, Y + 20 * s, 48 * s, 16 * s, '#8a7f6c'); A.el(c, X - 12 * s, Y + 10 * s, 24 * s, 12 * s, '#a2967f'); A.el(c, X + 18 * s, Y + 12 * s, 17 * s, 9 * s, '#b9ad97'); return; }
+        A.el(c, X, Y + 28 * s, 54 * s, 12 * s, PAL[theme].shade); A.put(c, A.house('castle', b.side), X, Y + 28 * s, k);
+        if (game.sides[b.side].bell || bellSwing[b.side] > 0) { c.save(); c.translate(X, Y + 28 * s - 62 * k); c.rotate(Math.sin(clock * 14) * Math.min(0.6, bellSwing[b.side] * 0.4)); A.bell(c, 0, 3 * s, s * 0.98); c.restore(); }
+        return;
+      }
+      k = s * 0.84; var foot = Y + 20 * s, troop = C.isTroop(b.kind), sp = A.house(b.kind, b.side);
+      A.el(c, X, foot, 32 * s, 9 * s, PAL[theme].shade);
+      if (b.build > 0) {
+        var part = 1 - b.build / C.RULES.buildTime, H = sp.up * k;
+        c.globalAlpha = 0.3; A.put(c, sp, X, foot, k); c.globalAlpha = 1; c.save(); c.beginPath(); c.rect(X - 60 * s, foot - H * part, 120 * s, H * part + 14 * s); c.clip(); A.put(c, sp, X, foot, k); c.restore(); bar(c, X, foot + 8 * s, 40 * s, part, b.side); return;
+      }
+      A.put(c, sp, X, foot, k, b.side === 1);
+      if (troop) A.put(c, A.figure(b.kind, b.side), X + (b.side ? -17 : 17) * s, foot + 5 * s, s * 0.78, b.side === 1);
+      if (troop || C.isSpecial(b.kind)) { var every = troop ? C.UNITS[b.kind].every : C.HOUSES[b.kind].every; c.fillStyle = 'rgba(28, 20, 12, .5)'; c.fillRect(X - 22 * s, foot + 8 * s, 44 * s, 3.4 * s); c.fillStyle = '#f2d38a'; c.fillRect(X - 22 * s, foot + 8 * s, 44 * s * Math.min(1, Math.max(0, 1 - b.wait / every)), 3.4 * s); }
+      for (i = 1; i < b.lvl; i++) { var q = X + ((i - 1) * 13 - (b.lvl - 2) * 6.5) * s, z = 6.4 * s; A.po(c, '#2a211b', [q, foot + 7 * s - z * 1.3, q + z * 1.3, foot + 7 * s, q, foot + 7 * s + z * 1.3, q - z * 1.3, foot + 7 * s]); A.po(c, '#f3c14f', [q, foot + 7 * s - z * 0.8, q + z * 0.8, foot + 7 * s, q, foot + 7 * s + z * 0.8, q - z * 0.8, foot + 7 * s]); }
+      if (b.hp < b.max - 1) bar(c, X, Y - 34 * s, 46 * s, b.hp / b.max, b.side);
+    }
+    function drawUnit(c, u, f) {
+      var s = view.s, x = u.ox === undefined ? u.x : u.ox + (u.x - u.ox) * f, y = u.oy === undefined ? u.y : u.oy + (u.y - u.oy) * f, X = sx(x, y), Y = sy(x, y), k = s * 1.12 * (1 + (u.lvl - 1) * 0.13), foot = Y + u.r * s * 0.5, T = A.TEAM[u.side], step = clock * (u.going ? C.UNITS[u.kind].spd * 0.22 : 0) + u.id, still = calmQuery.matches;
+      var flip = view.tall ? (u.aim ? u.aim.y < u.y - 2 : u.side === 1) : u.face < 0;
+      if (u.side) { c.fillStyle = T.main; c.beginPath(); c.moveTo(X, foot - 5.4 * k); c.lineTo(X + 14 * k, foot); c.lineTo(X, foot + 5.4 * k); c.lineTo(X - 14 * k, foot); c.fill(); } else A.el(c, X, foot, u.r * 1.05 * k, 4.8 * k, T.main);
+      var lift = u.air ? (24 + (still ? 0 : Math.sin(clock * 3 + u.id) * 3)) * s : u.going && !still ? Math.abs(Math.sin(step)) * 2.4 * s : 0;
+      if (u.swing > 0 && u.aim) { var dx = sx(u.aim.x, u.aim.y) - X, dy = sy(u.aim.x, u.aim.y) - Y, q = Math.sqrt(dx * dx + dy * dy) || 1, p = Math.sin(Math.min(1, u.swing / 0.22) * Math.PI) * 5 * s; X += dx / q * p; foot += dy / q * p; }
+      if (u.haste > 0) A.el(c, X, foot, u.r * 1.5 * k, 6.6 * k, 'rgba(255, 224, 130, .5)');
+      var sp = A.figure(u.kind, u.side);
+      if (u.hurt > 0) c.globalAlpha = 0.62;
+      if (still || u.air || !u.going) A.put(c, sp, X, foot - lift, k, flip); else { c.save(); c.translate(X, foot - lift); c.rotate(Math.sin(step) * 0.07); A.put(c, sp, 0, 0, k, flip); c.restore(); }
+      c.globalAlpha = 1;
+      if (u.venom > 0) A.el(c, X + 8 * k, foot - lift - 30 * k, 2.6 * k, 2.6 * k, '#a5d04c');
+      if (u.slow > 0) { c.strokeStyle = 'rgba(225, 236, 232, .85)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, foot - 3 * k, 12 * k, 4 * k, 0, 0, 7); c.stroke(); }
+      if (u.hp < u.max - 0.5) bar(c, X, foot - lift - (u.kind === 'balloon' ? 50 : u.kind === 'hulk' || u.kind === 'anvil' ? 46 : 38) * k, 20 * k, u.hp / u.max, u.side);
+    }
+    function drawShot(c, o) {
+      var s = view.s, X = sx(o.x, o.y), Y = sy(o.x, o.y), full = Math.hypot(o.tx - o.sx, o.ty - o.sy) || 1, done = Math.min(1, Math.hypot(o.x - o.sx, o.y - o.sy) / full), up = (o.up ? 24 * (1 - done) * Math.min(o.up, 2) : 0) + (o.atk === 'siege' ? Math.sin(done * Math.PI) * (o.big ? 90 : 46) : 0) + 10, TX = sx(o.tx, o.ty), TY = sy(o.tx, o.ty), an = Math.atan2(TY - Y, TX - X);
+      Y -= up * s;
+      if (o.atk === 'arrow') { var l = 9 * s, a = Math.cos(an) * l, b = Math.sin(an) * l; A.ln(c, [X - a, Y - b, X + a, Y + b], '#2a211b', 3.6 * s); A.ln(c, [X - a, Y - b, X + a, Y + b], o.from === 'toad' ? '#c5d774' : '#f4e3bd', 1.8 * s); }
+      else if (o.atk === 'magic') { var col = o.from === 'spark' ? ['#f7b733', '#fff2c0'] : o.from === 'spring' ? ['#3f8fb0', '#d7f0f5'] : o.from === 'wisp' ? ['#f3d978', '#fffdf2'] : ['#c3d0cb', '#ffffff']; A.el(c, X, Y, 6.4 * s, 6.4 * s, col[0]); A.el(c, X, Y, 3.4 * s, 3.4 * s, col[1]); }
+      else { A.el(c, X, Y, (o.big ? 9 : 7) * s, (o.big ? 9 : 7) * s, '#2a211b'); A.el(c, X, Y, (o.big ? 7 : 5) * s, (o.big ? 7 : 5) * s, o.big ? '#ff9d45' : '#a8a294'); }
+    }
+    function drawFx(c, dt) {
+      var s = view.s, still = calmQuery.matches;
+      for (var i = fx.length - 1; i >= 0; i--) {
+        var e = fx[i]; e.age += dt; var v = e.age / e.life; if (v >= 1) { fx.splice(i, 1); continue; }
+        var X = sx(e.x, e.y), Y = sy(e.x, e.y); c.globalAlpha = 1 - v;
+        if (e.t === 'text') { c.font = '800 ' + Math.max(13, 19 * s) + 'px ui-sans-serif, system-ui, sans-serif'; c.textAlign = 'center'; c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = '#2a211b'; c.strokeText(e.text, X, Y - (still ? 0 : v * 22) * s); c.fillStyle = e.color; c.fillText(e.text, X, Y - (still ? 0 : v * 22) * s); }
+        else if (still) { /* calm mode: no flying bits */ }
+        else if (e.t === 'ring') { c.strokeStyle = e.color; c.lineWidth = (e.w || 4) * s * (1 - v); c.beginPath(); c.ellipse(X, Y, e.r * s * (0.2 + 0.8 * v), e.r * s * (0.2 + 0.8 * v) * 0.8, 0, 0, 7); c.stroke(); }
+        else if (e.t === 'bits') { for (var n = 0; n < e.n; n++) { var a = n / e.n * 6.283 + e.seed, q = e.r * (0.3 + v) * (0.6 + ((n * 37) % 10) / 16); A.el(c, X + Math.cos(a) * q * s, Y + (Math.sin(a) * q * 0.7 - Math.sin(v * 3.14) * e.r * 0.5) * s, e.size * (1 - v * 0.6) * s, e.size * (1 - v * 0.6) * s, e.color); } }
+        else if (e.t === 'plus') { var P = Y - (24 + v * 14) * s; c.fillStyle = '#8ff0bd'; c.fillRect(X - 1.6 * s, P - 5 * s, 3.2 * s, 10 * s); c.fillRect(X - 5 * s, P - 1.6 * s, 10 * s, 3.2 * s); }
+        c.globalAlpha = 1;
+      }
+      c.globalAlpha = 1;
+    }
+    function draw(f, dt) {
+      if (!view || !game) return;
+      if (!ground) paintGround();
+      var c = ctx, d = view.d; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(ground, 0, 0); c.setTransform(d, 0, 0, d, 0, 0); c.imageSmoothingQuality = 'high';
+      var late = Math.min(1, Math.max(0, (game.t - C.RULES.dusk) / 90)); if (late) { c.fillStyle = 'rgba(190, 70, 30, ' + (0.2 * late).toFixed(3) + ')'; c.fillRect(0, 0, view.w, view.h); }
+      if (sel && sel.kind === 'tower' && C.refuse(game, 0, 'tower') !== 'towers') game.sides[0].plots.forEach(function (b, i) { if (b && b.kind === 'tower') { var p = C.spot(0, i); c.strokeStyle = 'rgba(111, 208, 162, .5)'; c.lineWidth = 1.5; c.beginPath(); c.arc(sx(p.x, p.y), sy(p.x, p.y), C.HOUSES.tower.range * view.s, 0, 7); c.stroke(); } });
+      var list = game.houses.concat(game.units); list.forEach(function (o) { o.deep = sy(o.x, o.y) + (o.air ? 1000 : 0); }); list.sort(function (a, b) { return a.deep - b.deep; });
+      list.forEach(function (o) { if (o.house) drawHouse(c, o); else drawUnit(c, o, f); });
+      game.fogs.forEach(function (o) { var X = sx(o.x, o.y), Y = sy(o.x, o.y), R = o.r * view.s, g = c.createRadialGradient(X, Y, 0, X, Y, R * 1.15), a = Math.min(1, o.left) * 0.66; g.addColorStop(0, 'rgba(232, 240, 236, ' + a + ')'); g.addColorStop(0.7, 'rgba(210, 224, 219, ' + a * 0.75 + ')'); g.addColorStop(1, 'rgba(210, 224, 219, 0)'); c.fillStyle = g; c.fillRect(X - R * 1.2, Y - R * 1.2, R * 2.4, R * 2.4); });
+      game.shots.forEach(function (o) { drawShot(c, o); });
+      drawFx(c, dt || 0);
+    }
+
+    function pop(e) { if (fx.length < 130) { e.age = 0; e.seed = Math.random() * 6; fx.push(e); } }
+    var bannerTimer = 0;
+    function banner(text, ms) { var b = $('banner'); b.textContent = text; b.classList.add('on'); clearTimeout(bannerTimer); bannerTimer = setTimeout(function () { b.classList.remove('on'); }, ms || 1900); $('live').textContent = text; }
+    function heed(e) {
+      var gold = '#ffd76a';
+      if (e.t === 'pay') { Snd.coin(); pop({ t: 'text', x: 118, y: W / 2, life: 1.3, text: '+' + C.income(game, 0), color: gold }); }
+      else if (e.t === 'build') { if (!e.side) Snd.build(); pop({ t: 'bits', x: e.x, y: e.y, life: 0.5, n: 9, r: 34, size: 5, color: '#cdb68a' }); }
+      else if (e.t === 'upgrade') { if (!e.side) Snd.up(); pop({ t: 'ring', x: e.x, y: e.y, life: 0.6, r: 58, w: 7, color: gold }); }
+      else if (e.t === 'sell') pop({ t: 'bits', x: e.x, y: e.y, life: 0.6, n: 10, r: 36, size: 5, color: '#cdb68a' });
+      else if (e.t === 'hit') { Snd.hit(); pop({ t: 'bits', x: e.x, y: e.y, life: 0.2, n: 4, r: 11, size: 2.4, color: e.stone ? '#d8ccb2' : '#fff1c4' }); }
+      else if (e.t === 'land') pop({ t: 'bits', x: e.x, y: e.y, life: 0.22, n: 4, r: 10, size: 2.4, color: e.atk === 'magic' ? '#d9f1ef' : '#f6e7c2' });
+      else if (e.t === 'blast') { Snd.thud(); pop({ t: 'ring', x: e.x, y: e.y, life: 0.35, r: e.r * 1.2, w: 8, color: e.atk === 'magic' ? '#ffe08a' : '#ffb05e' }); pop({ t: 'bits', x: e.x, y: e.y, life: 0.4, n: 7, r: e.r * 0.8, size: 4, color: e.atk === 'magic' ? '#fff2c0' : '#a08d70' }); }
+      else if (e.t === 'die') { Snd.fall(); pop({ t: 'bits', x: e.x, y: e.y, life: 0.45, n: 7, r: e.r * 1.7, size: 4.4, color: A.TEAM[e.side].light }); }
+      else if (e.t === 'heal') pop({ t: 'plus', x: e.x, y: e.y, life: 0.7 });
+      else if (e.t === 'horn') { Snd.horn(!e.side); pop({ t: 'ring', x: e.x, y: e.y, life: 0.9, r: 190, w: 7, color: '#ffe08a' }); }
+      else if (e.t === 'raze') { Snd.raze(!e.side); pop({ t: 'bits', x: e.x, y: e.y, life: 0.8, n: 16, r: 46, size: 7, color: '#a3917a' }); banner(t(e.side ? 'b_razed' : 'b_raze', { k: nameOf(e.kind) }), 1500); if (sel && sel.plot !== undefined && !game.sides[0].plots[sel.plot]) sel = null; }
+      else if (e.t === 'bell') { Snd.bell(); bellSwing[e.side] = 2.4; var x = e.side ? L - 50 : 50; [0, 1, 2].forEach(function (n) { pop({ t: 'ring', x: x, y: W / 2, life: 0.8 + n * 0.25, r: 420, w: 14, color: '#ffe08a' }); }); banner(e.side ? t('b_foebell') : e.n ? t('b_bell', { n: e.n }) : t('b_bell0'), 2200); }
+      else if (e.t === 'over') { var o = game.sides[e.winner === 0 ? 1 : 0].castle; if (game.reason === 'castle') { Snd.raze(e.winner !== 0); for (var i = 0; i < 4; i++) pop({ t: 'bits', x: o.x, y: o.y + (i - 1.5) * 20, life: 1 + i * 0.2, n: 16, r: 70, size: 10, color: i % 2 ? '#b9ad97' : '#ffb05e' }); } Snd.end(e.winner === 0 ? 1 : e.winner === 1 ? -1 : 0); ending = 1.7; sel = null; }
+    }
+
+    function frame(now) {
+      if (!running) return;
+      requestAnimationFrame(frame);
+      var dt = Math.min(0.1, (now - last) / 1000); last = now; clock += dt; bellSwing[0] -= dt; bellSwing[1] -= dt;
+      if (ending > 0) { ending -= dt; draw(1, dt); if (ending <= 0) { ending = 0; refresh(true); showResult(); } return; }
+      acc += dt * save.speed; var n = 0;
+      while (acc >= C.TICK && n < 8 && !game.over) {
+        acc -= C.TICK; n++;
+        game.units.forEach(function (u) { u.ox = u.x; u.oy = u.y; });
+        var before = game.t; C.botStep(game, 1, bot); C.step(game);
+        if (before < C.RULES.dusk && game.t >= C.RULES.dusk) { banner(t('b_late'), 2600); Snd.horn(true); }
+        game.events.forEach(heed); game.events.length = 0;
+      }
+      if (n === 8) acc = 0;
+      draw(Math.min(1, acc / C.TICK), dt);
+      sinceUi += dt; if (sinceUi > 0.1 || game.over) { sinceUi = 0; refresh(); }
+    }
+    function play() { if (running || !game || document.hidden || document.querySelector('dialog[open]')) return; running = true; last = performance.now(); acc = 0; requestAnimationFrame(frame); }
+    function halt() { running = false; }
+
+    /* Everything around the field */
+    function setText(e, s) { if (e.textContent !== s) e.textContent = s; }
+    function refresh(all) {
+      var me = game.sides[0], foe = game.sides[1];
+      [['Me', me], ['Foe', foe]].forEach(function (p) { var v = Math.max(0, p[1].castle.hp / p[1].castle.max); $('life' + p[0]).style.setProperty('--v', v.toFixed(3)); setText($('hp' + p[0]), t('percent', { n: Math.ceil(v * 100) })); });
+      setText($('time'), mmss(game.t)); $('clock').classList.toggle('late', game.t >= C.RULES.dusk);
+      setText($('score'), match.need > 1 ? match.wins[0] + ' : ' + match.wins[1] : game.t >= C.RULES.dusk ? t('late') : '');
+      setText($('gold'), String(Math.floor(me.gold))); setText($('payText'), t('pay', { n: C.income(game, 0), s: Math.ceil(game.pay) })); $('pay').style.setProperty('--v', (1 - game.pay / C.RULES.payEvery).toFixed(2));
+      $('ring').disabled = !me.bell; setText($('ringText'), t('bell') + (me.bell ? '' : ' ' + t('bellOut')));
+      var inv = C.invaders(game, 0); $('ring').classList.toggle('now', me.bell && inv.foe - inv.own > 420);
+      for (var k in cards) { var why = C.refuse(game, 0, k), e = cards[k]; e.classList.toggle('poor', why === 'gold'); e.classList.toggle('shut', !!why && why !== 'gold'); e.setAttribute('aria-pressed', String(!!sel && sel.kind === k)); }
+      $('stage').classList.toggle('placing', !!sel && !!sel.kind && !blocked(sel.kind));
+      plotEls.forEach(function (e, i) {
+        var b = me.plots[i], s = !b ? t('plotFree', { n: i + 1 }) : b.build ? t('plotBuild', { k: nameOf(b.kind) }) : t('plotHas', { k: nameOf(b.kind), l: b.lvl, h: Math.ceil(b.hp / b.max * 100) });
+        e.classList.toggle('open', !b); e.classList.toggle('sel', !!sel && sel.plot === i); if (e.getAttribute('aria-label') !== s) e.setAttribute('aria-label', s);
+      });
+      info(all);
+    }
+    function blocked(k) { var w = C.refuse(game, 0, k); return w === 'gold' ? '' : w; }
+    function coach() {
+      if (save.seen) return '';
+      var p = game.sides[0].plots.filter(Boolean), inv = C.invaders(game, 0);
+      if (game.sides[0].bell && inv.foe - inv.own > 420) return 'c_bell';
+      if (!p.length) return sel && sel.kind ? 'c_place' : 'c_pick';
+      if (sel) return '';
+      if (!p.some(function (b) { return b.kind === 'vault'; })) return 'c_vault';
+      if (p.length < 4) return 'c_more';
+      return p.some(function (b) { return b.lvl > 1; }) || !p.some(function (b) { return !b.build && game.sides[0].gold >= C.price(b.kind, 2); }) ? '' : 'c_up';
+    }
+    function info(all) {
+      var me = game.sides[0], c = coach(), box = $('info'), key, d = make('div'), b, k;
+      if (note && clock > note.until) note = null;
+      if (note) key = 'n' + note.text;
+      else if (c === 'c_place' || c === 'c_bell') key = c;
+      else if (sel && sel.kind) key = 'k' + sel.kind + blocked(sel.kind);
+      else if (sel && sel.plot !== undefined) { b = me.plots[sel.plot]; if (!b) { sel = null; return info(all); } key = 'p' + sel.plot + b.kind + b.lvl + (b.build > 0) + (b.lvl < 3 && me.gold >= C.price(b.kind, b.lvl + 1)) + (sure > clock) + Math.floor(b.spent * b.hp / b.max / 2); }
+      else if (sel && sel.foe) key = 'f' + sel.foe;
+      else if (c) key = c;
+      else { b = game.sides[1].plots.filter(function (x) { return x && C.isTroop(x.kind); }).map(function (x) { return x.kind + x.lvl; }).sort().join(); key = 's' + b; }
+      if (key === infoKey && !all) return;
+      infoKey = key; var had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : '';
+      box.textContent = '';
+      document.querySelectorAll('.card.hint').forEach(function (e) { e.classList.remove('hint'); });
+      if (note) d.appendChild(make('b', '', note.text));
+      else if (key === c) { d.appendChild(make('b', '', t(c))); if (c === 'c_vault') cards.vault.classList.add('hint'); if (c === 'c_pick') C.FACTIONS[me.faction].troops.slice(0, 2).forEach(function (x) { cards[x].classList.add('hint'); }); }
+      else if (key[0] === 'k' || key[0] === 'f') {
+        k = sel.kind || sel.foe; d.appendChild(make('b', 'nm', sel.foe ? t('foeHas', { k: nameOf(k) }) : nameOf(k)));
+        var why = sel.kind ? blocked(k) : ''; d.appendChild(make('div', '', why ? t('need_' + why) : NAME[k][lang][1]));
+        if (C.isTroop(k) && !why) { var v = make('div', 'versus'); v.appendChild(versus(k, C.FACTIONS[game.sides[sel.foe ? 0 : 1].faction].troops, sel.foe ? 0 : 1, 3)); d.appendChild(v); }
+      } else if (key[0] === 'p') {
+        d.appendChild(make('b', 'nm', nameOf(b.kind))); d.appendChild(make('div', '', (b.build > 0 ? t('building') : b.lvl >= C.RULES.maxLevel ? t('top') : t('level', { n: b.lvl })) + (b.kind === 'vault' || C.isTroop(b.kind) ? ', +' + C.payOf(b) : '')));
+        box.appendChild(d);
+        if (b.lvl < C.RULES.maxLevel && !b.build) { var up = make('button', 'act up'); up.id = 'upBtn'; up.type = 'button'; up.append(t('up'), make('br'), String(C.price(b.kind, b.lvl + 1))); up.disabled = me.gold < C.price(b.kind, b.lvl + 1); up.onclick = doUpgrade; box.appendChild(up); }
+        var sb = make('button', 'act' + (sure > clock ? ' sure' : '')); sb.id = 'sellBtn'; sb.type = 'button'; sb.append(sure > clock ? t('sure') : t('sell'), make('br'), '+' + Math.floor(b.spent * C.RULES.refund * b.hp / b.max)); sb.onclick = doSell; box.appendChild(sb);
+        if (had && $(had)) $(had).focus();
+        return;
+      } else if (!b) d.appendChild(make('div', '', t('s_none')));
+      else {
+        d.appendChild(make('div', '', t('s_has'))); var row = make('div', 'versus'), sum = {};
+        game.sides[1].plots.forEach(function (x) { if (x && C.isTroop(x.kind)) sum[x.kind] = (sum[x.kind] || 0) + 1; });
+        Object.keys(sum).forEach(function (x) { var s = make('span'), i = pic(x, 1, 28); i.removeAttribute('aria-hidden'); i.setAttribute('role', 'img'); i.setAttribute('aria-label', nameOf(x)); s.appendChild(i); s.appendChild(make('b', '', sum[x] > 1 ? '×' + sum[x] : '')); row.appendChild(s); }); d.appendChild(row);
+      }
+      box.appendChild(d);
+    }
+    function tell(text) { note = { text: text, until: clock + 1.8 }; Snd.no(); info(true); }
+
+    function buildTray() {
+      var tray = $('tray'); tray.textContent = ''; cards = {}; A.setScale(view ? Math.max(2, view.s * view.d * 1.15) : 2.5);
+      C.kindsOf(game.sides[0].faction).forEach(function (k, i) {
+        var b = make('button', 'card'); b.type = 'button'; b.setAttribute('aria-label', t('costs', { k: nameOf(k), n: C.price(k, 1) })); b.title = (i + 1) + ' · ' + nameOf(k);
+        b.appendChild(pic(k, 0, 60)); b.appendChild(make('span', 'cost', String(C.price(k, 1)))); b.appendChild(make('span', 'nm', nameOf(k)));
+        b.onclick = function () { choose(k); }; cards[k] = b; tray.appendChild(b);
+      });
+      if (view) A.setScale(view.s * view.d * 1.15);
+    }
+    function choose(k) { if (!game || game.over) return; note = null; if (sel && sel.kind === k) sel = null; else sel = { kind: k }; Snd.pick(); refresh(true); }
+    function press(i) {
+      if (!game || game.over) return;
+      var b = game.sides[0].plots[i]; note = null;
+      if (b) { sel = sel && sel.plot === i ? null : { plot: i }; sure = 0; Snd.pick(); refresh(true); return; }
+      if (!sel || !sel.kind) { sel = null; tell(t('c_pick')); return; }
+      var why = C.refuse(game, 0, sel.kind);
+      if (why) { tell(t('need_' + why, { n: Math.ceil(C.price(sel.kind, 1) - game.sides[0].gold) })); return; }
+      match.built[sel.kind] = 1; C.build(game, 0, sel.kind, i); flush();
+      if (C.refuse(game, 0, sel.kind)) sel = null;
+      refresh(true);
+    }
+    function flush() { game.events.forEach(heed); game.events.length = 0; if (!running) draw(1); }
+    function doUpgrade() { if (sel && sel.plot !== undefined && C.upgrade(game, 0, sel.plot)) { flush(); refresh(true); } else Snd.no(); }
+    function doSell() { if (!sel || sel.plot === undefined) return; if (sure > clock) { C.sell(game, 0, sel.plot); sure = 0; sel = null; Snd.build(); flush(); } else sure = clock + 2.5; refresh(true); }
+    function doRing() { if (game && !game.over && game.sides[0].bell) { match.rang = true; C.ring(game, 0); flush(); refresh(true); } }
+    function setSpeed(v) { save.speed = v; store(); $('speedBtn').textContent = v + '×'; $('speedBtn').setAttribute('aria-label', t('speed') + ' ' + v + '×'); }
+
+    C.PLOTS.forEach(function (p, i) { var b = make('button', 'plot open'); b.type = 'button'; b.onclick = function () { press(i); }; plotEls.push(b); $('plots').appendChild(b); });
+    $('citadelCanvas').addEventListener('pointerdown', function (e) {
+      if (!game || game.over || !view) return;
+      var r = this.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, hit = null;
+      game.houses.forEach(function (b) { if (b.side && !b.castle && Math.hypot(sx(b.x, b.y) - x, sy(b.x, b.y) - y) < Math.max(22, 40 * view.s)) hit = b; });
+      sel = hit ? { foe: hit.kind } : null; note = null; refresh(true);
+    });
+    $('ring').onclick = doRing; $('pauseBtn').onclick = openPause; $('speedBtn').onclick = function () { setSpeed(save.speed === 1 ? 2 : 1); Snd.pick(); };
+
+    /* Rounds */
+    function begin(people) {
+      match = { need: save.need, wins: [0, 0], level: save.level, foe: people || (save.foe === 'any' ? C.FACTION_IDS[Math.floor(Math.random() * 3)] : save.foe), built: {}, rang: false };
+      newRound();
+    }
+    function newRound() {
+      var seed = Math.floor(Math.random() * 1e9) + 1;
+      game = C.create({ seed: seed, factions: [save.me, match.foe], extra: [1, C.LEVELS[match.level].extra || 1] }); bot = C.makeBot(match.level, seed); match.built = {}; match.rang = false; write('citadel_round', null);
+      enter(); banner(match.need > 1 ? t('round', { n: match.wins[0] + match.wins[1] + 1 }) : t('b_start'), 1400);
+    }
+    function enter() {
+      fx = []; sel = null; note = null; ending = 0; infoKey = ''; bellSwing = [0, 0]; sure = 0;
+      $('home').hidden = true; $('game').hidden = false; document.body.classList.add('playing'); setSpeed(save.speed); fit(); buildTray(); refresh(true); draw(1); play();
+    }
+    function keep() { if (game && !game.over) write('citadel_round', JSON.stringify({ g: C.pack(game), m: match, me: save.me, hold: bot.hold })); }
+    function resume() {
+      try {
+        var o = JSON.parse(read('citadel_round')); game = C.unpack(o.g); match = o.m; save.me = o.me; bot = C.makeBot(match.level, game.seed); if (!LEVEL[match.level] || !C.FACTIONS[match.foe]) throw new Error('unknown');
+        write('citadel_round', null); enter();
+      } catch (e) { game = null; write('citadel_round', null); paintHome(); }
+    }
+    function goHome() { halt(); game = null; sel = null; document.body.classList.remove('playing'); $('game').hidden = true; $('home').hidden = false; paintHome(); window.scrollTo(0, 0); }
+    function openPause() { if (!game || game.over || $('pause').open) return; halt(); keep(); $('pause').showModal(); }
+    function showResult() {
+      halt(); write('citadel_round', null);
+      var w = game.winner, me = game.sides[0], foe = game.sides[1], won, tip = '';
+      if (w >= 0) match.wins[w]++;
+      won = match.wins[0] >= match.need; var done = won || match.wins[1] >= match.need || (match.need === 1);
+      if (won) { save.wins[match.level]++; }
+      if (w === 0 && (!save.best[match.level] || game.t < save.best[match.level])) save.best[match.level] = Math.round(game.t);
+      save.seen = true; store();
+      $('resTitle').textContent = won && match.need > 1 ? t('r_match') : t(w === 0 ? 'r_win' : w === 1 ? 'r_lose' : 'r_draw');
+      if (game.reason === 'time' && !(won && match.need > 1)) $('resTitle').textContent = w === 0 ? t('r_match') : w === 1 ? t('r_lost') : t('r_draw');
+      $('resText').textContent = (game.reason === 'time' ? t('r_time') : t(w === 0 ? 'r_wint' : 'r_loset', { t: mmss(game.t) })) + (match.need > 1 ? ' ' + t('r_score', { a: match.wins[0], b: match.wins[1] }) : '');
+      var f = $('facts'); f.textContent = ''; [['', t('you'), t('foe')], [t('f_slain'), me.slain, foe.slain], [t('f_razed'), me.razed, foe.razed], [t('f_gold'), Math.round(me.earned), Math.round(foe.earned)]].forEach(function (r, i) { f.appendChild(make('span', i ? '' : 'h', r[0])); f.appendChild(make(i ? 'b' : 'span', i ? '' : 'h', String(r[1]))); f.appendChild(make(i ? 'b' : 'span', i ? '' : 'h', String(r[2]))); });
+      var out = C.outlook(game, 1), bestK = '', bv = 0.25; C.FACTIONS[me.faction].troops.forEach(function (k) { var v = C.answer(k, out); if (!match.built[k] && v > bv) { bv = v; bestK = k; } });
+      if (w !== 0 && !match.built.vault) tip = t('t_vault'); else if (w !== 0 && !match.rang) tip = t('t_bell'); else if (w !== 0 && bestK) tip = t(NAME[bestK].plural ? 't_trys' : 't_try', { k: nameOf(bestK) });
+      else if (w === 0 && match.level !== 'sharp') tip = t('t_up'); else if (w === 0) tip = t('t_other', { p: PEOPLE[C.FACTION_IDS[(C.FACTION_IDS.indexOf(me.faction) + 1) % 3]][lang][0] });
+      $('tip').textContent = tip; $('tip').hidden = !tip;
+      $('again').textContent = t(done ? 'again' : 'next'); $('again').onclick = function () { $('result').close(); if (done) begin(); else newRound(); };
+      refresh(true); $('result').showModal(); $('live').textContent = $('resTitle').textContent;
+    }
+    $('start').onclick = function () { Snd.wake(); begin(); }; $('resume').onclick = function () { Snd.wake(); resume(); };
+    $('goOn').onclick = function () { $('pause').close(); }; $('quit').onclick = function () { $('pause').close(); keep(); goHome(); }; $('leave').onclick = function () { $('result').close(); goHome(); };
+    $('pause').addEventListener('close', function () { write('citadel_round', null); play(); });
+    $('result').addEventListener('cancel', function (e) { e.preventDefault(); $('result').close(); goHome(); });
+    document.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { $(b.getAttribute('data-open')).showModal(); }; });
+    document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { b.closest('dialog').close(); }; });
+
+    document.addEventListener('keydown', function (e) {
+      if (!game || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+      var k = e.key, at = plotEls.indexOf(document.activeElement), dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
+      if (dir) {
+        e.preventDefault(); if (at < 0) { plotEls[2].focus(); return; }
+        var from = C.spot(0, at), best = -1, bs = 1e9; plotEls.forEach(function (b, i) { var p = C.spot(0, i), dx = sx(p.x, p.y) - sx(from.x, from.y), dy = sy(p.x, p.y) - sy(from.x, from.y), along = dx * dir[0] + dy * dir[1], off = Math.abs(dx * dir[1]) + Math.abs(dy * dir[0]); if (i !== at && along > 4 && along + off * 2.4 < bs) { bs = along + off * 2.4; best = i; } });
+        if (best >= 0) plotEls[best].focus(); return;
+      }
+      if (k === 'Escape') { e.preventDefault(); if (sel) { sel = null; refresh(true); } else openPause(); }
+      else if (k >= '1' && k <= '8') { choose(C.kindsOf(game.sides[0].faction)[+k - 1]); if (at < 0) { var fr = game.sides[0].plots.indexOf(null); if (fr >= 0) plotEls[fr].focus(); } }
+      else if (k === 'u' || k === 'U') { if (at >= 0 && game.sides[0].plots[at]) sel = { plot: at }; doUpgrade(); }
+      else if (k === 'g' || k === 'G') doRing();
+      else if (k === 't' || k === 'T') $('speedBtn').click();
+      else if (k === 'p' || k === 'P') openPause();
+    });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (game && !game.over) { openPause(); keep(); } } });
+    window.addEventListener('pagehide', keep);
+    var resizeTimer = 0;
+    function resized() { if (game) { fit(); if (!running) draw(1); } else paintPoster(); }
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(resized, 60); });
+    if (window.ResizeObserver) new ResizeObserver(function () { if (game && view) { var r = $('stage').getBoundingClientRect(); if (Math.abs(r.width - view.w) > 1 || Math.abs(r.height - view.h) > 1) resized(); } }).observe($('stage'));
+
+    tint(); paintHome();
+  })();
   </script>
 </body>
 </html>
