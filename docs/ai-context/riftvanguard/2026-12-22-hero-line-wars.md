@@ -42,3 +42,23 @@ Gemessen mit simulierten Partien (je 10 bis 12 pro Paarung), nicht mit echten Sp
 ## Nächste Schritte
 - Claude: durchspielen, die größten Schwächen verbessern, wieder veröffentlichen.
 - Manuel: auf dem eigenen Handy spielen und sagen, was sich falsch anfühlt.
+
+## Nachtrag 2026-12-22 (Stufe 2)
+Neu, alles vorläufig (Claude), gilt bis Manuel es ändert:
+- **Partie fortsetzen:** Die laufende Partie wird alle 5 Sekunden, in der Pause und beim Verlassen der Seite auf dem Gerät gespeichert (`manualai_riftvanguard_match`). Ein Test prüft, dass sie danach genauso weiterläuft wie ohne Unterbrechung. Kaputte oder fremde Stände werden verworfen.
+- **Kurze Partie:** Voreinstellung. 40 Leben, mehr Startgold, Auszahlung alle 6 statt 10 Sekunden. Simuliert meist 4 bis 6 Minuten. Die lange Partie (8 bis 11 Minuten) bleibt wählbar. Werte in `LENGTHS`.
+- **Aufstieg:** Zehn Rivalen nacheinander (`LADDER`), gespielt vom Computer. Fünf Figuren mit eigenem Spielstil (`RIVALS`): Sie kaufen anders ein, haben aber dieselben Regeln und Startwerte. Ein Sieg öffnet den nächsten.
+- **Freies Spiel:** Stärke, Held des Rivalen und Länge frei wählbar wie in Stufe 1.
+- Auf Android kurzes Vibrieren bei verlorenem Leben und gefallenem Helden, nur bei eingeschaltetem Ton.
+- Handy quer: Zauberleiste ist jetzt ganz sichtbar. Der Hinweis auf den Laden entfällt, wenn schon eingekauft wurde.
+
+Messung (simuliert, je Rivale 6 Partien pro Held): Der einfache Test-Spieler schlägt Rivale 1 immer und Rivale 2 meistens, danach hängt es vom Helden ab. Falk (Rivale 6) schlägt ihn immer. Wer den Helden nur stehen lässt, kommt also nicht bis oben.
+
+Bauen: Nach jeder Änderung an `index.html` prüft `npm test` auch den Block `handy-app`. Fehlt er, schreibt `node mobile/build.mjs` ihn wieder hinein.
+
+### Nicht geprüft
+- Echte Handys, Vibration, Balance mit echten Spielern.
+
+### Nächste Schritte
+- Manuel hat am 2026-12-22 entschieden, nach dieser Stufe zu stoppen. Es ist nichts in Arbeit.
+- Offen für später: Mehrspieler, weitere Helden, Balance nach echten Partien nachstellen.

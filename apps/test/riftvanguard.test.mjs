@@ -288,6 +288,62 @@ describe('Rift Vanguard: computer opponent', () => {
   });
 });
 
+describe('Rift Vanguard: rivals, short matches, resuming', () => {
+  const state = (m) => m.sides.map((s) => [s.lives, Math.round(s.gold), s.income, s.tier, s.hero.level, Math.round(s.hero.hp), s.lane.length, s.stats.sent, s.stats.kills]);
+  const duel = (opts) => E.createMatch({ hero: 'borka', rivalHero: 'renko', level: 1, ai0: 'normal', length: 'short', seed: 11, ...opts });
+
+  it('a saved match continues exactly like one that was never interrupted', () => {
+    for (const at of [40, 95, 170]) {
+      const a = run(duel(), at);
+      const text = E.save(a);
+      const b = E.load(text);
+      assert.ok(b, 'saved match loads');
+      assert.strictEqual(E.save(b), text, 'nothing gets lost');
+      run(a, 60); run(b, 60);
+      assert.strictEqual(b.t, a.t);
+      assert.deepStrictEqual(state(b), state(a), `continued from second ${at}`);
+    }
+  });
+
+  it('refuses broken, foreign and finished saves', () => {
+    const m = run(duel(), 30), text = E.save(m);
+    for (const bad of [null, '', '{', '{}', '[]', '"x"', text.slice(0, -5), text.replace('"v":1', '"v":99')]) assert.strictEqual(E.load(bad), null);
+    m.sides[1].lives = 0; run(m, 1);
+    assert.ok(m.over);
+    assert.strictEqual(E.load(E.save(m)), null);
+  });
+
+  it('a short match has its own rules, the same for both sides, and ends sooner', () => {
+    const short = quiet({ length: 'short' }), long = quiet({ length: 'long' });
+    for (const s of short.sides) {
+      assert.strictEqual(s.lives, E.LENGTHS.short.lives);
+      assert.strictEqual(s.gold, E.LENGTHS.short.startGold);
+      assert.strictEqual(s.income, E.LENGTHS.short.startIncome);
+    }
+    assert.strictEqual(long.sides[0].lives, E.RULES.lives);
+    const mean = (length) => [1, 2, 3].reduce((sum, seed) => sum + run(E.createMatch({ hero: 'borka', level: 'normal', ai0: 'normal', length, seed }), 3000).t, 0) / 3;
+    const s = mean('short'), l = mean('long');
+    assert.ok(s < l * 0.75, `short ${Math.round(s)} s, long ${Math.round(l)} s`);
+    assert.ok(s > 120 && s < 480, `short match takes ${Math.round(s)} s`);
+  });
+
+  it('a rival has a style, not other rules', () => {
+    for (const rival of Object.keys(E.RIVALS)) {
+      const m = E.createMatch({ hero: 'borka', rival, rivalHero: 'borka', level: 1, length: 'short', seed: 3 });
+      const strip = (s) => { const { ai, id, ...rest } = s; return JSON.parse(JSON.stringify(rest, (k, v) => (['x', 'post', 'goal'].includes(k) ? 0 : v))); };
+      assert.deepStrictEqual(strip(m.sides[1]), strip(m.sides[0]), `${rival} starts with the same`);
+    }
+  });
+
+  it('the climb has ten rungs: the first is easy, the last one is not', () => {
+    assert.strictEqual(E.LADDER.length, 10);
+    const wins = (rung) => [1, 2, 3, 4].filter((seed) => run(E.createMatch({ hero: 'borka', rivalHero: E.RIVALS[rung.rival].hero, rival: rung.rival, level: rung.level, ai0: 1, length: 'short', seed }), 1500).winner === 0).length;
+    for (const g of E.LADDER) assert.ok(E.RIVALS[g.rival] && g.level >= 0 && g.level <= 2);
+    assert.strictEqual(wins(E.LADDER[0]), 4);
+    assert.ok(wins(E.LADDER[9]) <= 1);
+  });
+});
+
 describe('Rift Vanguard: page', () => {
   const ui = block('rift-ui');
   const dict = ui.match(/const I18N = (\{[\s\S]*?\n {6}\});/);
@@ -304,6 +360,7 @@ describe('Rift Vanguard: page', () => {
       for (const m of E.MONSTERS) assert.strictEqual(t.monsters[m.id].length, 3, m.id);
       for (const h of Object.keys(E.HEROES)) assert.strictEqual(t.heroes[h].s.length, 3, h);
       for (const i of Object.keys(E.ITEMS)) assert.ok(t.items[i], i);
+      for (const r of Object.keys(E.RIVALS)) assert.ok(t.rivals[r][0] && t.rivals[r][1], r);
     }
     for (const [, key] of html.matchAll(/data-i18n(?:-aria)?="(\w+)"/g)) assert.ok(I18N.de[key], `text ${key}`);
   });
@@ -316,6 +373,7 @@ describe('Rift Vanguard: page', () => {
       assert.match(t.monsters.colossus[1], new RegExp(`\\b${DEF.colossus.lives}\\b`));
       assert.match(t.no.level, new RegExp(`\\b${E.ULT_LEVEL}\\b`));
       assert.match(t.rule2, new RegExp(`\\b${E.RULES.payout}\\b`));
+      assert.match(t.rule2, new RegExp(`\\b${E.LENGTHS.short.payout}\\b`));
       for (const m of E.MONSTERS) {
         const n = t.monsters[m.id][1].match(/^(\d)/);
         if (n) assert.strictEqual(Number(n[1]), m.count, m.id);
