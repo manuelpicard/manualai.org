@@ -84,11 +84,14 @@ jobs:
           TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
           IMAGE='system-images;android-36;google_apis;x86_64'
           yes | "$TOOLS/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
+          # Ohne diese Angabe legen avdmanager und emulator ihre Geräte an verschiedenen Orten ab.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$TOOLS/avdmanager" create avd -n handy -k "$IMAGE" -d pixel_6
           df -h / | tail -1; ls -l /dev/kvm
           nohup "$ANDROID_HOME/emulator/emulator" -avd handy -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect > emulator.log 2>&1 &
           ADB="$ANDROID_HOME/platform-tools/adb"
           for _ in $(seq 1 100); do
+            kill -0 $! || { echo 'Der Emulator hat sich beendet.'; cat emulator.log; exit 1; }
             [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
             sleep 3
           done
@@ -97,7 +100,16 @@ jobs:
         run: bash mobile/android/emulator-test.sh out
       - name: Bilder ins Protokoll (nur zur Einrichtung)
         if: always()
-        run: for f in shots/*.png; do echo "BILD $f"; convert "$f" -resize 300x -quality 60 jpg:- | base64 -w0 | fold -w 3000; echo; echo ENDE; done
+        run: |
+          pip install -q pillow --break-system-packages
+          python3 -c "
+          import glob,io,base64
+          from PIL import Image
+          for f in sorted(glob.glob('shots/*.png')):
+              i=Image.open(f).convert('RGB'); i.thumbnail((330,740)); b=io.BytesIO(); i.save(b,'JPEG',quality=60); t=base64.b64encode(b.getvalue()).decode()
+              print('BILD',f)
+              for k in range(0,len(t),3000): print('B64',t[k:k+3000])
+          "
       - uses: actions/upload-artifact@v7
         if: always()
         with:
