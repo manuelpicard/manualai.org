@@ -730,6 +730,9 @@
 
       var defenders = [];
       var creeps = [];
+      // Creeps of the running wave that have not entered the lane yet.
+      var spawnQueue = [];
+      var spawnTimer = 0;
       var projectiles = [];
       var particles = [];
       // Respect the system setting "reduce motion": skip decorative hit/spark effects.
@@ -857,7 +860,7 @@
 
       // Spawn Creep Wave
       function startWave() {
-        if (waveRunning) return;
+        if (waveRunning || coreHp <= 0 || wave > maxWaves) return;
         waveRunning = true;
         btnStartWave.disabled = true;
         btnWaveText.textContent = lang === 'en' ? '⏳ Wave in Progress...' : '⏳ Welle läuft...';
@@ -869,29 +872,25 @@
         );
 
         creeps = [];
+        spawnQueue = [];
+        spawnTimer = 0;
         var creepCount = 8 + wave * 4;
         var baseHp = 50 + wave * 38;
         var baseDmg = 10 + wave * 4;
         var bounty = Math.max(3, Math.round(18 / (wave + 1)));
 
         for (var i = 0; i < creepCount; i++) {
-          (function(idx) {
-            setTimeout(function() {
-              if (coreHp <= 0) return;
-              var spawnX = 60 + Math.random() * (canvas.width - 120);
-              creeps.push({
-                x: spawnX,
-                y: -20,
-                hp: baseHp, maxHp: baseHp,
-                dmg: baseDmg,
-                spd: 1.1 + (wave % 3 === 0 ? 0.4 : 0),
-                bounty: bounty,
-                color: wave % 5 === 0 ? '#ef4444' : (wave % 2 === 0 ? '#ec4899' : '#eab308'),
-                target: null,
-                cooldown: 0
-              });
-            }, idx * 600);
-          })(i);
+          spawnQueue.push({
+            x: 60 + Math.random() * (canvas.width - 120),
+            y: -20,
+            hp: baseHp, maxHp: baseHp,
+            dmg: baseDmg,
+            spd: 1.1 + (wave % 3 === 0 ? 0.4 : 0),
+            bounty: bounty,
+            color: wave % 5 === 0 ? '#ef4444' : (wave % 2 === 0 ? '#ec4899' : '#eab308'),
+            target: null,
+            cooldown: 0
+          });
         }
       }
 
@@ -934,6 +933,15 @@
             essence += Math.floor(essenceAccum);
             essenceAccum %= 1;
             updateStatsUI();
+          }
+        }
+
+        // Let the next creep of the wave enter the lane
+        if (waveRunning && spawnQueue.length > 0) {
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) {
+            creeps.push(spawnQueue.shift());
+            spawnTimer += 0.6;
           }
         }
 
@@ -1071,8 +1079,8 @@
           if (particles[pi].life <= 0) particles.splice(pi, 1);
         }
 
-        // Wave End Check
-        if (waveRunning && creeps.length === 0) {
+        // Wave End Check: only once every creep has entered the lane and is gone
+        if (waveRunning && spawnQueue.length === 0 && creeps.length === 0) {
           waveRunning = false;
           gold += income;
           playSound('win');
