@@ -12,7 +12,7 @@ apps/
 ├── biomancer/        # 06. Legion TD Adaptation (Bio-lane defense, King reactor & mercenary income)
 ├── riftvanguard/     # 07. Hero Line Wars Adaptation (Two lanes, three heroes, monster sends vs. computer)
 ├── malltd/           # 08. Shopping Maul Adaptation (Maze of shops against made-up authorities)
-├── citadelwars/      # 09. Castle Wars Adaptation (Dual fortress barracks & siege warfare)
+├── citadelwars/      # 09. Castle Fight Adaptation (Troop houses, three peoples, castle vs. castle)
 └── celestialarena/   # 10. Angel Arena Adaptation (Heroes, monster camps, item combining & duels vs. a computer rival)
 ```
 
@@ -68,9 +68,10 @@ apps/
    - **Entrypoint**: `apps/malltd/index.html`
    - **Features**: Free mazing on a 17x11 grid (upright on phones), 6 shops with 3 levels plus wet floor signs, 20 rounds and 3 bonus rounds, bank with interest, saved game and local hall of fame. Rules (`MallEngine`) and texts (`MallText`) sit in their own script blocks and are tested in `apps/test/malltd.test.mjs`. Background: `docs/ai-context/malltd/`.
 
-9. **`citadelwars/`** (Castle Wars Adaptation)
+9. **`citadelwars/`** (Castle Fight Adaptation)
    - **Entrypoint**: `apps/citadelwars/index.html`
-   - **Features**: Left vs. Right castle clash, 4 buildable barracks, automated 12s wave march, commander meteor/haste spells.
+   - **Features**: Castle against castle versus a computer opponent. 12 building plots, houses that send out troops on their own, 3 peoples with 5 troops and one special building each, towers, treasury, 3 house levels, one rescue bell per round, 3 difficulty levels, one round or best of three. A running round survives a reload. Phone first.
+   - **Rules without DOM**: `<script id="engine">`, tested with whole rounds in `apps/test/citadelwars.test.mjs`. Background and balance script: `docs/ai-context/citadelwars/`.
 
 10. **`celestialarena/`** (Angel Arena Adaptation)
     - **Entrypoint**: `apps/celestialarena/index.html`
