@@ -12,6 +12,7 @@ Dieser Ordner enthält dauerhaft relevante Projekt- und Gesprächskontexte für 
 - [`tauben-vs-kraehen/2026-10-10-conversation.md`](tauben-vs-kraehen/2026-10-10-conversation.md) — vollständiger sichtbarer Kontext zur Prüfung, Fehleranalyse und Synchronisierung von „Pigeons & Crows“.
 - [`fishroyale/2026-10-10-conversation.md`](fishroyale/2026-10-10-conversation.md) — übernommener Fish-Royale-/pwnd-Kontext mit den wörtlich erhaltenen Anforderungen und der aktuellen Fokuskorrektur.
 - [`fishroyale/2026-12-22-echtzeit-drei-bahnen.md`](fishroyale/2026-12-22-echtzeit-drei-bahnen.md) — Umbau zum Echtzeit-Kartenduell mit drei Bahnen: Entscheidungen, Aufbau, Balance, Quellen. Gilt vor dem älteren Fish-Royale-Kontext.
+- [`quizfragen/2026-12-22-fragendatenbank.md`](quizfragen/2026-12-22-fragendatenbank.md) — gemeinsame Fragendatenbank für die Quizteile von pwnd und Fish Royale: Entscheidungen, Prüfung, Lücken.
 - [`fishroyale/2026-10-10-conversation.json`](fishroyale/2026-10-10-conversation.json) — maschinenlesbares Manifest zum Fish-Royale-/pwnd-Kontext.
 - [`celestialarena/2026-12-22-heldenarena.md`](celestialarena/2026-12-22-heldenarena.md) — Umbau von Celestial Colosseum zur Heldenarena gegen einen Computer-Rivalen: Entscheidungen, Regeln, Aufbau, Balance.
 - [`biomancer/2026-12-22-legion-td.md`](biomancer/2026-12-22-legion-td.md) — Umbau von Biomancer nach dem Vorbild Legion TD: Entscheidungen, Aufbau der Datei, Balance, offene Punkte.
