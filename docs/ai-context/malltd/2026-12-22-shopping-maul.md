@@ -39,5 +39,6 @@ Wer Werte in `SHOPS`, `FOES` oder `PLAN` ändert, lässt diese Tests laufen.
 
 ## Nächste Schritte
 
-- Claude: durchspielen, Schwächen finden, verbessern (läuft).
-- Offen: Gegenstände wie im Original, weitere Karten, Mehrspieler.
+- 22.12.2026, Manuel: Begonnenes fertig machen, dann stoppen. Eine zweite Stufe beginnt erst mit neuem Auftrag.
+- Offen, Ideen für Claude: Handy im Querformat (die Leiste verdeckt die untere Hälfte der Karte), mehrere Wischschilder in einem Zug setzen, kurze Hinweise in der ersten Partie, Fundstücke zur Auswahl nach den Runden 5, 10 und 15, weitere Karten, Mehrspieler.
+- Manuel: auf dem eigenen Handy anspielen und sagen, was stört.
