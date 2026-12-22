@@ -55,7 +55,7 @@ apps/
 ### Part 2: Tactical Warcraft III Custom Game Adaptations
 6. **`biomancer/`** (Legion TD Adaptation)
    - **Entrypoint**: `apps/biomancer/index.html`
-   - **Features**: Grid unit placement, lane combat, King Core Reactor defense, mercenary sends, income cycle.
+   - **Features**: Two lanes against a computer rival, 6 units with 3 levels, attack and body kinds, mercenary sends, income cycle, reactor core upgrades, 3 difficulty levels, saved game.
 
 7. **`riftvanguard/`** (Hero Line Wars Adaptation)
    - **Entrypoint**: `apps/riftvanguard/index.html`
