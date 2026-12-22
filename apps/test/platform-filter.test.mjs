@@ -27,7 +27,10 @@ describe('manualAI Cross-Platform & Device Filter System', () => {
   it('all experience cards are annotated with data-platform attributes and platform pills', () => {
     assert.ok(html.includes('data-platform="universal"'), 'Universal cards must have data-platform="universal"');
     assert.ok(html.includes('data-platform="mobile"'), 'Mobile cards must have data-platform="mobile"');
-    assert.ok(html.includes('data-platform="desktop"'), 'Desktop cards must have data-platform="desktop"');
+    // No app needs a keyboard any more. The desktop filter still works, because it also shows universal cards.
+    for (const [, platform] of html.matchAll(/<a class="app-card[^>]*data-platform="([^"]*)"/g)) {
+      assert.ok(['universal', 'mobile', 'desktop'].includes(platform), `Unknown platform "${platform}"`);
+    }
     assert.ok(html.includes('class="platform-pill"'), 'Cards must display platform badges/pills');
   });
 

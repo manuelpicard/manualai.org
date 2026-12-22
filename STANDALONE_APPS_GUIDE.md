@@ -118,7 +118,7 @@ All 10 apps are neatly organized into the `/apps` directory. Below is the direct
 ### 10. Celestial Colosseum (Angel Arena Adaptation)
 - **Directory**: `/apps/celestialarena/`
 - **Main Files**:
-  - `apps/celestialarena/index.html`: Full arena brawler, WASD movement, neutral monster jungle camps, stat tome shop (Power, Agility, Arcane), scheduled 1v1 pit duels.
+  - `apps/celestialarena/index.html`: Hero arena against a computer rival. Three heroes with three abilities each, monster camps that fight back, a boss, items that combine, tomes, lives and a duel about every 95 seconds. Playable with one thumb in portrait or with a keyboard. An open match is kept in localStorage.
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/celestialarena/index.html` as the root `/index.html`.
