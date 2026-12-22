@@ -15,7 +15,7 @@ Stand: 22.12.2026 · von Claude · Maßgeblich bleibt der Code auf `main`. Forma
 
 1.261 Fragen, davon 77 aus pwnd übernommen. Stufen 1 bis 5: 183 / 326 / 375 / 259 / 118. Alle zusammen sind rund 700 KB JSON, gepackt rund 250 KB.
 
-So wurde geprüft: Eine zweite KI-Instanz, die die Fragen nicht geschrieben hatte, löste jede Frage ohne Kenntnis der Lösung und las danach Antworten, Erklärungen und Übersetzung. Dabei war keine hinterlegte Lösung falsch. Rund 200 Fragen wurden verbessert, vor allem Erklärungen und falsche Antworten, eine doppelte wurde gelöscht. Bei Büchern und sechs Musikfragen ist die Blindprobe wegen Übertragungsfehlern nicht sauber belegt; die sechs Musikfragen wurden stattdessen nachgeschlagen.
+So wurde geprüft: Eine zweite KI-Instanz, die die Fragen nicht geschrieben hatte, löste jede Frage ohne Kenntnis der Lösung und las danach Antworten, Erklärungen und Übersetzung. In der Blindprobe gab es keine echte Abweichung. Beim Nachschlagen wurden trotzdem zwei Lösungen ersetzt (`landtiere-004` Spannweite, `mensch-057` Muskelkater). Rund 200 Fragen wurden verbessert, vor allem Erklärungen und falsche Antworten, eine doppelte wurde gelöscht. Bei Büchern und sechs Musikfragen ist die Blindprobe wegen Übertragungsfehlern nicht sauber belegt; die sechs Musikfragen wurden stattdessen nachgeschlagen.
 
 650 Fragen haben eine geöffnete Quelle in `src`. Die übrigen 611 beruhen auf Allgemeinwissen ohne Nachschlagen.
 
