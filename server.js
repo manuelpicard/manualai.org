@@ -20,7 +20,7 @@ const __dirname = path.dirname(__filename);
 // Application-owned environment variables configuration
 export const appConfig = {
   appName: process.env.MANUALAI_APP_NAME || 'manualAI',
-  tagline: process.env.MANUALAI_TAGLINE || 'fünf erfahrungen · ein ort',
+  tagline: process.env.MANUALAI_TAGLINE || 'zehn erfahrungen · ein ort',
   env: process.env.NODE_ENV || 'development',
   taubenTurnTimerSeconds: parseInt(process.env.TAUBEN_TURN_TIMER_SECONDS || '30', 10),
   taubenAiDelayMs: parseInt(process.env.TAUBEN_AI_DELAY_MS || '2000', 10),
@@ -142,7 +142,7 @@ app.use('/apps', express.static(path.join(__dirname, 'apps'), staticOptions));
 
 // Direct friendly routes for all 10 apps (e.g. /mydog, /malltd, etc.)
 for (const appName of APP_NAMES) {
-  app.use(`/${appName}`, express.static(path.join(__dirname, 'apps', appName), staticOptions));
+  app.use(encodeURI(`/${appName}`), express.static(path.join(__dirname, 'apps', appName), staticOptions));
 }
 
 // Root static assets (index.html, favicon, logo)
