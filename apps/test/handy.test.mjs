@@ -206,15 +206,17 @@ describe('Phone check: hub and all apps at 360 x 640', { skip, timeout: 240000, 
           assert.ok(top < 844 * 0.6, `the first game starts at ${Math.round(top)}px`);
         });
 
-        it('counts what the device filter shows', async () => {
-          const { page, close } = await open(url, { stored: { manualai_lang: 'de' } });
-          await page.setViewportSize({ width: 1024, height: 768 }); // the filter is hidden on phones
-          const all = await page.locator('#section-count').innerText();
-          await press(page, '[data-platform-filter="desktop"]');
-          const some = await page.locator('#section-count').innerText();
-          const shown = await page.locator('.app-card:visible').count();
-          await close();
-          assert.deepStrictEqual([all, some], [`${APPS.length} ERFAHRUNGEN`, `${shown} VON ${APPS.length}`]);
+        it('shows a picture, a name and one line for every app, also without hovering', async () => {
+          for (const width of [360, 768, 1280]) {
+            const { page, close } = await open(url, { stored: { manualai_lang: 'de' } });
+            await page.setViewportSize({ width, height: 800 });
+            const cards = await page.locator('.app-card').evaluateAll((all) => all.map((card) => {
+              const seen = (selector) => { const el = card.querySelector(selector), r = el.getBoundingClientRect(); return r.width > 40 && r.height > 12 && getComputedStyle(el).opacity === '1'; };
+              return ['svg', 'h3', 'p'].every(seen);
+            }));
+            await close();
+            assert.deepStrictEqual(cards, APPS.map(() => true), `at ${width}px`);
+          }
         });
 
         it('adopts language and theme changed in an app when the browser goes back', async () => {

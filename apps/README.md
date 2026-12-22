@@ -18,6 +18,12 @@ apps/
 
 ---
 
+## The Hub (`/index.html`)
+
+The landing page shows a shelf with ten painted windows, one per app, by day (light) and by night (dark). Everything is inline SVG in `index.html`: scene colours are the CSS variables of `.w-pond`, `.w-dog` and so on, the texts (one line per app) are in `I18N`. `og-image.jpg` in the root is the picture for shared links. A new or strongly changed app needs its window, name and line there. Tests: `apps/test/hub-cards.test.mjs` and the hub part of `apps/test/handy.test.mjs`.
+
+---
+
 ## Overview of App Subfolders
 
 ### Part 1: Core manualAI Experiences

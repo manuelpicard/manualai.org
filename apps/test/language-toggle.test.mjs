@@ -51,11 +51,6 @@ describe('manualAI Language Toggle and Internationalization', () => {
       'card3Desc',
       'card4Desc',
       'card5Desc',
-      'card1Launch',
-      'card2Launch',
-      'card3Launch',
-      'card4Launch',
-      'card5Launch',
       'themeLabelLight',
       'themeLabelDark'
     ];
