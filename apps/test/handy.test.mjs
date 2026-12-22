@@ -27,7 +27,6 @@ const OPEN = {
   mycat: ['text'],
   'mycat/cats&dogs': ['width', 'text'],
   TaubenVSKrähen: ALL,
-  malltd: ALL,
   citadelwars: ALL
 };
 

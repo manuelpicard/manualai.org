@@ -194,7 +194,7 @@
       font-size: 12.5px; line-height: 1.35; pointer-events: none;
     }
     .preview strong { font-size: 13.5px; }
-    .preview p { color: var(--muted); }
+    .preview p { color: var(--ink); }
     .preview b { color: var(--ink); font-weight: 650; }
     .inspector {
       position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 9px 12px; border-radius: 10px;
@@ -203,7 +203,7 @@
     .dual .inspector { right: auto; width: calc(50% - 22px); }
     .dual .inspector.at-foe { left: auto; right: 8px; }
     .inspector h3 { font-size: 14px; padding-right: 34px; }
-    .inspector p { color: var(--muted); }
+    .inspector p { color: var(--ink); }
     .inspector-actions { display: flex; gap: 8px; margin-top: 7px; }
     .inspector-actions button {
       flex: 1; min-height: 40px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line-strong);
@@ -219,7 +219,7 @@
     }
     .toast.show { opacity: 1; }
     .toast strong { display: block; font-size: 15px; }
-    .toast span { font-size: 13px; color: var(--muted); }
+    .toast span { font-size: 13px; color: var(--ink); }
 
     /* Purse and main button */
     .dock { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -254,13 +254,13 @@
     .card canvas, .card .glyph { width: 40px; height: 40px; }
     .card .glyph { display: grid; place-items: center; font-size: 22px; border-radius: 10px; background: var(--panel-2); }
     .card .name { font-weight: 650; font-size: 13.5px; line-height: 1.2; overflow-wrap: anywhere; }
-    .card .desc { grid-column: 2 / -1; font-size: 12px; line-height: 1.35; color: var(--muted); }
+    .card .desc { grid-column: 2 / -1; font-size: 12px; line-height: 1.35; color: var(--ink); }
     .card .price { grid-column: 4; font-size: 13.5px; white-space: nowrap; color: var(--amber); }
     .card .price.ess { color: var(--blue); }
     .card .inc { display: none; }
     .fit { font-size: 11.5px; font-weight: 700; }
     .fit.good { color: var(--green); } .fit.bad { color: var(--coral); }
-    .note { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+    .note { margin-top: 10px; font-size: 12.5px; color: var(--ink); }
     .queue { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; }
     .queue button { min-height: 40px; padding: 3px 12px; border-radius: 20px; border: 1px solid var(--line-strong); background: var(--coral-soft); font-size: 12.5px; }
 
@@ -277,16 +277,26 @@
     dialog table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
     dialog th, dialog td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 500; }
     dialog td.good { color: var(--green); font-weight: 700; } dialog td.bad { color: var(--coral); font-weight: 700; }
-    .levels { display: grid; gap: 8px; border: 0; margin-top: 16px; }
-    .levels legend { font-weight: 650; margin-bottom: 6px; }
-    .levels label { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
-    .levels label:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
-    .levels input { accent-color: var(--green); width: 17px; height: 17px; }
-    .levels small { grid-column: 2; color: var(--muted); font-size: 12.5px; }
+    .choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; border: 0; margin-top: 14px; }
+    .choice legend { font-weight: 650; margin-bottom: 6px; }
+    .choice label { position: relative; cursor: pointer; }
+    .choice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .choice span { display: grid; place-items: center; min-height: 44px; border: 1px solid var(--line-strong); border-radius: 10px; font-weight: 650; font-size: 14px; }
+    .choice input:checked + span { background: var(--green); border-color: var(--green); color: var(--on-green); }
+    .choice input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .choice-text { margin-top: 7px; color: var(--ink); font-size: 13.5px !important; min-height: 2.9em; }
+    .faces { display: flex; justify-content: space-around; margin-top: 8px; padding: 6px 4px; border-radius: 10px; background: var(--panel-2); }
+    .faces canvas { width: 40px; height: 40px; }
     .dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     .dialog-actions button { flex: 1; min-width: 150px; }
     .btn-plain { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line-strong); background: none; font-weight: 650; }
 
+    @media (max-height: 720px) {
+      dialog { padding: 16px 18px; }
+      dialog h2 { font-size: 21px; }
+      .choice { margin-top: 10px; }
+      .dialog-actions { margin-top: 10px; }
+    }
     @media (max-width: 1180px) and (min-width: 901px) {
       main { grid-template-columns: minmax(0, 1fr) 290px; }
     }
@@ -426,12 +436,21 @@
   <dialog id="startDialog" aria-labelledby="startTitle">
     <h2 id="startTitle" data-i18n="startTitle"></h2>
     <p data-i18n="startText"></p>
-    <fieldset class="levels">
-      <legend data-i18n="levelLegend"></legend>
-      <label><input type="radio" name="level" value="easy"><span data-i18n="easy"></span><small data-i18n="easyText"></small></label>
-      <label><input type="radio" name="level" value="normal" checked><span data-i18n="normal"></span><small data-i18n="normalText"></small></label>
-      <label><input type="radio" name="level" value="hard"><span data-i18n="hard"></span><small data-i18n="hardText"></small></label>
+    <fieldset class="choice">
+      <legend data-i18n="lineLegend"></legend>
+      <label><input type="radio" name="line" value="garden" checked><span id="line-garden"></span></label>
+      <label><input type="radio" name="line" value="pond"><span id="line-pond"></span></label>
+      <label><input type="radio" name="line" value="mix"><span id="line-mix"></span></label>
     </fieldset>
+    <div class="faces" id="lineUnits" aria-hidden="true"></div>
+    <p class="choice-text" id="lineText" aria-live="polite"></p>
+    <fieldset class="choice">
+      <legend data-i18n="levelLegend"></legend>
+      <label><input type="radio" name="level" value="easy"><span data-i18n="easy"></span></label>
+      <label><input type="radio" name="level" value="normal" checked><span data-i18n="normal"></span></label>
+      <label><input type="radio" name="level" value="hard"><span data-i18n="hard"></span></label>
+    </fieldset>
+    <p class="choice-text" id="levelText" aria-live="polite"></p>
     <p class="note" id="record"></p>
     <div class="dialog-actions">
       <button class="btn-plain" id="btnContinue" type="button" hidden></button>
@@ -483,24 +502,45 @@
       var MAX_LEVEL = 3;
       var RESALE = 0.7;
 
+      // Two lines with six units each. Every line has all three kinds of attack.
       var UNITS = {
         thorn:  { cost: 50,  hp: 160, dmg: 13, rate: 1.1,  range: 8,   atk: 'thorn', arm: 'hide',  ability: 'reflect', r: 13 },
-        spore:  { cost: 80,  hp: 140, dmg: 18, rate: 0.85, range: 115, atk: 'toxin', arm: 'slime', ability: 'poison',  r: 12 },
+        spore:  { cost: 80,  hp: 140, dmg: 17, rate: 0.85, range: 115, atk: 'toxin', arm: 'slime', ability: 'poison',  r: 12 },
         needle: { cost: 110, hp: 165, dmg: 26, rate: 0.9,  range: 150, atk: 'thorn', arm: 'slime', ability: 'pierce',  r: 12 },
         chitin: { cost: 140, hp: 580, dmg: 26, rate: 0.75, range: 10,  atk: 'crush', arm: 'shell', ability: 'cleave',  r: 16 },
         moss:   { cost: 160, hp: 330, dmg: 24, rate: 0.8,  range: 90,  atk: 'crush', arm: 'hide',  ability: 'heal',    r: 14 },
-        hydra:  { cost: 220, hp: 450, dmg: 43, rate: 0.95, range: 100, atk: 'toxin', arm: 'shell', ability: 'aura',    r: 16 }
+        hydra:  { cost: 220, hp: 450, dmg: 43, rate: 0.95, range: 100, atk: 'toxin', arm: 'shell', ability: 'aura',    r: 16 },
+
+        tadpole:   { cost: 45,  hp: 135, dmg: 11, rate: 1.2,  range: 8,   atk: 'crush', arm: 'slime', ability: 'pack',  r: 11 },
+        leech:     { cost: 85,  hp: 240, dmg: 21, rate: 1,    range: 8,   atk: 'toxin', arm: 'hide',  ability: 'drain', r: 13 },
+        reed:      { cost: 105, hp: 165, dmg: 25, rate: 0.95, range: 145, atk: 'thorn', arm: 'hide',  ability: 'crit',  r: 12 },
+        mussel:    { cost: 135, hp: 680, dmg: 23, rate: 0.7,  range: 10,  atk: 'crush', arm: 'shell', ability: 'lure',  r: 16 },
+        frog:      { cost: 165, hp: 335, dmg: 37, rate: 0.8,  range: 105, atk: 'toxin', arm: 'slime', ability: 'slow',  r: 14 },
+        eel:       { cost: 230, hp: 450, dmg: 48, rate: 0.9,  range: 115, atk: 'thorn', arm: 'slime', ability: 'chain', r: 16 }
       };
       var UNIT_KEYS = Object.keys(UNITS);
+      var LINES = {
+        garden: ['thorn', 'spore', 'needle', 'chitin', 'moss', 'hydra'],
+        pond: ['tadpole', 'leech', 'reed', 'mussel', 'frog', 'eel']
+      };
 
       var ABILITY = {
         reflect: 0.25,          // share of a melee hit that goes back to the attacker
-        poison: { share: 0.5, time: 3 },   // damage per second as a share of the hit
+        poison: { share: 0.4, time: 3 },   // damage per second as a share of the hit
         pierce: { share: 0.6, reach: 80 },
         cleave: { share: 0.5, reach: 52 },
         heal: { share: 0.75, reach: 105 }, // health per second as a share of the damage value
-        aura: { share: 0.25, reach: 75, weaken: 1.15 }
+        aura: { share: 0.25, reach: 75, weaken: 1.15 },
+        pack: { share: 0.08, most: 0.4, reach: 90 },
+        drain: 0.4,
+        crit: { every: 4, times: 3 },
+        lure: 70,               // the mussel seems this much closer than it is
+        slow: { factor: 0.65, time: 2 },
+        chain: { share: 0.6, reach: 85, jumps: 2 }
       };
+
+      // After these waves both troops meet in the arena.
+      var ARENA_WAVES = [5, 10, 15];
 
       // Cheap mercenaries pay more income per essence, expensive ones hurt more.
       var SENDS = {
@@ -626,22 +666,35 @@
 
       /* ---------- game state ---------- */
 
-      function newSide() {
+      function newSide(roster) {
         return {
+          roster: roster,
           gold: START.gold, essence: START.essence, income: START.income, workers: START.workers,
           core: { hp: START.core, attack: 0, armor: 0, regen: 0, cd: 0 },
           units: [], queue: [], received: [],
           fighters: [], creeps: [], spawn: [], shots: [], t: 0, cleared: true,
-          leaks: 0, stats: { kills: 0, leaks: 0, sent: 0, bonus: 0 }
+          leaks: 0, stats: { kills: 0, leaks: 0, sent: 0, bonus: 0, arena: 0 }
         };
       }
 
-      function newGame(level, seed) {
-        return {
-          v: 2, level: level || 'normal', rng: seed | 0, nextId: 1,
-          wave: 1, phase: 'build', winner: null, report: null,
-          sides: [newSide(), newSide()], events: []
+      // A line by name, or six units drawn from both lines: one of each price class.
+      function rosterFor(name, g) {
+        if (LINES[name]) return LINES[name].slice();
+        var list = [], i;
+        do {
+          for (i = 0, list = []; i < 6; i++) list.push(LINES[random(g) < 0.5 ? 'garden' : 'pond'][i]);
+        } while (Object.keys(DAMAGE).some(function (atk) { return !list.some(function (k) { return UNITS[k].atk === atk; }); }));
+        return list;
+      }
+
+      function newGame(level, seed, mine, theirs) {
+        var g = {
+          v: 3, level: level || 'normal', rng: seed | 0, nextId: 1,
+          wave: 1, phase: 'build', winner: null, report: null, sides: [], events: [], arena: null
         };
+        g.sides.push(newSide(rosterFor(mine || 'garden', g)));
+        g.sides.push(newSide(rosterFor(theirs || 'garden', g)));
+        return g;
       }
 
       function cellPos(c, r) {
@@ -664,7 +717,7 @@
 
       function build(g, i, type, c, r) {
         var s = g.sides[i], u = UNITS[type];
-        if (g.phase !== 'build' || !u || s.gold < u.cost) return null;
+        if (g.phase !== 'build' || !u || s.roster.indexOf(type) < 0 || s.gold < u.cost) return null;
         if (c < 0 || r < 0 || c >= LANE.cols || r >= LANE.rows || unitAt(s, c, r)) return null;
         s.gold -= u.cost;
         var unit = { id: g.nextId++, type: type, level: 1, c: c, r: r, paid: u.cost, fresh: u.cost };
@@ -741,7 +794,8 @@
           x: p.x, y: p.y, px: p.x, py: p.y, hx: p.x, hy: p.y,
           hp: st.hp, maxHp: st.hp, dmg: st.dmg, rate: st.rate, range: st.range, spd: 62,
           atk: st.atk, arm: st.arm, ability: st.ability, r: UNITS[unit.type].r,
-          cd: 0, pulse: 0, think: 0, target: null
+          cd: 0, pulse: 0, think: 0, target: null, shots: 0,
+          poison: 0, poisonTime: 0, weak: 0, slow: 0
         };
       }
 
@@ -752,7 +806,7 @@
           hp: def.hp, maxHp: def.hp, dmg: def.dmg, rate: def.rate, range: def.range, spd: def.spd,
           atk: def.atk, arm: def.arm, r: def.r, splash: def.splash, bounty: def.bounty,
           cd: 0, think: 0, target: null, leaked: false,
-          poison: 0, poisonTime: 0, weak: 0
+          poison: 0, poisonTime: 0, weak: 0, slow: 0
         };
       }
 
@@ -784,12 +838,13 @@
       // Nobody fights in the entry zone: the front line stays where it was built.
       var FRONT = LANE.top - 15;
 
-      function nearest(list, x, y, reach) {
+      function nearest(list, x, y, reach, front) {
         var best = null, bd = reach;
         for (var i = 0; i < list.length; i++) {
           var o = list[i];
-          if (o.hp <= 0 || o.y < FRONT) continue;
+          if (o.hp <= 0 || o.y < (front === undefined ? FRONT : front)) continue;
           var dx = o.x - x, dy = o.y - y, d = Math.sqrt(dx * dx + dy * dy) - o.r;
+          if (o.ability === 'lure' && d < reach) d -= ABILITY.lure;
           if (d < bd) { bd = d; best = o; }
         }
         return best;
@@ -803,7 +858,7 @@
       function walk(e, x, y, dt) {
         var dx = x - e.x, dy = y - e.y, d = Math.sqrt(dx * dx + dy * dy);
         if (d < 1) return;
-        var s = Math.min(d, e.spd * dt) / d;
+        var s = Math.min(d, e.spd * (e.slow > 0 ? ABILITY.slow.factor : 1) * dt) / d;
         e.x += dx * s;
         e.y += dy * s;
       }
@@ -826,29 +881,53 @@
         }
       }
 
-      function strikeFromFighter(s, f, target, ev, i) {
-        hurt(target, f.dmg, f.atk);
+      // One blow or shot of a defender. `foes` is the swarm, or the other troop in the arena.
+      function strikeFromFighter(f, target, allies, foes, ev, i) {
+        var dmg = f.dmg, k, o;
+        if (f.ability === 'pack') {
+          var mates = 0;
+          for (k = 0; k < allies.length; k++) {
+            o = allies[k];
+            if (o !== f && o.type === f.type && o.hp > 0 && Math.hypot(o.x - f.x, o.y - f.y) < ABILITY.pack.reach) mates++;
+          }
+          dmg *= 1 + Math.min(ABILITY.pack.most, mates * ABILITY.pack.share);
+        } else if (f.ability === 'crit' && ++f.shots % ABILITY.crit.every === 0) {
+          dmg *= ABILITY.crit.times;
+          if (ev) ev.push({ k: 'ring', side: i, x: target.x, y: target.y, r: 20 });
+        }
+        hurt(target, dmg, f.atk);
+        if (target.ability === 'reflect' && f.range < 40) f.hp -= dmg * ABILITY.reflect * DAMAGE.thorn[f.arm];
         if (f.ability === 'poison') {
-          target.poison = Math.max(target.poison, f.dmg * ABILITY.poison.share);
+          target.poison = Math.max(target.poison, dmg * ABILITY.poison.share);
           target.poisonTime = ABILITY.poison.time;
-        } else if (f.ability === 'pierce') {
-          var second = null, bd = ABILITY.pierce.reach;
-          s.creeps.forEach(function (c) {
-            if (c === target || c.hp <= 0) return;
-            var d = Math.hypot(c.x - target.x, c.y - target.y);
-            if (d < bd) { bd = d; second = c; }
-          });
-          if (second) {
-            hurt(second, f.dmg * ABILITY.pierce.share, f.atk);
-            if (ev) ev.push({ k: 'beam', side: i, x: target.x, y: target.y, x2: second.x, y2: second.y });
+        } else if (f.ability === 'drain') {
+          f.hp = Math.min(f.maxHp, f.hp + dmg * ABILITY.drain);
+          if (ev) ev.push({ k: 'heal', side: i, x: f.x, y: f.y });
+        } else if (f.ability === 'slow') {
+          target.slow = ABILITY.slow.time;
+        } else if (f.ability === 'pierce' || f.ability === 'chain') {
+          var rule = ABILITY[f.ability], from = target, hit = [target], power = dmg;
+          for (var jump = 0; jump < (rule.jumps || 1); jump++) {
+            var next = null, bd = rule.reach;
+            for (k = 0; k < foes.length; k++) {
+              o = foes[k];
+              if (o.hp <= 0 || hit.indexOf(o) >= 0) continue;
+              var d = Math.hypot(o.x - from.x, o.y - from.y);
+              if (d < bd) { bd = d; next = o; }
+            }
+            if (!next) break;
+            power *= rule.share;
+            hurt(next, power, f.atk);
+            if (ev) ev.push({ k: 'beam', side: i, x: from.x, y: from.y, x2: next.x, y2: next.y, atk: f.atk });
+            hit.push(next);
+            from = next;
           }
         } else if (f.ability === 'cleave') {
-          s.creeps.forEach(function (c) {
-            if (c === target || c.hp <= 0) return;
-            if (Math.hypot(c.x - target.x, c.y - target.y) < ABILITY.cleave.reach) {
-              hurt(c, f.dmg * ABILITY.cleave.share, f.atk);
-            }
-          });
+          for (k = 0; k < foes.length; k++) {
+            o = foes[k];
+            if (o === target || o.hp <= 0) continue;
+            if (Math.hypot(o.x - target.x, o.y - target.y) < ABILITY.cleave.reach) hurt(o, dmg * ABILITY.cleave.share, f.atk);
+          }
           if (ev) ev.push({ k: 'ring', side: i, x: target.x, y: target.y, r: ABILITY.cleave.reach });
         }
         if (ev) ev.push({ k: 'hit', side: i, x: target.x, y: target.y, atk: f.atk });
@@ -856,7 +935,7 @@
 
       function strikeFromCreep(s, c, target, ev, i) {
         // After a long battle the swarm gets wilder, so no battle can last forever.
-        var rage = s.t > 40 ? 1 + (s.t - 40) * 0.12 : 1;
+        var late = Math.max(0, s.t - 40), rage = 1 + late * 0.12 + late * late * 0.006;
         hurt(target, c.dmg * rage, c.atk);
         if (target.ability === 'reflect' && c.range < 40) c.hp -= c.dmg * ABILITY.reflect * DAMAGE.thorn[c.arm];
         if (c.splash) {
@@ -870,6 +949,86 @@
         if (ev) ev.push({ k: 'hit', side: i, x: target.x, y: target.y, atk: c.atk, foe: true });
       }
 
+      // Lingering effects: weakened, slowed, poisoned.
+      function suffer(e, dt) {
+        if (e.weak > 0) e.weak -= dt;
+        if (e.slow > 0) e.slow -= dt;
+        if (e.poisonTime > 0) {
+          e.poisonTime -= dt;
+          hurt(e, e.poison * dt, 'toxin');
+          if (e.poisonTime <= 0) e.poison = 0;
+        }
+      }
+
+      function pulse(e, allies, foes, ev, i) {
+        var k, o;
+        if (e.ability === 'heal') {
+          var weakest = null, low = 0.999;
+          for (k = 0; k < allies.length; k++) {
+            o = allies[k];
+            if (o.hp <= 0 || o.hp / o.maxHp >= low) continue;
+            if (Math.hypot(o.x - e.x, o.y - e.y) > ABILITY.heal.reach) continue;
+            low = o.hp / o.maxHp;
+            weakest = o;
+          }
+          if (weakest) {
+            weakest.hp = Math.min(weakest.maxHp, weakest.hp + e.dmg * ABILITY.heal.share * 0.5);
+            if (ev) ev.push({ k: 'heal', side: i, x: weakest.x, y: weakest.y });
+          }
+        } else {
+          for (k = 0; k < foes.length; k++) {
+            o = foes[k];
+            if (o.hp > 0 && Math.hypot(o.x - e.x, o.y - e.y) < ABILITY.aura.reach + o.r) {
+              hurt(o, e.dmg * ABILITY.aura.share * 0.5, 'toxin');
+              o.weak = 0.7;
+            }
+          }
+        }
+      }
+
+      // One defender for one moment: pulse, look for a target, walk or strike.
+      function actFighter(e, allies, foes, shots, sight, front, dt, ev, i) {
+        e.cd -= e.slow > 0 ? dt * ABILITY.slow.factor : dt;
+        e.think -= dt;
+        if (e.ability === 'heal' || e.ability === 'aura') {
+          e.pulse -= dt;
+          if (e.pulse <= 0) { e.pulse += 0.5; pulse(e, allies, foes, ev, i); }
+        }
+        if (e.think <= 0 || !e.target || e.target.hp <= 0) {
+          e.think = 0.3;
+          e.target = nearest(foes, e.x, e.y, sight, front);
+        }
+        if (!e.target) {
+          walk(e, e.hx, e.hy, dt);
+        } else if (gap(e, e.target) > e.range) {
+          walk(e, e.target.x, e.target.y, dt);
+        } else if (e.cd <= 0) {
+          e.cd = 1 / e.rate;
+          if (e.range > 40) {
+            shots.push({ from: e, target: e.target, x: e.x, y: e.y, px: e.x, py: e.y, spd: 330, atk: e.atk, team: e.team });
+            if (ev) ev.push({ k: 'shoot', side: i });
+          } else {
+            strikeFromFighter(e, e.target, allies, foes, ev, i);
+          }
+        }
+      }
+
+      function moveShots(shots, dt, land) {
+        for (var k = shots.length - 1; k >= 0; k--) {
+          var p = shots[k];
+          p.px = p.x; p.py = p.y;
+          if (p.target.hp <= 0) { shots.splice(k, 1); continue; }
+          var dx = p.target.x - p.x, dy = p.target.y - p.y, d = Math.sqrt(dx * dx + dy * dy);
+          if (d <= p.spd * dt + 4) {
+            shots.splice(k, 1);
+            land(p);
+          } else {
+            p.x += dx / d * p.spd * dt;
+            p.y += dy / d * p.spd * dt;
+          }
+        }
+      }
+
       function stepLane(s, other, n, dt, ev, i) {
         var F = s.fighters, C = s.creeps, k, e, t;
         s.t += dt;
@@ -881,57 +1040,10 @@
         var inLane = s.spawn.length > 0;
         for (k = 0; k < C.length && !inLane; k++) if (!C[k].leaked) inLane = true;
 
-        // Defenders
         for (k = 0; k < F.length; k++) {
           e = F[k];
           e.px = e.x; e.py = e.y;
-          if (e.hp <= 0) continue;
-          e.cd -= dt;
-          e.think -= dt;
-          if (e.ability === 'heal' || e.ability === 'aura') {
-            e.pulse -= dt;
-            if (e.pulse <= 0) {
-              e.pulse += 0.5;
-              if (e.ability === 'heal') {
-                var weakest = null, low = 0.999;
-                for (t = 0; t < F.length; t++) {
-                  var ally = F[t];
-                  if (ally.hp <= 0 || ally.hp / ally.maxHp >= low) continue;
-                  if (Math.hypot(ally.x - e.x, ally.y - e.y) > ABILITY.heal.reach) continue;
-                  low = ally.hp / ally.maxHp;
-                  weakest = ally;
-                }
-                if (weakest) {
-                  weakest.hp = Math.min(weakest.maxHp, weakest.hp + e.dmg * ABILITY.heal.share * 0.5);
-                  if (ev) ev.push({ k: 'heal', side: i, x: weakest.x, y: weakest.y });
-                }
-              } else {
-                for (t = 0; t < C.length; t++) {
-                  if (C[t].hp > 0 && Math.hypot(C[t].x - e.x, C[t].y - e.y) < ABILITY.aura.reach + C[t].r) {
-                    hurt(C[t], e.dmg * ABILITY.aura.share * 0.5, 'toxin');
-                    C[t].weak = 0.7;
-                  }
-                }
-              }
-            }
-          }
-          if (e.think <= 0 || !e.target || e.target.hp <= 0) {
-            e.think = 0.3;
-            e.target = nearest(C, e.x, e.y, inLane ? Math.max(120, e.range + 30) : 9999);
-          }
-          if (!e.target) {
-            walk(e, e.hx, e.hy, dt);
-          } else if (gap(e, e.target) > e.range) {
-            walk(e, e.target.x, e.target.y, dt);
-          } else if (e.cd <= 0) {
-            e.cd = 1 / e.rate;
-            if (e.range > 40) {
-              s.shots.push({ from: e, target: e.target, x: e.x, y: e.y, px: e.x, py: e.y, spd: 330, atk: e.atk, team: 0 });
-              if (ev) ev.push({ k: 'shoot', side: i });
-            } else {
-              strikeFromFighter(s, e, e.target, ev, i);
-            }
-          }
+          if (e.hp > 0) actFighter(e, F, C, s.shots, inLane ? Math.max(120, e.range + 30) : 9999, FRONT, dt, ev, i);
         }
 
         // Swarm and mercenaries
@@ -939,14 +1051,9 @@
           e = C[k];
           e.px = e.x; e.py = e.y;
           if (e.hp <= 0) continue;
-          e.cd -= dt;
+          e.cd -= e.slow > 0 ? dt * ABILITY.slow.factor : dt;
           e.think -= dt;
-          if (e.weak > 0) e.weak -= dt;
-          if (e.poisonTime > 0) {
-            e.poisonTime -= dt;
-            hurt(e, e.poison * dt, 'toxin');
-            if (e.poisonTime <= 0) e.poison = 0;
-          }
+          suffer(e, dt);
           if (e.think <= 0 || (e.target && e.target.hp <= 0)) {
             e.think = 0.3;
             e.target = e.y < FRONT ? null : nearest(F, e.x, e.y, Math.max(95, e.range + 20));
@@ -998,21 +1105,10 @@
           }
         }
 
-        // Shots
-        for (k = s.shots.length - 1; k >= 0; k--) {
-          var p = s.shots[k];
-          p.px = p.x; p.py = p.y;
-          if (p.target.hp <= 0) { s.shots.splice(k, 1); continue; }
-          var dx = p.target.x - p.x, dy = p.target.y - p.y, d = Math.sqrt(dx * dx + dy * dy);
-          if (d <= p.spd * dt + 4) {
-            if (p.team === 0) strikeFromFighter(s, p.from, p.target, ev, i);
-            else strikeFromCreep(s, p.from, p.target, ev, i);
-            s.shots.splice(k, 1);
-          } else {
-            p.x += dx / d * p.spd * dt;
-            p.y += dy / d * p.spd * dt;
-          }
-        }
+        moveShots(s.shots, dt, function (p) {
+          if (p.team === 0) strikeFromFighter(p.from, p.target, F, C, ev, i);
+          else strikeFromCreep(s, p.from, p.target, ev, i);
+        });
 
         // The fallen
         for (k = C.length - 1; k >= 0; k--) {
@@ -1053,6 +1149,77 @@
         return true;
       }
 
+      /* ---------- arena ---------- */
+
+      function arenaPrize(wave) { return 30 + 8 * wave; }
+
+      function arenaTroop(side, team) {
+        return side.units.map(function (u) {
+          var f = makeFighter(u);
+          f.team = team;
+          f.x = team ? LANE.w - f.x : f.x;
+          f.y = team ? 200 - u.r * 32 : 280 + u.r * 32;
+          f.px = f.hx = f.x;
+          f.py = f.hy = f.y;
+          return f;
+        });
+      }
+
+      function startArena(g) {
+        g.arena = { t: 0, troops: [arenaTroop(g.sides[0], 0), arenaTroop(g.sides[1], 1)], shots: [], total: [0, 0], wave: g.wave };
+        g.arena.troops.forEach(function (list, i) { list.forEach(function (f) { g.arena.total[i] += f.maxHp; }); });
+        g.phase = 'arena';
+        g.events.push({ k: 'arena-start' });
+      }
+
+      function arenaShare(g, i) {
+        var left = 0;
+        g.arena.troops[i].forEach(function (f) { left += Math.max(0, f.hp); });
+        return g.arena.total[i] ? left / g.arena.total[i] : 0;
+      }
+
+      function stepArena(g, dt) {
+        var a = g.arena, ev = g.events, i, k, e, list;
+        a.t += dt;
+        // A short moment to look at both troops before they start.
+        if (a.t < 1.2) return;
+        for (i = 0; i < 2; i++) {
+          for (k = 0; k < a.troops[i].length; k++) {
+            e = a.troops[i][k];
+            e.px = e.x; e.py = e.y;
+            if (e.hp <= 0) continue;
+            suffer(e, dt);
+            // The longer it takes, the harder everybody hits.
+            e.dmg *= 1 + (a.t > 20 ? 0.12 * dt : 0);
+            actFighter(e, a.troops[i], a.troops[1 - i], a.shots, 9999, -99, dt, ev, i);
+          }
+        }
+        moveShots(a.shots, dt, function (p) { strikeFromFighter(p.from, p.target, a.troops[p.team], a.troops[1 - p.team], ev, p.team); });
+        for (i = 0; i < 2; i++) {
+          list = a.troops[i];
+          for (k = list.length - 1; k >= 0; k--) {
+            if (list[k].hp > 0) continue;
+            ev.push({ k: 'die', side: i, x: list[k].x, y: list[k].y, foe: i === 1 });
+            list.splice(k, 1);
+          }
+        }
+        spread(a.troops[0].concat(a.troops[1]), dt);
+        if (!a.troops[0].length || !a.troops[1].length || a.t > 60) endArena(g);
+      }
+
+      function endArena(g) {
+        var a = arenaShare(g, 0), b = arenaShare(g, 1), prize = arenaPrize(g.arena.wave);
+        var winner = Math.abs(a - b) < 0.001 ? -1 : (a > b ? 0 : 1);
+        var gold = [0, 1].map(function (i) { return winner < 0 ? Math.round(prize / 2) : (winner === i ? prize : Math.round(prize / 4)); });
+        g.sides[0].gold += gold[0];
+        g.sides[1].gold += gold[1];
+        if (winner >= 0) g.sides[winner].stats.arena++;
+        g.report.arena = { winner: winner, gold: gold };
+        g.arena = null;
+        g.phase = 'build';
+        g.events.push({ k: 'arena-end' });
+      }
+
       function endWave(g) {
         g.report = { wave: g.wave, sides: [] };
         g.sides.forEach(function (s) {
@@ -1067,12 +1234,14 @@
           s.units.forEach(function (u) { u.fresh = 0; });
           g.report.sides.push({ income: s.income, bounty: bounty, essence: essence, leaks: s.leaks });
         });
-        g.wave++;
-        g.phase = 'build';
         g.events.push({ k: 'wave-end' });
+        if (ARENA_WAVES.indexOf(g.wave) >= 0 && (g.sides[0].units.length || g.sides[1].units.length)) startArena(g);
+        else g.phase = 'build';
+        g.wave++;
       }
 
       function step(g, dt) {
+        if (g.phase === 'arena') { stepArena(g, dt); return; }
         if (g.phase !== 'battle') return;
         var a = g.sides[0], b = g.sides[1], ev = g.events;
         if (!a.cleared) stepLane(a, b, g.wave, dt, ev, 0);
@@ -1120,6 +1289,7 @@
       function chooseCell(side, type) {
         var u = UNITS[type], rows = u.range > 40 ? [3, 4, 2, 5, 1, 0] : [1, 2, 0, 3, 4, 5];
         if (type === 'moss') rows = [2, 3, 4, 1, 5, 0];
+        if (type === 'mussel') rows = [0, 1, 2, 3, 4, 5];
         for (var a = 0; a < rows.length; a++) {
           for (var d = 0; d <= 4; d++) {
             var cols = d ? [4 - d, 4 + d] : [4];
@@ -1143,7 +1313,7 @@
       // The options worth a trial run: new units and upgrades, best match first.
       function options(g, i, n, cfg) {
         var s = g.sides[i], w = waveInfo(n), list = [];
-        UNIT_KEYS.forEach(function (type) {
+        s.roster.forEach(function (type) {
           if (UNITS[type].cost <= s.gold && chooseCell(s, type)) {
             list.push({ build: type, cost: UNITS[type].cost, score: typeScore(type, w) });
           }
@@ -1266,7 +1436,7 @@
 
       return {
         STEP: STEP, MAX_WAVES: MAX_WAVES, LANE: LANE, DAMAGE: DAMAGE, ABILITY: ABILITY,
-        UNITS: UNITS, UNIT_KEYS: UNIT_KEYS, SENDS: SENDS, SEND_KEYS: SEND_KEYS,
+        UNITS: UNITS, UNIT_KEYS: UNIT_KEYS, LINES: LINES, ARENA_WAVES: ARENA_WAVES, arenaPrize: arenaPrize, arenaShare: arenaShare, SENDS: SENDS, SEND_KEYS: SEND_KEYS,
         CORE_UPGRADES: CORE_UPGRADES, CORE_MAX: CORE_MAX, MAX_LEVEL: MAX_LEVEL, WORKER_YIELD: WORKER_YIELD,
         newGame: newGame, waveInfo: waveInfo, unitStats: unitStats, cellPos: cellPos,
         unitAt: unitAt, unitById: unitById, upgradeCost: upgradeCost, sellValue: sellValue,
@@ -1298,7 +1468,7 @@
       try { lang = localStorage.getItem('manualai_lang') === 'en' ? 'en' : 'de'; } catch (e) { /* default */ }
       var soundEnabled = read('manualai_sound') !== 'false';
       var theme = document.documentElement.getAttribute('data-theme');
-      var SAVE_KEY = 'manualai_biomancer_save', RECORD_KEY = 'manualai_biomancer_record', SPEED_KEY = 'manualai_biomancer_speed';
+      var SAVE_KEY = 'manualai_biomancer_save', RECORD_KEY = 'manualai_biomancer_record', SPEED_KEY = 'manualai_biomancer_speed', CHOICE_KEY = 'manualai_biomancer_choice';
       var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
       /* ---------- texts ---------- */
@@ -1311,7 +1481,9 @@
           gold: 'Gold', essence: 'Essenz', income: 'Einkommen', tabUnits: 'Bauen', tabSends: 'Söldner', tabCore: 'Kern',
           canvasLabel: 'Deine Bahn. Pfeiltasten bewegen das Feld, Eingabe baut oder wählt aus.',
           sub: function (s) { return '+' + s.income + ' Gold · ' + s.workers + (s.workers === 1 ? ' Extraktor' : ' Extraktoren'); },
-          startWave: function (n) { return 'Welle ' + n + ' starten'; }, running: 'Welle läuft', speed: 'Spieltempo',
+          startWave: function (n) { return 'Welle ' + n + ' starten'; }, running: 'Welle läuft',
+          arenaName: 'Arena', arenaRunning: 'Arena läuft', arenaNext: 'danach Arena', arenaStart: function (n) { return 'Arena nach Welle ' + n; },
+          arenaEnd: { win: 'Arena gewonnen', lose: 'Arena verloren', draw: 'Arena unentschieden' }, arenaGold: function (a, b) { return '+' + a + ' Gold für dich, +' + b + ' für den Rivalen'; }, speed: 'Spieltempo',
           keys: '<kbd>1</kbd>–<kbd>6</kbd> Einheit · <kbd>Pfeile</kbd> Feld · <kbd>Enter</kbd> bauen · <kbd>U</kbd> aufrüsten · <kbd>X</kbd> verkaufen · <kbd>Leertaste</kbd> Welle · <kbd>T</kbd> Tempo',
           units: {
             thorn: ['Dornen\u00adwächter', 'Nahkampf. Dornenhaut: ein Viertel jedes Nahkampftreffers geht an den Angreifer zurück.'],
@@ -1319,8 +1491,20 @@
             needle: ['Nadel\u00adranke', 'Große Reichweite. Durchschuss: trifft einen zweiten Gegner in der Nähe.'],
             chitin: ['Chitin-Koloss', 'Zäher Nahkampf. Flächenhieb: trifft alle Gegner rund um das Ziel.'],
             moss: ['Heilmoos', 'Fernkampf. Heilt laufend die am schwersten verletzte Einheit in der Nähe.'],
-            hydra: ['Säure-Hydra', 'Fernkampf. Säure-Aura: verätzt nahe Gegner, sie erleiden 15 % mehr Schaden.']
+            hydra: ['Säure-Hydra', 'Fernkampf. Säure-Aura: verätzt nahe Gegner, sie erleiden 15 % mehr Schaden.'],
+            tadpole: ['Ramm\u00adquappe', 'Nahkampf. Rudel: je mehr Rammquappen beisammen, desto stärker, bis 40 %.'],
+            leech: ['Saugegel', 'Nahkampf. Saugt: heilt sich um 40 % des Schadens, den er macht.'],
+            reed: ['Schilf\u00adschütze', 'Große Reichweite. Jeder vierte Schuss trifft dreifach.'],
+            mussel: ['Lock\u00admuschel', 'Sehr zäher Nahkampf. Lockruf: Gegner in der Nähe greifen sie zuerst an.'],
+            frog: ['Nebel\u00adfrosch', 'Fernkampf. Nebel: Getroffene sind 2 Sekunden lang um 35 % langsamer.'],
+            eel: ['Blitzaal', 'Fernkampf. Kettenblitz: springt auf zwei weitere Gegner über.']
           },
+          lines: {
+            garden: ['Garten', 'Dornen, Pilze und Käfer. Robust und leicht zu spielen.'],
+            pond: ['Teich', 'Rudel, Lockrufe und Blitze. Stark im Zusammenspiel.'],
+            mix: ['Mischung', 'Sechs zufällige Einheiten aus beiden Linien, jede Partie anders.']
+          },
+          lineLegend: 'Womit willst du bauen?',
           sends: {
             scout: ['Schwirrdrohne', 'Schnell und schwach. Viel Einkommen je Essenz.'],
             fiend: ['Gift-Skorpion', 'Greift aus der Ferne an.'],
@@ -1335,7 +1519,7 @@
           worker: ['Extraktor', function (n) { return '+' + n + ' Essenz nach jeder Welle.'; }],
           waves: ['Blattläufer', 'Schlickkriecher', 'Panzerasseln', 'Giftmotten', 'Modermutter', 'Splitterkrebse', 'Speiquallen', 'Wurzelbeißer', 'Rammkäfer', 'Zwillingslarven', 'Gallertriesen', 'Stachelschützen', 'Rostzangen', 'Gischtschwarm', 'Der Altwurm'],
           atk: { thorn: 'Dorn', toxin: 'Gift', crush: 'Wucht' }, arm: { hide: 'Haut', shell: 'Panzer', slime: 'Schleim' },
-          traits: { fast: 'schnell', swarm: 'Schwarm', ranged: 'schießt', boss: 'Boss', bosses: '2 Bosse' },
+          traits: { fast: 'schnell', swarm: 'Schwarm', ranged: 'schießt', boss: 'Boss', bosses: '2 Bosse' }, guards: function (n) { return ' + ' + n + ' Begleiter'; },
           previewBody: function (arm, atk) { return 'Körper <b>' + arm + '</b>: schwach gegen <b>' + atk + '</b>.'; },
           previewAttack: function (atk, arm) { return 'Angriff <b>' + atk + '</b>: trifft <b>' + arm + '</b> hart.'; },
           strong: 'stark', weak: 'schwach', level: 'Stufe', life: 'Leben', damage: 'Schaden', max: 'max.',
@@ -1364,13 +1548,14 @@
             '<li><b>Welle:</b> Sie startet erst, wenn du es sagst. Danach stehen alle Einheiten geheilt wieder da, auch gefallene.</li>' +
             '<li><b>Söldner:</b> Essenz kommt aus Extraktoren. Söldner greifen den Rivalen an und erhöhen dein Einkommen für den Rest der Partie.</li>' +
             '<li><b>Kern:</b> Er schießt mit. Was durchkommt, bringt dir keine Beute, dem Rivalen aber die Hälfte.</li>' +
+            '<li><b>Arena:</b> Nach Welle 5, 10 und 15 kämpfen beide Truppen direkt gegeneinander um Bonusgold. Den Kernen passiert dabei nichts.</li>' +
             '<li><b>Ende:</b> Es verliert, wessen Kern zuerst fällt. Nach Welle 15 beginnt die Überzeit, dann werden die Wellen schnell stärker.</li></ol>' +
             '<h3>Wer trifft wen?</h3>',
           helpAfter: '<p class="note">Der Rivale ist ein einfaches Computerprogramm. Er spielt nach denselben Regeln wie du, mit demselben Startgold, und sieht nicht, welche Söldner du gerade schickst. Dein Spielstand bleibt nur auf diesem Gerät.</p>',
           attackHead: 'Angriff', factor: function (v) { return v > 1 ? '+40 %' : (v < 1 ? '−30 %' : 'normal'); },
           win: 'Gewonnen', lose: 'Verloren', draw: 'Unentschieden',
           winText: 'Der Kern deines Rivalen ist gefallen, deiner steht.', loseText: 'Dein Reaktorkern ist gefallen.', drawText: 'Beide Kerne sind im selben Augenblick gefallen.',
-          stats: function (w, a, b) { return ['Erreicht: Welle ' + w, 'Einkommen: ' + a.income + ' (Rivale ' + b.income + ')', 'Söldner geschickt: ' + a.stats.sent + ' (Rivale ' + b.stats.sent + ')', 'Durchgelassen: ' + a.stats.leaks + ' (Rivale ' + b.stats.leaks + ')']; }
+          stats: function (w, a, b) { return ['Erreicht: Welle ' + w, 'Einkommen: ' + a.income + ' (Rivale ' + b.income + ')', 'Söldner geschickt: ' + a.stats.sent + ' (Rivale ' + b.stats.sent + ')', 'Durchgelassen: ' + a.stats.leaks + ' (Rivale ' + b.stats.leaks + ')', 'Arena gewonnen: ' + a.stats.arena + ' (Rivale ' + b.stats.arena + ')']; }
         },
         en: {
           title: 'Biomancer Garrison — Legion TD Tactics | manualAI',
@@ -1379,7 +1564,9 @@
           gold: 'Gold', essence: 'Essence', income: 'Income', tabUnits: 'Build', tabSends: 'Mercenaries', tabCore: 'Core',
           canvasLabel: 'Your lane. Arrow keys move the cell, Enter builds or selects.',
           sub: function (s) { return '+' + s.income + ' gold · ' + s.workers + (s.workers === 1 ? ' extractor' : ' extractors'); },
-          startWave: function (n) { return 'Start wave ' + n; }, running: 'Wave running', speed: 'Game speed',
+          startWave: function (n) { return 'Start wave ' + n; }, running: 'Wave running',
+          arenaName: 'Arena', arenaRunning: 'Arena running', arenaNext: 'then arena', arenaStart: function (n) { return 'Arena after wave ' + n; },
+          arenaEnd: { win: 'Arena won', lose: 'Arena lost', draw: 'Arena drawn' }, arenaGold: function (a, b) { return '+' + a + ' gold for you, +' + b + ' for your rival'; }, speed: 'Game speed',
           keys: '<kbd>1</kbd>–<kbd>6</kbd> unit · <kbd>Arrows</kbd> cell · <kbd>Enter</kbd> build · <kbd>U</kbd> upgrade · <kbd>X</kbd> sell · <kbd>Space</kbd> wave · <kbd>T</kbd> speed',
           units: {
             thorn: ['Thorn Warden', 'Melee. Thorn skin: a quarter of every melee hit goes back to the attacker.'],
@@ -1387,8 +1574,20 @@
             needle: ['Needle Vine', 'Long range. Piercing shot: also hits a second enemy nearby.'],
             chitin: ['Chitin Colossus', 'Tough melee. Sweep: hits every enemy around the target.'],
             moss: ['Mending Moss', 'Ranged. Keeps healing the most injured unit nearby.'],
-            hydra: ['Acid Hydra', 'Ranged. Acid aura: burns enemies nearby, they take 15% more damage.']
+            hydra: ['Acid Hydra', 'Ranged. Acid aura: burns enemies nearby, they take 15% more damage.'],
+            tadpole: ['Ram Tadpole', 'Melee. Pack: the more Ram Tadpoles together, the stronger, up to 40%.'],
+            leech: ['Siphon Leech', 'Melee. Drains: heals itself by 40% of the damage it deals.'],
+            reed: ['Reed Archer', 'Long range. Every fourth shot hits three times as hard.'],
+            mussel: ['Lure Mussel', 'Very tough melee. Lure: enemies nearby attack it first.'],
+            frog: ['Mist Frog', 'Ranged. Mist: whoever is hit is 35% slower for 2 seconds.'],
+            eel: ['Storm Eel', 'Ranged. Chain lightning: jumps to two more enemies.']
           },
+          lines: {
+            garden: ['Garden', 'Thorns, fungi and beetles. Sturdy and easy to play.'],
+            pond: ['Pond', 'Packs, lures and lightning. Strong when combined.'],
+            mix: ['Mix', 'Six random units from both lines, different every game.']
+          },
+          lineLegend: 'What do you want to build with?',
           sends: {
             scout: ['Buzz Drone', 'Fast and weak. High income per essence.'],
             fiend: ['Venom Scorpion', 'Attacks from a distance.'],
@@ -1403,7 +1602,7 @@
           worker: ['Extractor', function (n) { return '+' + n + ' essence after every wave.'; }],
           waves: ['Leaf Runners', 'Silt Crawlers', 'Armoured Woodlice', 'Venom Moths', 'Mother Mould', 'Shard Crabs', 'Spitting Jellies', 'Root Biters', 'Ram Beetles', 'Twin Larvae', 'Gel Giants', 'Quill Shooters', 'Rust Pincers', 'Foam Swarm', 'The Old Worm'],
           atk: { thorn: 'Thorn', toxin: 'Toxin', crush: 'Crush' }, arm: { hide: 'Hide', shell: 'Shell', slime: 'Slime' },
-          traits: { fast: 'fast', swarm: 'swarm', ranged: 'shoots', boss: 'boss', bosses: '2 bosses' },
+          traits: { fast: 'fast', swarm: 'swarm', ranged: 'shoots', boss: 'boss', bosses: '2 bosses' }, guards: function (n) { return ' + ' + n + ' guards'; },
           previewBody: function (arm, atk) { return '<b>' + arm + '</b> body: weak to <b>' + atk + '</b>.'; },
           previewAttack: function (atk, arm) { return '<b>' + atk + '</b> attack: hits <b>' + arm + '</b> hard.'; },
           strong: 'strong', weak: 'weak', level: 'Level', life: 'Health', damage: 'Damage', max: 'max.',
@@ -1432,13 +1631,14 @@
             '<li><b>Wave:</b> it only starts when you say so. Afterwards all units are back in place and healed, even the fallen.</li>' +
             '<li><b>Mercenaries:</b> extractors bring essence. Mercenaries attack your rival and raise your income for the rest of the game.</li>' +
             '<li><b>Core:</b> it shoots too. Whatever gets through brings you no bounty, but gives half of it to your rival.</li>' +
+            '<li><b>Arena:</b> after waves 5, 10 and 15 both troops fight each other for bonus gold. The cores are safe there.</li>' +
             '<li><b>End:</b> whoever loses their core first loses the game. After wave 15 comes overtime, and the waves quickly grow stronger.</li></ol>' +
             '<h3>What beats what?</h3>',
           helpAfter: '<p class="note">Your rival is a simple computer program. It plays by the same rules as you, with the same starting gold, and cannot see which mercenaries you are sending. Your saved game stays on this device only.</p>',
           attackHead: 'Attack', factor: function (v) { return v > 1 ? '+40%' : (v < 1 ? '−30%' : 'normal'); },
           win: 'You won', lose: 'You lost', draw: 'Draw',
           winText: 'Your rival’s core has fallen, yours still stands.', loseText: 'Your reactor core has fallen.', drawText: 'Both cores fell at the same moment.',
-          stats: function (w, a, b) { return ['Reached: wave ' + w, 'Income: ' + a.income + ' (rival ' + b.income + ')', 'Mercenaries sent: ' + a.stats.sent + ' (rival ' + b.stats.sent + ')', 'Got through: ' + a.stats.leaks + ' (rival ' + b.stats.leaks + ')']; }
+          stats: function (w, a, b) { return ['Reached: wave ' + w, 'Income: ' + a.income + ' (rival ' + b.income + ')', 'Mercenaries sent: ' + a.stats.sent + ' (rival ' + b.stats.sent + ')', 'Got through: ' + a.stats.leaks + ' (rival ' + b.stats.leaks + ')', 'Arenas won: ' + a.stats.arena + ' (rival ' + b.stats.arena + ')']; }
         }
       };
       function t() { return I18N[lang]; }
@@ -1498,8 +1698,14 @@
       }
       function loadSave() {
         var g = readJson(SAVE_KEY);
-        var ok = g && g.v === 2 && g.phase === 'build' && g.sides && g.sides.length === 2 && g.sides.every(function (s) {
-          return s.core && isFinite(s.core.hp) && isFinite(s.gold) && Array.isArray(s.units) && s.units.every(function (u) { return E.UNITS[u.type]; });
+        // A game from the version with one line only
+        if (g && g.v === 2 && g.sides && g.sides.length === 2) {
+          g.v = 3;
+          g.arena = null;
+          g.sides.forEach(function (s) { s.roster = E.LINES.garden.slice(); if (s.stats) s.stats.arena = 0; });
+        }
+        var ok = g && g.v === 3 && g.phase === 'build' && g.sides && g.sides.length === 2 && g.sides.every(function (s) {
+          return s.core && isFinite(s.core.hp) && isFinite(s.gold) && s.stats && Array.isArray(s.queue) && Array.isArray(s.roster) && s.roster.length === 6 && s.roster.every(function (k) { return E.UNITS[k]; }) && Array.isArray(s.units) && s.units.every(function (u) { return E.UNITS[u.type]; });
         });
         return ok ? g : null;
       }
@@ -1525,14 +1731,17 @@
         uiDirty = true;
       }
 
-      function newGame(level) {
-        game = E.newGame(level, (Date.now() ^ (Math.random() * 0x7fffffff)) | 0);
+      function newGame(level, line) {
+        var names = ['garden', 'pond', 'mix'];
+        game = E.newGame(level, (Date.now() ^ (Math.random() * 0x7fffffff)) | 0, line, names[Math.floor(Math.random() * 3)]);
+        write(CHOICE_KEY, JSON.stringify({ level: level, line: line }));
         openGame();
       }
       function openGame() {
         started = true;
         picked = null;
-        buildType = 'thorn';
+        buildType = game.sides[0].roster[0];
+        buildShop();
         view = 0;
         sparks = [];
         showTab('units');
@@ -1575,6 +1784,7 @@
       function pickedUnit() { return picked ? E.unitById(game.sides[picked.side], picked.id) : null; }
 
       function useCell(side, c, r) {
+        if (game.phase === 'arena') return;
         var u = E.unitAt(game.sides[side], c, r);
         if (u) {
           picked = { side: side, id: u.id };
@@ -1652,8 +1862,20 @@
         var g = loadSave(), rec = readJson(RECORD_KEY) || {}, w = 0, l = 0;
         Object.keys(rec).forEach(function (k) { w += rec[k].w || 0; l += rec[k].l || 0; });
         $('record').textContent = w + l ? t().record(w, l) : '';
+        ['garden', 'pond', 'mix'].forEach(function (k) { $('line-' + k).textContent = t().lines[k][0]; });
+        renderChoice();
         $('btnContinue').hidden = !g;
         if (g) $('btnContinue').textContent = t().resume(g.wave);
+      }
+      function chosen(name) { return document.querySelector('input[name="' + name + '"]:checked').value; }
+      function renderChoice() {
+        var line = chosen('line');
+        $('levelText').textContent = t()[chosen('level') + 'Text'];
+        $('lineText').textContent = t().lines[line][1];
+        $('lineUnits').innerHTML = (line === 'mix' ? E.LINES.garden.slice(0, 3).concat(E.LINES.pond.slice(3)) : E.LINES[line]).map(function (k) {
+          return '<canvas width="80" height="80" data-face="' + k + '"></canvas>';
+        }).join('');
+        document.querySelectorAll('[data-face]').forEach(function (cv) { portrait(cv, cv.getAttribute('data-face'), null); });
       }
       function renderEnd() {
         var key = game.winner === 0 ? 'win' : game.winner === 1 ? 'lose' : 'draw';
@@ -1664,7 +1886,7 @@
 
       function card(attrs, inner) { return '<button type="button" class="card" ' + attrs + '>' + inner + '</button>'; }
       function buildShop() {
-        $('unitGrid').innerHTML = E.UNIT_KEYS.map(function (k) {
+        $('unitGrid').innerHTML = me().roster.map(function (k) {
           return card('data-unit="' + k + '"', '<canvas width="80" height="80" aria-hidden="true"></canvas><span class="name">' + t().units[k][0] +
             '</span><span class="fit"></span><span class="price num">' + E.UNITS[k].cost + '</span><span class="desc">' + t().units[k][1] + ' ' +
             t().atk[E.UNITS[k].atk] + ' · ' + t().arm[E.UNITS[k].arm] + '</span>');
@@ -1682,16 +1904,18 @@
               ' <span class="lvl"></span></span><span class="price ess num"></span><span class="desc"><b>' + t().perWave(E.CORE_UPGRADES[k].income) + '.</b> ' + t().core[k][1] + '</span>');
           }).join('');
         document.querySelectorAll('.card canvas').forEach(function (cv) {
-          var c = cv.getContext('2d'), key = cv.parentNode.getAttribute('data-unit'), send = cv.parentNode.getAttribute('data-send');
-          c.clearRect(0, 0, 80, 80);
-          c.save();
-          c.translate(40, 42);
-          c.translate(0, send === 'fiend' || send === 'behemoth' ? 9 : 0);
-          c.scale(send && send !== 'goliath' ? 1.7 : 2.1, send && send !== 'goliath' ? 1.7 : 2.1);
-          if (key) drawUnit(c, key, 13, 0);
-          else drawSend(c, send, 12, 0);
-          c.restore();
+          portrait(cv, cv.parentNode.getAttribute('data-unit'), cv.parentNode.getAttribute('data-send'));
         });
+      }
+      function portrait(cv, unit, send) {
+        var c = cv.getContext('2d'), size = send && send !== 'goliath' ? 1.7 : 2.1;
+        c.clearRect(0, 0, 80, 80);
+        c.save();
+        c.translate(40, send === 'fiend' || send === 'behemoth' ? 51 : 42);
+        c.scale(size, size);
+        if (unit) drawUnit(c, unit, 13, 0);
+        else drawSend(c, send, 12, 0);
+        c.restore();
       }
 
       function subLine(s) { return '<span class="long">' + t().sub(s) + '</span><span class="short">+' + s.income + ' ' + t().gold + ' · ' + s.workers + ' ⚗</span>'; }
@@ -1712,10 +1936,11 @@
         $('subFoe').innerHTML = subLine(f);
         $('viewMe').setAttribute('aria-label', t().you + ': ' + $('dispCoreHp').textContent + ' ' + t().life + ', ' + t().sub(s));
         $('viewFoe').setAttribute('aria-label', t().rival + ' ' + t().computer + ': ' + $('dispFoeHp').textContent + ' ' + t().life + ', ' + t().sub(f));
-        document.querySelector('.wave-no small').textContent = w.over ? t().overtime : t().wave;
-        $('dispWave').textContent = w.over ? '+' + (game.wave - E.MAX_WAVES) : game.wave + ' / ' + E.MAX_WAVES;
+        document.querySelector('.wave-no small').textContent = game.phase === 'arena' ? t().arenaName : w.over ? t().overtime : t().wave;
+        $('dispWave').textContent = game.phase === 'arena' ? '⚔' : w.over ? '+' + (game.wave - E.MAX_WAVES) : game.wave + ' / ' + E.MAX_WAVES;
         $('btnStartWave').disabled = !building;
-        $('btnStartWave').textContent = game.phase === 'battle' ? t().running : t().startWave(game.wave);
+        $('btnStartWave').textContent = game.phase === 'arena' ? t().arenaRunning : game.phase === 'battle' ? t().running : dual ? t().startWave(game.wave) : '▶ ' + t().wave + ' ' + game.wave;
+        $('btnStartWave').setAttribute('aria-label', building ? t().startWave(game.wave) : $('btnStartWave').textContent);
         $('btnSpeed').textContent = speed + '×';
         $('btnSpeed').setAttribute('aria-label', t().speed + ': ' + speed + '×');
         $('viewMe').classList.toggle('viewing', view === 0);
@@ -1775,7 +2000,7 @@
         if (w.count >= 18) traits.push(t().traits.swarm);
         var weakTo = Object.keys(E.DAMAGE).filter(function (k) { return E.DAMAGE[k][w.arm] > 1; })[0];
         var hits = Object.keys(E.DAMAGE.thorn).filter(function (b) { return E.DAMAGE[w.atk][b] > 1; })[0];
-        $('preview').innerHTML = '<strong>' + w.count + ' × ' + t().waves[w.index] + (traits.length ? ' (' + traits.join(', ') + ')' : '') + '</strong>' +
+        $('preview').innerHTML = '<strong>' + (w.boss ? '' : w.count + ' × ') + t().waves[w.index] + (traits.length ? ' (' + traits.join(', ') + ')' : '') + (w.boss ? t().guards(w.count - w.boss) : '') + (E.ARENA_WAVES.indexOf(game.wave) >= 0 ? ' · ' + t().arenaNext : '') + '</strong>' +
           '<p>' + t().previewBody(t().arm[w.arm], t().atk[weakTo]) + ' ' + t().previewAttack(t().atk[w.atk], t().arm[hits]) + '</p>';
       }
 
@@ -1893,6 +2118,49 @@
           circle(c, 0, 0, r * 0.85); c.fill();
           c.fillStyle = '#fdf6e0'; c.fillRect(-r * 0.12, r * 0.18, r * 0.24, r * 0.62); c.fillRect(-r * 0.31, r * 0.37, r * 0.62, r * 0.24);
           eyes(c, 0, -r * 0.22, r * 0.25, -r * 0.08);
+        } else if (type === 'tadpole') {
+          c.beginPath(); c.moveTo(-r * 0.35, r * 0.4); c.quadraticCurveTo(-r * 0.2 + wob, r * 1.1, wob * 1.2, r * 1.6); c.quadraticCurveTo(r * 0.4 + wob, r * 1, r * 0.35, r * 0.4); paint(c, '#86b6c9');
+          circle(c, 0, -r * 0.1, r * 0.95); paint(c, '#5f97ae');
+          c.beginPath(); c.arc(0, -r * 0.1, r * 0.95, -Math.PI * 0.85, -Math.PI * 0.15); c.quadraticCurveTo(0, -r * 0.35, -r * 0.85, -r * 0.53); paint(c, '#d9d2bb');
+          eyes(c, 0, r * 0.12, r * 0.28, -r * 0.08);
+        } else if (type === 'leech') {
+          for (i = 3; i >= 0; i--) { circle(c, Math.sin(i * 1.3 + wob * 0.5) * r * 0.35, -r * 0.55 + i * r * 0.5, r * (0.72 - i * 0.1)); paint(c, i % 2 ? '#b8636a' : '#9c4a55'); }
+          c.fillStyle = '#4b1f28'; circle(c, 0, -r * 0.95, r * 0.24); c.fill();
+          eyes(c, 0, -r * 0.45, r * 0.22, -r * 0.07);
+        } else if (type === 'reed') {
+          c.strokeStyle = '#4f7a35'; c.lineWidth = 2.2;
+          c.beginPath(); c.moveTo(-r * 0.45, r); c.quadraticCurveTo(-r * 0.75, 0, -r * 0.5 + wob * 0.4, -r * 0.7); c.moveTo(r * 0.45, r); c.quadraticCurveTo(r * 0.75, 0, r * 0.5 + wob * 0.4, -r * 0.7); c.stroke();
+          c.lineWidth = 1.6; c.strokeStyle = '#6e4a2a'; c.beginPath(); c.arc(0, -r * 0.35, r * 1.05, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+          c.lineWidth = 1.4; c.strokeStyle = 'rgba(16,26,20,.75)';
+          c.beginPath(); c.ellipse(0, r * 0.4, r * 0.5, r * 0.78, 0, 0, Math.PI * 2); paint(c, '#a9c06a');
+          c.beginPath(); c.ellipse(wob * 0.3, -r * 0.7, r * 0.3, r * 0.6, 0, 0, Math.PI * 2); paint(c, '#8a5a35');
+          eyes(c, 0, r * 0.3, r * 0.21, -r * 0.07);
+        } else if (type === 'mussel') {
+          c.beginPath(); c.moveTo(0, r * 1.05);
+          for (i = 0; i <= 6; i++) { a = Math.PI + i / 6 * Math.PI; c.quadraticCurveTo(Math.cos(a - 0.26) * r * 1.35, Math.sin(a - 0.26) * r * 1.25 + r * 0.1, Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.02 + r * 0.1); }
+          c.closePath(); paint(c, '#8f86b8');
+          c.beginPath(); for (i = 1; i < 6; i++) { a = Math.PI + i / 6 * Math.PI; c.moveTo(0, r); c.lineTo(Math.cos(a) * r * 1.02, Math.sin(a) * r * 0.92 + r * 0.1); } c.strokeStyle = 'rgba(40,30,70,.4)'; c.stroke();
+          c.fillStyle = '#2b2440'; c.beginPath(); c.ellipse(0, r * 0.3, r * 0.68, r * 0.34, 0, 0, Math.PI * 2); c.fill();
+          eyes(c, 0, r * 0.28, r * 0.26, -r * 0.08);
+          c.fillStyle = '#f6e7f0'; circle(c, 0, r * 0.72 + wob * 0.2, r * 0.17); c.fill();
+        } else if (type === 'frog') {
+          for (i = -1; i <= 1; i += 2) { c.beginPath(); c.ellipse(i * r * 0.85, r * 0.65, r * 0.42, r * 0.26, i * 0.5, 0, Math.PI * 2); paint(c, '#5c9a4c'); }
+          c.beginPath(); c.ellipse(0, r * 0.2, r * 1.02, r * 0.82, 0, 0, Math.PI * 2); paint(c, '#77b862');
+          for (i = -1; i <= 1; i += 2) { circle(c, i * r * 0.52, -r * 0.55, r * 0.37); paint(c, '#77b862'); }
+          eyes(c, 0, -r * 0.58, r * 0.52, -r * 0.08);
+          c.beginPath(); c.arc(0, r * 0.1, r * 0.55, 0.2, Math.PI - 0.2); c.stroke();
+          c.fillStyle = 'rgba(240,240,220,.55)'; circle(c, r * 0.8, -r * 0.95 - wob * 0.3, r * 0.2); c.fill(); circle(c, r * 1.05, -r * 0.65 - wob * 0.3, r * 0.14); c.fill();
+        } else if (type === 'eel') {
+          c.lineCap = 'round';
+          c.beginPath(); c.moveTo(-r * 0.75, r * 1.05); c.bezierCurveTo(r * 1.3, r * 0.95, -r * 1.3 + wob, r * 0.1, r * 0.1, -r * 0.5);
+          c.lineWidth = r * 0.72; c.strokeStyle = 'rgba(16,26,20,.75)'; c.stroke();
+          c.lineWidth = r * 0.56; c.strokeStyle = '#3f74ad'; c.stroke();
+          c.lineWidth = r * 0.12; c.strokeStyle = '#f4d35e'; c.stroke();
+          c.lineWidth = 1.4; c.strokeStyle = 'rgba(16,26,20,.75)';
+          c.beginPath(); c.ellipse(r * 0.12, -r * 0.62, r * 0.5, r * 0.46, 0, 0, Math.PI * 2); paint(c, '#5a92cc');
+          eyes(c, r * 0.12, -r * 0.7, r * 0.2, -r * 0.07);
+          c.strokeStyle = '#f4d35e'; c.lineWidth = 1.8;
+          for (i = -1; i <= 1; i += 2) { c.beginPath(); c.moveTo(r * 0.12 + i * r * 0.6, -r * 0.8); c.lineTo(r * 0.12 + i * r * 0.85, -r * 1.0 + wob * 0.2); c.lineTo(r * 0.12 + i * r * 0.75, -r * 1.15); c.lineTo(r * 0.12 + i * r * 1.05, -r * 1.35); c.stroke(); }
         } else {
           c.lineCap = 'round';
           for (i = -1; i <= 1; i++) {
@@ -2089,34 +2357,34 @@
           }
         } else {
           for (e = 0; e < s.fighters.length; e++) {
-            u = s.fighters[e]; x = u.px + (u.x - u.px) * alpha; y = u.py + (u.y - u.py) * alpha;
-            if (u.ability === 'aura') { c.fillStyle = 'rgba(216,160,47,.12)'; circle(c, x, y, E.ABILITY.aura.reach); c.fill(); }
-            drawDefender(c, u.type, u.level, x, y, reduceMotion.matches ? 0 : Math.sin(now / 160 + u.unit) * 1.4);
-            if (u.hp < u.maxHp) bar(c, x, y - u.r - 9, 26, u.hp / u.maxHp, k.good);
+            drawFighter(c, s.fighters[e], now, alpha, null);
           }
           for (e = 0; e < s.creeps.length; e++) {
             u = s.creeps[e]; x = u.px + (u.x - u.px) * alpha; y = u.py + (u.y - u.py) * alpha;
             var wob = reduceMotion.matches ? 0 : Math.sin(now / 110 + e) * 1.6;
             if (u.kind === 'send') { c.strokeStyle = k.bad; c.lineWidth = 2; circle(c, x, y, u.r * 1.55); c.stroke(); }
-            if (u.poisonTime > 0) { c.fillStyle = 'rgba(216,160,47,.35)'; circle(c, x, y, u.r * 1.4); c.fill(); }
+            drawEffects(c, u, x, y);
             c.save(); c.translate(x, y);
             if (u.kind === 'send') drawSend(c, u.key, u.r, wob); else drawCreep(c, u, wob);
             c.restore();
             if (u.hp < u.maxHp) bar(c, x, y - u.r * (u.boss ? 1.6 : 1) - 8, u.boss ? 44 : 22, u.hp / u.maxHp, k.bad);
           }
-          for (e = 0; e < s.shots.length; e++) {
-            u = s.shots[e]; x = u.px + (u.x - u.px) * alpha; y = u.py + (u.y - u.py) * alpha;
-            circle(c, x, y, 3.6); c.fillStyle = KIND[u.atk]; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(16,26,20,.7)'; c.stroke();
-          }
+          drawShots(c, s.shots, alpha);
         }
 
+        drawSparks(c, i);
+        c.restore();
+      }
+
+      function drawSparks(c, side) {
+        var k = inks(), e, u;
         for (e = 0; e < sparks.length; e++) {
           u = sparks[e];
-          if (u.side !== i) continue;
+          if (side !== null && u.side !== side) continue;
           var life = u.life / u.max;
           c.globalAlpha = Math.max(0, life);
           if (u.k === 'beam') {
-            c.strokeStyle = u.core ? '#7fe0b4' : KIND.thorn; c.lineWidth = u.core ? 3 : 2;
+            c.strokeStyle = u.core ? '#7fe0b4' : KIND[u.atk]; c.lineWidth = u.core ? 3 : 2.5;
             c.beginPath(); c.moveTo(u.x, u.y); c.lineTo(u.x2, u.y2); c.stroke();
           } else if (u.k === 'ring') {
             c.strokeStyle = u.foe ? k.bad : KIND.crush; c.lineWidth = 2; circle(c, u.x, u.y, u.r * (1 - life * 0.6)); c.stroke();
@@ -2129,12 +2397,54 @@
           }
           c.globalAlpha = 1;
         }
+      }
+
+      function drawShots(c, shots, alpha) {
+        for (var e = 0; e < shots.length; e++) {
+          var u = shots[e], x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
+          circle(c, x, y, 3.6); c.fillStyle = KIND[u.atk]; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(16,26,20,.7)'; c.stroke();
+        }
+      }
+
+      function drawFighter(c, u, now, alpha, ring) {
+        var k = inks(), x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
+        if (u.ability === 'aura') { c.fillStyle = 'rgba(216,160,47,.12)'; circle(c, x, y, E.ABILITY.aura.reach); c.fill(); }
+        if (ring) { c.strokeStyle = ring; c.lineWidth = 2; circle(c, x, y, u.r * 1.45); c.stroke(); }
+        drawEffects(c, u, x, y);
+        drawDefender(c, u.type, u.level, x, y, reduceMotion.matches ? 0 : Math.sin(now / 160 + u.unit) * 1.4);
+        if (u.hp < u.maxHp) bar(c, x, y - u.r - 9, 26, u.hp / u.maxHp, ring === k.bad ? k.bad : k.good);
+      }
+      function drawEffects(c, u, x, y) {
+        if (u.poisonTime > 0) { c.fillStyle = 'rgba(216,160,47,.35)'; circle(c, x, y, u.r * 1.4); c.fill(); }
+        if (u.slow > 0) { c.fillStyle = 'rgba(190,220,215,.45)'; circle(c, x, y + u.r * 0.6, u.r * 1.25); c.fill(); }
+      }
+
+      function drawArena(ox, now, alpha) {
+        var c = ctx, k = inks(), a = game.arena, i, e, share;
+        c.save();
+        c.beginPath(); c.rect(ox, 0, LANE.w, LANE.h); c.clip();
+        c.translate(ox, 0);
+        c.fillStyle = k.mist; c.fillRect(0, 0, LANE.w, LANE.h);
+        c.fillStyle = k.ground2; c.beginPath(); c.ellipse(LANE.w / 2, LANE.h / 2, 172, 226, 0, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = k.edge; c.lineWidth = 2; c.stroke();
+        c.setLineDash([6, 6]); c.beginPath(); c.moveTo(12, LANE.h / 2); c.lineTo(LANE.w - 12, LANE.h / 2); c.stroke(); c.setLineDash([]);
+        for (i = 0; i < 2; i++) for (e = 0; e < a.troops[i].length; e++) drawFighter(c, a.troops[i][e], now, alpha, i ? k.bad : k.good);
+        drawShots(c, a.shots, alpha);
+        drawSparks(c, null);
+        for (i = 0; i < 2; i++) {
+          share = E.arenaShare(game, i);
+          c.fillStyle = k.bar; c.fillRect(20, i ? 10 : LANE.h - 16, LANE.w - 40, 6);
+          c.fillStyle = i ? k.bad : k.good; c.fillRect(20, i ? 10 : LANE.h - 16, (LANE.w - 40) * share, 6);
+        }
         c.restore();
       }
 
       function draw(now, alpha) {
         ctx.setTransform(scale, 0, 0, scale, 0, 0);
-        if (dual) {
+        if (game.phase === 'arena') {
+          if (dual) { ctx.fillStyle = inks().gap; ctx.fillRect(0, 0, LANE.w * 2 + GAP, LANE.h); }
+          drawArena(dual ? (LANE.w + GAP) / 2 : 0, now, alpha);
+        } else if (dual) {
           ctx.fillStyle = inks().gap; ctx.fillRect(LANE.w, 0, GAP, LANE.h);
           drawLane(0, 0, now, alpha);
           drawLane(1, LANE.w + GAP, now, alpha);
@@ -2154,10 +2464,17 @@
         game.events = [];
         list.forEach(function (ev) {
           if (ev.k === 'wave-end') {
-            var r = game.report;
-            toast(t().waveDone(r.wave), t().waveSum(r.sides[0]) + t().leaks(r.sides[0].leaks), 2600);
-            playSound('win');
+            var r = game.report, sum = t().waveSum(r.sides[0]) + t().leaks(r.sides[0].leaks);
             view = 0;
+            sparks = [];
+            toast(game.phase === 'arena' ? t().arenaStart(r.wave) : t().waveDone(r.wave), sum, 2600);
+            playSound(game.phase === 'arena' ? 'wave' : 'win');
+            if (game.phase === 'build') beginBuildPhase();
+          } else if (ev.k === 'arena-end') {
+            var ar = game.report.arena;
+            toast(t().arenaEnd[ar.winner === 0 ? 'win' : ar.winner === 1 ? 'lose' : 'draw'], t().arenaGold(ar.gold[0], ar.gold[1]), 2600);
+            playSound(ar.winner === 1 ? 'lose' : 'win');
+            sparks = [];
             beginBuildPhase();
           } else if (ev.k === 'over') {
             finish();
@@ -2177,12 +2494,13 @@
       function loop(now) {
         var dt = Math.min(0.1, Math.max(0, (now - last) / 1000)), i;
         last = now;
-        if (game.phase === 'battle') {
+        if (game.phase === 'battle' || game.phase === 'arena') {
           if (!document.querySelector('dialog[open]')) {
             // Own lane is clear: do not make the person wait for the other one.
-            if (me().cleared && !dual && !looked) { view = 1; looked = true; uiDirty = true; }
-            acc += dt * (me().cleared ? Math.max(3, speed) : speed);
-            while (acc >= E.STEP && game.phase === 'battle') { E.step(game, E.STEP); acc -= E.STEP; }
+            var waiting = game.phase === 'battle' && me().cleared;
+            if (waiting && !dual && !looked) { view = 1; looked = true; uiDirty = true; }
+            acc += dt * (waiting ? Math.max(3, speed) : speed);
+            while (acc >= E.STEP && (game.phase === 'battle' || game.phase === 'arena')) { E.step(game, E.STEP); acc -= E.STEP; }
           }
           sinceUi += dt;
           if (sinceUi > 0.2) { sinceUi = 0; uiDirty = true; }
@@ -2293,8 +2611,8 @@
           if (onControl) return;
           e.preventDefault();
           startWave();
-        } else if (key >= '1' && key <= String(E.UNIT_KEYS.length)) {
-          chooseType(E.UNIT_KEYS[+key - 1]);
+        } else if (key >= '1' && key <= '6') {
+          chooseType(me().roster[+key - 1]);
           canvas.focus({ preventScroll: true });
         } else if (key === 'u') tryUpgrade();
         else if (key === 'x') trySell();
@@ -2344,19 +2662,24 @@
       $('btnRestart').addEventListener('click', function () { $('helpDialog').close(); renderStart(); open($('startDialog')); });
       $('btnNewGame').addEventListener('click', function () {
         $('startDialog').close();
-        newGame(document.querySelector('input[name="level"]:checked').value);
+        newGame(chosen('level'), chosen('line'));
       });
       $('btnContinue').addEventListener('click', function () {
         var g = loadSave();
         $('startDialog').close();
-        if (g && !(started && game.phase === 'battle')) { game = g; openGame(); }
+        if (g) { game = g; openGame(); }
       });
       // Escape closes the start window: go on with what is there, or start a normal game.
-      $('startDialog').addEventListener('cancel', function () { if (!started) { var g = loadSave(); if (g) { game = g; openGame(); } else newGame('normal'); } });
+      $('startDialog').addEventListener('cancel', function () { if (!started) { var g = loadSave(); if (g) { game = g; openGame(); } else newGame(chosen('level'), chosen('line')); } });
+      $('startDialog').addEventListener('change', renderChoice);
       $('btnAgain').addEventListener('click', function () { $('endDialog').close(); });
       $('endDialog').addEventListener('close', function () { renderStart(); open($('startDialog')); });
       window.addEventListener('resize', layout);
 
+      var choice = readJson(CHOICE_KEY) || {};
+      ['level', 'line'].forEach(function (name) {
+        document.querySelectorAll('input[name="' + name + '"]').forEach(function (el) { if (el.value === choice[name]) el.checked = true; });
+      });
       applyLang();
       layout();
       requestAnimationFrame(loop);

@@ -15,13 +15,13 @@ Gilt vor `2026-10-10-conversation.md`. Die dort offene Produkt-Richtung ist dami
 
 ## Was das Spiel heute kann
 
-- Dorf auf 28 × 28 Feldern: 15 Gebäudearten plus Schilfwall, Teichkern Stufe 1 bis 5, Bauzeiten, 2 bis 5 Biber als Bauleute, Verschieben, Abbrechen, Hindernisse aufräumen.
+- Dorf auf 28 × 28 Feldern: 16 Gebäudearten plus Schilfwall und drei Fallen, Teichkern Stufe 1 bis 5, Bauzeiten, 2 bis 5 Biber als Bauleute, Verschieben, Abbrechen, Hindernisse aufräumen.
 - Nachbarschaft: Seerose oder Windrad nahe am Quellbecken und Bienen nahe an der Seerose bringen ein Viertel mehr.
 - 7 Tiere als Truppen, je 4 Stufen über die Eulenwarte.
 - 12 feste Fuchsdörfer mit einmaliger Beute, dazu Überfälle auf erzeugte Computerdörfer mit Perlen und fünf Ligen.
 - Kampf in Echtzeit bis 3 Minuten, bis zu drei Blüten (halbes Dorf, Teichkern, ganzes Dorf).
 - Fuchsbesuch während der Abwesenheit, Berichte mit Wiederholung, Übung gegen das eigene Dorf.
-- 25 Ziele, Spielstand als Datei sichern und laden.
+- 28 Ziele, Spielstand als Datei sichern und laden.
 
 ## Aufbau von `apps/pwnd/index.html`
 
@@ -52,6 +52,16 @@ Eingestellt mit simulierten Kämpfen. Die ersten drei Fuchsdörfer fallen mit ei
 - Auf dem Handy liegen Einsammeln, Quizduell und Ziele jetzt unten. Fenster öffnen unten und lassen sich nach unten wegziehen.
 - `/pwnd/quiz/` bleibt erreichbar und ist klein im Menü verlinkt.
 
+## Nachtrag 22.12.2026: Wetter und Fallen
+
+- 22.12.2026 (Claude, vorläufig): Kampfhilfen heißen im Spiel „Wetter“. Der Wetterfrosch (ab Teichkern 2, vier Stufen) macht Regen (heilt), Wasserhose (Schaden an Gebäuden und Wällen), Rückenwind (schneller und stärker) und Morgennebel (Türme schießen nicht). Je Stufe gibt es einen Platz und eine neue Wetterart.
+- 22.12.2026 (Claude, vorläufig): Drei Fallen, je ein Feld groß: Bovist (Gruppe am Boden, ab Teichkern 2), Klappmuschel (ein Tier am Boden, ab 3), Spinnennetz (fliegende Tiere, ab 4). Der Angreifer sieht sie erst, wenn sie zuschnappen. Sie zählen nicht zur Zerstörung und stellen sich kostenlos wieder auf.
+- Computerdörfer ab Teichkern 2 haben auch Fallen. Ihr übriger Aufbau bleibt gleich.
+- Gemessen (je 14 simulierte Angriffe auf die 12 Fuchsdörfer): Fallen senken die Zerstörung um bis zu 5 Prozentpunkte, Wetter hebt sie um bis zu 27.
+- Im Kampfprotokoll steht Wetter wie ein Tier: `[tick, art, x, y]`. Die Stärke steht in `replay.lv.weather`.
+- 22.12.2026 (Manuel): „ok mach alles was gestartet wurde fertig, stoppe dann aber“. Nach dem Einsetzen der Fragenpakete beginnt keine neue Stufe.
+- Offene Ideen, nicht begonnen: mehr Inhalt nach Teichkern 5, ein Held, Dorf im Ganzen umstellen, Angriffe zwischen echten Spielern.
+
 ## Nicht geprüft
 
 - Schwierigkeit und Tempo mit echten Spielern, vor allem die ersten 15 Minuten.
@@ -61,6 +71,6 @@ Eingestellt mit simulierten Kämpfen. Die ersten drei Fuchsdörfer fallen mit ei
 
 ## Nächste Schritte
 
-- Claude: Fragenpakete aus der großen Datenbank einsetzen, danach Kampfhilfen und Fallen.
+- Claude: Fragenpakete aus der großen Datenbank einsetzen. Danach ruht der Ausbau, bis Manuel ihn wieder startet.
 - Manuel: das Dorf ein paar Tage spielen und sagen, was zu schnell, zu langsam oder unklar ist.
 - offen: Angriffe zwischen echten Spielern brauchen einen Server mit Datenbank und Konten.

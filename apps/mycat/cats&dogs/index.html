@@ -259,7 +259,7 @@
       document.documentElement.lang = lang;
       $('status').textContent = t('status'); $('lead').textContent = t('lead'); $('scene').setAttribute('aria-label', t('scene')); $('skipLink').textContent = lang === 'en' ? 'Skip to content' : 'Zum Inhalt';
       var got = !box && raw && guest(raw.guest);
-      if (!box) html = '<section class="panel"><h2>' + t(got ? 'gotH' : 'emptyH') + '</h2><p>' + t(got ? 'gotP' : 'emptyP') + '</p><div class="btn-row"><a class="btn primary" href="/mydog/">' + t('toDog') + '</a><a class="btn primary" href="/mycat/">' + t('toCat') + '</a></div></section>';
+      if (!box) html = '<section class="panel"><h2>' + t(got ? 'gotH' : 'emptyH') + '</h2><p>' + t(got ? 'gotP' : 'emptyP') + '</p><div class="btn-row"><a class="btn primary" href="/mydog/">' + t('toDog') + '</a><a class="btn primary" href="/mycat/">' + t('toCat') + '</a></div>' + (got ? '<button type="button" class="btn-text" id="bye">' + t('bye') + '</button>' : '') + '</section>';
       else {
         var r = role(box), g = box.guest, pair = g && (g.role === r.id ? r.id + r.id : 'dogcat');
         me = { big5: box.big5, role: r.id };
@@ -272,6 +272,7 @@
       // Ohne Ergebnis aus MyDog oder MyCat bleibt nur der Weg dorthin
       $('lead').hidden = $('status').hidden = !box;
       if (box) html += '<section class="panel quiet"><h2>' + t('nextH') + '</h2><p>' + t('nextP') + '</p><button type="button" class="btn" id="wipe">' + t('wipe') + '</button></section>';
+      html += '<p class="legal small"><a href="../legal/impressum.html">' + (lang === 'en' ? 'Imprint (German)' : 'Impressum') + '</a> · <a href="../legal/privacy.html">' + (lang === 'en' ? 'Privacy (German)' : 'Datenschutz') + '</a></p>';
       $('stack').innerHTML = html;
       if ($('bye')) $('bye').addEventListener('click', function () { delete raw.guest; store(KEY, JSON.stringify(raw)); render(); $('title').focus(); window.scrollTo(0, 0); });
       var sh = document.querySelector('[data-share]');

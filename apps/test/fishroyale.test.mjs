@@ -390,3 +390,64 @@ describe('Fish Royale: cards and page', () => {
     assert.doesNotMatch(html, /clash|supercell|elixi?e?r|hog rider/i);
   });
 });
+
+describe('Fish Royale: Flaschenpost', () => {
+  const Quiz = new Function(`${html.match(/<script id="quizlogic">([\s\S]*?)<\/script>/)[1]}; return FishQuiz;`)();
+  const ASK = JSON.parse(html.match(/<script type="application\/json" id="questions">([\s\S]*?)<\/script>/)[1]);
+
+  it('has complete questions in both languages that fit a phone', () => {
+    assert.ok(ASK.q.length >= 60, `${ASK.q.length} questions`);
+    assert.strictEqual(new Set(ASK.q.map((q) => q.id)).size, ASK.q.length);
+    for (const q of ASK.q) {
+      assert.ok(q.level >= 1 && q.level <= 5, q.id);
+      for (const lang of ['de', 'en']) {
+        assert.ok(ASK.cats[q.cat][lang], `${q.cat} needs a name`);
+        const { q: text, a, why } = q[lang];
+        assert.ok(text.length <= 110 && why.length <= 160, q.id);
+        assert.strictEqual(new Set(a).size, 4, q.id);
+        for (const x of a) assert.ok(x.length <= 32, `${q.id}: ${x}`);
+      }
+    }
+    for (const cat of new Set(ASK.q.map((q) => q.cat))) assert.ok(ASK.q.filter((q) => q.cat === cat).length >= 9, `${cat} needs enough for three rounds`);
+  });
+
+  it('never repeats a question before the category is used up, then brings back the wrong ones first', () => {
+    const s = Quiz.clean(), rnd = F.makeRng(3), cat = ASK.q[0].cat, all = ASK.q.filter((q) => q.cat === cat), seen = new Set();
+    for (let i = 0; i < Math.floor(all.length / 3); i++) for (const q of Quiz.draw(ASK.q, s, cat, rnd)) {
+      assert.ok(!seen.has(q.id), q.id);
+      seen.add(q.id);
+      Quiz.answer(s, q, seen.size !== 5);
+    }
+    const wrong = s.miss[0];
+    for (const q of all) if (!seen.has(q.id)) Quiz.answer(s, q, true);
+    assert.ok(Quiz.draw(ASK.q, s, cat, rnd).some((q) => q.id === wrong));
+  });
+
+  it('gets harder after right answers and easier after wrong ones', () => {
+    const q = ASK.q[0], up = Quiz.clean(), down = Quiz.clean();
+    for (let i = 0; i < 20; i++) { Quiz.answer(up, q, true); Quiz.answer(down, q, false); }
+    assert.deepStrictEqual([up.lvl[q.cat], down.lvl[q.cat]], [5, 1]);
+    assert.deepStrictEqual([up.right, down.right, down.miss], [20, 0, [q.id]]);
+  });
+
+  it('offers three different categories and mixes the answers', () => {
+    const rnd = F.makeRng(8), firsts = new Set();
+    for (let i = 0; i < 40; i++) {
+      assert.strictEqual(new Set(Quiz.offer(ASK.q, Quiz.clean(), rnd)).size, 3);
+      const o = Quiz.order(rnd);
+      assert.deepStrictEqual([...o].sort(), [0, 1, 2, 3]);
+      firsts.add(o[0]);
+    }
+    assert.strictEqual(firsts.size, 4);
+  });
+
+  it('gives tide for the start of the next duel, never more than three, and survives damaged saves', () => {
+    const s = Quiz.clean();
+    Quiz.reward(s, 2); Quiz.reward(s, 1);
+    assert.strictEqual(s.wind, 2, 'bottles do not add up, the better one counts');
+    assert.strictEqual(Quiz.reward(s, 3), Quiz.MAX_WIND);
+    const g = F.create({ seed: 1, decks: [F.STARTER, F.STARTER], wind: [s.wind, 0] });
+    assert.deepStrictEqual(g.sides.map((x) => x.tide), [F.RULES.tideStart + 3, F.RULES.tideStart]);
+    assert.deepStrictEqual(Quiz.clean({ wind: 99, right: 'x', lvl: { a: 40 }, seen: [1, 'b'], miss: null }), { wind: 3, right: 0, asked: 0, lvl: { a: 5 }, seen: ['b'], miss: [] });
+  });
+});

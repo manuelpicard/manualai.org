@@ -66,11 +66,11 @@ Warum so: Eine Codebasis für alles. Neue Versionen sind sofort in jeder install
 
 - Installation und Offline-Start auf echten Handys, Safari auf dem iPhone.
 - Markenlage aller zehn Namen.
-- Rechtstexte. Die für MyDog und MyCat brauchen die Freigabe von PICARD Legal/Datenschutz.
+- Ob die Datenschutztexte von MyDog und MyCat (PR 84) auch für eine Store-App reichen. Die acht Spiele haben noch keine Datenschutzerklärung, Google Play verlangt sie für jede App.
 
 ## Nächste Schritte
 
 1. **Nutzer:** Entscheiden, wer Anbieter in den Stores ist. Sinnvoll ist dieselbe Person oder Firma wie im Impressum.
 2. **Nutzer:** Okay für das Google-Konto (25 US-Dollar) geben und es anlegen.
-3. **Claude:** Danach Schlüssel, assetlinks.json, Store-Texte und geschlossenen Test vorbereiten.
+3. **Claude:** Danach Schlüssel, assetlinks.json, Datenschutzerklärung für die acht Spiele, Store-Texte und geschlossenen Test vorbereiten.
 4. **Claude:** Hülle für den App Store erst bauen, wenn Google Play läuft.
