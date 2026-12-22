@@ -8,17 +8,18 @@ All 10 apps are neatly organized into the `/apps` directory. Below is the direct
 
 ## Part 1: Core manualAI Experiences
 
-### 1. pwnd (Pond Ecosystem Quiz Battle)
+### 1. pwnd (Pond Village Base Builder)
 - **Directory**: `/apps/pwnd/`
 - **Main Files**:
-  - `apps/pwnd/index.html`: Interactive pond ecosystem, quiz mechanics, sound synthesizer, and UI.
+  - `apps/pwnd/index.html`: The whole base builder: rules (`pwnd-engine`), texts, canvas art, sound and UI.
+  - `apps/pwnd/quiz/index.html`: The earlier quiz battle as its own page, linked from the game menu.
   - `apps/pwnd/pwnd-ai-questions.json`: Local question and scenario bank.
   - `api/pwnd-question.js`: Backend handler for adaptive dynamic questions.
-- **Server-authoritative rebuild:** `apps/pwnd/rebuild/` contains the newer Node/Express + MySQL game, its deterministic battle/progression engine, migrations, tests, and AI handoff documents. It is not a static-only app: GitHub Pages cannot run its API, OAuth callback, or database. See `apps/pwnd/rebuild/README.md` before hosting it; retain the static demo until a Node backend is configured.
+- **Server-authoritative rebuild:** `apps/pwnd/rebuild/` contains the newer Node/Express + MySQL game, its deterministic battle/progression engine, migrations, tests, and AI handoff documents. It is not a static-only app: GitHub Pages cannot run its API, OAuth callback, or database. See `apps/pwnd/rebuild/README.md` before hosting it; keep the static game as the default page until a Node backend is configured.
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Set `index.html` as the root entry point (copy `/apps/pwnd/index.html` to root `/index.html`).
-  3. Include `pwnd-ai-questions.json` and optional AI backend in `server.js` or `api/`.
+  3. Optional: copy `/apps/pwnd/quiz/` to `/pwnd/quiz/` so that the quiz link in the menu works.
 
 ---
 
@@ -129,7 +130,7 @@ All 10 apps are neatly organized into the `/apps` directory. Below is the direct
 
 | App | Subfolder | Category | Original Source / Theme |
 |---|---|---|---|
-| **pwnd** | `/apps/pwnd/` | Quiz & Ecosystem | Pond Quiz Strategy |
+| **pwnd** | `/apps/pwnd/` | Base Builder | Pond Village, Quiz Battle on its own page |
 | **MyDog** | `/apps/mydog/` | Pet Matching | 30 Questions, 18 Dogs |
 | **MyCat** | `/apps/mycat/` | Pet Matching | 30 Questions, 18 Cat Types |
 | **Fish Royale** | `/apps/fishroyale/` | Real-Time Card Duel | Three Lanes: Sea and Land |

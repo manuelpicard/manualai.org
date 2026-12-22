@@ -31,3 +31,7 @@ Zum Starten der App: `pnpm start`. Das Startskript führt die idempotenten Migra
 Das bestehende `manuelpicard/manualai.org`-Repository wird über **GitHub Pages statisch** veröffentlicht. GitHub Pages kann den Node-/Express-Server und die MySQL-Migrationen nicht ausführen. Daher ist der neue serverautorititative Modus durch den Upload **noch nicht live geschaltet**. Die vorhandene Demo bleibt vorerst die Standardseite. Für den Online-Betrieb braucht pwnd einen Node-Host, eine Datenbank und konfigurierte OAuth-/LLM-Umgebungsvariablen; erst dann sollte die Oberfläche auf den neuen Backend-Endpunkt zeigen.
 
 Für Gesprächsverlauf, Anforderungen, Regeln, Herkunft und nächste Schritte siehe [AI_HANDOFF.md](ai-context/AI_HANDOFF.md) und [CONVERSATION.md](ai-context/CONVERSATION.md).
+
+## Nachtrag 22.12.2026
+
+Die statische Standardseite `apps/pwnd/index.html` ist jetzt ein Aufbauspiel. Die frühere Quiz-Demo liegt mit kleinen Textänderungen weiter spielbar unter `apps/pwnd/quiz/index.html`. Am Code in diesem Ordner hat sich nichts geändert, er ist weiter nicht live. Entscheidungen und Aufbau: `docs/ai-context/pwnd/2026-12-22-aufbauspiel.md`.
