@@ -63,6 +63,10 @@ jobs:
               fi
             fi
           done
+          # Cats & Dogs ist keine eigene App. Die Seite liegt bei MyCat und wird auch unter MyDog
+          # ausgeliefert, damit beide Handy-Apps sie in ihrem eigenen Bereich öffnen.
+          cp -r "apps/mycat/cats&dogs" "apps/mydog/cats&dogs"
+          cp -r "apps/mycat/cats&dogs" "mydog/cats&dogs"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
