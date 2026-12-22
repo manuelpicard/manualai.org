@@ -72,7 +72,7 @@ apps/
 
 10. **`celestialarena/`** (Angel Arena Adaptation)
     - **Entrypoint**: `apps/celestialarena/index.html`
-    - **Features**: Hero arena against a computer rival: three heroes, monster camps and a boss, items that combine, tomes, shared lives and scheduled duels. One thumb or keyboard.
+    - **Features**: Hero arena against a computer rival: six heroes, a tournament with ten rounds and special rules, free matches, monster camps and a boss, items that combine, tomes, shared lives and scheduled duels. One thumb or keyboard.
     - **Rules**: `<script id="celestial-engine">` holds all rules without DOM access; `apps/test/celestialarena.test.mjs` plays whole matches with it.
 
 ---
