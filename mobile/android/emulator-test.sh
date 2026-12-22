@@ -32,7 +32,7 @@ open_app() { # Variante Paketname
   case "$(on_top)" in *com.android.chrome*) ;; *)
     echo "$1: Seite wurde nicht geöffnet"
     "$ADB" logcat -d -b crash | tail -60
-    "$ADB" logcat -d | grep -E "ActivityTaskManager|ActivityManager|AndroidRuntime|TWA|Trusted|cr_|$2" | tail -80
+    "$ADB" logcat -d | grep -E "ActivityTaskManager|TWA|$2" | tail -40
     exit 1 ;;
   esac
 }

@@ -4,6 +4,7 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Translucent.NoTitleBar">
 
@@ -36,6 +37,11 @@
                 <data android:host="${host}" />
                 <data android:pathPrefix="${pathPrefix}" />
             </intent-filter>
+        </activity>
+
+        <!-- „Speicherplatz verwalten“ in den Android-Einstellungen. Ohne diesen Eintrag stürzt die App beim Start ab. -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="@string/launch_url" />
         </activity>
 
         <provider
