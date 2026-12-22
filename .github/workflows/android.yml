@@ -85,8 +85,14 @@ jobs:
           IMAGE='system-images;android-36;google_apis;x86_64'
           yes | "$TOOLS/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
           echo no | "$TOOLS/avdmanager" create avd -n handy -k "$IMAGE" -d pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd handy -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
-          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+          df -h / | tail -1; ls -l /dev/kvm
+          nohup "$ANDROID_HOME/emulator/emulator" -avd handy -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect > emulator.log 2>&1 &
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          for _ in $(seq 1 100); do
+            [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
+            sleep 3
+          done
+          echo 'Der Emulator ist nach 5 Minuten nicht bereit.'; "$ADB" devices; tail -40 emulator.log; exit 1
       - name: App öffnen
         run: bash mobile/android/emulator-test.sh out
       - name: Bilder ins Protokoll (nur zur Einrichtung)
