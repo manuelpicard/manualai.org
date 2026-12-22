@@ -10,10 +10,10 @@ apps/
 ├── fishroyale/       # 04. Three-Lane Real-Time Card Duel (sea lane + two land lanes)
 ├── TaubenVSKrähen/   # 05. Urban District Strategy (Pigeons vs. Crows)
 ├── biomancer/        # 06. Legion TD Adaptation (Bio-lane defense, King reactor & mercenary income)
-├── riftvanguard/     # 07. Hero Line Wars Adaptation (Portal defense, hero action & creep sends)
+├── riftvanguard/     # 07. Hero Line Wars Adaptation (Two lanes, three heroes, monster sends vs. computer)
 ├── malltd/           # 08. Shopping Mall TD Adaptation (Open-maze kiosks & shopper hordes)
 ├── citadelwars/      # 09. Castle Wars Adaptation (Dual fortress barracks & siege warfare)
-└── celestialarena/   # 10. Angel Arena Adaptation (Hero brawler, jungle creeps, stat tomes & pit duels)
+└── celestialarena/   # 10. Angel Arena Adaptation (Heroes, monster camps, item combining & duels vs. a computer rival)
 ```
 
 ---
@@ -24,7 +24,7 @@ apps/
 1. **`pwnd/`**
    - **Type**: Base Builder in a Pond (village, animals, attacks on computer villages)
    - **Entrypoint**: `apps/pwnd/index.html`, quiz battle: `apps/pwnd/quiz/index.html`
-   - **Features**: 28×28 grid, 15 buildings plus walls, build times, 7 trainable animals, 12 fox villages, raids on generated computer villages, fox visits while away, replays, save file. All opponents are played by the computer.
+   - **Features**: 28×28 grid, 15 buildings plus walls, build times, 7 trainable animals, 12 fox villages, raids on generated computer villages, fox visits while away, quiz duel against the fox (question block `quiz-questions`), replays, save file. All opponents are played by the computer.
    - **Key Assets**: `pwnd-ai-questions.json` (used by `api/pwnd-question.js`)
    - **Server-authoritative rebuild**: `apps/pwnd/rebuild/` contains the full Node/MySQL game, deterministic engines, migrations, tests, approved plan and AI handoff. It is separate from the static game above. See `apps/pwnd/rebuild/README.md` and `apps/pwnd/rebuild/ai-context/AI_HANDOFF.md`.
 
@@ -44,7 +44,7 @@ apps/
 4. **`fishroyale/`**
    - **Type**: Real-Time Three-Lane Card Duel vs. Computer
    - **Entrypoint**: `apps/fishroyale/index.html`
-   - **Features**: One sea lane between two land lanes, 16 cards, deck of 8, refilling tide, 5 rivals, 2:30 matches with spring tide and storm surge. No accounts, purchases or loot.
+   - **Features**: One sea lane between two land lanes, 24 cards, deck of 8, refilling tide, 5 rivals with their own coasts, a solo league (Open Sea) and a daily rule (Tagesflut), 2:30 matches with spring tide and storm surge. No accounts, purchases or loot.
    - **Structure**: `<script id="engine">` holds the pure rules without DOM. `apps/test/fishroyale.test.mjs` loads it and plays whole matches.
 
 5. **`TaubenVSKrähen/`**
@@ -57,11 +57,12 @@ apps/
 ### Part 2: Tactical Warcraft III Custom Game Adaptations
 6. **`biomancer/`** (Legion TD Adaptation)
    - **Entrypoint**: `apps/biomancer/index.html`
-   - **Features**: Grid unit placement, lane combat, King Core Reactor defense, mercenary sends, income cycle.
+   - **Features**: Two lanes against a computer rival, 6 units with 3 levels, attack and body kinds, mercenary sends, income cycle, reactor core upgrades, 3 difficulty levels, saved game.
 
 7. **`riftvanguard/`** (Hero Line Wars Adaptation)
    - **Entrypoint**: `apps/riftvanguard/index.html`
-   - **Features**: Direct hero controls, active spell cooldowns, portal defense, 10s income timer, automated creep tug-of-war.
+   - **Features**: Two lanes against a computer opponent that plays by the same rules, three heroes with three spells each, 12 monsters in four tiers, income every 10 s, shop, win/lose/restart. Phone first.
+   - **Rules without DOM**: script block `#rift-engine`, tested headless in `apps/test/riftvanguard.test.mjs`. Background: `docs/ai-context/riftvanguard/`.
 
 8. **`malltd/`** (Shopping Mall TD Adaptation)
    - **Entrypoint**: `apps/malltd/index.html`
@@ -73,7 +74,8 @@ apps/
 
 10. **`celestialarena/`** (Angel Arena Adaptation)
     - **Entrypoint**: `apps/celestialarena/index.html`
-    - **Features**: Top-down WASD hero combat, neutral jungle camps, stat tome shop, scheduled 1v1 pit duels.
+    - **Features**: Hero arena against a computer rival: three heroes, monster camps and a boss, items that combine, tomes, shared lives and scheduled duels. One thumb or keyboard.
+    - **Rules**: `<script id="celestial-engine">` holds all rules without DOM access; `apps/test/celestialarena.test.mjs` plays whole matches with it.
 
 ---
 
@@ -82,6 +84,9 @@ apps/
 Die gemeinsamen Repository-Tests liegen unter `apps/test/`. App-spezifische Regressionstests liegen jeweils im Testordner der betreffenden App, zum Beispiel unter `apps/mycat/test/` und `apps/mydog/test/`.
 
 Die Modell- und Agentenprojekte liegen außerhalb des App-Bereichs unter `AI Models/`. Dort befinden sich `AI Models/Orpheus/` und der reservierte Bereich `AI Models/KIoper/`.
+
+## Handy-Apps
+Jede App lässt sich auf dem Handy installieren und startet ohne Netz. Dazu liegen in jedem App-Ordner `manifest.webmanifest`, `sw.js` und `icons/`, und im `<head>` der `index.html` steht ein Block zwischen `handy-app:start` und `handy-app:end`. Alles davon erzeugt `node mobile/build.mjs`. Der Block muss bei Umbauten erhalten bleiben, sonst schlägt `apps/test/handy-apps.test.mjs` fehl. Siehe `mobile/README.md`.
 
 ## Standalone Deployment
 Every application can be deployed as its own Google AI Studio project simply by setting `apps/<app-name>/index.html` as the root `index.html`. See `STANDALONE_APPS_GUIDE.md` for full instructions.

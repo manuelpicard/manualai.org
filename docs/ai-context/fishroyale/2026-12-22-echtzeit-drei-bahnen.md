@@ -58,3 +58,62 @@ Eingestellt mit simulierten Partien Computer gegen Computer. Siegquote eines mit
 
 - Manuel: ein paar Partien spielen und sagen, was zu leicht, zu schwer oder unklar ist.
 - Claude: Balance nach der Rückmeldung anpassen.
+
+# Nachtrag 22.12.2026: Ausbaustufe 2
+
+## Entscheidungen
+
+- 22.12.2026 (Manuel): schneller ausbauen, alles wird Handy-App, Schleife aus Testen und Verbessern. Das Quizzen kommt zurück, mit einer großen Fragendatenbank.
+- 22.12.2026 (Claude, vorläufig): Acht neue Karten (jetzt 24): Strandflöhe, Graureiher, Schwertfisch, Putzerfisch, Kokosregen, Krake, Quallentrio, Austernbank. Neue Fähigkeiten: Anlauf, Heilen, Rundumschlag, zusätzliche Flut.
+- 22.12.2026 (Claude, vorläufig): „Offene See“ ist eine Liga gegen Computergegner. Sieg +30 Seemeilen, Niederlage −20, Unentschieden 0. Alle 100 Seemeilen liegt ein Hafen mit einer neuen Karte. Einen erreichten Hafen verliert man nicht. Die Gegner heißen in der App offen Computergegner. Wer abbricht, verliert nichts und trifft denselben Gegner wieder.
+- 22.12.2026 (Claude, vorläufig): „Tagesflut“ ändert jeden Tag eine Regel. Beide Seiten spielen dasselbe Deck. Gezählt werden gewonnene Tage, keine Serie, damit kein Druck entsteht.
+- 22.12.2026 (Claude, vorläufig): Offene See und Tagesflut öffnen sich nach dem ersten Sieg gegen einen Rivalen.
+- 22.12.2026 (Claude, vorläufig): Jeder Rivale hat eine eigene Küste. Sie ändert nur das Aussehen.
+- 22.12.2026 (Claude, vorläufig): Die Sturmflut nagt an allen Türmen in den Bahnen. So entscheidet sich fast jede Partie.
+- 22.12.2026 (Claude, vorläufig): Auf dem Handy bleibt der Spielen-Knopf unten in Daumennähe.
+
+## Aufbau
+
+- Regeln: `HARBOUR_CARDS`, `TIDES`, `seaRival(miles, seed)`, `dayTide(day)`. `create()` nimmt `rules` und mischt sie über `RULES`; im Spiel gilt `g.R`.
+- Oberfläche: `opponent(mode)` beschreibt den nächsten Gegner für alle drei Spielarten. `settle()` bucht das Ergebnis.
+- Neue Hafenkarte: zusätzlich in `HARBOUR_CARDS` eintragen.
+- Speicher: `fishroyale_save` hat neu `miles`, `best`, `trips`, `day`, `days`. Alte Spielstände laufen weiter.
+
+## Behobene Fehler
+
+- Tiere blieben hinter einem eigenen Gebäude stehen, wenn sie genau dahinter standen. Test vorhanden.
+- Safari vor Version 16 kennt `roundRect` nicht. Dafür gibt es jetzt einen Ersatz.
+
+## Balance
+
+Türme haben 700 statt 900 Leben, die Muschel 1500. Dadurch fallen mehr Türme und weniger Partien gehen in die Sturmflut. Siegquote eines mittelguten Computerspielers mit dem Startdeck (je 100 Partien): Käthe 90 %, Otto 46 %, Mo 34 %, Tante Tinte 45 %, Frau Muräne 17 %. Offene See (je 50 Partien): 86 % bei 0 Seemeilen, 54 % bei 300, 38 % bei 900. In Zufallsdecks gewinnen alle Karten zwischen 41 und 63 %.
+
+## Quellen für die neuen Tierfakten (geöffnet am 22.12.2026)
+
+- Strandflöhe: https://en.wikipedia.org/wiki/Talitrus_saltator
+- Graureiher: https://en.wikipedia.org/wiki/Grey_heron
+- Schwertfisch: https://en.wikipedia.org/wiki/Swordfish
+- Putzerfisch: https://en.wikipedia.org/wiki/Bluestreak_cleaner_wrasse
+- Kokosnuss: https://en.wikipedia.org/wiki/Coconut
+- Krake: https://en.wikipedia.org/wiki/Octopus
+- Qualle: https://en.wikipedia.org/wiki/Jellyfish
+- Auster: https://en.wikipedia.org/wiki/Oyster
+
+## Nicht geprüft
+
+- Schwierigkeit mit echten Spielern, Safari, echte Telefone, Screenreader. Geprüft wurde in Chrome, auch mit Touch bei 360 × 640.
+- Marken- und Wettbewerbsrecht, siehe oben.
+
+## Nächste Schritte
+
+- Claude: Ausbaustufe 3 mit Quiz („Flaschenpost“): drei Fragen aus einer gewählten Kategorie, richtige Antworten geben Startvorteil im nächsten Duell. Wartet auf die Fragendatenbank (`quizfragen/`, eigener Thread).
+- Claude: weiter testen und verbessern.
+- Manuel: sagen, was zu leicht, zu schwer oder unklar ist.
+
+# Nachtrag 22.12.2026: Verbesserungsrunde 3
+
+- Claude, vorläufig: Nach jeder Partie ohne neue Karten steht ein Hinweis. Bei einem Sieg: die eigene Karte mit dem meisten Schaden an Türmen. Bei einer Niederlage: die gefährlichste Karte des Gegners und eine eigene, die dagegen hilft. War die Flut 25 Sekunden oder länger randvoll, kommt stattdessen dieser Hinweis. Alles gemessen, nichts geraten: `review()` in den Regeln.
+- Claude, vorläufig: Über dem Deck steht eine Warnung, wenn etwas fehlt (Flieger, Seebahn, Landbahnen, zu teuer): `deckGaps()`.
+- Handy quer: Spielfeld in voller Höhe, Karten rechts beim Daumen. Beim Ziehen schwebt die Karte über dem Finger. Vibration bei fallenden Türmen, zusammen mit dem Ton abschaltbar.
+- Nicht geprüft: Vibration auf echten Geräten (Safari auf dem iPhone kennt sie nach meinem Wissen nicht).
+- Nächste Schritte: Claude baut den Quizmodus „Flaschenpost“.

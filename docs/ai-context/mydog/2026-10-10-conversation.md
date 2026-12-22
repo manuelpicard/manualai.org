@@ -230,20 +230,61 @@ Die Sätze am Ende stammen aus früheren Entscheidungen: „Vielleicht doch ein 
 ### Nächste Schritte
 
 1. **Claude:** weiter testen und verbessern.
-2. **Nutzer:** klären, welche Gesellschaft Anbieter der Apps ist, siehe nächsten Nachtrag.
+2. **Nutzer:** klären, welche Gesellschaft Anbieter der Apps ist, siehe Rechtstexte.
 
-## Nachtrag 22.12.2026, Rechtstexte
+## Nachtrag 22.12.2026, Stufe 3: Spannung im Test
 
-- Der Nutzer meldete am 22.12.2026: PICARD hat freigegeben. Freigegeben hatte PICARD laut Repo am 02.10.2026 die Texte für die frühere PWA (Branch `chore/mydog-preflight-picard-approved`).
-- Diese Texte passen in zwei Punkten nicht mehr. **Anbieter:** Dort steht PICARD Lederwaren GmbH & Co. KG. Das [PICARD-Impressum](https://picard-fashion.com/pages/impressum) nennt am 22.12.2026 die PICARD Leathergoods GmbH, die den Geschäftsbetrieb seit dem 01.10.2026 führt ([FashionUnited](https://fashionunited.de/nachrichten/business/investorenlosung-gefunden-picard-bleibt-in-familienhand/2026100268786)). **Hosting:** Dort steht Vercel. Die Apps liegen jetzt bei GitHub Pages.
-- Neu geschrieben (Claude, vorläufig): `apps/mydog/legal/` und `apps/mycat/legal/`, jeweils `privacy.html` und `impressum.html`, unter den früheren Adressen. Sie beschreiben nur, was die Apps heute tun. Die Tests prüfen, dass jeder Speicherschlüssel dort genannt ist.
-- Die Texte gibt es nur auf Deutsch. Eine Übersetzung bräuchte eine eigene Freigabe.
+- **Halbzeit** (Claude, vorläufig): Nach den 14 Alltagsfragen zeigt die App drei Umrisse. Das sind die echten Zwischenstände, gerechnet ohne den Persönlichkeitsteil.
+- **Auftritt:** Der erste Treffer erscheint als Umriss und zeigt sich dann. Bei „Bewegung reduzieren“ entfällt das.
+- **Erster Satz:** Jedes Tier begrüßt dich mit einem fest geschriebenen Satz (`HELLO`). Es gibt keine erzeugten Antworten.
+- **Prüfung:** Kontrast, Tippflächen (mindestens 44 px) und Überlauf auf 320, 360, 390 und 844 px Breite geprüft. Ein zu schwacher Kontrast ist behoben. Quer gehaltene Handys zeigen die Antworten in zwei Spalten.
 
 ### Nicht geprüft
 
-- Ob die PICARD Leathergoods GmbH Anbieter der Apps ist und die neuen Texte kennt. Keine Rechtsberatung.
+- Bildschirme mit Screenreader und echte Handys.
 
 ### Nächste Schritte
 
-1. **Nutzer:** Anbieter bestätigen.
-2. **Claude:** danach veröffentlichen.
+1. **Claude:** nächster Durchgang.
+
+## Nachtrag 22.12.2026, Stufe 4: Cats & Dogs mit jemandem ausprobieren
+
+- **Neu** (Claude, vorläufig): Auf Cats & Dogs kann man einen Link an jemanden schicken, den man kennt. Hat die andere Person einen der Tests gemacht, bekommen beide dieselben drei Fragen für ein Gespräch: zwei zu den größten Unterschieden und eine zur deutlichsten Gemeinsamkeit.
+- Es gibt bewusst **keine Prozentzahl** für Menschen. Das folgt der früheren Entscheidung, dass die Big Five nicht über die Partnerwahl bestimmen.
+- Der Link enthält fünf Persönlichkeitswerte und das Tier, keinen Namen. Gespeichert wird er unter `manualai_catsdogs_v1` im Feld `guest`. Allein öffnet er die Seite nicht: Ohne eigenes Ergebnis führt sie zu MyDog oder MyCat.
+- **Deploy:** GitHub meldet das Paket manchmal erst kurz nach dem Hochladen. Zweimal brach die Auslieferung deshalb ab. Der Ablauf wartet jetzt, bis das Paket gelistet ist.
+
+### Nicht geprüft
+
+- Das Teilen-Menü auf echten Handys.
+
+### Nächste Schritte
+
+1. **Claude:** nächster Durchgang.
+2. **Nutzer:** Anbieter für das Impressum nennen.
+
+## Nachtrag 22.12.2026, Rechtstexte und Abschluss
+
+- **Entscheidung Nutzer, 22.12.2026:** Anbieter von MyDog, MyCat und Cats & Dogs ist die **PICARD Leathergoods GmbH**. Impressum und Datenschutz werden damit veröffentlicht. Vorher hatte er gemeldet: PICARD hat freigegeben.
+- **Warum neue Texte:** Freigegeben hatte PICARD laut Repo am 02.10.2026 die Texte für die frühere PWA (Branch `chore/mydog-preflight-picard-approved`). Dort stehen die PICARD Lederwaren GmbH & Co. KG und Vercel. Das [PICARD-Impressum](https://picard-fashion.com/pages/impressum) nennt am 22.12.2026 die PICARD Leathergoods GmbH, die den Geschäftsbetrieb seit dem 01.10.2026 führt ([FashionUnited](https://fashionunited.de/nachrichten/business/investorenlosung-gefunden-picard-bleibt-in-familienhand/2026100268786)). Die Apps liegen jetzt bei GitHub Pages.
+- **Neu** (Wortlaut: Claude): `apps/mydog/legal/` und `apps/mycat/legal/`, jeweils `privacy.html` und `impressum.html`. Sie beschreiben nur, was die Apps heute tun, auch die Kopie für den Start ohne Netz und den Link in Cats & Dogs. Tests prüfen, dass jeder Speicherschlüssel dort genannt ist.
+- Die Seiten sind auch ohne Netz lesbar (`mobile/apps.json`, Feld `offline`).
+- **Lücke geschlossen:** Wer einen Cats-&-Dogs-Link geöffnet, aber noch keinen Test gemacht hat, kann die Werte der anderen Person jetzt ebenfalls löschen.
+- Die Texte gibt es nur auf Deutsch. Eine Übersetzung bräuchte eine eigene Freigabe.
+- **Entscheidung Nutzer, 22.12.2026:** Begonnenes fertig machen, dann stoppen. Die Verbesserungsrunden sind damit beendet.
+
+### Gefunden, aber nicht mehr geändert
+
+- Im Test fehlt ein Knopf für eine Pause. Der Stand wird zwar gespeichert, der Weg hinaus führt aber nur über „Zurück“ oder den Hub.
+- Wer bei „Was wäre, wenn …?“ ein Tier öffnet, verliert die geänderten Antworten.
+- Die Farbe der Statusleiste folgt dem dunklen Design nicht.
+
+### Nicht geprüft
+
+- Ob PICARD den neuen Wortlaut gelesen hat. Keine Rechtsberatung.
+- Echte Handys und Screenreader.
+
+### Nächste Schritte
+
+1. **Nutzer:** PICARD die beiden veröffentlichten Seiten zeigen. Änderungswünsche setzt Claude um.
+2. **Claude:** die Punkte oben, sobald der Nutzer weitermachen will.

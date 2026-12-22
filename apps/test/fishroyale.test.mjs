@@ -91,6 +91,176 @@ describe('Fish Royale: three lanes', () => {
   });
 });
 
+describe('Fish Royale: abilities', () => {
+  // A quiet field: towers do not shoot, so only the cards act.
+  const quiet = () => { const g = newMatch(); g.towers.forEach((t) => { t.dmg = 0; }); return g; };
+  const dummy = (g, id, x, y) => { const us = F.spawn(g, 1, id, x, y, F.laneAt(x, y)); us.forEach((u) => { u.speed = 0; u.dmg = 0; }); return us; };
+
+  it('lets the swordfish hit harder after a run-up', () => {
+    const blow = (y) => {
+      const g = quiet();
+      const [wall] = dummy(g, 'turtle', F.CX, 240);
+      F.spawn(g, 0, 'sword', F.CX, y);
+      for (let i = 0; i < 600 && wall.hp === wall.max; i++) F.step(g);
+      return Math.round(wall.max - wall.hp);
+    };
+    assert.strictEqual(blow(275), F.CARDS.sword.dmg);
+    assert.strictEqual(blow(400), Math.round(F.CARDS.sword.dmg * F.CARDS.sword.heavy));
+  });
+
+  it('lets the cleaner wrasse heal friends but never attack or overheal', () => {
+    const g = quiet();
+    const [friend] = F.spawn(g, 0, 'turtle', F.CX, 380);
+    friend.speed = 0; friend.hp -= 100;
+    const [foe] = dummy(g, 'puffer', F.CX, 330);
+    F.spawn(g, 0, 'cleaner', F.CX, 410);
+    friend.dmg = 0;
+    run(g, 12);
+    assert.strictEqual(friend.hp, friend.max);
+    assert.strictEqual(foe.hp, foe.max);
+  });
+
+  it('gives extra tide from an oyster bed, which then disappears', () => {
+    const plain = quiet(), rich = quiet();
+    for (const g of [plain, rich]) g.sides[0].tide = 0;
+    const [bed] = F.spawn(rich, 0, 'oyster', F.CX, 400);
+    run(plain, 14); run(rich, 14);
+    assert.strictEqual(rich.sides[0].gifts, 2);
+    assert.ok(Math.abs(rich.sides[0].tide - plain.sides[0].tide - 2) < 0.01);
+    run(rich, F.CARDS.oyster.life);
+    assert.strictEqual(bed.dead, true);
+  });
+
+  it('lets the octopus hit everyone around, and jellyfish stun', () => {
+    const g = quiet();
+    const crowd = dummy(g, 'fiddler', 60, 300);
+    F.spawn(g, 0, 'octopus', 60, 318, 0);
+    for (let i = 0; i < 150 && crowd.every((u) => u.hp === u.max); i++) F.step(g);
+    assert.strictEqual(crowd.filter((u) => u.hp < u.max).length, 3, 'one whirl hits all three');
+    const h = quiet();
+    const [slow] = dummy(h, 'turtle', F.CX, 300);
+    F.spawn(h, 0, 'jelly', F.CX, 330);
+    let stunned = false;
+    for (let i = 0; i < 300; i++) { F.step(h); stunned ||= slow.stun > 0; }
+    assert.ok(stunned);
+  });
+
+  it('drops coconuts on flyers, while a wave leaves them dry', () => {
+    for (const [id, hit] of [['rain', true], ['wave', false]]) {
+      const g = quiet();
+      const birds = dummy(g, 'gull', 60, 300);
+      g.sides[0].hand[0] = id; g.sides[0].tide = 10;
+      assert.ok(F.play(g, 0, 0, 60, 300));
+      run(g, 1.5);
+      assert.strictEqual(birds.some((b) => b.hp < b.max), hit, id);
+    }
+  });
+
+  it('lets units slip past their own buildings', () => {
+    for (const id of ['otter', 'turtle', 'archer', 'skipper']) {
+      const g = quiet();
+      const at = F.snap(g, 0, 'urchin', F.CX, 330);
+      F.spawn(g, 0, 'urchin', at.x, at.y);
+      const us = F.spawn(g, 0, id, F.CX, 360);
+      run(g, 9);
+      assert.ok(us.every((u) => u.y < 300), `${id} must not stand behind the sea urchin`);
+    }
+  });
+});
+
+describe('Fish Royale: storm surge, Open Sea and daily tide', () => {
+  it('gnaws at all lane towers in the storm surge, so an even match gets decided', () => {
+    const g = newMatch();
+    run(g, F.RULES.match + 10);
+    assert.strictEqual(g.phase, 'storm');
+    const lanes = g.towers.filter((t) => t.tower !== 'clam');
+    for (const t of lanes) assert.ok(Math.abs(t.max - t.hp - 10 * F.RULES.erode) < 3);
+    F.laneTower(g, 1, 2).hp = 40;
+    run(g, 5);
+    assert.deepStrictEqual([g.over, g.winner, g.reason], [true, 0, 'storm']);
+    const even = newMatch();
+    run(even, F.RULES.match + F.RULES.storm + 1);
+    assert.deepStrictEqual([even.winner, even.reason], [-1, 'storm'], 'two untouched sides draw');
+  });
+
+  it('makes opponents on the Open Sea stronger with every mile and only uses cards from reached waters', () => {
+    let last = Infinity;
+    for (const miles of [0, 200, 450, 700, 900, 2000]) {
+      const R = F.seaRival(miles, 5);
+      assert.ok(R.err <= last); last = R.err;
+      assert.strictEqual(new Set(R.deck).size, F.RULES.deck);
+      const known = F.HARBOUR_CARDS.slice(0, Math.floor(miles / F.HARBOUR) + 1);
+      for (const id of R.deck) assert.ok(!F.HARBOUR_CARDS.includes(id) || known.includes(id), `${id} at ${miles}`);
+    }
+    assert.deepStrictEqual(F.seaRival(300, 9), F.seaRival(300, 9), 'the next opponent stays the same until you play');
+  });
+
+  it('has a fair daily tide: same day, same rule, same deck for both sides', () => {
+    const seen = new Set();
+    for (let day = 20000; day < 20060; day++) {
+      const D = F.dayTide(day);
+      seen.add(D.id);
+      assert.deepStrictEqual(D, F.dayTide(day));
+      assert.deepStrictEqual(D.deck, D.rival.deck);
+      assert.strictEqual(new Set(D.deck).size, F.RULES.deck);
+      if (D.id === 'small') assert.ok(D.deck.every((id) => F.CARDS[id].cost <= 3));
+      if (D.id === 'big') assert.ok(D.deck.every((id) => F.CARDS[id].cost >= 4));
+      assert.ok(D.deck.some((id) => F.CARDS[id].hits === 'all'), 'flyers must be reachable');
+    }
+    assert.strictEqual(seen.size, F.TIDES.length);
+  });
+
+  it('plays every daily rule to the end', () => {
+    for (let day = 0; day < F.TIDES.length; day++) {
+      const D = F.dayTide(day);
+      const g = F.create({ seed: D.seed, decks: [D.deck, D.deck], rules: D.rules });
+      const bots = [F.makeBot(PRO), F.makeBot(D.rival)];
+      for (let i = 0; i < 9000 && !g.over; i++) { F.botStep(g, 0, bots[0]); F.botStep(g, 1, bots[1]); F.step(g); }
+      assert.ok(g.over, D.id);
+    }
+  });
+
+  it('opens the sea lane without letting anyone deploy at the clam when the gates are gone', () => {
+    const g = F.create({ seed: 1, decks: [F.STARTER, F.STARTER], rules: { openGates: true } });
+    assert.strictEqual(F.clamOf(g, 1).awake, true);
+    assert.deepStrictEqual(g.sides.map((s) => s.pearls), [0, 0]);
+    assert.ok(F.snap(g, 0, 'herring', F.CX, 100).y > F.MID);
+  });
+});
+
+describe('Fish Royale: advice', () => {
+  it('says what a deck lacks', () => {
+    assert.deepStrictEqual(F.deckGaps(F.STARTER), []);
+    assert.deepStrictEqual(F.deckGaps(['fiddler', 'hermit', 'coconut', 'hopper', 'otter', 'heron', 'wave', 'skipper']), ['air', 'sea']);
+    assert.ok(F.deckGaps(['coconut', 'turtle', 'pelican', 'octopus', 'ray', 'sword', 'oyster', 'skipper']).includes('cost'));
+  });
+
+  it('names the card that hurt the towers most and one of your own that helps', () => {
+    const g = newMatch();
+    F.spawn(g, 1, 'gull', 60, 350, 0);
+    run(g, 20);
+    const own = [...F.STARTER, 'urchin'];
+    const r = F.review(g, 0, own);
+    assert.deepStrictEqual([r.worst, r.threat, r.help, r.inDeck], ['gull', 'air', 'urchin', false]);
+    assert.ok(Math.abs(g.sides[1].marks.gull - (F.TOWERS.castle.hp - F.laneTower(g, 0, 0).hp)) < 0.01, 'the damage adds up');
+    const w = F.review(g, 1, own);
+    assert.strictEqual(w.best, 'gull');
+    assert.ok(w.full > 5, 'nobody placed a card, so the tide was full');
+  });
+
+  it('knows an answer to every threatening card, and the answer reaches the same lane', () => {
+    for (const id of F.CARD_IDS) {
+      const g = newMatch();
+      g.sides[1].marks[id] = 100;
+      const r = F.review(g, 0, F.CARD_IDS);
+      if (!r.threat) continue;
+      assert.ok(r.help, id);
+      const [a, b] = [F.CARDS[id].terrain, F.CARDS[r.help].terrain];
+      assert.ok(!(a === 'sea' && b === 'land') && !(a === 'land' && b === 'sea'), `${r.help} cannot reach ${id}`);
+    }
+  });
+});
+
 describe('Fish Royale: rules', () => {
   it('fills the tide, never above the maximum, and doubles it in the spring tide', () => {
     const g = newMatch();
@@ -184,7 +354,7 @@ describe('Fish Royale: rules', () => {
 
 describe('Fish Royale: cards and page', () => {
   it('has valid decks and every card can be earned', () => {
-    const earned = [...F.STARTER, ...F.RIVALS.flatMap((r) => r.gives)];
+    const earned = [...F.STARTER, ...F.RIVALS.flatMap((r) => r.gives), ...F.HARBOUR_CARDS];
     assert.deepStrictEqual([...earned].sort(), [...F.CARD_IDS].sort());
     for (const deck of [F.STARTER, ...F.RIVALS.map((r) => r.deck)]) {
       assert.strictEqual(new Set(deck).size, F.RULES.deck);
@@ -209,6 +379,8 @@ describe('Fish Royale: cards and page', () => {
   it('has the same text keys in German and English', () => {
     const T = new Function(`return ${html.match(/var T = (\{[\s\S]*?\n {4}\});/)[1]}`)();
     assert.deepStrictEqual(Object.keys(T.de), Object.keys(T.en));
+    const TIDE = new Function(`return ${html.match(/var TIDE = (\{[\s\S]*?\n {4}\});/)[1]}`)();
+    assert.deepStrictEqual(Object.keys(TIDE).sort(), F.TIDES.map((t) => t.id).sort());
     for (const [, key] of html.matchAll(/data-(?:t|label)="(\w+)"/g)) assert.ok(T.de[key], `missing text ${key}`);
   });
 

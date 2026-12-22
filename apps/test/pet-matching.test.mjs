@@ -91,6 +91,21 @@ for (const app of apps) {
       }
     });
 
+    it('every pet has its own opening line in both languages', () => {
+      const { HELLO } = engineOf(html, 'HELLO');
+      assert.deepStrictEqual(Object.keys(HELLO).sort(), E.PETS.map((p) => p.id).sort());
+      assert.strictEqual(new Set(Object.values(HELLO).map((h) => h.de)).size, 18);
+      Object.entries(HELLO).forEach(([id, h]) => both(h, id));
+    });
+
+    it('halfway screen: a ranking from daily life alone is possible', () => {
+      const list = E.rank(E.profile(E.QUESTIONS.map((q) => (q.o ? 1 : null))));
+      assert.strictEqual(list.length, 18);
+      assert.ok(list.every((r) => Number.isFinite(r.raw)));
+      assert.match(html, /@media \(prefers-reduced-motion: reduce\)/);
+      assert.match(html, /reveal = !calm/);
+    });
+
     it('explains the best match in both languages', () => {
       const rnd = seeded(23);
       for (let i = 0; i < 300; i++) {
@@ -176,7 +191,7 @@ for (const app of apps) {
       assert.ok(bring, 'handover action must exist');
       assert.doesNotMatch(bring[1], /result\.a|draft|answers/, 'raw answers must stay in the app');
       assert.match(html, /data-act="bring"/);
-      assert.ok(html.includes('/mycat/cats%26dogs/'));
+      assert.ok(html.includes(`/${app.dir}/cats%26dogs/`), 'Cats & Dogs opens inside the same app');
       assert.strictEqual(html.match(/APP\.dating/g).length, 1, 'the handover is the only way to Cats & Dogs');
     });
   });
@@ -227,7 +242,7 @@ describe('Cats & Dogs: joint profile page', () => {
   it('says openly that it is not finished', () => {
     assert.match(html, /name="robots" content="noindex"/);
     assert.match(html, /Im Aufbau/);
-    assert.match(html, /Noch triffst du hier niemanden/);
+    assert.match(html, /Noch triffst du hier niemand Neues/);
     assert.doesNotMatch(html, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|<script[^>]+src=/);
   });
 
@@ -252,6 +267,24 @@ describe('Cats & Dogs: joint profile page', () => {
     for (const k of ['O', 'C', 'E', 'A', 'N']) for (const x of [0, 50, 100]) both(E.saying(k, x), k);
   });
 
+  it('trying it with someone you know: three questions, no score, no name', () => {
+    const P = engineOf(html, 'pack, unpack, questions, guest, QUESTIONS');
+    const rnd = seeded(5), any = () => Object.fromEntries(['E', 'O', 'C', 'A', 'N'].map((k) => [k, Math.floor(rnd() * 101)]));
+    for (const k of Object.keys(P.QUESTIONS)) { assert.strictEqual(P.QUESTIONS[k].length, 3); P.QUESTIONS[k].forEach((q) => both(q, k)); }
+    for (let i = 0; i < 200; i++) {
+      const a = any(), b = any(), code = P.pack(a, i % 2 ? 'dog' : 'cat');
+      assert.match(code, /^p1[dc][0-9a-z]{12}$/);
+      assert.deepStrictEqual(P.unpack(code), { role: i % 2 ? 'dog' : 'cat', big5: a });
+      const q = P.questions(a, b);
+      assert.strictEqual(new Set(q.map((x) => x.k)).size, 3);
+      assert.deepStrictEqual(P.questions(b, a), q, 'both people get the same questions');
+      assert.ok(q.every((x) => Object.keys(x).sort().join() === 'differ,k,q'), 'no score for people');
+    }
+    for (const bad of ['', 'p1d', '<b>', 'p1dzzzzzzzzzzzz', P.pack(any(), 'dog').slice(0, -1) + '_']) assert.strictEqual(P.unpack(bad), null, bad);
+    assert.strictEqual(E.clean({ v: 1, guest: { role: 'dog', big5 } }), null, 'a link alone does not open the page');
+    assert.match(html, /Eine Prozentzahl gibt es nicht/);
+  });
+
   it('ignores broken or foreign data in localStorage', () => {
     assert.strictEqual(E.clean(null), null);
     assert.strictEqual(E.clean({ v: 1, big5: { O: 'x' } }), null);
@@ -270,10 +303,13 @@ describe('MyDog and MyCat: legal pages match what the apps really do', () => {
     it(`${dir}: linked from the app, names every storage key and the real host`, () => {
       assert.ok(app.includes(`/${dir}/legal/privacy.html`) && app.includes(`/${dir}/legal/impressum.html`));
       const used = new Set(app.match(/manualai_[a-z0-9_]+/g));
+      for (const k of readApp('mycat', 'cats&dogs', 'index.html').match(/manualai_[a-z0-9_]+/g)) used.add(k);
       for (const k of used) assert.ok(privacy.includes(k), `${k} is missing in the privacy page`);
       assert.ok(privacy.includes(key) && privacy.includes(other));
       assert.match(privacy, /GitHub Pages/);
-      assert.doesNotMatch(privacy, /Vercel|Service Worker|Dog CEO/i);
+      assert.match(privacy, /Service Worker/, 'the offline copy must be described');
+      assert.match(privacy, /Vergleich beenden/, 'the way to delete the other person’s values must be described');
+      assert.doesNotMatch(privacy, /Vercel|Dog CEO/i);
     });
 
     it(`${dir}: provider is the same company on both pages`, () => {

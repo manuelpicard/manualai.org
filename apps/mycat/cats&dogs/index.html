@@ -21,7 +21,7 @@
     :root {
       --paper: #fbf6ec; --card: #fffdf8; --stage: #f3e7e2; --archDog: #ecd6bd; --archCat: #d9c6df; --ink: #2b211f; --muted: #6f5f5b;
       --line: rgba(43, 33, 31, .13); --line-strong: rgba(43, 33, 31, .26);
-      --accent: #c66e50; --accent-text: #a14d31; --accent-soft: #f4ded5; --collar: #c66e50;
+      --accent: #c66e50; --accent-text: #9a482d; --accent-soft: #f4ded5; --collar: #c66e50;
       --forest: #286d59; --forest-text: #1f5c4a; --forest-soft: #dcebdf; --on-forest: #ffffff;
       --shadow: 0 18px 50px rgba(82, 60, 38, .1);
       --font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -171,13 +171,43 @@
         var r = raw[k];
         if (r && r.title && r.sub && typeof r.fit === 'number' && r.fit >= 0 && r.fit <= 100 && [r.title.de, r.title.en, r.sub.de, r.sub.en].every(function (s) { return typeof s === 'string' && s.length < 80; })) out[k] = r;
       });
-      return out.dog || out.cat ? out : null;
+      if (!out.dog && !out.cat) return null;
+      out.guest = guest(raw.guest);
+      return out;
+    }
+
+    /* Zu zweit ausprobieren: Der Link enthält fünf Werte und das Tier, keinen Namen. Es gibt bewusst keine Prozentzahl. */
+    var TRAITS = ['E', 'O', 'C', 'A', 'N'];
+    function guest(g) {
+      return g && g.big5 && (g.role === 'dog' || g.role === 'cat') && TRAITS.every(function (k) { var x = g.big5[k]; return typeof x === 'number' && x >= 0 && x <= 100; }) ? { role: g.role, big5: g.big5 } : null;
+    }
+    function two36(n) { return ('0' + n.toString(36)).slice(-2); }
+    function checksum(s) { var n = 7, i; for (i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 1296; return two36(n); }
+    function pack(b, r) { var body = 'p1' + (r === 'dog' ? 'd' : 'c') + TRAITS.map(function (k) { return two36(Math.round(b[k])); }).join(''); return body + checksum(body); }
+    function unpack(code) {
+      if (!/^p1[dc][0-9a-z]{12}$/.test(code) || checksum(code.slice(0, -2)) !== code.slice(-2)) return null;
+      var b = {}; TRAITS.forEach(function (k, i) { b[k] = parseInt(code.substr(3 + i * 2, 2), 36); });
+      return guest({ role: code[2] === 'd' ? 'dog' : 'cat', big5: b });
+    }
+    // Fragen für ein Gespräch: [beide niedrig, beide hoch, verschieden]
+    var QUESTIONS = {
+      E: [{ de: 'Was machst du an einem Abend, an dem niemand etwas von dir will?', en: 'What do you do on an evening when nobody wants anything from you?' }, { de: 'Wen hast du zuletzt einfach angesprochen?', en: 'Who was the last person you just started talking to?' }, { de: 'Wann war dir eine Runde zuletzt zu laut, und wann zu leise?', en: 'When was a group last too loud for you, and when too quiet?' }],
+      O: [{ de: 'Welcher Ort wird dir nie langweilig?', en: 'Which place never gets boring for you?' }, { de: 'Was hast du zuletzt zum ersten Mal gemacht?', en: 'What did you last do for the first time?' }, { de: 'Welches Gericht bestellst du immer, und welches nie?', en: 'Which dish do you always order, and which one never?' }],
+      C: [{ de: 'Welcher Plan ist dir am schönsten missglückt?', en: 'Which of your plans went wrong in the best way?' }, { de: 'Worauf freust du dich schon seit Wochen?', en: 'What have you been looking forward to for weeks?' }, { de: 'Packst du am Abend vorher oder kurz vor der Tür?', en: 'Do you pack the night before or on your way out?' }],
+      A: [{ de: 'Worüber streitest du gern?', en: 'What do you enjoy arguing about?' }, { de: 'Wem hast du zuletzt geholfen, ohne dass es jemand gemerkt hat?', en: 'Who did you last help without anyone noticing?' }, { de: 'Wann hast du zuletzt nachgegeben und es bereut?', en: 'When did you last give in and regret it?' }],
+      N: [{ de: 'Was bringt dich wirklich aus der Ruhe?', en: 'What really gets to you?' }, { de: 'Was merkst du an anderen Menschen zuerst?', en: 'What do you notice first about other people?' }, { de: 'Was hilft dir, wenn etwas schiefgeht?', en: 'What helps you when something goes wrong?' }]
+    };
+    // Drei Fragen: zwei zu den größten Unterschieden, eine zur deutlichsten Gemeinsamkeit
+    function questions(a, b) {
+      var list = TRAITS.map(function (k) { return { k: k, gap: Math.abs(a[k] - b[k]), mean: (a[k] + b[k]) / 2 }; }).sort(function (x, y) { return y.gap - x.gap; });
+      var rest = list.slice(2).sort(function (x, y) { return (Math.abs(y.mean - 50) - y.gap) - (Math.abs(x.mean - 50) - x.gap); });
+      return [list[0], list[1], rest[0]].map(function (x) { var differ = x.gap >= 20; return { k: x.k, differ: differ, q: QUESTIONS[x.k][differ ? 2 : x.mean < 50 ? 0 : 1] }; });
     }
     /* ENGINE:END */
 
     var T = {
       status: { de: 'Im Aufbau', en: 'Being built' },
-      lead: { de: 'Hier laufen MyDog und MyCat zusammen. Aus deinen Tests wird ein Dating-Profil. Noch triffst du hier niemanden. Du siehst aber schon, wie andere dich kennenlernen würden.', en: 'This is where MyDog and MyCat meet. Your tests become a dating profile. You cannot meet anyone here yet. But you can already see how others would get to know you.' },
+      lead: { de: 'Hier laufen MyDog und MyCat zusammen. Aus deinen Tests wird ein Dating-Profil. Noch triffst du hier niemand Neues. Du siehst aber schon, wie andere dich kennenlernen würden, und kannst es mit jemandem ausprobieren, den du kennst.', en: 'This is where MyDog and MyCat meet. Your tests become a dating profile. You cannot meet anyone new here yet. But you can already see how others would get to know you, and try it with someone you know.' },
       scene: { de: 'Ein Hund schaut neugierig zu einer Katze. Sie wendet sich ab und schaut trotzdem hin.', en: 'A dog looks curiously at a cat. The cat turns away and looks anyway.' },
       emptyH: { de: 'Der Weg hierher führt über ein Tier', en: 'The way here leads through a pet' }, emptyP: { de: 'Cats & Dogs öffnet sich mit deinem Ergebnis aus MyDog oder MyCat. Mach einen der beiden Tests. Am Ende nimmst du dein Ergebnis hierher mit.', en: 'Cats & Dogs opens with your result from MyDog or MyCat. Take one of the two tests. At the end you bring your result here.' },
       dog: { de: 'Hundetyp', en: 'Dog type' }, cat: { de: 'Katzentyp', en: 'Cat type' }, open: { de: 'Noch offen', en: 'Still open' }, fit: { de: 'Passung', en: 'fit' },
@@ -188,10 +218,19 @@
       why: { de: 'Das ist ein Spiel. Die Richtung kommt aus einer <a href="https://news.utexas.edu/2010/01/13/research-shows-personality-differences-between-cat-and-dog-people" rel="noopener">Studie der University of Texas</a> von 2010 mit 4.565 Menschen. Das sind Durchschnittswerte. Über dich allein sagen sie wenig aus.', en: 'This is a game. The direction comes from a 2010 <a href="https://news.utexas.edu/2010/01/13/research-shows-personality-differences-between-cat-and-dog-people" rel="noopener">University of Texas study</a> with 4,565 people. Those are averages. They say little about you alone.' },
       factsH: { de: 'Das würden andere über dich erfahren', en: 'What others would learn about you' }, factsP: { de: 'Fünf Sätze aus deinem Test. Sie sollen ein Gespräch eröffnen. Wen du triffst, sollen sie später nicht entscheiden.', en: 'Five lines from your test. They are meant to open a conversation. They are not meant to decide whom you meet later.' },
       E: { de: 'Geselligkeit', en: 'Sociability' }, O: { de: 'Neugier', en: 'Curiosity' }, C: { de: 'Struktur', en: 'Structure' }, A: { de: 'Nachsicht', en: 'Leniency' }, N: { de: 'Feinfühligkeit', en: 'Sensitivity' },
-      nextH: { de: 'Was noch fehlt', en: 'What is still missing' }, nextP: { de: 'Echte Menschen, Begegnungen und Chat. Dafür brauchen wir Konten, einen Server, eine Altersprüfung und einen geprüften Datenschutz. Das alles gibt es hier noch nicht. Bis dahin steht dein Profil nur im Speicher dieses Browsers.', en: 'Real people, encounters and chat. For that we need accounts, a server, an age check and reviewed data protection. None of this exists here yet. Until then your profile is kept only in this browser’s storage.' },
+      nextH: { de: 'Was noch fehlt', en: 'What is still missing' }, nextP: { de: 'Neue Menschen, Begegnungen und Chat. Dafür brauchen wir Konten, einen Server, eine Altersprüfung und einen geprüften Datenschutz. Das alles gibt es hier noch nicht. Bis dahin steht dein Profil nur im Speicher dieses Browsers.', en: 'New people, encounters and chat. For that we need accounts, a server, an age check and reviewed data protection. None of this exists here yet. Until then your profile is kept only in this browser’s storage.' },
+      invH: { de: 'Mit jemandem ausprobieren', en: 'Try it with someone' }, invP: { de: 'Schick den Link jemandem, den du kennst. Ihr bekommt drei Fragen für ein Gespräch. Eine Prozentzahl gibt es nicht. Ob ihr euch mögt, merkt ihr selbst.', en: 'Send the link to someone you know. You two get three questions for a conversation. There is no percentage. You will notice yourselves whether you like each other.' },
+      invS: { de: 'Im Link stecken deine fünf Persönlichkeitswerte und dein Tier. Dein Name steht nicht drin.', en: 'The link contains your five personality values and your animal. It does not contain your name.' }, inv: { de: 'Link teilen', en: 'Share the link' }, invBack: { de: 'Deinen Link schicken', en: 'Send your link' }, copied: { de: 'Link kopiert ✓', en: 'Link copied ✓' }, noShare: { de: 'Teilen geht hier nicht', en: 'Sharing does not work here' },
+      invText: { de: 'Bist du Hund oder Katze? Mach den Test, dann bekommen wir drei Fragen für ein Gespräch.', en: 'Are you a dog or a cat? Take the test and we get three questions for a conversation.' },
+      gotH: { de: 'Jemand möchte mit dir reden', en: 'Someone wants to talk to you' }, gotP: { de: 'Du hast einen Link zu Cats & Dogs bekommen. Mach zuerst MyDog oder MyCat und nimm dein Ergebnis mit. Dann bekommt ihr drei Fragen für ein Gespräch.', en: 'You have received a link to Cats & Dogs. Take MyDog or MyCat first and bring your result along. Then you two get three questions for a conversation.' },
+      dogdogH: { de: 'Zwei Hunde', en: 'Two dogs' }, dogdogP: { de: 'Ihr redet vermutlich gleichzeitig. Das stört keinen von euch.', en: 'You will probably talk at the same time. Neither of you will mind.' },
+      catcatH: { de: 'Zwei Katzen', en: 'Two cats' }, catcatP: { de: 'Ihr wartet beide auf den ersten Schritt. Eine Frage reicht dafür.', en: 'You are both waiting for the first step. One question is enough.' },
+      dogcatH: { de: 'Hund trifft Katze', en: 'Dog meets cat' }, dogcatP: { de: 'Einer läuft los, einer wartet ab. Trefft euch in der Mitte.', en: 'One runs ahead, one waits and sees. Meet in the middle.' },
+      askH: { de: 'Drei Fragen für euch', en: 'Three questions for you two' }, differ: { de: 'Hier seid ihr verschieden', en: 'Here you differ' }, same: { de: 'Hier seid ihr euch ähnlich', en: 'Here you are alike' }, bye: { de: 'Vergleich beenden', en: 'End the comparison' },
       wipe: { de: 'Mein Profil hier löschen', en: 'Delete my profile here' },
       light: { de: 'Helles Design', en: 'Light theme' }, darkT: { de: 'Dunkles Design', en: 'Dark theme' }, soundOn: { de: 'Ton ist an', en: 'Sound is on' }, soundOff: { de: 'Ton ist aus', en: 'Sound is off' }, langLabel: { de: 'Sprache: Deutsch. Zu Englisch wechseln', en: 'Language: English. Switch to German' }
     };
+    var me = null; // eigene Werte für den Link
     var lang = document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'de', $ = function (id) { return document.getElementById(id); };
     function t(k) { return T[k][lang]; }
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -219,18 +258,31 @@
       box = clean(raw);
       document.documentElement.lang = lang;
       $('status').textContent = t('status'); $('lead').textContent = t('lead'); $('scene').setAttribute('aria-label', t('scene')); $('skipLink').textContent = lang === 'en' ? 'Skip to content' : 'Zum Inhalt';
-      if (!box) html = '<section class="panel"><h2>' + t('emptyH') + '</h2><p>' + t('emptyP') + '</p><div class="btn-row"><a class="btn primary" href="/mydog/">' + t('toDog') + '</a><a class="btn primary" href="/mycat/">' + t('toCat') + '</a></div></section>';
+      var got = !box && raw && guest(raw.guest);
+      if (!box) html = '<section class="panel"><h2>' + t(got ? 'gotH' : 'emptyH') + '</h2><p>' + t(got ? 'gotP' : 'emptyP') + '</p><div class="btn-row"><a class="btn primary" href="/mydog/">' + t('toDog') + '</a><a class="btn primary" href="/mycat/">' + t('toCat') + '</a></div>' + (got ? '<button type="button" class="btn-text" id="bye">' + t('bye') + '</button>' : '') + '</section>';
       else {
-        var r = role(box);
-        html = '<section class="panel"><h2>' + t('role' + r.id) + '</h2><p>' + t('role' + r.id + 'P') + (r.close ? ' ' + t('close') : '') + '</p><p class="small">' + t('why') + '</p></section>' +
+        var r = role(box), g = box.guest, pair = g && (g.role === r.id ? r.id + r.id : 'dogcat');
+        me = { big5: box.big5, role: r.id };
+        html = (g ? '<section class="panel"><h2>' + t(pair + 'H') + '</h2><p>' + t(pair + 'P') + '</p><h3>' + t('askH') + '</h3><ul class="sayings">' + questions(box.big5, g.big5).map(function (x) { return '<li><small>' + t(x.k) + ' · ' + t(x.differ ? 'differ' : 'same') + '</small>' + x.q[lang] + '</li>'; }).join('') + '</ul><div class="btn-row"><button type="button" class="btn" data-share>' + t('invBack') + '</button><button type="button" class="btn-text" id="bye">' + t('bye') + '</button></div></section>' : '') +
+          '<section class="panel"><h2>' + t('role' + r.id) + '</h2><p>' + t('role' + r.id + 'P') + (r.close ? ' ' + t('close') : '') + '</p><p class="small">' + t('why') + '</p></section>' +
           '<section class="two">' + side('dog', box.dog) + side('cat', box.cat) + '</section>' +
-          '<section class="panel"><h2>' + t('factsH') + '</h2><p>' + t('factsP') + '</p><ul class="sayings">' + ['E', 'O', 'C', 'A', 'N'].map(function (k) { return '<li><small>' + t(k) + '</small>' + saying(k, box.big5[k])[lang] + '</li>'; }).join('') + '</ul></section>';
+          '<section class="panel"><h2>' + t('factsH') + '</h2><p>' + t('factsP') + '</p><ul class="sayings">' + ['E', 'O', 'C', 'A', 'N'].map(function (k) { return '<li><small>' + t(k) + '</small>' + saying(k, box.big5[k])[lang] + '</li>'; }).join('') + '</ul></section>' +
+          (g ? '' : '<section class="panel"><h2>' + t('invH') + '</h2><p>' + t('invP') + '</p><p class="small">' + t('invS') + '</p><button type="button" class="btn primary" data-share>' + t('inv') + '</button></section>');
       }
       // Ohne Ergebnis aus MyDog oder MyCat bleibt nur der Weg dorthin
       $('lead').hidden = $('status').hidden = !box;
       if (box) html += '<section class="panel quiet"><h2>' + t('nextH') + '</h2><p>' + t('nextP') + '</p><button type="button" class="btn" id="wipe">' + t('wipe') + '</button></section>';
-      html += '<p class="legal small"><a href="/mycat/legal/impressum.html">' + (lang === 'en' ? 'Imprint (German)' : 'Impressum') + '</a> · <a href="/mycat/legal/privacy.html">' + (lang === 'en' ? 'Privacy (German)' : 'Datenschutz') + '</a></p>';
+      html += '<p class="legal small"><a href="../legal/impressum.html">' + (lang === 'en' ? 'Imprint (German)' : 'Impressum') + '</a> · <a href="../legal/privacy.html">' + (lang === 'en' ? 'Privacy (German)' : 'Datenschutz') + '</a></p>';
       $('stack').innerHTML = html;
+      if ($('bye')) $('bye').addEventListener('click', function () { delete raw.guest; store(KEY, JSON.stringify(raw)); render(); $('title').focus(); window.scrollTo(0, 0); });
+      var sh = document.querySelector('[data-share]');
+      if (sh) sh.addEventListener('click', function () {
+        var url = location.origin + location.pathname + '#mit-' + pack(me.big5, me.role), say = function (k) { return function () { sh.textContent = t(k); }; };
+        tone(523, .12);
+        if (navigator.share) navigator.share({ title: 'Cats & Dogs', text: t('invText'), url: url }).catch(function () {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(t('invText') + ' ' + url).then(say('copied'), say('noShare'));
+        else say('noShare')();
+      });
       if ($('wipe')) $('wipe').addEventListener('click', function () { store(KEY, null); tone(330, .15); render(); $('title').focus(); window.scrollTo(0, 0); });
       settings();
     }
@@ -251,6 +303,16 @@
       if (e.key === 'manualai_sound') soundEnabled = e.newValue !== 'false';
       render();
     });
+    // Ein Link von jemand anderem: Werte merken, Adresse wieder aufräumen
+    function arrive() {
+      if (location.hash.indexOf('#mit-') !== 0) return;
+      var g = unpack(location.hash.slice(5)), raw = null;
+      try { raw = JSON.parse(store(KEY)); } catch (e) {}
+      if (g) { raw = raw && typeof raw === 'object' ? raw : {}; raw.v = 1; raw.guest = g; store(KEY, JSON.stringify(raw)); }
+      history.replaceState(null, '', location.pathname);
+    }
+    window.addEventListener('hashchange', function () { arrive(); render(); });
+    arrive();
     render();
   })();
   </script>
