@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#232c1c">
-  <title>pidgeons &amp; crows — Tauben vs Krähen | manualAI</title>
-  <meta name="description" content="pidgeons & crows — Führe die Tauben durch den Stadtpark, erobere Nachbargebiete und wehre die Krähen-KI ab. Vier von fünf Revieren gewinnen.">
+  <meta name="theme-color" content="#f3efe5">
+  <title>Tauben vs. Krähen · Pigeons &amp; Crows | manualAI</title>
+  <meta name="description" content="Tauben vs. Krähen: rundenbasiertes Stadtspiel gegen den Computer. Zwei Schwärme, zehn Vogelarten, sechs Stadtteile. Ohne Konto, ohne Käufe.">
   <link rel="icon" href="/TaubenVSKrähen/favicon.png" type="image/png">
   <!-- handy-app:start · erzeugt von mobile/build.mjs, nicht von Hand ändern -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -88,570 +88,1514 @@
   </script>
   <!-- handy-app:end -->
   <script>
-    (function(){
-      var t = localStorage.getItem('manualai_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      document.documentElement.setAttribute('data-theme', t);
-      var l = localStorage.getItem('manualai_lang') || 'de';
-      document.documentElement.setAttribute('lang', l);
+    (function () {
+      function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      var theme = read('manualai_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var lang = read('manualai_lang') || (String(navigator.language || 'de').toLowerCase().indexOf('de') === 0 ? 'de' : 'en');
+      document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+      document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'de');
     })();
   </script>
   <style>
     :root {
-      --paper: #f4f6f0;
-      --paper-deep: #e6eae0;
-      --ink: #1e261a;
-      --muted: #5e6b56;
-      --line: rgba(30, 38, 26, 0.14);
-      --green: #4e783e;
-      --pigeon-blue: #5b7f9f;
-      --crow-dark: #22262a;
-      --gold: #d4a34b;
-      --coral: #c8694d;
-      --font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      color-scheme: light;
+      --paper: #f3efe5; --cream: #fbf8f0; --deep: #e8e0d2; --ink: #1d2925; --soft: #4f5b54; --line: rgba(29, 41, 37, .16);
+      --green: #286d59; --green-ink: #fff; --c0: #3f74a3; --c0y: #a9c8de; --c0i: #fff; --c1: #c2502f; --c1y: #f0b39c; --c1i: #fff;
+      --street: #e9dfcb; --far0: #ddd2bb; --far1: #e3d5bd; --far2: #d9c9ae; --far3: #cfbea1; --farpark: #cfd6b4; --fartree: #bfc9a2;
+      --ra1: #d98f6f; --ra2: #c97556; --ra3: #b06047; --rb1: #e0bd8c; --rb2: #cfa671; --rb3: #b68d5b; --rc1: #9aa6ab; --rc2: #84919a; --rc3: #6d7a86;
+      --chim: #7a4a3a; --lit: transparent; --shade: rgba(74, 54, 30, .2); --bank: #cdbd97; --water: #7fb6bd; --wave: rgba(255, 255, 255, .55);
+      --lawn: #a8bf7d; --tree1: #5e8a55; --tree2: #4b7748; --tree3: #86ad6e; --stone: #ded6c4; --wall1: #f1e6d0; --wall2: #d8c9ac; --rail: #a5977b; --sign: #fdf9ee; --yard: #f1ead8; --halo: #fffaf0;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     [data-theme="dark"] {
-      --paper: #121811;
-      --paper-deep: #1b2319;
-      --ink: #eaf1e8;
-      --muted: #8d9e85;
-      --line: rgba(234, 241, 232, 0.14);
-      --green: #689e54;
-      --pigeon-blue: #7ba3c7;
-      --crow-dark: #121417;
-      --gold: #f0bd64;
-      --coral: #e48267;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { min-height: 100%; background: var(--paper); color: var(--ink); font-family: var(--font-display); -webkit-font-smoothing: antialiased; }
-    body { display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--line);
-      background: var(--paper);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(12px);
-    }
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--ink);
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: -.03em;
-    }
-    .brand-pill {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(78, 120, 62, 0.18);
-      color: var(--green);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-    }
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .btn-icon {
-      background: var(--paper-deep);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all .15s ease;
-    }
-    .btn-icon:hover { border-color: var(--green); transform: translateY(-1px); }
-
-    main {
-      width: min(1120px, calc(100% - 32px));
-      margin: 20px auto 40px;
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-    @media (max-width: 860px) {
-      main { grid-template-columns: 1fr; }
+      color-scheme: dark;
+      --paper: #121916; --cream: #1f2a26; --deep: #1a2420; --ink: #f0f4f1; --soft: #b6c2ba; --line: rgba(240, 244, 241, .17);
+      --green: #5cc09f; --green-ink: #0c1a15; --c0: #6fb0e6; --c0y: #2f5a7c; --c0i: #0b1a26; --c1: #f0805a; --c1y: #7d3b29; --c1i: #24100a;
+      --street: #1b2523; --far0: #1f2a28; --far1: #26322f; --far2: #222d2b; --far3: #1d2725; --farpark: #1d2d24; --fartree: #24372b;
+      --ra1: #7d5145; --ra2: #6a4339; --ra3: #56352e; --rb1: #7a6850; --rb2: #675742; --rb3: #534635; --rc1: #56646d; --rc2: #47545d; --rc3: #39444c;
+      --chim: #2c1f1b; --lit: #ffd98a; --shade: rgba(0, 0, 0, .34); --bank: #33423b; --water: #234c59; --wave: rgba(190, 230, 235, .3);
+      --lawn: #31493a; --tree1: #3a5f45; --tree2: #2f503a; --tree3: #4c7555; --stone: #4a544f; --wall1: #b9ab8d; --wall2: #8f8369; --rail: #6d7469; --sign: #f4ecd9; --yard: #3a4742; --halo: #f7f1e2;
     }
 
-    /* Scoreboard & Timer */
-    .park-hud {
-      grid-column: 1 / -1;
-      background: var(--paper-deep);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 16px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .faction-scores {
-      display: flex;
-      gap: 20px;
-      align-items: center;
-    }
-    .score-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .score-badge.pigeon { color: var(--pigeon-blue); }
-    .score-badge.crow { color: var(--coral); }
-    .timer-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .timer-bar {
-      width: 140px;
-      height: 8px;
-      background: var(--paper);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-    }
-    .timer-fill {
-      height: 100%;
-      width: 100%;
-      background: var(--green);
-      transition: width 1s linear;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
+    body { background: var(--paper); color: var(--ink); font: 400 16px/1.45 var(--sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+    svg { display: block; } .portrait { overflow: visible; }
+    .ico { width: 20px; height: 20px; flex: none; }
 
-    /* Interactive Map Card */
-    .map-card {
-      background: var(--paper-deep);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.06);
-    }
-    .districts-list {
-      display: grid;
-      gap: 12px;
-    }
-    .district-row {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      transition: all .2s ease;
-      touch-action: manipulation;
-    }
-    .district-row:hover {
-      border-color: var(--green);
-      transform: translateX(4px);
-    }
-    .district-row.selected {
-      border-color: var(--pigeon-blue);
-      box-shadow: 0 0 0 2px rgba(91, 127, 159, 0.4);
-    }
-    .district-info { display: flex; flex-direction: column; gap: 4px; }
-    .district-name { font-weight: 800; font-size: 15px; }
-    .district-desc { font-size: 11px; color: var(--muted); }
-    .district-control {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .owner-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-    .owner-pigeon { background: rgba(91, 127, 159, 0.2); color: var(--pigeon-blue); }
-    .owner-crow { background: rgba(200, 105, 77, 0.2); color: var(--coral); }
-    .owner-neutral { background: var(--paper-deep); color: var(--muted); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 800; letter-spacing: -.03em; }
+    .tools { display: flex; gap: 6px; }
+    .tool { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 999px; display: inline-grid; place-items: center; font: 800 13px/1 var(--sans); border: 1px solid var(--line); background: var(--cream); }
+    .tool svg, .round svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    [data-theme="light"] .sun, [data-theme="dark"] .moon { display: none; }
+    [aria-pressed="false"] > svg .waves, [aria-pressed="true"] > svg .mute { display: none; }
 
-    /* Command Center */
-    .cmd-card {
-      background: var(--paper-deep);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.06);
-    }
-    .cmd-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .breadcrumbs-counter {
-      background: var(--paper);
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--gold);
-    }
-    .actions-grid {
-      display: grid;
-      gap: 10px;
-    }
-    .action-btn {
-      appearance: none;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      padding: 14px 18px;
-      border-radius: 16px;
-      cursor: pointer;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: all .15s ease;
-      touch-action: manipulation;
-    }
-    .action-btn:hover:not(:disabled) {
-      border-color: var(--green);
-      transform: translateY(-2px);
-    }
-    .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .action-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .action-desc { font-size: 11px; color: var(--muted); }
+    /* Start page */
+    #home { width: min(1060px, 100%); margin: 0 auto; padding: 0 16px 120px; }
+    h1 { font-size: clamp(30px, min(10.6vw, 15vh), 76px); line-height: .92; letter-spacing: -.055em; font-weight: 800; text-align: center; margin: 4px 0 12px; }
+    .sides { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-radius: 26px; overflow: hidden; background: linear-gradient(#cfe0e6, #f3dcc0); isolation: isolate; }
+    [data-theme="dark"] .sides { background: linear-gradient(#1a2b3c, #4b3a45); }
+    .sides > svg { position: absolute; inset: auto 0 0; width: 100%; height: 46%; z-index: -1; }
+    .sidebtn { position: relative; padding: 12px 10px 12px; display: grid; justify-items: center; font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+    .sidebtn .portrait { width: min(150px, 38vw); height: auto; transition: transform .3s, opacity .3s, filter .3s; transform-origin: 50% 90%; }
+    .sidebtn:nth-child(3) .portrait { scale: -1 1; }
+    .sidebtn[aria-pressed="false"] .portrait { transform: scale(.78); opacity: .62; filter: saturate(.4); }
+    .sidebtn b { display: inline-flex; gap: 8px; align-items: center; padding: 8px 16px; border-radius: 999px; background: var(--cream); color: var(--ink); }
+    .sidebtn[aria-pressed="true"] b { background: var(--c); color: var(--ci); }
+    .sidebtn[data-side="0"] { --c: var(--c0); --ci: var(--c0i); } .sidebtn[data-side="1"] { --c: var(--c1); --ci: var(--c1i); }
+    .sidebtn:focus-visible { outline-offset: -4px; border-radius: 26px; }
+    .tabs { display: flex; margin: 14px auto 0; padding: 4px; border-radius: 999px; background: var(--deep); width: min(440px, 100%); }
+    .tabs button { flex: 1; min-height: 44px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+    .tabs button[aria-selected="true"] { background: var(--cream); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
 
-    .ai-thought-box {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 14px;
-      color: var(--muted);
-      min-height: 48px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .ai-spinner {
-      width: 12px;
-      height: 12px;
-      border: 2px solid var(--line);
-      border-top-color: var(--coral);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      display: none;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .trail { display: grid; grid-template-columns: repeat(6, 1fr); margin: 18px auto 0; padding: 0; list-style: none; position: relative; width: min(620px, 100%); }
+    .trail::before { content: ""; position: absolute; left: 8%; right: 8%; top: 24px; border-top: 4px dotted var(--line); }
+    .stop { position: relative; width: 100%; display: grid; justify-items: center; gap: 4px; }
+    .stop i { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--cream); border: 3px solid var(--line); font: 800 19px/1 var(--sans); }
+    .stop svg.lock { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+    .stop.won i { background: var(--c); border-color: var(--c); color: var(--ci); }
+    .stop[aria-current="true"] i { border-color: var(--ink); box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--c); }
+    .stop:disabled { cursor: default; } .stop:disabled i { background: var(--deep); color: var(--soft); }
+    .stars { display: inline-flex; gap: 1px; } .stars svg { width: 15px; height: 15px; fill: var(--line); } .stars svg.on { fill: #e2a02f; }
 
-    .btn-pass {
-      background: var(--green);
-      color: #fff;
-      border: 0;
-      padding: 14px 20px;
-      border-radius: 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all .2s ease;
-      touch-action: manipulation;
+    .brief { margin: 16px auto 0; display: grid; gap: 14px 28px; align-items: center; width: min(900px, 100%); }
+    .brief .view { order: 1; border-radius: 22px; overflow: hidden; background: var(--street); height: 210px; }
+    .brief .view svg { width: 100%; height: 100%; }
+    .brief h2, .free h2 { font-size: 25px; letter-spacing: -.035em; line-height: 1.1; }
+    .talk { display: grid; grid-template-columns: 62px 1fr; gap: 12px; align-items: center; margin-top: 10px; }
+    .talk .portrait { width: 62px; height: auto; } .talk p { background: var(--cream); padding: 12px 14px; border-radius: 4px 18px 18px 18px; font-size: 16px; line-height: 1.4; text-wrap: pretty; }
+    .goals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 0; list-style: none; font-weight: 700; font-size: 14px; }
+    .goals li { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 9px; border-radius: 999px; background: var(--deep); }
+    .goals .portrait { width: 30px; height: auto; margin: -4px 0; }
+    .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .choices button { min-height: 48px; padding: 6px 12px; border-radius: 14px; background: var(--cream); border: 2px solid var(--line); font-weight: 700; font-size: 15px; line-height: 1.2; }
+    .choices button[aria-pressed="true"] { border-color: var(--c); background: var(--c); color: var(--ci); }
+    .free, .book { margin: 18px auto 0; width: min(760px, 100%); } .free h2 { margin-top: 20px; }
+    .shelf { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .shelf button { border-radius: 16px; background: var(--cream); border: 2px solid transparent; padding: 6px 2px; } .shelf .portrait { width: 100%; height: auto; }
+    .shelf button[aria-pressed="true"] { border-color: var(--green); }
+    .page { margin-top: 14px; padding: 18px; border-radius: 22px; background: var(--cream); display: grid; gap: 4px 20px; }
+    .page .portrait { width: min(220px, 60%); height: auto; margin: 0 auto; } .page h2 { font-size: 26px; letter-spacing: -.035em; } .page p { text-wrap: pretty; } .page .fact { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0; padding: 0; list-style: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stats li { display: inline-flex; align-items: center; gap: 5px; } .stats svg.g { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+    .go { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; padding: 12px 16px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--paper) 30%); display: flex; gap: 10px; justify-content: center; }
+    .primary { min-height: 56px; padding: 0 26px; border-radius: 999px; background: var(--green); color: var(--green-ink); font-weight: 800; font-size: 18px; letter-spacing: -.01em; }
+    .go .primary { flex: 1; max-width: 420px; } .go .second { flex: 0 1 auto; background: var(--cream); }
+    .second { min-height: 56px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--line); font-weight: 700; }
+    .primary:active, .second:active, .round:active { transform: translateY(1px); }
+
+    /* Match */
+    body.playing { overflow: hidden; overscroll-behavior: none; position: fixed; inset: 0; }
+    body.playing .bar { display: none; }
+    #match { height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "hud" "stage" "panel"; user-select: none; -webkit-user-select: none; }
+    .hud { grid-area: hud; padding: max(6px, env(safe-area-inset-top)) 10px 8px; }
+    .sky { position: relative; height: 48px; border-radius: 24px; overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 2px; }
+    .sky .round { background: rgba(255, 252, 244, .92); color: #1d2925; }
+    .sky svg.arc { flex: 1; min-width: 0; height: 48px; margin: 0 6px; overflow: visible; }
+    .round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+    .purse { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px 0 10px; border-radius: 22px; background: rgba(255, 252, 244, .92); color: #1d2925; font: 800 19px/1 var(--sans); font-variant-numeric: tabular-nums; }
+    .purse small { font-size: 13px; font-weight: 700; color: #2f6b4f; }
+    .purse .ico { width: 24px; height: 24px; }
+    .tug { display: flex; align-items: center; gap: 6px; margin-top: 6px; font: 800 18px/1 var(--sans); font-variant-numeric: tabular-nums; }
+    .tug .head { width: 34px; height: 30px; } .tug .r .head { scale: -1 1; } .tug span { display: inline-flex; align-items: center; gap: 3px; min-width: 60px; } .tug .r { flex-direction: row-reverse; }
+    .rope { position: relative; flex: 1; height: 16px; border-radius: 8px; background: var(--deep); overflow: hidden; }
+    .rope i { position: absolute; top: 0; bottom: 0; width: 0; transition: width .4s; } .rope i:first-child { left: 0; } .rope i:nth-child(2) { right: 0; }
+    .rope u { position: absolute; top: 0; bottom: 0; width: 5px; }
+    .stage { grid-area: stage; position: relative; min-height: 0; overflow: hidden; background: var(--street); }
+    #cityMap { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+    .cell { fill: transparent; cursor: pointer; outline: none; } .cell:focus-visible { stroke: var(--ink); stroke-width: 6; stroke-dasharray: 10 6; }
+    .day { transition: fill 1s; pointer-events: none; }
+    .marks, .birds, .fx { pointer-events: none; }
+    .can { fill: rgba(40, 125, 90, .3); stroke: #fff; stroke-width: 3; stroke-linejoin: round; } .can + circle { fill: #fff; stroke: #23694f; stroke-width: 5; }
+    .aim { fill: rgba(214, 60, 30, .3); stroke: #e5482a; stroke-width: 6; stroke-linejoin: round; } .far1c { fill: rgba(255, 190, 30, .42); }
+    .pick { fill: rgba(255, 255, 255, .35); stroke: #fff; stroke-width: 7; stroke-linejoin: round; }
+    .hint { fill: none; stroke: #ffc83d; stroke-width: 8; stroke-linejoin: round; animation: hint 1s ease-in-out infinite alternate; }
+    @keyframes hint { from { opacity: .35; } to { opacity: 1; } }
+    .hearts rect, .loss rect { stroke: #fffaf0; stroke-width: 2.5; } .hearts text, .loss text, .float text { font: 800 22px/1 var(--sans); text-anchor: middle; dominant-baseline: central; }
+    .t0 > rect, .t0 .ringbase { fill: var(--c0); } .t0 > text { fill: var(--c0i); } .t1 > rect, .t1 .ringbase { fill: var(--c1); } .t1 > text { fill: var(--c1i); }
+    .bird.done .art { filter: saturate(.35) brightness(.9); opacity: .72; }
+    .bird .bob { animation: bob 1.5s ease-in-out infinite alternate; } .bird.done .bob { animation: none; }
+    @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-3.5px); } }
+    .wing { transform-origin: 4px -1px; } .air .wing { animation: flap .13s linear infinite alternate; } .air .bob, .air .legs { animation: none; } .air .legs { opacity: 0; }
+    @keyframes flap { from { transform: rotate(-24deg) scaleY(1.1); } to { transform: rotate(22deg) scaleY(-1.15); } }
+    .float text { font-size: 34px; paint-order: stroke; stroke: #fffaf0; stroke-width: 7; stroke-linejoin: round; }
+    .banner { position: absolute; left: 50%; top: 12px; translate: -50% 0; padding: 10px 20px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 17px; line-height: 1.2; text-align: center; max-width: 92%; width: max-content; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .banner.on { opacity: 1; }
+
+    .panel { position: relative; grid-area: panel; padding: 8px 10px max(10px, env(safe-area-inset-bottom)); display: grid; gap: 8px; background: var(--paper); }
+    .info { min-height: 76px; display: flex; align-items: center; gap: 10px; }
+    .info > .portrait { width: 84px; height: auto; flex: none; margin: -4px 0; } .info .txt { flex: 1; min-width: 0; } .info b { font-size: 18px; letter-spacing: -.02em; line-height: 1.15; } .info p { font-size: 15px; line-height: 1.3; text-wrap: pretty; }
+    .info .stats { gap: 2px 12px; margin: 2px 0; font-size: 16px; }
+    .info .sign2 { width: 62px; height: 62px; flex: none; border-radius: 18px; background: var(--cream); display: grid; place-items: center; } .info .sign2 .ico { width: 38px; height: 38px; }
+    .info.tip { padding: 8px 14px; border-radius: 18px; background: #ffe39a; color: #2c2410; font-weight: 700; } .info.tip p { font-size: 16.5px; }
+    .about { position: absolute; left: 10px; right: 10px; bottom: 100%; padding: 10px 14px; border-radius: 18px; background: var(--cream); box-shadow: 0 4px 18px rgba(20, 30, 26, .28); }
+    .brood { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .brood button { position: relative; border-radius: 14px; background: var(--cream); border: 2px solid var(--line); min-height: 78px; padding: 2px 0 4px; display: grid; justify-items: center; align-content: space-between; }
+    .brood .portrait { width: 100%; max-width: 74px; height: auto; } .brood span { display: inline-flex; align-items: center; gap: 2px; font: 800 16px/1 var(--sans); } .brood .ico { width: 18px; height: 18px; }
+    .brood button.poor .portrait { opacity: .45; } .brood button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: var(--green-ink); }
+    .acts { display: grid; grid-template-columns: 56px 56px minmax(0, 1fr); gap: 8px; }
+    .acts .round { width: 56px; height: 56px; background: var(--cream); border: 2px solid var(--line); } .acts .round:disabled { opacity: .4; cursor: default; }
+    .acts .round svg { width: 26px; height: 26px; }
+    #power { position: relative; } #power.ready { background: #ffc83d; border-color: #ffc83d; color: #2c2410; } #power.on { box-shadow: 0 0 0 3px var(--ink); } #power span { position: absolute; right: -2px; bottom: -4px; min-width: 24px; height: 24px; border-radius: 12px; background: var(--ink); color: var(--paper); font: 800 14px/24px var(--sans); }
+    #endTurn { font-size: 18px; padding: 0 10px; white-space: nowrap; } #endTurn.calm { background: var(--cream); color: var(--ink); border: 2px solid var(--line); } #endTurn:disabled { opacity: .55; cursor: default; }
+
+    .sheet { position: fixed; inset: 0; z-index: 5; display: grid; place-items: end center; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); background: rgba(16, 26, 22, .55); }
+    .sheet > div { width: min(430px, 100%); max-height: 100%; overflow: auto; background: var(--paper); border-radius: 28px; padding: 24px 22px 20px; text-align: center; }
+    .sheet h2 { font-size: 36px; letter-spacing: -.05em; line-height: 1; } .sheet p { margin-top: 8px; text-wrap: pretty; }
+    .sheet .portrait { width: 170px; height: auto; margin: 0 auto 4px; } .sheet .stars { margin: 14px 0 4px; gap: 6px; } .sheet .stars svg { width: 46px; height: 46px; }
+    .tasks { margin: 8px auto 0; padding: 0; list-style: none; display: grid; gap: 4px; width: max-content; max-width: 100%; text-align: left; font-weight: 700; font-size: 15px; } .tasks li { display: flex; gap: 8px; align-items: center; } .tasks svg { width: 18px; height: 18px; fill: var(--line); flex: none; } .tasks .on svg { fill: #e2a02f; }
+    .gift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 14px; border-radius: 18px; background: var(--cream); text-align: left; } .gift .portrait { width: 84px; margin: 0; } .gift b { display: block; font-size: 18px; }
+    .stack { display: grid; gap: 8px; margin-top: 18px; } .toolrow { display: flex; justify-content: center; gap: 8px; margin-top: 16px; } .toolrow .tool { height: 48px; min-width: 56px; }
+
+    @media (min-width: 900px) {
+      #home { padding-bottom: 130px; } .brief { grid-template-columns: 380px 1fr; } .brief .view { order: 0; height: 320px; } .page { grid-template-columns: 260px 1fr; align-items: center; } .page .portrait { width: 240px; grid-row: span 2; } .shelf { grid-template-columns: repeat(10, 1fr); }
+      .choices { grid-template-columns: repeat(3, 1fr); } .choices.four { grid-template-columns: repeat(4, 1fr); }
+      #match { grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "stage hud" "stage panel"; }
+      .hud { padding: 20px 20px 0; } .panel { padding: 20px; align-content: end; } .about { position: static; box-shadow: none; } .brood { flex: 1 0 100%; } .info { flex-wrap: wrap; min-height: 130px; } .info > .portrait { width: 120px; }
+      .sheet { place-items: center; }
     }
-    .btn-pass:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    @media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
+      #match { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "stage hud" "stage panel"; } .panel { align-content: end; }
+    }
+    @media (max-height: 700px) { .info { min-height: 70px; } .info > .portrait { width: 74px; } .sheet { padding: 8px 12px; } .sheet > div { padding: 14px 18px; } .sheet .portrait { width: 108px; } .sheet h2 { font-size: 31px; } .sheet .stars { margin: 8px 0 2px; } .sheet .stars svg { width: 38px; height: 38px; } .stack { margin-top: 12px; } .stack .primary, .stack .second { min-height: 48px; } .gift { margin-top: 8px; padding: 4px 12px; } .gift .portrait { width: 64px; } .tasks { gap: 1px; } }
+
     /* Respect the system setting "reduce motion" */
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .bird .bob, .air .wing { animation: none !important; }
     }
 
+    /* City */
+    .street { fill: var(--street); }
+    .faryard { fill: var(--far0); } .rg1 { fill: var(--far1); } .rg2 { fill: var(--far2); } .rg3 { fill: var(--far3); } .farpark { fill: var(--farpark); } .fartree { fill: var(--fartree); }
+    .ra1 { fill: var(--ra1); } .ra2 { fill: var(--ra2); } .ra3 { fill: var(--ra3); }
+    .rb1 { fill: var(--rb1); } .rb2 { fill: var(--rb2); } .rb3 { fill: var(--rb3); }
+    .rc1 { fill: var(--rc1); } .rc2 { fill: var(--rc2); } .rc3 { fill: var(--rc3); }
+    .chim { fill: var(--chim); } .lit { fill: var(--lit); } .shade { fill: var(--shade); }
+    .bank { fill: var(--bank); } .water { fill: var(--water); } .waves { fill: none; stroke: var(--wave); stroke-width: 3; stroke-linecap: round; }
+    .lawn { fill: var(--lawn); } .tree1 { fill: var(--tree1); } .tree2 { fill: var(--tree2); } .tree3 { fill: var(--tree3); }
+    .paved, .stone { fill: var(--stone); } .ripple { fill: none; stroke: var(--wave); stroke-width: 1.6; } .jet { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: .85; }
+    .wall1 { fill: var(--wall1); } .wall2 { fill: var(--wall2); } .spire1 { fill: var(--rc1); } .spire2 { fill: var(--rc3); }
+    .deck { fill: var(--stone); } .rail { stroke: var(--rail); stroke-width: 5; stroke-linecap: round; fill: none; } .plank { stroke: rgba(40, 35, 25, .16); stroke-width: 2; }
+    .sign { fill: var(--sign); stroke: rgba(40, 35, 25, .22); stroke-width: 1.4; }
+    .yard { fill: var(--yard); transition: fill .35s; } .edge { fill: none; stroke: transparent; stroke-width: 5; stroke-linejoin: round; transition: stroke .35s; }
+    .yard.o0 { fill: var(--c0y); } .yard.o1 { fill: var(--c1y); } .edge.o0 { stroke: var(--c0); } .edge.o1 { stroke: var(--c1); }
+    .cloth { fill: #cfc6b2; } .o0 .cloth { fill: var(--c0); } .o1 .cloth { fill: var(--c1); }
+    .halo path, .halo circle { fill: var(--halo); stroke: var(--halo); stroke-width: 7; stroke-linejoin: round; }
   </style>
 </head>
 <body>
-  <header>
-    <a href="/" class="brand-link">
-      <span>← manualAI</span>
-      <span class="brand-pill">Tauben vs Krähen</span>
-    </a>
-    <div class="header-controls">
-      <button id="soundToggle" class="btn-icon">🔊 Sound</button>
-      <button id="langToggle" class="btn-icon">DE / EN</button>
+  <header class="bar">
+    <a class="back" href="/"><span aria-hidden="true">←</span> manualAI</a>
+    <div class="tools">
+      <button class="tool" id="soundToggle" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+      <button class="tool" id="themeToggle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></g></svg></button>
+      <button class="tool" id="langToggle" type="button">EN</button>
     </div>
   </header>
 
   <main>
-    <div class="park-hud">
-      <div class="faction-scores">
-        <div class="score-badge pigeon">🕊️ <span id="pigeonCount">1</span>/4 <span id="lblPigeonScore">Tauben</span></div>
-        <div class="score-badge crow">🦅 <span id="crowCount">1</span>/4 <span id="lblCrowScore">Krähen</span></div>
+    <section id="home">
+      <h1 data-t="title"></h1>
+      <div class="sides" role="group" id="sides"></div>
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" data-tab="story" data-t="tabStory"></button><button type="button" role="tab" data-tab="free" data-t="tabFree"></button><button type="button" role="tab" data-tab="book" data-t="tabBook"></button>
       </div>
-      <div class="timer-wrap">
-        <span id="lblTurn">Runde 1</span> ·
-        <span id="timerSeconds">30s</span>
-        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
-      </div>
-    </div>
-
-    <section class="map-card">
-      <h2 style="font-size:18px; font-weight:800;" id="lblParkDistricts">Stadtpark Reviere (5 Bezirke)</h2>
-      <div class="districts-list" id="districtsContainer"></div>
+      <div id="story"><ol class="trail" id="trail"></ol><div class="brief" id="brief"></div></div>
+      <div id="free" class="free" hidden></div>
+      <div id="book" class="book" hidden></div>
+      <div class="go" id="go"><button class="second" id="resume" type="button" hidden></button><button class="primary" id="start" type="button"></button></div>
     </section>
 
-    <section class="cmd-card">
-      <div class="cmd-header">
-        <h2 style="font-size:18px; font-weight:800;" id="lblCommand">Tauben-Kommando</h2>
-        <div class="breadcrumbs-counter">🍞 <span id="crumbsCount">5</span> <span id="lblCrumbs">Krumen</span></div>
+    <section id="match" hidden>
+      <div class="hud">
+        <div class="sky" id="sky">
+          <button class="round" id="menu" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+          <svg class="arc" id="arc" role="img"></svg>
+          <div class="purse" id="purse"></div>
+        </div>
+        <div class="tug" id="tug"></div>
       </div>
-
-      <div class="actions-grid">
-        <button class="action-btn" id="btnScout">
-          <span class="action-title">🍞 Brotkrumen picken</span>
-          <span class="action-desc" id="descScout">+3 Krumen für den Schwarm sammeln</span>
-        </button>
-        <button class="action-btn" id="btnPeck">
-          <span class="action-title">🕊️ Revier verstärken / angreifen</span>
-          <span class="action-desc" id="descPeck">Gewähltes Revier einnehmen (-2 Krumen)</span>
-        </button>
-        <button class="action-btn" id="btnFlap">
-          <span class="action-title">🌪️ Aufschrecken &amp; Verjagen</span>
-          <span class="action-desc" id="descFlap">Krähen aus gewähltem Revier vertreiben (-3 Krumen)</span>
-        </button>
+      <div class="stage"><svg id="cityMap" role="application" preserveAspectRatio="xMidYMid slice"></svg><div class="banner" id="banner" role="status"></div></div>
+      <div class="panel">
+        <div class="info" id="info" aria-live="polite"></div>
+        <div class="acts">
+          <button class="round" id="undo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
+          <button class="round" id="power" type="button"></button>
+          <button class="primary" id="endTurn" type="button"></button>
+        </div>
       </div>
-
-      <div class="ai-thought-box">
-        <div class="ai-spinner" id="aiSpinner"></div>
-        <span id="aiStatus">Krähen-KI beobachtet den Park...</span>
-      </div>
-
-      <button class="btn-pass" id="btnEndTurn">Zug beenden &amp; Krähen fliegen lassen →</button>
     </section>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden><div id="sheetBox"></div></div>
   </main>
 
-  <script>
-    (function(){
-      var audioCtx = null;
-      var storedSound = null;
-      try { storedSound = localStorage.getItem('manualai_sound'); } catch(e){}
-      var soundEnabled = storedSound !== null ? storedSound === 'true' : true;
+  <script id="engine">
+    /* Rules of the city: map, birds, fights, turns and the computer player.
+       No DOM in here. apps/test/tauben.test.mjs loads this block and plays whole matches. */
+    var Stadt = (function () {
+      'use strict';
 
-      function updateSoundUI() {
-        var btn = document.getElementById('soundToggle');
-        if (btn) btn.textContent = soundEnabled ? '🔊 Sound' : (lang === 'en' ? '🔇 Mute' : '🔇 Stumm');
-      }
-      function playTone(freq, dur) {
-        if (!soundEnabled) return;
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + dur);
-        } catch(e){}
-      }
+      var PIGEON = 0, CROW = 1;
 
-      var lang = document.documentElement.getAttribute('lang') || 'de';
-      var crumbs = 5;
-      var selectedDistrict = 0;
-      var turnTimer = 30;
-      var timerInterval = null;
+      var RULES = {
+        income: 3,        // crumbs per turn without any food place
+        share: 0.75,      // part of the city that wins at once
+        parkHeal: 2,      // hearts per turn in a park
+        cover: 1,         // damage a tower takes off
+        flockMax: 2,      // most extra damage a flock can give
+        powerFirst: 3,    // first round with the flock power
+        powerEvery: 4,    // rounds between two flock powers
+        splat: 3, splatNear: 1,
+        second: 4,        // extra crumbs for the side that moves second
+        overtime: 5       // extra rounds when both sides hold the same number of quarters
+      };
 
-      var districts = [
-        { nameDe: "Der Brunnen", nameEn: "The Fountain", descDe: "Zentraler Treffpunkt mit frischem Wasser", descEn: "Central hub with fresh drinking water", owner: "pigeon", power: 3 },
-        { nameDe: "Der Spielplatz", nameEn: "The Playground", descDe: "Voller Picknickreste und Krümel", descEn: "Rich in breadcrumbs and dropped pretzel bits", owner: "neutral", power: 1 },
-        { nameDe: "Die alte Eiche", nameEn: "The Ancient Oak", descDe: "Hohe Aussichtsplattform der Vögel", descEn: "High canopy vantage point over the trails", owner: "crow", power: 3 },
-        { nameDe: "Der Park-Kiosk", nameEn: "The Park Kiosk", descDe: "Konstante Krumen-Quelle der Spaziergänger", descEn: "Steady source of snacks from visitors", owner: "neutral", power: 1 },
-        { nameDe: "Die Schlosswiese", nameEn: "The Castle Meadow", descDe: "Weites, offenes Fluggelände", descEn: "Vast open turf for large flock formations", owner: "neutral", power: 0 }
+      // food: crumbs per turn, land: a bird can sit here
+      var PLACES = {
+        house:  { food: 0, land: true },
+        square: { food: 0, land: true },
+        bridge: { food: 0, land: true },
+        bakery: { food: 1, land: true },
+        market: { food: 2, land: true },
+        park:   { food: 0, land: true },
+        tower:  { food: 0, land: true },
+        nest:   { food: 0, land: true },
+        water:  { food: 0, land: false }
+      };
+      var LETTERS = { h: 'house', q: 'square', '=': 'bridge', b: 'bakery', m: 'market', p: 'park', t: 'tower', n: 'nest', A: 'nest', B: 'nest', w: 'water' };
+
+      // fly: quarters per flight, range: how far the attack reaches
+      var BIRDS = {
+        stadt:  { side: PIGEON, cost: 3, hp: 8,  atk: 2, fly: 2, range: 1, skill: 'flock' },
+        brief:  { side: PIGEON, cost: 4, hp: 5,  atk: 2, fly: 4, range: 1, skill: 'free' },
+        ringel: { side: PIGEON, cost: 5, hp: 12, atk: 2, fly: 2, range: 1, skill: 'guard' },
+        turtel: { side: PIGEON, cost: 4, hp: 7,  atk: 2, fly: 2, range: 1, skill: 'heal' },
+        kropf:  { side: PIGEON, cost: 6, hp: 9,  atk: 3, fly: 2, range: 1, skill: 'push' },
+        nebel:  { side: CROW,   cost: 4, hp: 6,  atk: 3, fly: 2, range: 1, skill: 'feast' },
+        dohle:  { side: CROW,   cost: 3, hp: 5,  atk: 2, fly: 3, range: 1, skill: 'steal' },
+        haeher: { side: CROW,   cost: 5, hp: 4,  atk: 2, fly: 2, range: 2, skill: 'throw' },
+        elster: { side: CROW,   cost: 5, hp: 5,  atk: 3, fly: 3, range: 1, skill: 'sly' },
+        rabe:   { side: CROW,   cost: 8, hp: 9,  atk: 4, fly: 2, range: 1, skill: 'awe' }
+      };
+      // Order in which the campaign hands out the birds
+      var FLOCKS = [['stadt', 'brief', 'turtel', 'ringel', 'kropf'], ['nebel', 'dohle', 'haeher', 'elster', 'rabe']];
+
+      // Computer levels. noise: blurs its judgement, lazy: share of birds it forgets, care: fear of a counter strike,
+      // rush: how eagerly it goes for the nest, guard: how much its own nest is worth, plans: turns it thinks through.
+      var LEVELS = [
+        { noise: 5.0, lazy: 0.4,  care: 0.2, rush: 0.2, guard: 20, power: false, wait: false, plans: 1 },
+        { noise: 2.5, lazy: 0.15, care: 0.2, rush: 0.5, guard: 60, power: true,  wait: false, plans: 1 },
+        { noise: 0.5, lazy: 0,    care: 0.2, rush: 0.8, guard: 60, power: true,  wait: true,  plans: 3 },
+        { noise: 0.1, lazy: 0,    care: 0.2, rush: 1.0, guard: 60, power: true,  wait: true,  plans: 10 }
       ];
 
-      function renderDistricts() {
-        var container = document.getElementById('districtsContainer');
-        container.innerHTML = '';
-        var pCount = 0, cCount = 0;
+      /* The player sits below (A), the computer above (B). Both ends of a map are worth the same.
+         you / foe: birds at the start, [place in the flock, column, row]. fewer: birds the computer starts without.
+         crumbs: [player, computer] and level: one entry for the pigeon campaign, one for the crow campaign.
+         par and lost: what the second and third star ask for. */
+      var MISSIONS = [
+        { id: 'park', rounds: 12, par: 5, lost: 0, tiers: 1, power: false, hatch: false, fewer: 1, crumbs: [[0, 0], [0, 0]], level: [0, 0],
+          map: ['.bh.', 'hphq', 'hhtb', 'bthh', 'qhph', '.hb.'],
+          you: [[0, 1, 5], [0, 2, 5], [0, 1, 4]], foe: [[0, 2, 0], [0, 1, 0], [0, 2, 1]] },
+        { id: 'gasse', rounds: 12, par: 6, lost: 1, tiers: 2, power: false, hatch: true, crumbs: [[4, 0], [4, 0]], level: [0, 0],
+          map: ['.hBh.', 'hbqhb', 'bhphh', 'hhphb', 'bhqbh', '.hAh.'],
+          you: [[0, 1, 4], [0, 3, 4]], foe: [[0, 3, 1], [0, 1, 1]] },
+        { id: 'fluss', rounds: 14, par: 7, lost: 2, tiers: 3, power: false, hatch: true, crumbs: [[4, 2], [4, 2]], level: [1, 1],
+          map: ['.hBb.', 'hphqh', 'bhhbh', 'w=ww=', 'bhhbh', 'hphqh', '.hAb.'],
+          you: [[0, 1, 5], [1, 3, 5]], foe: [[0, 1, 1], [1, 3, 1]] },
+        { id: 'kirche', rounds: 14, par: 7, lost: 2, tiers: 3, power: true, hatch: true, crumbs: [[5, 3], [5, 3]], level: [1, 1],
+          map: ['.hBb.', 'bhqph', 'hthbh', 'bqtqb', 'hthbh', 'bhqph', '.hAb.'],
+          you: [[0, 1, 5], [0, 3, 5], [2, 2, 5]], foe: [[0, 1, 1], [0, 3, 1], [2, 2, 1]] },
+        { id: 'markt', rounds: 16, par: 9, lost: 3, tiers: 4, power: true, hatch: true, crumbs: [[8, 0], [8, 0]], level: [2, 1],
+          map: ['.hBb.', 'bqhph', 'nhbth', 'hqmqh', 'htbhn', 'bqhph', '.hAb.'],
+          you: [[0, 1, 5], [1, 3, 5], [3, 2, 5]], foe: [[0, 1, 1], [1, 3, 1], [3, 2, 1]] },
+        { id: 'stadt', rounds: 18, par: 11, lost: 4, tiers: 5, power: true, hatch: true, crumbs: [[10, 2], [10, 2]], level: [2, 2],
+          map: ['.hBb.', 'phqbh', 'bhtnh', 'hmhbp', 'w=w=w', 'hmhbp', 'bhtnh', 'phqbh', '.hAb.'],
+          you: [[0, 1, 7], [1, 3, 7], [2, 2, 7]], foe: [[0, 1, 1], [1, 3, 1], [2, 2, 1]] }
+      ];
 
-        districts.forEach(function(d, idx){
-          if (d.owner === 'pigeon') pCount++;
-          if (d.owner === 'crow') cCount++;
+      /* ---------- Map ---------- */
+      function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+      function random(o) { o.seed = (o.seed + 0x6D2B79F5) | 0; var t = Math.imul(o.seed ^ (o.seed >>> 15), 1 | o.seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 
-          var row = document.createElement('div');
-          row.className = 'district-row' + (idx === selectedDistrict ? ' selected' : '');
-          var ownerClass = 'owner-' + d.owner;
-          var ownerLabel = d.owner === 'pigeon'
-            ? (lang === 'en' ? "Pigeons" : "Tauben")
-            : d.owner === 'crow'
-            ? (lang === 'en' ? "Crows" : "Krähen")
-            : (lang === 'en' ? "Neutral" : "Neutral");
-
-          row.innerHTML =
-            '<div class="district-info">' +
-              '<div class="district-name">' + (lang === 'en' ? d.nameEn : d.nameDe) + '</div>' +
-              '<div class="district-desc">' + (lang === 'en' ? d.descEn : d.descDe) + '</div>' +
-            '</div>' +
-            '<div class="district-control">' +
-              '<span>Stärke: ' + d.power + '</span>' +
-              '<span class="owner-pill ' + ownerClass + '">' + ownerLabel + '</span>' +
-            '</div>';
-
-          row.addEventListener('click', function(){
-            selectedDistrict = idx;
-            renderDistricts();
-          });
-          container.appendChild(row);
+      var U = 100, ROW = U * 0.866;
+      var maps = {};
+      // Static part of a match: quarters, neighbours, distances. Built once per map.
+      function city(id) {
+        if (maps[id]) return maps[id];
+        var rows = mission(id).map, at = {}, cells = [], rnd = { seed: hash(id) };
+        rows.forEach(function (row, r) {
+          for (var c = 0; c < row.length; c++) {
+            var jx = random(rnd) - 0.5, jy = random(rnd) - 0.5;
+            if (row[c] === '.') continue;
+            at[c + ',' + r] = cells.length;
+            cells.push({ i: cells.length, c: c, r: r, letter: row[c], place: LETTERS[row[c]], x: (c + (r % 2 ? 0.5 : 0)) * U + jx * 18, y: r * ROW + jy * 18, near: [] });
+          }
         });
+        cells.forEach(function (q) {
+          around(q.c, q.r).forEach(function (p) { var k = at[p[0] + ',' + p[1]]; if (k !== undefined) q.near.push(k); });
+        });
+        var dist = cells.map(function (q) {
+          var d = cells.map(function () { return 99; }), todo = [q.i]; d[q.i] = 0;
+          while (todo.length) { var a = todo.shift(); cells[a].near.forEach(function (b) { if (d[b] === 99) { d[b] = d[a] + 1; todo.push(b); } }); }
+          return d;
+        });
+        var land = cells.filter(function (q) { return PLACES[q.place].land; }).length;
+        return (maps[id] = { id: id, cols: rows[0].length, rows: rows.length, cells: cells, at: at, dist: dist, land: land, need: Math.ceil(land * RULES.share) });
+      }
+      function around(c, r) {
+        var s = r % 2 ? 1 : 0;
+        return [[c - 1, r], [c + 1, r], [c - 1 + s, r - 1], [c + s, r - 1], [c - 1 + s, r + 1], [c + s, r + 1]];
+      }
+      function mission(id) { for (var i = 0; i < MISSIONS.length; i++) if (MISSIONS[i].id === id) return MISSIONS[i]; return null; }
 
-        document.getElementById('pigeonCount').textContent = pCount;
-        document.getElementById('crowCount').textContent = cCount;
-        document.getElementById('crumbsCount').textContent = crumbs;
+      /* ---------- Match ---------- */
+      // o: { map, player, level, free, seed }. free = everything unlocked.
+      function create(o) {
+        var m = mission(o.map), you = o.player || 0, foe = 1 - you, map = city(o.map);
+        var g = {
+          v: 1, map: o.map, player: you, free: !!o.free, level: o.level === undefined ? m.level[you] : o.level, seed: o.seed || 1,
+          side: you, first: you, round: 1, rounds: m.rounds, tiers: o.free ? 5 : m.tiers, power: o.free ? true : m.power, hatch: o.free ? true : m.hatch,
+          owner: map.cells.map(function () { return -1; }), home: {}, units: [], crumbs: [0, 0], wait: [RULES.powerFirst - 1, RULES.powerFirst - 1],
+          lost: [0, 0], next: 1, over: null
+        };
+        g.crumbs[you] = m.crumbs[you][0]; g.crumbs[foe] = m.crumbs[you][1] + (g.hatch ? RULES.second : 0);
+        map.cells.forEach(function (q) {
+          if (q.letter === 'A') { g.home[q.i] = you; g.owner[q.i] = you; }
+          if (q.letter === 'B') { g.home[q.i] = foe; g.owner[q.i] = foe; }
+          if (q.letter === 'n') g.home[q.i] = -1;
+        });
+        [[m.you, you], [m.foe.slice(o.free ? 0 : m.fewer || 0), foe]].forEach(function (p) {
+          p[0].forEach(function (u) { var cell = map.at[u[1] + ',' + u[2]]; add(g, FLOCKS[p[1]][u[0]], cell); g.owner[cell] = p[1]; });
+        });
+        g.crumbs[you] += income(g, you);
+        return g;
+      }
+      // Is this a match that can be continued? Guards against old or broken saves.
+      function valid(g) {
+        if (!g || g.v !== 1 || g.over || !mission(g.map) || !Array.isArray(g.owner) || !Array.isArray(g.units) || !LEVELS[g.level]) return false;
+        var n = city(g.map).cells.length;
+        return g.owner.length === n && g.units.every(function (u) { return u && BIRDS[u.type] && u.cell >= 0 && u.cell < n && u.hp > 0; });
+      }
+      function copy(g) {
+        var n = {}; for (var k in g) n[k] = g[k];
+        n.owner = g.owner.slice(); n.crumbs = g.crumbs.slice(); n.wait = g.wait.slice(); n.lost = g.lost.slice();
+        n.home = {}; for (k in g.home) n.home[k] = g.home[k];
+        n.units = g.units.map(function (u) { return { id: u.id, type: u.type, side: u.side, cell: u.cell, hp: u.hp, moved: u.moved, acted: u.acted }; });
+        return n;
+      }
+      function mapOf(g) { return city(g.map); }
+      function add(g, type, cell) { var u = { id: g.next++, type: type, side: BIRDS[type].side, cell: cell, hp: BIRDS[type].hp, moved: false, acted: false }; g.units.push(u); return u; }
+      function unit(g, id) { for (var i = 0; i < g.units.length; i++) if (g.units[i].id === id) return g.units[i]; return null; }
+      function on(g, cell) { for (var i = 0; i < g.units.length; i++) if (g.units[i].cell === cell) return g.units[i]; return null; }
+      function count(g, side) { var n = 0; for (var i = 0; i < g.owner.length; i++) if (g.owner[i] === side) n++; return n; }
+      function income(g, side) { var n = RULES.income, c = mapOf(g).cells; for (var i = 0; i < c.length; i++) if (g.owner[i] === side) n += PLACES[c[i].place].food; return n; }
+      function flock(g, side) { return FLOCKS[side].slice(0, g.tiers); }
+      function foeNear(g, side, cell) { var near = mapOf(g).cells[cell].near; for (var i = 0; i < near.length; i++) { var u = on(g, near[i]); if (u && u.side !== side) return true; } return false; }
 
-        // Check victory condition (4 territories)
-        if (pCount >= 4) {
-          alert(lang === 'en' ? "🏆 Victory! Pigeons control the park!" : "🏆 Sieg! Die Tauben beherrschen den Park!");
-          clearInterval(timerInterval);
-        } else if (cCount >= 4) {
-          alert(lang === 'en' ? "💀 Defeat! The Crows have taken over." : "💀 Niederlage! Die Krähen haben den Park erobert.");
-          clearInterval(timerInterval);
+      /* ---------- Flying ---------- */
+      // All quarters a bird can land on: { cell: previous cell }. Next to a foe the flight ends, unless the bird flies free.
+      function reach(g, u) {
+        var B = BIRDS[u.type], cells = mapOf(g).cells, free = B.skill === 'free', from = {}, land = {}, todo = [[u.cell, 0]];
+        from[u.cell] = -1;
+        if (u.moved) return land;
+        while (todo.length) {
+          var t = todo.shift(), c = t[0], d = t[1];
+          if (d >= B.fly) continue;
+          if (d > 0 && !free && foeNear(g, u.side, c)) continue;
+          for (var i = 0; i < cells[c].near.length; i++) {
+            var n = cells[c].near[i];
+            if (from[n] !== undefined) continue;
+            var who = on(g, n);
+            if (who && who.side !== u.side && !free) continue;
+            from[n] = c; todo.push([n, d + 1]);
+            if (!who && PLACES[cells[n].place].land) land[n] = c;
+          }
+        }
+        Object.defineProperty(land, 'from', { value: from, enumerable: false });
+        return land;
+      }
+      function path(land, to) { var p = [to], c = to; while (land.from[c] !== -1) { c = land.from[c]; p.unshift(c); } return p; }
+
+      /* ---------- Fighting ---------- */
+      // Damage u deals to v when u attacks from quarter `cell`
+      function strike(g, u, v, cell) {
+        var near = mapOf(g).cells, B = BIRDS[u.type], n = B.atk, i, w;
+        if (B.skill === 'flock') {
+          var pals = 0;
+          for (i = 0; i < near[v.cell].near.length; i++) { w = on(g, near[v.cell].near[i]); if (w && w.side === u.side && w.id !== u.id) pals++; }
+          n += Math.min(RULES.flockMax, pals);
+        }
+        for (i = 0; i < near[cell].near.length; i++) { w = on(g, near[cell].near[i]); if (w && w.side !== u.side && BIRDS[w.type].skill === 'awe') { n -= 1; break; } }
+        if (near[v.cell].place === 'tower') n -= RULES.cover;
+        for (i = 0; i < near[v.cell].near.length; i++) { w = on(g, near[v.cell].near[i]); if (w && w.side === v.side && w.id !== v.id && BIRDS[w.type].skill === 'guard') { n -= 1; break; } }
+        return Math.max(1, n);
+      }
+      // Quarter behind v, seen from `cell`, if v can be pushed there
+      function behind(g, cell, v) {
+        var c = mapOf(g).cells, a = c[cell], b = c[v.cell], best = -1, dot = 0.6;
+        for (var i = 0; i < b.near.length; i++) {
+          var q = c[b.near[i]];
+          if (!PLACES[q.place].land || on(g, q.i)) continue;
+          var ax = b.x - a.x, ay = b.y - a.y, bx = q.x - b.x, by = q.y - b.y;
+          var d = (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by));
+          if (d > dot) { dot = d; best = q.i; }
+        }
+        return best;
+      }
+      // What happens when u attacks v from quarter `cell`: { deal, back, gone, dead, push }
+      function forecast(g, u, v, cell) {
+        var B = BIRDS[u.type], V = BIRDS[v.type], d = mapOf(g).dist[cell][v.cell], deal = strike(g, u, v, cell), gone = deal >= v.hp, push = -1, back = 0;
+        if (!gone && B.skill === 'push') push = behind(g, cell, v);
+        if (!gone && push < 0 && B.skill !== 'sly' && d <= V.range) back = Math.max(1, counter(g, v, u, cell) - 1);
+        return { deal: deal, back: back, gone: gone, dead: back >= u.hp, push: push };
+      }
+      function counter(g, v, u, cell) { var was = u.cell; u.cell = cell; var n = strike(g, v, u, v.cell); u.cell = was; return n; }
+
+      // Every foe u can hit now, with the best quarter to do it from: { target id: { from, deal, back, … } }
+      function targets(g, u) {
+        var out = {};
+        if (u.acted) return out;
+        var map = mapOf(g), range = BIRDS[u.type].range, spots = [u.cell].concat(Object.keys(reach(g, u)).map(Number));
+        g.units.forEach(function (v) {
+          if (v.side === u.side) return;
+          var best = null;
+          spots.forEach(function (s) {
+            var d = map.dist[s][v.cell]; if (d > range || d < 1) return;
+            var f = forecast(g, u, v, s), stay = s === u.cell;
+            f.from = s;
+            f.rank = (f.gone ? 20 : 0) + f.deal * 2 - f.back * 2 - (f.dead ? 30 : 0) + (stay ? 0.6 : 0) + (map.cells[s].place === 'tower' ? 0.5 : 0) + (range > 1 && d > 1 ? 1.5 : 0) + (g.owner[s] === u.side ? 0 : 0.3);
+            if (!best || f.rank > best.rank) best = f;
+          });
+          if (best) out[v.id] = best;
+        });
+        return out;
+      }
+
+      // Quarters a bird could attack on its next turn
+      function threat(g, u) {
+        var n = copy(g), w = unit(n, u.id), map = mapOf(n), range = BIRDS[u.type].range, out = {}; w.moved = false;
+        [w.cell].concat(Object.keys(reach(n, w)).map(Number)).forEach(function (s) { map.cells.forEach(function (q) { if (map.dist[s][q.i] <= range && PLACES[q.place].land && q.i !== u.cell) out[q.i] = 1; }); });
+        return Object.keys(out).map(Number);
+      }
+
+      /* ---------- Actions ---------- */
+      // a: {k:'fly',u,to} {k:'hit',u,v,from} {k:'hatch',cell,type} {k:'power',cell} {k:'end'}. Returns false when not allowed.
+      function act(g, a, ev) {
+        ev = ev || [];
+        if (g.over) return false;
+        var ok = a.k === 'fly' ? fly(g, a, ev) : a.k === 'hit' ? hit(g, a, ev) : a.k === 'hatch' ? hatch(g, a, ev) : a.k === 'power' ? power(g, a, ev) : a.k === 'end' ? end(g, ev) : false;
+        if (ok && !g.over) judge(g, ev);
+        return ok;
+      }
+      function fly(g, a, ev) {
+        var u = unit(g, a.u); if (!u || u.side !== g.side || u.moved) return false;
+        var land = reach(g, u); if (land[a.to] === undefined) return false;
+        ev.push({ e: 'fly', u: u.id, path: path(land, a.to) });
+        u.cell = a.to; u.moved = true; take(g, u, ev);
+        return true;
+      }
+      function take(g, u, ev) {
+        var c = u.cell; if (g.owner[c] === u.side) return;
+        if (g.home[c] !== undefined) { if (g.home[c] !== u.side) ev.push({ e: 'siege', cell: c, side: u.side }); return; }
+        g.owner[c] = u.side; ev.push({ e: 'take', cell: c, side: u.side });
+      }
+      function hurt(g, v, n, ev, by) {
+        v.hp -= n; ev.push({ e: 'hurt', u: v.id, n: n, by: by });
+        if (v.hp <= 0) { g.units.splice(g.units.indexOf(v), 1); g.lost[v.side]++; ev.push({ e: 'gone', u: v.id }); return true; }
+        return false;
+      }
+      function hit(g, a, ev) {
+        var u = unit(g, a.u), v = unit(g, a.v); if (!u || !v || u.side !== g.side || v.side === u.side || u.acted) return false;
+        var from = a.from === undefined ? u.cell : a.from, B = BIRDS[u.type];
+        if (from !== u.cell && reach(g, u)[from] === undefined) return false;
+        if (mapOf(g).dist[from][v.cell] > B.range) return false;
+        if (from !== u.cell) fly(g, { u: u.id, to: from }, ev);
+        var f = forecast(g, u, v, u.cell), spot = v.cell;
+        u.moved = u.acted = true;
+        ev.push({ e: 'hit', u: u.id, v: v.id, far: mapOf(g).dist[from][v.cell] > 1 });
+        var gone = hurt(g, v, f.deal, ev, u.id);
+        if (B.skill === 'steal') { var s = Math.min(1, g.crumbs[1 - u.side]); if (s) { g.crumbs[1 - u.side] -= s; g.crumbs[u.side] += s; ev.push({ e: 'steal', u: u.id, side: u.side, n: s }); } }
+        if (gone) {
+          if (B.skill === 'feast' && u.hp < B.hp) { var h = Math.min(2, B.hp - u.hp); u.hp += h; ev.push({ e: 'heal', u: u.id, n: h }); }
+          if (B.range === 1 && PLACES[mapOf(g).cells[spot].place].land) { ev.push({ e: 'fly', u: u.id, path: [u.cell, spot] }); u.cell = spot; take(g, u, ev); }
+        } else if (f.push >= 0) {
+          ev.push({ e: 'push', u: v.id, path: [v.cell, f.push] }); v.cell = f.push;
+        } else if (f.back) {
+          ev.push({ e: 'hit', u: v.id, v: u.id, back: true, far: mapOf(g).dist[u.cell][v.cell] > 1 });
+          hurt(g, u, f.back, ev, v.id);
+        }
+        return true;
+      }
+      // Own nests that are free and not under siege
+      function nests(g, side) {
+        if (!g.hatch) return [];
+        return Object.keys(g.home).map(Number).filter(function (c) { return g.home[c] === side && !on(g, c); });
+      }
+      function hatch(g, a, ev) {
+        if (nests(g, g.side).indexOf(a.cell) < 0 || flock(g, g.side).indexOf(a.type) < 0 || g.crumbs[g.side] < BIRDS[a.type].cost) return false;
+        g.crumbs[g.side] -= BIRDS[a.type].cost;
+        var u = add(g, a.type, a.cell); u.moved = u.acted = true;
+        ev.push({ e: 'hatch', u: u.id, cell: a.cell, type: a.type, side: u.side });
+        return true;
+      }
+      function powerReady(g, side) { return g.power && g.wait[side] <= 0; }
+      // Pigeons: a big splat on one foe and its neighbours. Crows: one own bird may act again.
+      function powerCells(g, side) {
+        if (!powerReady(g, side)) return [];
+        return g.units.filter(function (u) { return side === PIGEON ? u.side !== side : u.side === side && (u.moved || u.acted); }).map(function (u) { return u.cell; });
+      }
+      function power(g, a, ev) {
+        if (powerCells(g, g.side).indexOf(a.cell) < 0) return false;
+        g.wait[g.side] = RULES.powerEvery;
+        var v = on(g, a.cell);
+        ev.push({ e: 'power', side: g.side, cell: a.cell, u: v.id });
+        if (g.side === CROW) { v.moved = v.acted = false; return true; }
+        var near = mapOf(g).cells[a.cell].near.map(function (c) { return on(g, c); }).filter(function (w) { return w && w.side !== g.side; });
+        hurt(g, v, RULES.splat, ev, 0);
+        near.forEach(function (w) { hurt(g, w, RULES.splatNear, ev, 0); });
+        return true;
+      }
+      function end(g, ev) {
+        g.side = 1 - g.side;
+        if (g.side === g.first) {
+          g.round++;
+          if (g.round > g.rounds) {
+            var a = count(g, 0), b = count(g, 1);
+            if (a !== b) return finish(g, a > b ? 0 : 1, 'time', ev);
+            if (g.round > g.rounds + RULES.overtime) return finish(g, -1, 'time', ev);
+          }
+        }
+        ev.push({ e: 'turn', side: g.side, round: g.round });
+        begin(g, ev);
+        return true;
+      }
+      function begin(g, ev) {
+        var s = g.side, map = mapOf(g);
+        // A nest changes hands when a foe has held it for one full round
+        Object.keys(g.home).map(Number).forEach(function (c) {
+          var u = on(g, c);
+          if (u && u.side === s && g.home[c] !== s) { g.home[c] = s; g.owner[c] = s; ev.push({ e: 'nest', cell: c, side: s }); }
+        });
+        judge(g, ev); if (g.over) return;
+        var n = income(g, s); g.crumbs[s] += n; ev.push({ e: 'income', side: s, n: n });
+        if (g.wait[s] > 0) g.wait[s]--;
+        g.units.forEach(function (u) {
+          if (u.side !== s) return;
+          u.moved = u.acted = false;
+          var B = BIRDS[u.type], h = 0;
+          if (map.cells[u.cell].place === 'park') h += RULES.parkHeal;
+          if (map.cells[u.cell].near.some(function (k) { var w = on(g, k); return w && w.side === s && BIRDS[w.type].skill === 'heal'; })) h += 2;
+          h = Math.min(h, B.hp - u.hp);
+          if (h > 0) { u.hp += h; ev.push({ e: 'heal', u: u.id, n: h }); }
+        });
+      }
+      function finish(g, winner, why, ev) { g.over = { winner: winner, why: why }; ev.push({ e: 'over', winner: winner, why: why }); return true; }
+      function judge(g, ev) {
+        if (g.over) return;
+        var need = mapOf(g).need;
+        for (var s = 0; s < 2; s++) {
+          if (count(g, s) >= need) return void finish(g, s, 'city', ev);
+          var foe = 1 - s, homes = g.hatch && Object.keys(g.home).some(function (c) { return g.home[c] === foe; });
+          if (!homes && (g.hatch || !g.units.some(function (u) { return u.side === foe; }))) return void finish(g, s, g.hatch ? 'nest' : 'birds', ev);
         }
       }
-
-      function startTimer() {
-        if (timerInterval) clearInterval(timerInterval);
-        turnTimer = 30;
-        document.getElementById('timerSeconds').textContent = turnTimer + 's';
-        document.getElementById('timerFill').style.width = '100%';
-
-        timerInterval = setInterval(function(){
-          turnTimer--;
-          document.getElementById('timerSeconds').textContent = turnTimer + 's';
-          document.getElementById('timerFill').style.width = (turnTimer / 30 * 100) + '%';
-          if (turnTimer <= 0) {
-            clearInterval(timerInterval);
-            aiTurn();
-          }
-        }, 1000);
+      function stars(g) {
+        if (!g.over || g.over.winner !== g.player) return 0;
+        var m = mission(g.map);
+        return 1 + (g.round <= m.par ? 1 : 0) + (g.lost[g.player] <= m.lost ? 1 : 0);
       }
 
-      document.getElementById('btnScout').addEventListener('click', function(){
-        crumbs += 3;
-        playTone(520, 0.15);
-        document.getElementById('crumbsCount').textContent = crumbs;
-        document.getElementById('aiStatus').textContent = lang === 'en' ? "Pigeons found fresh breadcrumbs (+3)" : "Tauben haben Brotkrumen gepickt (+3)";
-      });
-
-      document.getElementById('btnPeck').addEventListener('click', function(){
-        if (crumbs < 2) return;
-        crumbs -= 2;
-        var d = districts[selectedDistrict];
-        if (d.owner === 'pigeon') {
-          d.power += 2;
-        } else {
-          d.owner = 'pigeon';
-          d.power = 2;
+      /* ---------- Computer ---------- */
+      // How good is this position for side s?
+      function judgeFor(g, s, L) {
+        var care = L.care, map = mapOf(g), cells = map.cells, v = 0, i, mine = 0, his = 0, units = g.units, homes = 0;
+        if (g.over) return g.over.winner === s ? 1000 : g.over.winner < 0 ? 0 : -1000;
+        for (i = 0; i < cells.length; i++) {
+          if (g.owner[i] < 0) continue;
+          var worth = 1.1 + PLACES[cells[i].place].food * 1.8;
+          if (g.owner[i] === s) { mine++; v += worth; } else { his++; v -= worth; }
         }
-        playTone(660, 0.2);
-        renderDistricts();
-        document.getElementById('aiStatus').textContent = (lang === 'en' ? "Reinforced " : "Revier gesichert: ") + (lang === 'en' ? d.nameEn : d.nameDe);
-      });
-
-      document.getElementById('btnFlap').addEventListener('click', function(){
-        if (crumbs < 3) return;
-        crumbs -= 3;
-        var d = districts[selectedDistrict];
-        d.owner = 'neutral';
-        d.power = 1;
-        playTone(400, 0.25);
-        renderDistricts();
-        document.getElementById('aiStatus').textContent = (lang === 'en' ? "Scared away crows from " : "Krähen verjagt aus: ") + (lang === 'en' ? d.nameEn : d.nameDe);
-      });
-
-      function aiTurn() {
-        var spinner = document.getElementById('aiSpinner');
-        var status = document.getElementById('aiStatus');
-        spinner.style.display = 'inline-block';
-        status.textContent = lang === 'en' ? "Crow AI is calculating moves..." : "Krähen-KI plant die Attacke...";
-
-        setTimeout(function(){
-          spinner.style.display = 'none';
-          // Find weakest non-crow territory or reinforce
-          var targets = districts.filter(function(d){ return d.owner !== 'crow'; });
-          if (targets.length > 0) {
-            var target = targets[Math.floor(Math.random() * targets.length)];
-            target.owner = 'crow';
-            target.power += 2;
-            playTone(260, 0.3);
-            status.textContent = (lang === 'en' ? "Crow AI captured " : "Krähen-KI eroberte ") + (lang === 'en' ? target.nameEn : target.nameDe) + "!";
+        for (i in g.home) if (g.home[i] === s) homes++;
+        v += Math.max(0, mine - map.need + 4) * 1.6 - Math.max(0, his - map.need + 4) * 2.2;
+        // last rounds: only the number of quarters counts
+        if (g.round >= g.rounds - 1) v += (mine - his) * 1.6;
+        for (i = 0; i < units.length; i++) {
+          var u = units[i], B = BIRDS[u.type], own = u.side === s, val = (B.cost + 2) * (0.4 + 0.6 * u.hp / B.hp), pain = 0, j, w, d;
+          for (j = 0; j < units.length; j++) {
+            w = units[j]; if (w.side === u.side) continue;
+            d = map.dist[w.cell][u.cell];
+            if (d <= BIRDS[w.type].fly + BIRDS[w.type].range) pain += Math.max(1, BIRDS[w.type].atk - (cells[u.cell].place === 'tower' ? 1 : 0)) * (d <= BIRDS[w.type].range ? 1 : 0.7);
           }
-          renderDistricts();
-          startTimer();
-        }, 1500);
+          var risk = pain >= u.hp ? 0.55 : 0.22 * pain / u.hp;
+          if (own) v += val * (1 - risk * care); else v -= val * (1 - risk * 0.35);
+          if (g.home[u.cell] !== undefined && g.home[u.cell] !== u.side) {
+            // A foe that is still on my nest when my turn ends takes it. My bird on his nest has to survive his turn first.
+            if (own) v += L.rush * (pain >= u.hp ? 0.35 : 1) * (g.home[u.cell] < 0 ? 4 : 13);
+            else v -= g.home[u.cell] < 0 ? 5 : homes > 1 ? 25 : L.guard;
+          }
+          if (own) {
+            // pull towards quarters that are still to be won, and towards the foe nest
+            var pull = 0;
+            for (j = 0; j < cells.length; j++) {
+              if (g.owner[j] === s || !PLACES[cells[j].place].land) continue;
+              d = map.dist[u.cell][j];
+              var want = 1 + PLACES[cells[j].place].food + (g.home[j] === 1 - s ? 3 * L.rush : g.home[j] === -1 ? 2 : 0);
+              pull = Math.max(pull, want / (d + 1));
+            }
+            v += pull * 0.9;
+          }
+        }
+        for (var c in g.home) {
+          if (g.home[c] !== s || on(g, +c)) continue;
+          for (j = 0; j < units.length; j++) if (units[j].side !== s && map.dist[units[j].cell][c] <= BIRDS[units[j].type].fly) { v -= L.guard * 0.03; break; }
+        }
+        return v;
+      }
+      function options(g, u) {
+        var out = [], land = reach(g, u), map = mapOf(g), range = BIRDS[u.type].range, spots = [u.cell].concat(Object.keys(land).map(Number));
+        for (var c in land) out.push({ k: 'fly', u: u.id, to: +c });
+        if (!u.acted) g.units.forEach(function (v) {
+          if (v.side === u.side) return;
+          spots.forEach(function (s) { if (map.dist[s][v.cell] <= range) out.push({ k: 'hit', u: u.id, v: v.id, from: s }); });
+        });
+        return out;
+      }
+      function forgets(g, u, share) { return random({ seed: u.id * 977 + g.round * 131 }) < share; }
+      // Next action of the side to move
+      function think(g, level) {
+        var L = typeof level === 'object' ? level : LEVELS[level], s = g.side, now = judgeFor(g, s, L), best = null, top = 0.05;
+        function look(a, extra) {
+          var n = copy(g); if (!act(n, a, [])) return;
+          var v = judgeFor(n, s, L) - now + (extra || 0) + (random(g) - 0.5) * L.noise;
+          if (v > top) { top = v; best = a; }
+        }
+        g.units.forEach(function (u) { if (u.side === s && !(u.moved && u.acted) && !(L.lazy && forgets(g, u, L.lazy))) options(g, u).forEach(function (a) { look(a); }); });
+        if (best) {
+          if (L.power && s === PIGEON) powerCells(g, s).forEach(function (c) { look({ k: 'power', cell: c }, -3.5); });
+          return best;
+        }
+        if (L.power) {
+          top = 3;
+          if (s === PIGEON) powerCells(g, s).forEach(function (c) { look({ k: 'power', cell: c }); });
+          else powerCells(g, s).forEach(function (c) {
+            // worth it when the bird then has a strong second action
+            var n = copy(g); act(n, { k: 'power', cell: c }, []);
+            var u = on(n, c), gain = 0;
+            options(n, u).forEach(function (a) { var m = copy(n); if (act(m, a, [])) gain = Math.max(gain, judgeFor(m, s, L) - now); });
+            if (gain > top) { top = gain; best = { k: 'power', cell: c }; }
+          });
+          if (best) return best;
+        }
+        var free = nests(g, s);
+        if (free.length) {
+          var foes = g.units.filter(function (u) { return u.side !== s; }), map = mapOf(g), pick = null, score = -99;
+          free.sort(function (a, b) { return near(b) - near(a); });
+          var danger = foes.some(function (u) { return map.dist[u.cell][free[0]] <= 3; });
+          flock(g, s).forEach(function (t) {
+            var B = BIRDS[t], same = g.units.filter(function (u) { return u.side === s && u.type === t; }).length, late = g.crumbs[s] < B.cost;
+            if (late && (!L.wait || danger || g.crumbs[s] + income(g, s) < B.cost)) return;
+            var v = B.cost * 0.9 - same * 1.6 - (late ? 2.2 : 0) + random(g) * (1.5 + L.noise);
+            if (v > score) { score = v; pick = late ? 'later' : t; }
+          });
+          if (pick && pick !== 'later' && g.round < g.rounds) return { k: 'hatch', cell: free[0], type: pick };
+        }
+        return { k: 'end' };
+        function near(c) { return foes.reduce(function (n, u) { return Math.max(n, 1 / (1 + map.dist[u.cell][c])); }, 0); }
       }
 
-      document.getElementById('btnEndTurn').addEventListener('click', function(){
-        clearInterval(timerInterval);
-        aiTurn();
+      // Plays the rest of the turn on a copy, action by action. Returns the actions and the position after them.
+      function sweep(g, L) {
+        var n = copy(g), side = g.side, list = [], a, i = 0;
+        do { a = think(n, L); act(n, a, []); list.push(a); } while (!n.over && n.side === side && ++i < 60);
+        return { list: list, g: n };
+      }
+      // Whole turn of the computer: tries several plans, lets the other side answer, keeps the best one.
+      // more() works out one plan and says whether there are others, so the page can draw in between.
+      function planner(g, level) {
+        var L = typeof level === 'object' ? level : LEVELS[level], s = g.side, best = null, top = -Infinity, k = 0;
+        return {
+          more: function () {
+            var p = sweep(g, k ? with_(L, 3 + k % 3 * 2) : L), v = 0; g.seed = p.g.seed;
+            if (L.plans > 1) v = judgeFor(p.g.over ? p.g : sweep(p.g, REPLY).g, s, L);
+            if (v > top) { top = v; best = p.list; }
+            return ++k < L.plans;
+          },
+          best: function () { return best; }
+        };
+      }
+      function plan(g, level) { var p = planner(g, level); while (p.more()); return p.best(); }
+      function with_(L, noise) { var n = {}; for (var k in L) n[k] = L[k]; n.noise = noise; return n; }
+      var REPLY = { noise: 0.1, care: 0.2, rush: 1, guard: 60, power: true, wait: false, plans: 1 };
+
+      return {
+        PIGEON: PIGEON, CROW: CROW, RULES: RULES, PLACES: PLACES, BIRDS: BIRDS, FLOCKS: FLOCKS, LEVELS: LEVELS, MISSIONS: MISSIONS, U: U, ROW: ROW,
+        city: city, mapOf: mapOf, mission: mission, around: around, create: create, copy: copy, unit: unit, on: on, count: count, income: income, flock: flock,
+        reach: reach, targets: targets, threat: threat, valid: valid, forecast: forecast, act: act, nests: nests, powerReady: powerReady, powerCells: powerCells, stars: stars, think: think, plan: plan, planner: planner, random: random, hash: hash
+      };
+    })();
+  </script>
+
+  <script>
+    /* All pictures, drawn as SVG strings: birds, houses, places, icons. */
+    var Art = (function () {
+      'use strict';
+      function p(d, fill, more) { return '<path d="' + d + '" fill="' + fill + '"' + (more ? ' ' + more : '') + '/>'; }
+      function line(d, color, w, more) { return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (more ? ' ' + more : '') + '/>'; }
+      function dot(x, y, r, fill, more) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '"' + (more ? ' ' + more : '') + '/>'; }
+
+      /* ---------- Birds. Feet at y = 36, looking right, about 90 wide ---------- */
+      var P = {
+        tail: 'M-18 9L-47 17Q-52 23 -45 28L-14 25Z',
+        body: 'M-25 14C-27 -5 -8 -15 9 -13C24 -11 28 4 21 16C14 29 -11 31 -25 14Z',
+        head: 'M1 -4C3 -18 8 -35 22 -36C34 -36 37 -24 30 -16C26 -10 29 1 22 11C14 16 1 9 1 -4Z',
+        wing: 'M-37 21C-28 2 -11 -9 6 -5C15 -2 13 11 2 17C-10 23 -25 25 -37 21Z',
+        beak: 'M32 -29L43 -24Q42 -21 31 -20Z'
+      };
+      var C = {
+        tail: 'M-16 7L-51 19Q-54 25 -47 29L-12 23Z',
+        body: 'M-25 12C-26 -5 -8 -14 9 -13C24 -12 28 3 21 15C12 28 -13 29 -25 12Z',
+        head: 'M-1 -3C1 -18 7 -35 23 -35C36 -35 39 -23 31 -14C27 -8 30 1 22 10C14 15 0 10 -1 -3Z',
+        wing: 'M-44 21C-30 1 -11 -9 6 -5C16 -1 12 11 1 16C-12 22 -30 24 -44 21Z',
+        beak: 'M32 -30C41 -32 48 -26 50 -20C44 -18 37 -17 31 -18Z'
+      };
+      var LOOK = {
+        stadt: function () {
+          return kit(P, { tail: '#66758c', body: '#93a2b6', head: '#5d6d86', wing: '#b3bfcd', beak: '#4b4f57', leg: '#d9644a', eye: '#f08a3c' },
+            p('M-47 17Q-52 23 -45 28L-38 27L-39 15Z', '#3d4a5f'),
+            p('M5 -15C12 -10 22 -10 28 -13C27 -5 29 2 22 11C14 15 2 9 1 -3Z', '#4d9b86') + p('M2 -1C9 5 20 6 26 2C26 5 25 8 22 11C14 15 3 9 2 -1Z', '#8b6aa8') + dot(33, -29, 2.6, '#f3efe6'),
+            line('M-21 20L-10 1M-11 20L0 3', '#3d4a5f', 4.5));
+        },
+        brief: function () {
+          return kit(P, { tail: '#d9d2c0', body: '#f4efe2', head: '#f7f3e8', wing: '#d7dde0', beak: '#e0a08c', leg: '#d9644a', eye: '#c9482f' },
+            '', p('M4 -10C11 -5 22 -5 28 -9L29 -4C22 1 10 0 2 -5Z', '#2f7a63') + p('M22 -3L33 4L30 9L20 1Z', '#2f7a63'),
+            line('M-24 19L-14 6M-15 20L-5 7', '#a9b3b8', 3) + '<g><path d="M-16 -2L-1 -7L4 5L-11 10Z" fill="#b5683f"/><path d="M-16 -2L-5 2L-1 -7" fill="none" stroke="#7f4526" stroke-width="2.4" stroke-linejoin="round"/>' + dot(-5, 2, 2.4, '#f0c25c') + '</g>');
+        },
+        ringel: function () {
+          return kit(P, { tail: '#74839a', body: '#c79aa4', head: '#7f8fa8', wing: '#8d9db3', beak: '#e8a33d', leg: '#c9576a', eye: '#f2e2a0' },
+            p('M-47 17Q-52 23 -45 28L-37 27L-38 15Z', '#2f3848'),
+            p('M2 -14C8 -9 18 -7 24 -10L22 0C14 3 4 0 0 -6Z', '#fbf9f2') + p('M3 -17C9 -13 20 -11 27 -14L26 -9C18 -6 7 -8 2 -12Z', '#5fa890'),
+            p('M-37 21C-28 11 -10 7 8 9C6 13 4 16 2 17C-10 23 -25 25 -37 21Z', '#fbf9f2') + p('M-37 21C-28 14 -14 12 3 15C-10 23 -25 25 -37 21Z', '#4b586d'), 1.1);
+        },
+        turtel: function () {
+          var dots = ''; [[-26, 17], [-18, 11], [-17, 18], [-9, 5], [-8, 13], [0, 0], [1, 9]].forEach(function (q) { dots += dot(q[0], q[1], 3, '#4c372a'); });
+          return kit(P, { tail: '#4c4a4d', body: '#e4b3a2', head: '#a9b3c2', wing: '#d08a45', beak: '#57504c', leg: '#c9576a', eye: '#e07b2f' },
+            p('M-47 17Q-52 23 -45 28L-40 27L-41 15Z', '#fbf9f2'),
+            p('M3 -12L23 -9L22 3L1 0Z', '#fbf9f2') + line('M7 -12L4 1M13 -11L11 2M19 -10L18 3', '#2b2b2f', 3.2) + p('M3 2C10 6 20 6 26 2C25 6 24 9 22 11C14 15 4 11 3 2Z', '#eac3b4'),
+            dots, 0.92);
+        },
+        kropf: function () {
+          var K = { tail: 'M-17 14L-44 27Q-47 33 -40 35L-12 29Z', body: 'M-23 16C-24 -2 -8 -14 6 -14C20 -12 22 6 17 18C10 32 -14 32 -23 16Z', head: 'M4 -26C6 -40 14 -46 23 -45C33 -44 35 -34 29 -28C24 -22 8 -18 4 -26Z', wing: 'M-36 25C-29 6 -13 -6 1 -3C9 0 7 13 -3 19C-13 26 -26 28 -36 25Z', beak: 'M31 -39L41 -34Q40 -31 30 -30Z' };
+          return kit(K, { tail: '#f1ead9', body: '#f4eee0', head: '#5f8fb0', wing: '#5f8fb0', beak: '#4b4f57', leg: '#f4eee0', eye: '#f08a3c', legWidth: 7, eyeAt: [23, -36] },
+            '', '<g class="crop">' + dot(14, -12, 20, '#7fb0cc') + p('M-3 -22C2 -32 22 -36 31 -23C22 -28 8 -28 -3 -22Z', '#a9cfe2') + p('M-4 -4C4 8 26 7 33 -5C31 10 0 14 -4 -4Z', '#fbf6ea') + '</g>',
+            line('M-24 22L-15 6M-15 23L-6 8', '#f4eee0', 3.4), 1.06, '<circle cx="14" cy="-12" r="20"/>');
+        },
+        nebel: function () {
+          return kit(C, { tail: '#2b2f38', body: '#aeb0ae', head: '#2b2f38', wing: '#2b2f38', beak: '#17191e', leg: '#23262c', eye: '#f3d27a' },
+            '', p('M-1 -3C4 -12 9 -10 14 -3C20 -7 27 -6 28 0C27 4 25 7 22 10C14 15 0 10 -1 -3Z', '#c3c5c2'),
+            line('M-34 19L-14 8M-26 21L-8 12', '#4b515e', 2.6));
+        },
+        dohle: function () {
+          return kit(C, { tail: '#333a46', body: '#4a5260', head: '#333a46', wing: '#3b4350', beak: '#17191e', leg: '#23262c', eye: '#eaf4fb', beakScale: 0.72 },
+            '', p('M-1 -3C1 -18 6 -29 14 -32C13 -22 16 -14 24 -7C20 4 10 8 2 6C0 3 -1 0 -1 -3Z', '#a3aebc') + p('M12 -31C15 -35 28 -38 34 -28C28 -29 18 -29 12 -31Z', '#20242c'),
+            line('M-32 19L-13 8M-24 21L-7 12', '#59626f', 2.6), 0.9);
+        },
+        haeher: function () {
+          return kit(C, { tail: '#23262c', body: '#c4907a', head: '#cf9d86', wing: '#8f6858', beak: '#2b2724', leg: '#9a6b52', eye: '#dcecf5', beakScale: 0.8 },
+            p('M-16 7L-30 12L-28 26L-12 23Z', '#fbf9f2'),
+            p('M8 -33C10 -43 18 -44 24 -40C22 -38 24 -36 27 -34Z', '#cf9d86') + line('M10 -31L15 -38M15 -33L20 -39', '#6b4738', 2) + p('M25 -18L37 -12L30 -6L22 -11Z', '#23262c'),
+            p('M-10 -6C-3 -9 8 -8 10 -1L-8 6C-13 3 -13 -3 -10 -6Z', '#4a93d6') + line('M-8 -6L-9 4M-3 -7L-3 3M2 -7L3 1', '#1f4f86', 2.2) + p('M-44 21C-36 11 -26 5 -14 5L-10 11C-20 20 -32 23 -44 21Z', '#23262c') + p('M-20 9L-8 6L-10 14L-22 18Z', '#fbf9f2'), 0.96, '',
+            '<g class="acorn" transform="translate(50 -16) rotate(28)"><path d="M-5 0C-5 9 0 13 0 13S5 9 5 0Z" fill="#c98d3e"/><path d="M-7 1C-7 -6 7 -6 7 1Z" fill="#7a5230"/></g>');
+        },
+        elster: function () {
+          var E = { tail: 'M-15 6L-62 19Q-68 25 -60 30L-11 23Z', body: C.body, head: C.head, wing: 'M-38 20C-28 2 -11 -9 6 -5C16 -1 12 10 1 15C-11 21 -26 23 -38 20Z', beak: C.beak };
+          return kit(E, { tail: '#1f5c66', body: '#fbf9f2', head: '#22252d', wing: '#234a78', beak: '#17191e', leg: '#23262c', eye: '#f7f3e8', beakScale: 0.84 },
+            p('M-15 6L-62 19L-63 23L-13 14Z', '#2f8a7e'), '',
+            p('M-12 -7C-3 -10 9 -8 11 -1C6 4 -4 5 -12 2Z', '#fbf9f2') + line('M-30 18L-12 9M-22 20L-6 12', '#4b7fb8', 2.4), 0.94);
+        },
+        rabe: function () {
+          return kit(C, { tail: '#191c24', body: '#262a36', head: '#1f222c', wing: '#2d3345', beak: '#0f1116', leg: '#191c24', eye: '#f0a54a', beakScale: 1.05 },
+            '', p('M14 -12L19 -2L22 -10L26 1L28 -9L32 -3L31 -15Z', '#3a4158') + p('M3 -14C6 -26 13 -33 24 -33C16 -28 10 -20 9 -10Z', '#3a4158'),
+            line('M-36 19L-14 7M-28 21L-8 11M-18 21L-2 14', '#56618a', 2.8), 1.14);
+        }
+      };
+      function kit(S, c, onTail, onHead, onWing, scale, extraShape, extra) {
+        var eye = c.eyeAt || [24, -27], beak = c.beakScale ? 'transform="translate(31 -24) scale(' + c.beakScale + ') translate(-31 24)"' : '';
+        var legs = line('M-1 25V35M9 24V35', c.leg, c.legWidth || 3.2) + line('M-5 36H4M5 36H15', c.leg, 3.2);
+        return '<g' + (scale && scale !== 1 ? ' transform="translate(0 36) scale(' + scale + ') translate(0 -36)"' : '') + '>' +
+          '<g class="halo"><path d="' + S.tail + S.body + S.head + S.wing + '"/>' + (extraShape || '') + '<path ' + beak + ' d="' + S.beak + '"/></g>' +
+          p(S.tail, c.tail) + onTail + '<g class="legs">' + legs + '</g>' + p(S.body, c.body) + p('M-22 18C-10 27 10 26 21 15C14 29 -11 31 -22 18Z', 'rgba(25,30,45,.16)') +
+          p(S.head, c.head) + onHead + '<path ' + beak + ' d="' + S.beak + '" fill="' + c.beak + '"/>' + (extra || '') +
+          dot(eye[0], eye[1], 4, c.eye) + dot(eye[0] + 0.8, eye[1], 2.1, '#15171c') + dot(eye[0] + 1.6, eye[1] - 1, 0.8, '#fff') +
+          '<g class="wing">' + p(S.wing, c.wing) + onWing + '</g></g>';
+      }
+      var made = {};
+      function bird(type) { return made[type] || (made[type] = LOOK[type]()); }
+      function birdSvg(type, cls) { return '<svg class="' + (cls || 'portrait') + '" viewBox="-64 -54 124 98" aria-hidden="true">' + bird(type) + '</svg>'; }
+      function headSvg(type) { return '<svg class="head" viewBox="-8 -45 56 50" aria-hidden="true">' + bird(type) + '</svg>'; }
+
+      /* ---------- Small signs ---------- */
+      var ICON = {
+        crumb: '<path d="M-9 2C-12 -5 -6 -8 -3 -7C0 -10 6 -9 7 -6C12 -6 12 1 9 3V8H-8Z" fill="#e0a04a"/><path d="M-4 -3L-2 2M1 -5L3 0M6 -3L7 1" stroke="#a5652a" stroke-width="2" stroke-linecap="round" fill="none"/>',
+        heart: '<path d="M0 9C-14 0 -9 -10 -3 -8C-1 -7 0 -5 0 -4C0 -5 1 -7 3 -8C9 -10 14 0 0 9Z" fill="#c8573c"/>',
+        shield: '<path d="M-8 -8L0 -10L8 -8V0C8 6 3 9 0 11C-3 9 -8 6 -8 0Z" fill="#3f6f8f"/><path d="M0 -7V8" stroke="#fff" stroke-width="2" opacity=".55"/>',
+        egg: '<path d="M0 -10C6 -10 9 0 9 4A9 8 0 0 1 -9 4C-9 0 -6 -10 0 -10Z" fill="#fbf6ea" stroke="#b79f73" stroke-width="1.6"/>'
+      };
+      function icon(name, cls) { return '<svg class="ico ' + (cls || '') + '" viewBox="-13 -13 26 26" aria-hidden="true">' + ICON[name] + '</svg>'; }
+      function badge(x, y, name, n) {
+        var w = n > 1 ? 19 : 0;
+        return '<g transform="translate(' + x + ' ' + y + ')"><rect x="' + (-14 - w / 2) + '" y="-14" width="' + (28 + w) + '" height="28" rx="14" class="sign"/>' +
+          (n > 1 ? '<g transform="translate(-9.5 0)">' + ICON[name] + '</g><g transform="translate(9.5 0)">' + ICON[name] + '</g>' : ICON[name]) + '</g>';
+      }
+
+      /* ---------- City ---------- */
+      function pts(a) { return 'M' + a.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'Z'; }
+      // Part of the plane that is closer to `me` than to the others, shrunk by `inset`
+      function zone(me, others, inset) {
+        var a = [[me.x - 130, me.y - 130], [me.x + 130, me.y - 130], [me.x + 130, me.y + 130], [me.x - 130, me.y + 130]];
+        others.forEach(function (o) {
+          var dx = o.x - me.x, dy = o.y - me.y, l = Math.hypot(dx, dy); if (!l || l > 235) return;
+          dx /= l; dy /= l; var lim = l / 2 - inset, out = [];
+          for (var i = 0; i < a.length; i++) {
+            var s = a[i], e = a[(i + 1) % a.length], ds = (s[0] - me.x) * dx + (s[1] - me.y) * dy - lim, de = (e[0] - me.x) * dx + (e[1] - me.y) * dy - lim;
+            if (ds <= 0) out.push(s);
+            if (ds * de < 0) { var t = ds / (ds - de); out.push([s[0] + (e[0] - s[0]) * t, s[1] + (e[1] - s[1]) * t]); }
+          }
+          a = out;
+        });
+        return a;
+      }
+      function rand(seed) { var o = { seed: seed | 0 }; return function () { return Stadt.random(o); }; }
+      // Row of houses along every side of a block, each roof with a light and a dark half
+      function roofs(outer, depth, rnd, faint) {
+        var by = {}, lit = '';
+        function put(k, d) { by[k] = (by[k] || '') + d; }
+        for (var i = 0; i < outer.length; i++) {
+          var a = outer[i], b = outer[(i + 1) % outer.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 6) continue;
+          var nx = -dy / l, ny = dx / l, n = Math.max(1, Math.round(l / (faint ? 34 : 25)));
+          for (var k = 0; k < n; k++) {
+            var t0 = k / n, t1 = (k + 1) / n, dd = depth * (0.86 + rnd() * 0.24), hue = faint ? 'g' : 'abca'[Math.floor(rnd() * 4)], light = (nx * 0.55 + ny * 0.83);
+            var A = [a[0] + dx * t0, a[1] + dy * t0], B = [a[0] + dx * t1, a[1] + dy * t1];
+            var Am = [A[0] + nx * dd / 2, A[1] + ny * dd / 2], Bm = [B[0] + nx * dd / 2, B[1] + ny * dd / 2], Ai = [A[0] + nx * dd, A[1] + ny * dd], Bi = [B[0] + nx * dd, B[1] + ny * dd];
+            var o = light > 0.25 ? 1 : light < -0.25 ? 3 : 2;
+            put(hue + o, pts([A, B, Bm, Am])); put(hue + (4 - o), pts([Am, Bm, Bi, Ai]));
+            if (!faint) {
+              if (rnd() < 0.32) put('chim', 'M' + ((Am[0] + Bi[0]) / 2 - 2).toFixed(1) + ' ' + ((Am[1] + Bi[1]) / 2 - 2).toFixed(1) + 'h4.4v4.4h-4.4z');
+              if (rnd() < 0.55) lit += 'M' + ((A[0] + Bm[0]) / 2 - 1.6).toFixed(1) + ' ' + ((A[1] + Bm[1]) / 2 - 1.6).toFixed(1) + 'h3.4v3.4h-3.4z';
+            } else if (rnd() < 0.12) lit += 'M' + ((A[0] + Bm[0]) / 2 - 1.5).toFixed(1) + ' ' + ((A[1] + Bm[1]) / 2 - 1.5).toFixed(1) + 'h3v3h-3z';
+          }
+        }
+        return Object.keys(by).sort().map(function (k) { return '<path class="' + (k === 'chim' ? k : 'r' + k) + '" d="' + by[k] + '"/>'; }).join('') + (lit ? '<path class="lit" d="' + lit + '"/>' : '');
+      }
+      function tree(x, y, r, dark) { return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><circle class="shade" cx="2" cy="4" r="' + r + '"/><circle class="tree' + (dark ? 2 : 1) + '" r="' + r + '"/><circle class="tree3" cx="' + (-r * 0.28) + '" cy="' + (-r * 0.3) + '" r="' + r * 0.52 + '"/></g>'; }
+      function brolly(x, y, r, c1, turn) {
+        var s = ''; for (var i = 0; i < 8; i += 2) { var a = i * Math.PI / 4 + turn, b = a + Math.PI / 4; s += 'M0 0L' + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1) + 'A' + r + ' ' + r + ' 0 0 1 ' + (Math.cos(b) * r).toFixed(1) + ' ' + (Math.sin(b) * r).toFixed(1) + 'Z'; }
+        return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><circle class="shade" cx="2" cy="4" r="' + r + '"/><circle r="' + r + '" fill="#fbf3e2"/><path d="' + s + '" fill="' + c1 + '"/><circle r="1.8" fill="#7a5230"/></g>';
+      }
+      function ring(n, r, from, fn) { var s = ''; for (var i = 0; i < n; i++) { var a = from + i * 2 * Math.PI / n; s += fn(Math.cos(a) * r, Math.sin(a) * r * 0.92, i); } return s; }
+
+      // The whole city. Returns { html, box, shapes } with one touch shape per quarter.
+      function city(map) {
+        var U = Stadt.U, ROW = Stadt.ROW, rnd = rand(Stadt.hash(map.id) + 7), pointsAll = [], ghosts = [], r, c;
+        map.cells.forEach(function (q) { pointsAll.push({ x: q.x, y: q.y, cell: q }); });
+        function wet(cell) { return cell && (cell.place === 'water' || cell.place === 'bridge'); }
+        for (r = -5; r < map.rows + 5; r++) for (c = -6; c < map.cols + 6; c++) {
+          if (map.at[c + ',' + r] !== undefined) continue;
+          var row = map.cells.filter(function (q) { return q.r === r; }), river = row.length && wet(row[0]) && wet(row[row.length - 1]);
+          var g = { x: (c + (r & 1 ? 0.5 : 0)) * U + (rnd() - 0.5) * 18, y: r * ROW + (rnd() - 0.5) * 18, wet: river, park: !river && rnd() < 0.13 };
+          ghosts.push(g); pointsAll.push(g);
+        }
+        var out = '<g class="far">', bank = '', water = '', shapes = [], waves = '';
+        ghosts.forEach(function (g) {
+          if (g.wet) { bank += pts(zone(g, pointsAll, -7)); water += pts(zone(g, pointsAll, -1.5)); return; }
+          var z = zone(g, pointsAll, 6);
+          out += g.park ? '<path class="farpark" d="' + pts(z) + '"/>' + ring(5, 22, rnd() * 6, function (x, y) { return '<circle class="fartree" cx="' + (g.x + x).toFixed(1) + '" cy="' + (g.y + y).toFixed(1) + '" r="' + (8 + rnd() * 4).toFixed(1) + '"/>'; }) : '<path class="faryard" d="' + pts(z) + '"/>' + roofs(z, 17, rnd, true);
+        });
+        out += '</g>';
+        map.cells.forEach(function (q) { if (wet(q)) { bank += pts(zone(q, pointsAll, -7)); water += pts(zone(q, pointsAll, -1.5)); if (q.place === 'water') waves += 'M' + (q.x - 24).toFixed(1) + ' ' + (q.y - 8).toFixed(1) + 'q8 -7 16 0t16 0M' + (q.x - 4).toFixed(1) + ' ' + (q.y + 13).toFixed(1) + 'q8 -7 16 0t16 0'; } });
+        if (water) out += '<path class="bank" d="' + bank + '"/><path class="water" d="' + water + '"/><path class="waves" d="' + waves + '"/>';
+        var top = '';
+        map.cells.forEach(function (q) {
+          var x = q.x, y = q.y, z = zone(q, pointsAll, 5), at = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">';
+          shapes[q.i] = pts(zone(q, pointsAll, 1));
+          if (q.place === 'water') return;
+          var own = 'class="yard" data-own="' + q.i + '"';
+          if (q.place !== 'bridge') out += '<path class="shade" transform="translate(3 6)" d="' + pts(z) + '"/>';
+          if (q.place === 'house' || q.place === 'bakery' || q.place === 'tower') {
+            out += '<path ' + own + ' d="' + pts(z) + '"/>' + roofs(z, 15, rnd, false);
+          }
+          if (q.place === 'bakery') {
+            top += at + '<g transform="translate(0 33)"><path d="M-27 -6H27V3Q22.5 9 18 3Q13.5 9 9 3Q4.5 9 0 3Q-4.5 9 -9 3Q-13.5 9 -18 3Q-22.5 9 -27 3Z" fill="#fbf3e2"/><path d="M-27 -6H-18V3Q-22.5 9 -27 3ZM-9 -6H0V3Q-4.5 9 -9 3ZM9 -6H18V3Q13.5 9 9 3Z" fill="#c8573c"/></g>' + badge(29, -28, 'crumb', 1) + '</g>';
+          } else if (q.place === 'market') {
+            out += '<path ' + own + ' d="' + pts(z) + '"/>' + at + ring(9, 37, 0.3, function (a, b, i) { return Math.abs(a - 26) < 16 && b < -14 ? '' : brolly(a, b, 11.5, ['#c8573c', '#2f7a63', '#e0a04a'][i % 3], i); }) + '</g>';
+            top += at + badge(26, -30, 'crumb', 2) + '</g>';
+          } else if (q.place === 'park') {
+            out += '<path class="lawn" d="' + pts(z) + '"/><path ' + own + ' d="' + pts(zone(q, pointsAll, 22)) + '"/>' + at + ring(9, 38, 0.1, function (a, b, i) { return a > 12 && b < -14 ? '' : tree(a, b, 9 + rnd() * 4.5, i % 2); }) + '</g>';
+            top += at + badge(29, -28, 'heart', 1) + '</g>';
+          } else if (q.place === 'square') {
+            out += '<path class="paved" d="' + pts(z) + '"/><path ' + own + ' d="' + pts(zone(q, pointsAll, 17)) + '"/>' + at +
+              '<g transform="translate(0 -21)"><ellipse class="shade" cx="1" cy="4" rx="22" ry="15"/><ellipse class="stone" rx="21" ry="14"/><ellipse class="water" rx="16" ry="10"/><ellipse class="ripple" rx="9" ry="5.5"/><path d="M0 -13V0" class="jet"/></g>' + ring(4, 38, 0.7, function (a, b) { return tree(a, b, 7, 1); }) + '</g>';
+          } else if (q.place === 'tower') {
+            top += at + '<path class="shade" d="M-10 -12H26L16 0H-14Z"/><path d="M-13 -52H13V-12H-13Z" class="wall1"/><path d="M3 -52H13V-12H3Z" class="wall2"/><path d="M-17 -50L0 -86L17 -50Z" class="spire1"/><path d="M3 -50L0 -86L17 -50Z" class="spire2"/><circle cy="-38" r="7.5" fill="#fbf6ea"/><path d="M0 -42.5V-38L3.5 -36" fill="none" stroke="#2b2f38" stroke-width="1.8" stroke-linecap="round"/>' + badge(31, -26, 'shield', 1) + '</g>';
+          } else if (q.place === 'bridge') {
+            out += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><path class="shade" d="M-20 -50H34V58H-20Z"/><path class="deck" d="M-27 -54H27V54H-27Z"/><path class="yard" data-own="' + q.i + '" d="M-20 -54H20V54H-20Z"/><path class="rail" d="M-25 -54V54M25 -54V54"/><path class="plank" d="M-20 -36H20M-20 -18H20M-20 0H20M-20 18H20M-20 36H20"/></g>';
+          } else if (q.place === 'nest') {
+            var twigs = ''; for (var i = 0; i < 26; i++) { var t = i / 26 * Math.PI * 2, rr = 25 + (i % 3) * 2.5, s = 0.42; twigs += 'M' + (Math.cos(t) * rr).toFixed(1) + ' ' + (Math.sin(t) * rr * 0.66).toFixed(1) + 'L' + (Math.cos(t + s) * (rr + (i % 2 ? 4 : -3))).toFixed(1) + ' ' + (Math.sin(t + s) * (rr + (i % 2 ? 4 : -3)) * 0.66).toFixed(1); }
+            out += '<path ' + own + ' d="' + pts(z) + '"/>' + at + ring(7, 39, 0.45, function (a, b, i) { return tree(a, b, 8 + (i % 3) * 1.6, i % 2); }) +
+              '<g transform="translate(0 12)"><ellipse class="shade" cx="1" cy="5" rx="33" ry="21"/><ellipse rx="29" ry="19" fill="#7b5a37"/><ellipse rx="19" ry="11.5" fill="#4f3822"/><path d="' + twigs + '" stroke="#c49a62" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+              '<g class="eggs" data-eggs="' + q.i + '"><g transform="translate(-6 -2) rotate(-14)">' + ICON.egg + '</g><g transform="translate(7 0) rotate(12)">' + ICON.egg + '</g></g></g></g>';
+            top += at + '<g class="flag" data-flag="' + q.i + '"><path d="M-33 8V-46" stroke="#5b4630" stroke-width="3.4" stroke-linecap="round"/><path class="cloth" d="M-32 -46C-24 -50 -18 -42 -8 -46V-29C-18 -25 -24 -33 -32 -29Z"/></g></g>';
+          }
+          out += '<path class="edge" data-edge="' + q.i + '" d="' + pts(zone(q, pointsAll, 3)) + '"/>';
+        });
+        var xs = map.cells.map(function (q) { return q.x; }), ys = map.cells.map(function (q) { return q.y; });
+        return { html: '<rect class="street" x="-900" y="-900" width="3200" height="3600"/>' + out + top, shapes: shapes, box: { x: Math.min.apply(0, xs) - 56, y: Math.min.apply(0, ys) - 64, w: Math.max.apply(0, xs) - Math.min.apply(0, xs) + 112, h: Math.max.apply(0, ys) - Math.min.apply(0, ys) + 122 } };
+      }
+      return { bird: bird, birdSvg: birdSvg, headSvg: headSvg, icon: icon, ICON: ICON, city: city, LOOK: LOOK };
+    })();
+
+    (function () {
+      'use strict';
+      const S = Stadt, $ = (id) => document.getElementById(id), root = document.documentElement;
+      const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      /* ---------- Storage ---------- */
+      const KEY = 'taubenkraehen_save';
+      const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode: play without saving */ } };
+      const fresh = () => ({ v: 1, side: 0, stars: [{}, {}], seen: {}, free: { map: 'stadt', level: 1 }, game: null });
+      let save = load();
+      function load() {
+        try {
+          const s = JSON.parse(read(KEY));
+          if (s.v !== 1 || s.stars.length !== 2 || !s.stars[0] || !s.stars[1]) return fresh();
+          return {
+            v: 1, side: s.side === 1 ? 1 : 0, stars: s.stars, seen: s.seen || {}, game: S.valid(s.game) ? s.game : null,
+            free: s.free && S.mission(s.free.map) && S.LEVELS[s.free.level] ? s.free : fresh().free
+          };
+        } catch (e) { return fresh(); } // no save yet, or a broken one
+      }
+      const keep = () => write(KEY, JSON.stringify(save));
+
+      /* ---------- Words ---------- */
+      const T = {
+        de: {
+          title: 'Tauben vs. Krähen', side: 'Seite wählen', sides: ['Tauben', 'Krähen'], tabStory: 'Kampagne', tabFree: 'Freies Spiel', tabBook: 'Vogelbuch',
+          sound: 'Ton', theme: 'Hell oder dunkel', lang: 'Switch to English', langBtn: 'EN', start: 'Losfliegen', resume: 'Weiterspielen', locked: 'noch zu', of: 'von', starsWord: 'Sterne',
+          goal: ['¾ der Stadt oder alle verjagen', '¾ der Stadt oder das Nest'], rounds: (n) => n + ' Runden', newBird: 'Neu', newPower: 'Schwarmkraft', city: 'Stadtteil', strength: 'Gegner', levels: ['Gemütlich', 'Wach', 'Schlau', 'Gerissen'],
+          names: { park: 'Der Stadtpark', gasse: 'Die Bäckergasse', fluss: 'Am Fluss', kirche: 'Rund um die Türme', markt: 'Markttag', stadt: 'Die ganze Stadt' },
+          talk: {
+            park: ['Die Krähen sitzen schon am Brunnen. Zeig ihnen, wem der Park gehört.', 'Überall Tauben! Hol uns den Park, bevor sie alles vollgurren.'],
+            gasse: ['Es riecht nach Brötchen. Bäckereien bringen Krumen, und für Krumen schlüpft Verstärkung.', 'Frische Brötchen, und niemand passt auf. Hol die Krumen und brüte Verstärkung aus.'],
+            fluss: ['Auf dem Wasser kann niemand landen. Wer die Brücken hält, hält den Fluss.', 'Zwei Brücken, ein Fluss. Lass die Tauben auf ihrer Seite gurren.'],
+            kirche: ['Auf einem Turm tut ein Hieb weniger weh. Und wenn es eng wird, hilft der ganze Schwarm.', 'Vom Turm aus sieht jede Taube klein aus. Heute darfst du auch mal zweimal hacken.'],
+            markt: ['Der Markt bringt doppelt so viele Krumen. Und zwei Nester stehen leer.', 'Ein Markt voller Krumen und zwei leere Nester. Greif zu.'],
+            stadt: ['Alle Vögel sind schon da. Heute zeigt sich, wessen Stadt das ist.', 'Der ganze Schwarm ist da. Morgen früh gehört die Stadt den Krähen.']
+          },
+          birds: {
+            stadt: ['Stadttaube', 'Hackt stärker, wenn Freunde neben dem Ziel sitzen.', 'In einem Pariser Park erkannten Stadttauben wieder, wer sie gefüttert und wer sie verjagt hatte. Auch im getauschten Kittel.'],
+            brief: ['Brieftaube', 'Fliegt weit und lässt sich von niemandem aufhalten.', 'Brieftauben mit Sender folgten auf dem Heimweg oft Straßen, bogen an Kreuzungen ab und flogen Kreisverkehre aus.'],
+            turtel: ['Turteltaube', 'Heilt Nachbarn jede Runde um 2 Herzen.', 'Sie zieht bis in die Sahelzone südlich der Sahara, meist nachts und bis zu 700 Kilometer am Stück.'],
+            ringel: ['Ringeltaube', 'Wer neben ihr sitzt, steckt 1 weniger ein.', 'Im Kropf fand man einmal 758 Weizenkörner, 725 Efeubeeren, 38 Eicheln und 30 Kirschen.'],
+            kropf: ['Kropftaube', 'Schubst den Gegner ein Viertel weiter.', 'Charles Darwin schrieb 1868, die englische Kropftaube sei vielleicht die eigenständigste aller Haustauben.'],
+            nebel: ['Nebelkrähe', 'Holt sich 2 Herzen zurück, wenn sie jemanden verjagt.', 'Ungefähr entlang der Elbe trifft sie auf die schwarze Rabenkrähe. Dort ziehen beide manchmal gemeinsam Junge groß.'],
+            dohle: ['Dohle', 'Klaut bei jedem Angriff 1 Krume.', 'Dohlen achten auf Blicke: Schaut ein Fremder auf ihr Futter, trauen sie sich erst später heran.'],
+            haeher: ['Eichelhäher', 'Wirft Eicheln zwei Viertel weit.', 'Er trägt bis zu zehn Eicheln im Kropf. Beim Verstecken hat er kräftig geholfen, Eichenwälder zu verbreiten.'],
+            elster: ['Elster', 'Hackt zu und bekommt nichts zurück.', 'Vor einem Spiegel versuchten Elstern, einen Farbfleck am eigenen Hals zu entfernen, den sie nur dort sehen konnten.'],
+            rabe: ['Kolkrabe', 'Gegner neben ihm hacken 1 schwächer.', 'Kolkraben wählten ein Werkzeug, das sie erst 17 Stunden später benutzen konnten.']
+          },
+          stat: { hp: 'Herzen', atk: 'Angriff', fly: 'Flugweite', cost: 'Krumen', range: 'Reichweite' },
+          places: {
+            house: ['Häuser', 'Zählt als Viertel.'], square: ['Brunnenplatz', 'Zählt als Viertel.'], bridge: ['Brücke', 'Der Weg über den Fluss.'], bakery: ['Bäckerei', '1 Krume pro Runde.'], market: ['Markt', '2 Krumen pro Runde.'],
+            park: ['Park', 'Wer hier sitzt, erholt sich um 2 Herzen.'], tower: ['Turm', 'Wer hier sitzt, steckt 1 weniger ein.'], nest: ['Nest', 'Hier schlüpfen Vögel. Besetze es eine Runde lang, dann gehört es dir.'], water: ['Fluss', 'Hier kann niemand landen.']
+          },
+          power: [['Großer Klecks', 'Wähle einen Gegner: 3 Schaden, 1 für jeden daneben.'], ['Noch mal!', 'Wähle einen Vogel, der schon dran war. Er darf noch einmal.']],
+          tip: {
+            pick: 'Tippe auf einen Vogel.', fly: 'Flieg auf ein grünes Viertel. Wo du landest, gehört es dir.', hit: 'Rot heißt Angriff. Die Zahl zeigt, wie viele Herzen es kostet.', reach: 'Ein Gegner ist in Reichweite. Tippe auf deinen Vogel.',
+            hatch: 'Dein Nest ist frei. Tippe darauf und brüte einen Vogel aus.', end: 'Alle waren dran. Beende den Zug.', power: 'Deine Schwarmkraft ist bereit. Der gelbe Knopf!',
+            siege: 'Da sitzt jemand in deinem Nest! Verjag ihn jetzt, sonst ist es weg.', hold: 'Bleib eine Runde im Nest, dann gehört es dir.'
+          },
+          left: (n) => (n === 1 ? 'Noch 1 Viertel bis zum Sieg.' : 'Noch ' + n + ' Viertel bis zum Sieg.'), ready: (n) => (n === 0 ? 'Alle waren dran.' : n === 1 ? '1 Vogel ist noch dran.' : n + ' Vögel sind noch dran.'),
+          thinking: ['Die Tauben sind am Zug', 'Die Krähen sind am Zug'], yours: 'Du bist dran', hatch: 'Ausbrüten', last: 'Letzte Runde!', endTurn: 'Zug beenden', undo: 'Zurücknehmen', menu: 'Pause', out: 'weg', poor: 'Zu wenig Krumen',
+          round: (a, b) => 'Runde ' + a + ' von ' + b, purse: (n, i) => n + ' Krumen, ' + i + ' pro Runde', map: 'Stadtkarte', nobody: 'frei', nestTaken: ['Die Tauben haben ein Nest erobert', 'Die Krähen haben ein Nest erobert'],
+          paused: 'Pause', on: 'Weiter', again: 'Neu starten', home: 'Zur Übersicht', next: 'Nächstes Viertel', retry: 'Noch mal versuchen', replay: 'Noch mal spielen',
+          win: 'Gewonnen!', lose: 'Verloren', draw: 'Unentschieden', winAll: 'Die ganze Stadt gurrt.', winAllCrow: 'Die ganze Stadt krächzt.',
+          why: { city: ['Drei Viertel der Stadt gehören dir.', 'Der Gegner hält drei Viertel der Stadt.'], nest: ['Das letzte Nest gehört dir.', 'Dein Nest ist weg. Lass einen Vogel in der Nähe.'], birds: ['Alle Gegner sind verjagt.', 'Alle deine Vögel sind verjagt.'], time: ['Am Ende hältst du mehr Viertel.', 'Am Ende hält der Gegner mehr Viertel.'] },
+          task: { win: 'Gewonnen', par: (n) => 'In höchstens ' + n + ' Runden', lost: (n) => (n === 0 ? 'Keinen Vogel verloren' : n === 1 ? 'Höchstens 1 Vogel verloren' : 'Höchstens ' + n + ' Vögel verloren') }, gift: 'Neu im Schwarm'
+        },
+        en: {
+          title: 'Pigeons vs. Crows', side: 'Pick a side', sides: ['Pigeons', 'Crows'], tabStory: 'Campaign', tabFree: 'Free play', tabBook: 'Bird book',
+          sound: 'Sound', theme: 'Light or dark', lang: 'Auf Deutsch umschalten', langBtn: 'DE', start: 'Take off', resume: 'Continue', locked: 'still locked', of: 'of', starsWord: 'stars',
+          goal: ['¾ of the city or chase them all off', '¾ of the city or the nest'], rounds: (n) => n + ' rounds', newBird: 'New', newPower: 'Flock power', city: 'Part of town', strength: 'Opponent', levels: ['Easy-going', 'Alert', 'Clever', 'Cunning'],
+          names: { park: 'The city park', gasse: 'Baker’s Lane', fluss: 'By the river', kirche: 'Around the towers', markt: 'Market day', stadt: 'The whole city' },
+          talk: {
+            park: ['The crows are already at the fountain. Show them whose park this is.', 'Pigeons everywhere! Get us the park before they coo all over it.'],
+            gasse: ['It smells of fresh rolls. Bakeries bring crumbs, and crumbs hatch new birds.', 'Fresh rolls, and nobody is watching. Grab the crumbs and hatch more crows.'],
+            fluss: ['Nobody can land on water. Hold the bridges and you hold the river.', 'Two bridges, one river. Let the pigeons coo on their own side.'],
+            kirche: ['A peck hurts less on top of a tower. And when it gets tight, the whole flock helps.', 'From the tower every pigeon looks small. Today one of you may even go twice.'],
+            markt: ['The market brings twice the crumbs. And two nests are empty.', 'A market full of crumbs and two empty nests. Help yourself.'],
+            stadt: ['The whole flock is here. Today we find out whose city this is.', 'Every crow has come. By morning this city is ours.']
+          },
+          birds: {
+            stadt: ['City pigeon', 'Pecks harder when friends sit next to the target.', 'In a Paris park, city pigeons remembered who had fed them and who had chased them. Swapping coats did not fool them.'],
+            brief: ['Homing pigeon', 'Flies far and cannot be stopped by anyone.', 'Tracked on their way home, homing pigeons often followed roads, turned at junctions and flew round roundabouts.'],
+            turtel: ['Turtle dove', 'Heals its neighbours by 2 hearts every round.', 'It travels to the Sahel, south of the Sahara, mostly at night and up to 700 kilometres in one go.'],
+            ringel: ['Wood pigeon', 'Birds next to it take 1 less damage.', 'One crop held 758 grains of wheat, 725 ivy berries, 38 acorns and 30 cherries.'],
+            kropf: ['Pouter', 'Shoves the opponent one district away.', 'In 1868 Charles Darwin called the English pouter perhaps the most distinct of all domesticated pigeons.'],
+            nebel: ['Hooded crow', 'Wins back 2 hearts when it chases someone off.', 'Roughly along the river Elbe it meets the all-black carrion crow. The two sometimes raise young together.'],
+            dohle: ['Jackdaw', 'Steals 1 crumb with every attack.', 'Jackdaws mind where you look. If a stranger watches their food, they wait longer before they take it.'],
+            haeher: ['Jay', 'Throws acorns two districts far.', 'It carries up to ten acorns in its crop. By hiding them it has done a lot to spread oak woods.'],
+            elster: ['Magpie', 'Pecks and gets nothing back.', 'In front of a mirror, magpies tried to remove a coloured mark on their own throat that they could only see there.'],
+            rabe: ['Raven', 'Opponents next to it peck 1 weaker.', 'Ravens picked a tool that they could only use 17 hours later.']
+          },
+          stat: { hp: 'Hearts', atk: 'Attack', fly: 'Flight range', cost: 'Crumbs', range: 'Reach' },
+          places: {
+            house: ['Houses', 'Counts as a district.'], square: ['Fountain square', 'Counts as a district.'], bridge: ['Bridge', 'The way across the river.'], bakery: ['Bakery', '1 crumb per round.'], market: ['Market', '2 crumbs per round.'],
+            park: ['Park', 'A bird here recovers 2 hearts per round.'], tower: ['Tower', 'A bird here takes 1 less damage.'], nest: ['Nest', 'Birds hatch here. Hold it for one round and it is yours.'], water: ['River', 'Nobody can land here.']
+          },
+          power: [['Big splat', 'Pick an opponent: 3 damage, 1 for everyone next to it.'], ['Once more!', 'Pick a bird that has already moved. It may go again.']],
+          tip: {
+            pick: 'Tap a bird.', fly: 'Fly to a green district. Wherever you land becomes yours.', hit: 'Red means attack. The number shows how many hearts it costs.', reach: 'An opponent is within reach. Tap your bird.',
+            hatch: 'Your nest is free. Tap it and hatch a bird.', end: 'Everyone has moved. End your turn.', power: 'Your flock power is ready. The yellow button!',
+            siege: 'Someone is sitting in your nest! Chase them off now or it is gone.', hold: 'Stay in the nest for one round and it is yours.'
+          },
+          left: (n) => (n === 1 ? '1 more district to win.' : n + ' more districts to win.'), ready: (n) => (n === 0 ? 'Everyone has moved.' : n === 1 ? '1 bird can still move.' : n + ' birds can still move.'),
+          thinking: ['The pigeons’ turn', 'The crows’ turn'], yours: 'Your turn', hatch: 'Hatch', last: 'Last round!', endTurn: 'End turn', undo: 'Undo', menu: 'Pause', out: 'out', poor: 'Not enough crumbs',
+          round: (a, b) => 'Round ' + a + ' of ' + b, purse: (n, i) => n + ' crumbs, ' + i + ' per round', map: 'City map', nobody: 'free', nestTaken: ['The pigeons have taken a nest', 'The crows have taken a nest'],
+          paused: 'Paused', on: 'Continue', again: 'Start over', home: 'Back to overview', next: 'Next part of town', retry: 'Try again', replay: 'Play again',
+          win: 'You won!', lose: 'Defeat', draw: 'A draw', winAll: 'The whole city is cooing.', winAllCrow: 'The whole city is cawing.',
+          why: { city: ['Three quarters of the city are yours.', 'Your opponent holds three quarters of the city.'], nest: ['The last nest is yours.', 'Your nest is gone. Keep a bird close to it.'], birds: ['All opponents have been chased off.', 'All your birds have been chased off.'], time: ['In the end you hold more districts.', 'In the end your opponent holds more districts.'] },
+          task: { win: 'Won', par: (n) => 'In ' + n + ' rounds or fewer', lost: (n) => (n === 0 ? 'No bird lost' : n === 1 ? 'At most 1 bird lost' : 'At most ' + n + ' birds lost') }, gift: 'New in your flock'
+        }
+      };
+      let lang = root.lang === 'en' ? 'en' : 'de', t = T[lang];
+      const name = (type) => t.birds[type][0];
+
+      /* ---------- Sound ---------- */
+      let sound = read('manualai_sound') !== 'false', audio = null;
+      function ctx() { if (!sound) return null; try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); return audio; } catch (e) { return null; } }
+      function tone(type, from, to, len, vol, wait) {
+        const a = ctx(); if (!a) return; const at = a.currentTime + (wait || 0), o = a.createOscillator(), g = a.createGain();
+        o.type = type; o.frequency.setValueAtTime(from, at); o.frequency.exponentialRampToValueAtTime(to, at + len);
+        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+        o.connect(g); g.connect(a.destination); o.start(at); o.stop(at + len + 0.02);
+      }
+      function rustle(freq, len, vol, wait) {
+        const a = ctx(); if (!a) return; const at = a.currentTime + (wait || 0), n = Math.floor(a.sampleRate * len), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+        const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(a.destination); s.start(at);
+      }
+      const SFX = {
+        call: (side) => { if (side === 0) { tone('sine', 360, 430, 0.16, 0.09); tone('sine', 430, 330, 0.26, 0.09, 0.17); } else { tone('sawtooth', 640, 400, 0.15, 0.035); rustle(1300, 0.15, 0.09); tone('sawtooth', 600, 360, 0.18, 0.035, 0.2); rustle(1200, 0.18, 0.09, 0.2); } },
+        flap: () => { for (let i = 0; i < 3; i++) rustle(620, 0.06, 0.12, i * 0.075); },
+        take: (side) => { tone('triangle', side ? 330 : 440, side ? 392 : 587, 0.16, 0.08); },
+        peck: () => { tone('square', 210, 90, 0.07, 0.05); rustle(2000, 0.06, 0.16); },
+        gone: () => { for (let i = 0; i < 5; i++) rustle(800 + i * 90, 0.06, 0.11, i * 0.06); },
+        crumb: () => { tone('triangle', 880, 1180, 0.09, 0.06); tone('triangle', 1180, 1480, 0.1, 0.05, 0.08); },
+        hatch: () => { rustle(2600, 0.05, 0.14); tone('triangle', 520, 780, 0.12, 0.07, 0.08); tone('triangle', 780, 1040, 0.14, 0.07, 0.2); },
+        heal: () => tone('sine', 520, 780, 0.22, 0.05),
+        splat: () => { rustle(420, 0.22, 0.4); tone('sine', 260, 60, 0.22, 0.12); },
+        win: () => [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f * 1.01, 0.3, 0.09, i * 0.13)),
+        lose: () => [392, 330, 262].forEach((f, i) => tone('triangle', f, f * 0.97, 0.36, 0.08, i * 0.2))
+      };
+
+      /* ---------- Small helpers ---------- */
+      const STAR = '<svg viewBox="0 0 24 24" class="CLS" aria-hidden="true"><path d="M12 1.8l3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.9l-6.5 3.6L7 14.3l-5.4-5 7.3-.8z"/></svg>';
+      const stars = (n) => '<span class="stars" role="img" aria-label="' + n + ' ' + t.of + ' 3 ' + t.starsWord + '">' + [0, 1, 2].map((i) => STAR.replace('CLS', i < n ? 'on' : '')).join('') + '</span>';
+      const G = {
+        atk: '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c4-4 9-4 16 3-7 2-11 5-16 5z"/><path d="M4 13h9"/></svg>',
+        fly: '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10c4-3 7-2 10 3 3-5 6-6 10-3"/><path d="M5 17h14"/></svg>',
+        far: '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18C8 5 15 5 20 13"/><path d="M21 7v7h-7"/></svg>'
+      };
+      const stat = (label, pic, n) => '<li aria-label="' + label + ': ' + n + '">' + pic + n + '</li>';
+      function statList(type, hp, cost) {
+        const B = S.BIRDS[type];
+        return '<ul class="stats">' + stat(t.stat.hp, Art.icon('heart'), hp === undefined ? B.hp : hp + '/' + B.hp) + stat(t.stat.atk, G.atk, B.atk) + stat(t.stat.fly, G.fly, B.fly) + (B.range > 1 ? stat(t.stat.range, G.far, B.range) : '') + (cost ? stat(t.stat.cost, Art.icon('crumb'), B.cost) : '') + '</ul>';
+      }
+      function paint(svg, owner, home) {
+        svg.querySelectorAll('[data-own],[data-edge],[data-flag]').forEach((el) => {
+          const i = +(el.dataset.own || el.dataset.edge || el.dataset.flag), o = el.dataset.flag ? home[i] : owner[i];
+          el.classList.toggle('o0', o === 0); el.classList.toggle('o1', o === 1);
+        });
+      }
+      function mix(list, x) {
+        const k = Math.min(list.length - 1.001, Math.max(0, x) * (list.length - 1)), i = Math.floor(k), f = k - i, a = list[i], b = list[i + 1];
+        return 'rgba(' + a.map((v, j) => (j < 3 ? Math.round(v + (b[j] - v) * f) : (v + (b[j] - v) * f).toFixed(3))).join(',') + ')';
+      }
+
+      /* ---------- Start page ---------- */
+      let tab = 'story', stop = 0, page = 'stadt';
+      const side = () => save.side;
+      const open = (i) => i === 0 || (save.stars[side()][S.MISSIONS[i - 1].id] || 0) > 0;
+      function nextStop() { let i = 0; while (i < S.MISSIONS.length - 1 && (save.stars[side()][S.MISSIONS[i].id] || 0) > 0) i++; return i; }
+      const HERO = [['stadt', 'stadt'], ['nebel', 'nebel']];
+      const SKYLINE = '<svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--ra2)" opacity=".5" d="M0 60h20V38l16-12 16 12v22h30V44h34v16h18V30l14-22 14 22v30h30V46l20-14 20 14v14h26V40h40v20h20V34l18-14 18 14v26h24V46h30v54H0z"/><path fill="var(--ra2)" d="M0 82L30 70H170L200 82L230 70H370L400 82V100H0z"/><path fill="var(--ra3)" d="M0 90H400V100H0z"/></svg>';
+      const C2 = (s) => '--c:var(--c' + s + ');--ci:var(--c' + s + 'i)';
+
+      function home() {
+        document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t[el.dataset.t]; });
+        $('home').setAttribute('style', C2(side()));
+        $('sides').setAttribute('aria-label', t.side);
+        $('sides').innerHTML = SKYLINE + [0, 1].map((s) => {
+          const n = S.MISSIONS.reduce((k, m) => k + (save.stars[s][m.id] || 0), 0);
+          return '<button class="sidebtn" type="button" data-side="' + s + '" aria-pressed="' + (s === side()) + '">' + Art.birdSvg(HERO[s][0]) + '<b>' + t.sides[s] + ' <span class="stars" aria-label="' + n + ' ' + t.starsWord + '">' + STAR.replace('CLS', n ? 'on' : '') + '</span>' + n + '</b></button>';
+        }).join('');
+        $('tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+        $('story').hidden = tab !== 'story'; $('free').hidden = tab !== 'free'; $('book').hidden = tab !== 'book';
+        $('start').hidden = tab === 'book'; $('start').textContent = t.start;
+        $('resume').hidden = !save.game; $('resume').textContent = t.resume; $('go').hidden = tab === 'book' && !save.game;
+        if (tab === 'story') story(); else if (tab === 'free') free(); else book();
+      }
+      function story() {
+        $('trail').innerHTML = S.MISSIONS.map((m, i) => {
+          const n = save.stars[side()][m.id] || 0, ok = open(i);
+          return '<li><button class="stop' + (n ? ' won' : '') + '" type="button" data-stop="' + i + '" aria-current="' + (i === stop) + '" aria-label="' + (i + 1) + '. ' + t.names[m.id] + (ok ? '' : ', ' + t.locked) + '"' + (ok ? '' : ' disabled') + '><i>' + (ok ? i + 1 : '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>') + '</i>' + stars(n) + '</button></li>';
+        }).join('');
+        const m = S.MISSIONS[stop], last = S.MISSIONS[stop - 1], g = S.create({ map: m.id, player: side(), seed: 1 }), pic = Art.city(S.mapOf(g)), b = pic.box, news = [];
+        if (last && m.tiers > last.tiers) { const type = S.FLOCKS[side()][m.tiers - 1]; news.push('<li>' + Art.birdSvg(type) + t.newBird + ': ' + name(type) + '</li>'); }
+        if (m.power && !(last && last.power)) news.push('<li>' + POWER[side()] + t.newPower + '</li>');
+        $('brief').innerHTML = '<div class="view"><svg viewBox="' + [b.x, b.y, b.w, b.h].join(' ') + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + pic.html + g.units.map((u) => { const q = S.mapOf(g).cells[u.cell]; return '<g transform="translate(' + q.x + ' ' + (q.y - 4) + ') scale(' + (u.side ? -0.74 : 0.74) + ' .74)">' + Art.bird(u.type) + '</g>'; }).join('') + '</svg></div>' +
+          '<div><h2>' + t.names[m.id] + '</h2><div class="talk">' + Art.birdSvg(side() ? 'rabe' : 'ringel') + '<p>' + t.talk[m.id][side()] + '</p></div><ul class="goals"><li>' + FLAG + t.goal[m.hatch ? 1 : 0] + '</li><li>' + SUN + t.rounds(m.rounds) + '</li>' + news.join('') + '</ul></div>';
+        paint($('brief').querySelector('svg'), g.owner, g.home);
+      }
+      const FLAG = '<svg class="ico" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M-7 11V-10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M-6-10C-1-13 3-7 9-10V1C3 4-1-2-6 1Z" fill="var(--c)"/></svg>';
+      const SUN = '<svg class="ico" viewBox="-13 -13 26 26" aria-hidden="true"><circle r="6" fill="#e2a02f"/><path d="M0-11v3M0 8v3M-11 0h3M8 0h3M-7.8-7.8l2 2M5.8 5.8l2 2M7.8-7.8l-2 2M-5.8 5.8l-2 2" stroke="#e2a02f" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      const POWER = [
+        '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1.5 0 1.7 2.6 3 3.4s3.6-1.2 4.5.2-1.3 2.9-1.2 4.4 3.2 2.1 2.9 3.7-2.9.9-3.9 2.1.6 3.7-.9 4.3-2.4-1.9-4-1.9-2.6 2.4-4 1.7-.1-3-1-4.2-3.7-.6-4-2.2 2.3-2.1 2.5-3.6S3.6 7.2 4.5 5.8s3 .5 4.3-.3S10.5 2 12 2z"/><circle cx="20" cy="20" r="1.7" fill="currentColor"/><circle cx="3.5" cy="19" r="1.3" fill="currentColor"/></svg>',
+        '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0 1 14-5.3L20 9M20 3.5V9h-5.5M20 12a8 8 0 0 1-14 5.3L4 15M4 20.5V15h5.5"/></svg>'
+      ];
+      function free() {
+        $('free').innerHTML = '<h2>' + t.city + '</h2><div class="choices">' + S.MISSIONS.map((m) => '<button type="button" data-map="' + m.id + '" aria-pressed="' + (m.id === save.free.map) + '">' + t.names[m.id] + '</button>').join('') +
+          '</div><h2>' + t.strength + '</h2><div class="choices four">' + t.levels.map((n, i) => '<button type="button" data-level="' + i + '" aria-pressed="' + (i === save.free.level) + '">' + n + '</button>').join('') + '</div>';
+      }
+      function book() {
+        $('book').innerHTML = '<div class="shelf">' + S.FLOCKS[0].concat(S.FLOCKS[1]).map((b) => '<button type="button" data-page="' + b + '" aria-pressed="' + (b === page) + '" aria-label="' + name(b) + '">' + Art.birdSvg(b) + '</button>').join('') +
+          '</div><div class="page" aria-live="polite">' + Art.birdSvg(page) + '<div><h2>' + name(page) + '</h2>' + statList(page, undefined, true) + '<p><b>' + t.birds[page][1] + '</b></p><p class="fact">' + t.birds[page][2] + '</p></div></div>';
+      }
+      $('home').addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        const d = b.dataset;
+        if (d.side) { save.side = +d.side; keep(); stop = nextStop(); SFX.call(save.side); home(); refocus('[data-side="' + d.side + '"]'); }
+        else if (d.tab) { tab = d.tab; home(); }
+        else if (d.stop) { stop = +d.stop; story(); refocus('[data-stop="' + d.stop + '"]'); }
+        else if (d.map) { save.free.map = d.map; keep(); free(); refocus('[data-map="' + d.map + '"]'); }
+        else if (d.level) { save.free.level = +d.level; keep(); free(); refocus('[data-level="' + d.level + '"]'); }
+        else if (d.page) { page = d.page; SFX.call(S.BIRDS[page].side); book(); refocus('[data-page="' + d.page + '"]'); }
+        else if (b.id === 'start') { if (tab === 'free') begin({ map: save.free.map, level: save.free.level, free: true }); else begin({ map: S.MISSIONS[stop].id }); }
+        else if (b.id === 'resume') enter(save.game);
+      });
+      const refocus = (q) => { const el = document.querySelector(q); if (el) el.focus({ preventScroll: true }); };
+
+      /* ---------- Match: state ---------- */
+      let g = null, map = null, art = null, sel = null, spot = -1, egg = '', mode = '', busy = false, past = [], run = 0, speed = 1, cursor = 0, shown = [], els = {}, layers = {};
+      const mine = () => g && !g.over && g.side === g.player && !busy;
+      const ready = (u) => !u.moved || (!u.acted && Object.keys(S.targets(g, u)).length > 0);
+
+      function begin(o) { enter(S.create(Object.assign({ player: side(), seed: (Date.now() % 1e9) | 0 }, o))); }
+      function enter(game) {
+        g = game; save.game = g; keep(); run++; past = []; sel = null; spot = -1; mode = ''; busy = false; speed = 1;
+        document.body.classList.add('playing'); $('home').hidden = true; $('match').hidden = false; $('match').setAttribute('style', C2(g.player)); closeSheet();
+        build(); sync(); refresh();
+        if (g.side === g.player) { SFX.call(g.player); say(g.round === g.rounds ? t.last : t.names[g.map]); } else computer();
+      }
+      function leave() { run++; g = null; busy = false; document.body.classList.remove('playing'); $('match').hidden = true; $('home').hidden = false; closeSheet(); stop = nextStop(); home(); window.scrollTo(0, 0); }
+
+      /* ---------- Match: picture ---------- */
+      const svg = $('cityMap');
+      function build() {
+        map = S.mapOf(g); art = Art.city(map); els = {}; shown = g.owner.slice(); cursor = (g.units.find((u) => u.side === g.player) || { cell: 0 }).cell;
+        svg.innerHTML = art.html + '<rect class="day" x="-900" y="-900" width="3200" height="3600"/><g class="marks"></g><g class="cells">' + map.cells.map((q) => '<path class="cell" data-i="' + q.i + '" d="' + art.shapes[q.i] + '" role="button" tabindex="-1"/>').join('') + '</g><g class="birds"></g><g class="marks over"></g><g class="fx"></g>';
+        layers = { marks: svg.querySelector('.marks'), over: svg.querySelector('.over'), birds: svg.querySelector('.birds'), fx: svg.querySelector('.fx'), day: svg.querySelector('.day') };
+        fit();
+      }
+      function fit() {
+        if (!g) return; const r = svg.parentNode.getBoundingClientRect(), b = art.box; if (!r.width || !r.height) return;
+        const k = r.width / r.height, w = Math.max(b.w, b.h * k), h = w / k;
+        svg.setAttribute('viewBox', [b.x - (w - b.w) / 2, b.y - (h - b.h) / 2, w, h].map((v) => v.toFixed(1)).join(' ')); hud();
+      }
+      window.addEventListener('resize', fit);
+      const home2 = (i) => ({ x: map.cells[i].x, y: map.cells[i].y - 4 });
+      const move = (el, q) => { el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'; };
+      function makeBird(u) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); el.setAttribute('class', 'bird t' + u.side);
+        el.innerHTML = '<ellipse class="ringbase" cy="25" rx="29" ry="11" opacity=".92"/><g class="lift"><g class="face"><g class="bob"><g class="art">' + Art.bird(u.type) + '</g></g></g></g><g class="hearts t' + u.side + '" transform="translate(27 27)"><rect x="-17" y="-14" width="34" height="28" rx="14"/><text y="1"></text></g>';
+        layers.birds.appendChild(el); els[u.id] = el; face(el, u.side ? -1 : 1); move(el, home2(u.cell)); return el;
+      }
+      const face = (el, d) => el.querySelector('.face').setAttribute('transform', 'scale(' + d * 0.76 + ' .76)');
+      const hearts = (el, n) => { el.querySelector('.hearts text').textContent = n; };
+      function sync() {
+        const alive = {};
+        g.units.forEach((u) => { const el = els[u.id] || makeBird(u); alive[u.id] = 1; move(el, home2(u.cell)); el.classList.remove('air'); el.classList.toggle('done', u.side === g.side && u.side === g.player && !ready(u)); hearts(el, u.hp); });
+        Object.keys(els).forEach((id) => { if (!alive[id]) { els[id].remove(); delete els[id]; } });
+        // lower birds in front
+        g.units.slice().sort((a, b) => map.cells[a.cell].y - map.cells[b.cell].y).forEach((u) => layers.birds.appendChild(els[u.id]));
+        shown = g.owner.slice(); paint(svg, g.owner, g.home);
+        svg.querySelectorAll('[data-eggs]').forEach((el) => { el.style.display = g.hatch && g.home[el.dataset.eggs] >= 0 && !S.on(g, +el.dataset.eggs) ? '' : 'none'; });
+        hud();
+      }
+      const SKY = { light: [[[244, 190, 150, 1], [160, 208, 230, 1], [168, 214, 232, 1], [240, 168, 112, 1], [96, 88, 140, 1]], [[251, 228, 200, 1], [222, 239, 242, 1], [226, 240, 240, 1], [248, 212, 164, 1], [214, 150, 140, 1]]], dark: [[[110, 74, 108, 1], [26, 36, 70, 1], [18, 26, 54, 1], [44, 48, 92, 1], [214, 132, 110, 1]], [[206, 122, 96, 1], [48, 58, 96, 1], [34, 44, 80, 1], [90, 78, 120, 1], [246, 196, 150, 1]]] };
+      const DAY = { light: [[255, 170, 90, 0.14], [255, 255, 255, 0], [255, 240, 200, 0.04], [240, 120, 50, 0.16], [60, 40, 110, 0.26]], dark: [[150, 60, 80, 0.14], [10, 20, 50, 0.1], [6, 14, 40, 0.2], [30, 30, 80, 0.12], [240, 140, 90, 0.12]] };
+      function hud() {
+        if (!g) return;
+        const me = g.player, foe = 1 - me, dark = root.dataset.theme === 'dark', theme = dark ? 'dark' : 'light', x = Math.min(1, (g.round - 1) / Math.max(1, g.rounds - 1));
+        $('sky').style.background = 'linear-gradient(' + mix(SKY[theme][0], x) + ',' + mix(SKY[theme][1], x) + ')'; layers.day.setAttribute('fill', mix(DAY[theme], x));
+        const inc = S.income(g, me), a = shown.filter((o) => o === me).length, b = shown.filter((o) => o === foe).length, pc = (n) => (100 * n / map.land).toFixed(1) + '%';
+        $('purse').innerHTML = g.hatch ? Art.icon('crumb') + g.crumbs[me] + '<small>+' + inc + '</small>' : ''; $('purse').hidden = !g.hatch; $('purse').setAttribute('aria-label', t.purse(g.crumbs[me], inc));
+        const w = Math.max(80, $('arc').getBoundingClientRect().width || 180), at = (p) => [16 + (w - 32) * p, 33 - Math.sin(p * Math.PI) * 13]; let s = '';
+        for (let i = 0; i < g.rounds; i++) { const p = at(i / Math.max(1, g.rounds - 1)); s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.6" fill="' + (dark || x > 0.85 ? '#fff' : '#3d4a44') + '" opacity="' + (i < g.round - 1 ? 0.28 : 0.7) + '"/>'; }
+        const p = at(x);
+        s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="14.5" fill="' + (dark ? '#f4ecd2' : '#ffc83d') + '" stroke="#fffaf0" stroke-width="2.5"/><text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 5).toFixed(1) + '" text-anchor="middle" font-weight="800" font-size="15" fill="#2c2410">' + Math.min(g.round, 99) + '</text>';
+        $('arc').setAttribute('viewBox', '0 0 ' + w.toFixed(0) + ' 48'); $('arc').innerHTML = s; $('arc').setAttribute('aria-label', t.round(g.round, g.rounds));
+        $('tug').innerHTML = '<span aria-label="' + t.sides[me] + ': ' + a + '">' + Art.headSvg(HERO[me][0]) + a + '</span><div class="rope" role="img" aria-label="' + t.left(Math.max(0, map.need - a)) + '"><i style="width:' + pc(a) + ';background:var(--c' + me + ')"></i><i style="width:' + pc(b) + ';background:var(--c' + foe + ')"></i><u style="left:' + pc(map.need) + ';background:var(--c' + me + ')"></u><u style="right:' + pc(map.need) + ';background:var(--c' + foe + ')"></u></div><span class="r" aria-label="' + t.sides[foe] + ': ' + b + '">' + Art.headSvg(HERO[foe][0]) + b + '</span>';
+      }
+
+      /* ---------- Match: what the player sees and can do ---------- */
+      const shape = (i, cls) => '<path class="' + cls + '" d="' + art.shapes[i] + '"/>';
+      function refresh() {
+        if (!g) return; if (!mine() || S.nests(g, g.player).indexOf(spot) < 0) egg = '';
+        let low = '', high = ''; const u = sel ? S.unit(g, sel) : null, own = u && u.side === g.player;
+        if (u && !own) { S.threat(g, u).forEach((c) => { low += shape(c, 'far1c'); }); low += shape(u.cell, 'pick'); }
+        if (own && mine()) {
+          low += shape(u.cell, 'pick');
+          Object.keys(S.reach(g, u)).forEach((c) => { const q = map.cells[c]; low += shape(c, 'can') + '<circle cx="' + q.x.toFixed(1) + '" cy="' + (q.y + 6).toFixed(1) + '" r="8"/>'; });
+          const hits = S.targets(g, u);
+          Object.keys(hits).forEach((id) => { const v = S.unit(g, +id), q = map.cells[v.cell], f = hits[id]; low += shape(v.cell, 'aim'); high += '<g class="loss" transform="translate(' + (q.x - (f.back ? 21 : 0)).toFixed(1) + ' ' + (q.y - 42).toFixed(1) + ')">' + pill(f.gone ? t.out : '−' + f.deal, v.side, 0) + (f.back ? pill('−' + f.back, u.side, 44) : '') + '</g>'; });
+        }
+        if (mode === 'power') S.powerCells(g, g.side).forEach((c) => { low += shape(c, 'aim'); });
+        if (spot >= 0 && !u) low += shape(spot, 'pick');
+        const tip = mine() ? hint() : null;
+        if (tip && tip.cell !== undefined) low += shape(tip.cell, 'hint');
+        layers.marks.innerHTML = low; layers.over.innerHTML = high;
+        info(tip); buttons(tip); labels();
+      }
+      const pill = (s, team, dx) => '<g class="t' + team + '" transform="translate(' + dx + ' 0)"><rect x="-' + (s.length > 2 ? 24 : 20) + '" y="-14" width="' + (s.length > 2 ? 48 : 40) + '" height="28" rx="14"/><text y="1">' + s + '</text></g>';
+
+      // The one thing a new player should know right now
+      function hint() {
+        const seen = save.seen, me = g.player, birds = g.units.filter((u) => u.side === me), u = sel ? S.unit(g, sel) : null, own = u && u.side === me;
+        if (mode === 'power' || spot >= 0) return null; // the panel shows what was tapped, also while a nest is under siege
+        const siege = g.units.find((v) => v.side !== me && g.home[v.cell] === me); if (siege && !u) return { text: t.tip.siege, cell: siege.cell };
+        const hits = own ? Object.keys(S.targets(g, u)).length : 0;
+        if (!seen.pick && !u) { const b = birds.find(ready); if (b) return { text: t.tip.pick, cell: b.cell }; }
+        if (!seen.hit && hits) return { text: t.tip.hit };
+        if (!seen.fly && own && !u.moved) return { text: t.tip.fly };
+        if (!seen.hit && !u) { const b = birds.find((v) => Object.keys(S.targets(g, v)).length); if (b) return { text: t.tip.reach, cell: b.cell }; }
+        if (own) return !seen.hold && g.home[u.cell] !== undefined && g.home[u.cell] !== me ? { text: t.tip.hold } : null;
+        if (!seen.hold && birds.some((v) => g.home[v.cell] !== undefined && g.home[v.cell] !== me)) return { text: t.tip.hold };
+        if (!seen.hatch) { const n = S.nests(g, me)[0]; if (n !== undefined && S.flock(g, me).some((b) => S.BIRDS[b].cost <= g.crumbs[me])) return { text: t.tip.hatch, cell: n }; }
+        if (!seen.power && S.powerCells(g, me).length) return { text: t.tip.power };
+        if (!seen.end && !birds.some(ready)) return { text: t.tip.end };
+        return null;
+      }
+      const learned = (k) => { if (!save.seen[k]) { save.seen[k] = 1; keep(); } };
+
+      function info(tip) {
+        const box = $('info'), me = g.player; box.classList.toggle('tip', !!tip);
+        if (tip) { box.innerHTML = '<p>' + tip.text + '</p>'; return; }
+        if (g.side !== me) { box.innerHTML = Art.birdSvg(HERO[g.side][0]) + '<div class="txt"><b>' + t.thinking[g.side] + '</b></div>'; return; }
+        if (mode === 'power') { box.innerHTML = '<div class="sign2">' + POWER[me].replace('class="ico"', 'class="ico"') + '</div><div class="txt"><b>' + t.power[me][0] + '</b><p>' + t.power[me][1] + '</p></div>'; return; }
+        const u = sel ? S.unit(g, sel) : null;
+        if (u) { box.innerHTML = Art.birdSvg(u.type) + '<div class="txt"><b>' + name(u.type) + '</b>' + statList(u.type, u.hp) + '<p>' + t.birds[u.type][1] + '</p></div>'; return; }
+        if (spot >= 0 && S.nests(g, me).indexOf(spot) >= 0) {
+          box.innerHTML = (egg ? '<div class="about"><b>' + name(egg) + '</b>' + statList(egg) + '<p>' + t.birds[egg][1] + '</p></div>' : '') + '<div class="brood">' + S.flock(g, me).map((b) => { const B = S.BIRDS[b], ok = B.cost <= g.crumbs[me]; return '<button type="button" class="' + (ok ? '' : 'poor') + '" data-hatch="' + b + '" aria-pressed="' + (b === egg) + '" aria-label="' + name(b) + ', ' + B.cost + ' ' + t.stat.cost + (ok ? '' : ', ' + t.poor) + '">' + Art.birdSvg(b) + '<span>' + Art.icon('crumb') + B.cost + '</span></button>'; }).join('') + '</div>'; return;
+        }
+        if (spot >= 0) {
+          const pl = map.cells[spot].place, food = S.PLACES[pl].food;
+          box.innerHTML = '<div class="sign2">' + (food ? Art.icon('crumb') : pl === 'park' ? Art.icon('heart') : pl === 'tower' ? Art.icon('shield') : pl === 'nest' ? Art.icon('egg') : SMALL[pl] || SMALL.house) + '</div><div class="txt"><b>' + t.places[pl][0] + '</b><p>' + (pl === 'nest' && !g.hatch ? '' : t.places[pl][1]) + '</p></div>'; return;
+        }
+        const n = g.units.filter((v) => v.side === me && ready(v)).length;
+        box.innerHTML = Art.birdSvg(HERO[me][0]) + '<div class="txt"><b>' + t.left(Math.max(1, map.need - S.count(g, me))) + '</b><p>' + t.ready(n) + '</p></div>';
+      }
+      const SMALL = {
+        house: '<svg class="ico" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M-11 0L0 -10L11 0Z" fill="var(--ra2)"/><path d="M-8 0H8V10H-8Z" fill="var(--wall1)"/><path d="M-2.5 3H2.5V10H-2.5Z" fill="var(--ra3)"/></svg>',
+        square: '<svg class="ico" viewBox="-13 -13 26 26" aria-hidden="true"><ellipse cy="6" rx="11" ry="5" fill="var(--stone)"/><ellipse cy="5" rx="8" ry="3.2" fill="var(--water)"/><path d="M0 5V-8M0 -8C5 -8 6 -2 6 3M0 -8C-5 -8 -6 -2 -6 3" fill="none" stroke="var(--water)" stroke-width="2.2" stroke-linecap="round"/></svg>',
+        bridge: '<svg class="ico" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M-12 -2H12V8H7A7 7 0 0 0 -7 8H-12Z" fill="var(--rail)"/><path d="M-12 10H12" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>',
+        water: '<svg class="ico" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M-10 -4q5 -5 10 0t10 0M-10 5q5 -5 10 0t10 0" fill="none" stroke="var(--water)" stroke-width="3.4" stroke-linecap="round"/></svg>'
+      };
+      function buttons(tip) {
+        const me = g.player, on = mine(), w = g.wait[me], n = on ? g.units.filter((v) => v.side === me && ready(v)).length : 0;
+        $('undo').disabled = !on || !past.length; $('undo').setAttribute('aria-label', t.undo);
+        $('menu').setAttribute('aria-label', t.menu);
+        const p = $('power'); p.hidden = !g.power; p.disabled = !on || !S.powerCells(g, me).length; p.classList.toggle('ready', on && !p.disabled); p.classList.toggle('on', mode === 'power');
+        p.innerHTML = POWER[me] + (w > 0 ? '<span>' + w + '</span>' : ''); p.setAttribute('aria-label', t.power[me][0] + (w > 0 ? ', ' + t.rounds(w) : '')); p.setAttribute('aria-pressed', String(mode === 'power'));
+        $('undo').parentNode.style.gridTemplateColumns = g.power ? '' : '56px minmax(0, 1fr)';
+        const e = $('endTurn'), poor = egg && S.BIRDS[egg].cost > g.crumbs[me]; e.disabled = !on || !!poor; e.textContent = egg ? (poor ? t.poor : t.hatch) : t.endTurn; e.classList.toggle('calm', !egg && n > 0);
+      }
+      function labels() {
+        svg.setAttribute('aria-label', t.map);
+        svg.querySelectorAll('.cell').forEach((el, i) => {
+          const u = S.on(g, i), o = g.home[i] >= 0 ? g.home[i] : g.owner[i];
+          el.setAttribute('aria-label', t.places[map.cells[i].place][0] + ', ' + (o < 0 ? t.nobody : t.sides[o]) + (u ? ', ' + name(u.type) + ' ' + u.hp + ' ' + t.stat.hp : '')); el.setAttribute('tabindex', i === cursor ? '0' : '-1');
+        });
+      }
+
+      function tap(i) {
+        cursor = i;
+        if (!g || g.over) return;
+        if (busy || g.side !== g.player) { speed = 3; return; }
+        const who = S.on(g, i), u = sel ? S.unit(g, sel) : null;
+        if (mode === 'power') { mode = ''; if (S.powerCells(g, g.side).indexOf(i) >= 0) { learned('power'); return perform({ k: 'power', cell: i }); } sel = null; spot = -1; return refresh(); }
+        if (u && u.side === g.player) {
+          if (who && who.side !== g.player) { const f = S.targets(g, u)[who.id]; if (f) { learned('hit'); return perform({ k: 'hit', u: u.id, v: who.id, from: f.from }); } }
+          if (!who && S.reach(g, u)[i] !== undefined) { learned('fly'); return perform({ k: 'fly', u: u.id, to: i }); }
+        }
+        if (who) { spot = -1; sel = sel === who.id ? null : who.id; if (sel && who.side === g.player) { learned('pick'); SFX.call(who.side); } }
+        else { sel = null; spot = spot === i ? -1 : i; }
+        refresh();
+      }
+      async function perform(a) {
+        const before = JSON.stringify(g), ev = [], id = run;
+        if (!S.act(g, a, ev)) return refresh();
+        past.push(before); keep(); busy = true; spot = -1; layers.marks.innerHTML = layers.over.innerHTML = ''; buttons(); await play(ev, id); if (id !== run) return;
+        busy = false; const u = sel ? S.unit(g, sel) : null; if (!u || !ready(u)) sel = null;
+        sync(); if (g.over) finish(); else refresh();
+      }
+      function hatch() { if (S.BIRDS[egg].cost > g.crumbs[g.player]) return say(t.poor); const type = egg; egg = ''; perform({ k: 'hatch', cell: spot, type: type }); }
+      function undo() { if (!mine() || !past.length) return; g = save.game = JSON.parse(past.pop()); keep(); sel = null; spot = -1; mode = ''; sync(); refresh(); }
+      async function endTurn() {
+        if (!mine()) return; learned('end'); const ev = [], id = run; if (g.units.some((u) => u.side === g.player && g.home[u.cell] !== undefined && g.home[u.cell] !== g.player)) learned('hold');
+        S.act(g, { k: 'end' }, ev); past = []; sel = null; spot = -1; mode = ''; keep(); busy = true; refresh(); await play(ev, id); if (id !== run) return; busy = false; sync();
+        if (g.over) finish(); else computer();
+      }
+      async function computer() {
+        const id = run, p = S.planner(g, g.level); busy = true; speed = 1; refresh();
+        while (p.more()) { await wait(0); if (id !== run) return; }
+        await wait(450);
+        for (const a of p.best()) {
+          if (id !== run) return; const ev = []; S.act(g, a, ev); keep(); await play(ev, id); if (id !== run) return; sync(); if (g.over) break; await wait(110);
+        }
+        busy = false; speed = 1; if (g.over) finish(); else { sync(); refresh(); }
+      }
+
+      /* ---------- Match: animation ---------- */
+      const wait = (ms) => new Promise((r) => setTimeout(r, calmMotion.matches ? Math.min(ms, 60) : ms / speed));
+      function tween(el, frames, ms, ease) {
+        if (calmMotion.matches || !el.animate) return wait(40);
+        const a = el.animate(frames, { duration: ms / speed, easing: ease || 'ease-in-out' });
+        return Promise.race([a.finished.catch(() => {}), new Promise((r) => setTimeout(r, ms / speed + 200))]);
+      }
+      const px = (q, dx, dy) => 'translate(' + (q.x + (dx || 0)).toFixed(1) + 'px,' + (q.y + (dy || 0)).toFixed(1) + 'px)';
+      function fx(html, ms, frames) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); el.innerHTML = html; layers.fx.appendChild(el);
+        tween(el, frames, ms, 'ease-out').then(() => el.remove());
+      }
+      function rise(q, text, color) { fx('<g class="float"><text fill="' + color + '">' + text + '</text></g>', 850, [{ transform: px(q, 0, -26), opacity: 1 }, { transform: px(q, 0, -44), opacity: 1, offset: 0.6 }, { transform: px(q, 0, -62), opacity: 0 }]); }
+      function burst(q, color, n) {
+        if (calmMotion.matches) return;
+        for (let i = 0; i < n; i++) { const a = i / n * 6.28 + 0.4, r = 38 + (i * 37) % 26; fx('<path d="M-9 0C-4 -7 6 -6 10 0C5 4 -4 4 -9 0ZM-9 0H8" fill="' + color + '" stroke="#fffaf0" stroke-width="1.5"/>', 700, [{ transform: px(q) + ' rotate(0deg)', opacity: 1 }, { transform: px(q, Math.cos(a) * r, Math.sin(a) * r * 0.8 + 14) + ' rotate(' + (140 + i * 60) + 'deg)', opacity: 0 }]); }
+      }
+      async function glide(id, path, ms) {
+        const el = els[id]; if (!el) return; const q = path.map(home2), end = q[q.length - 1];
+        const dx = end.x - q[0].x; if (Math.abs(dx) > 12) face(el, dx < 0 ? -1 : 1);
+        layers.birds.appendChild(el); el.classList.add('air'); SFX.flap();
+        const total = ms * (q.length - 1), lift = el.querySelector('.lift');
+        tween(lift, [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-20px) scale(1.12)', offset: 0.35 }, { transform: 'translateY(-20px) scale(1.12)', offset: 0.65 }, { transform: 'translateY(0) scale(1)' }], total);
+        await tween(el, q.map((c) => ({ transform: px(c) })), total); move(el, end); el.classList.remove('air');
+      }
+      async function play(ev, id) {
+        for (const e of ev) {
+          if (id !== run) return;
+          const el = e.u ? els[e.u] : null;
+          if (e.e === 'fly') await glide(e.u, e.path, 230);
+          else if (e.e === 'push') await glide(e.u, e.path, 240);
+          else if (e.e === 'take' || e.e === 'nest') { shown[e.cell] = e.side; const home = Object.assign({}, g.home); if (e.e === 'nest') { home[e.cell] = e.side; say(t.nestTaken[e.side]); SFX.win(); } paint(svg, shown, home); SFX.take(e.side); hud(); fx('<path d="' + art.shapes[e.cell] + '" fill="none" stroke="var(--c' + e.side + ')" stroke-width="9"/>', 500, [{ opacity: 1 }, { opacity: 0 }]); if (e.e === 'nest') await wait(900); }
+          else if (e.e === 'siege') { SFX.call(e.side); fx('<path d="' + art.shapes[e.cell] + '" fill="none" stroke="#ffc83d" stroke-width="10"/>', 700, [{ opacity: 1 }, { opacity: 0 }]); }
+          else if (e.e === 'hit') {
+            const a = els[e.u], b = els[e.v]; if (!a || !b) continue; const p = place(a), q = place(b), d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+            if (Math.abs(q.x - p.x) > 12) face(a, q.x < p.x ? -1 : 1);
+            layers.birds.appendChild(a);
+            if (e.far) { fx('<g transform="scale(1.3)"><path d="M-5 0C-5 9 0 13 0 13S5 9 5 0Z" fill="#c98d3e"/><path d="M-7 1C-7 -6 7 -6 7 1Z" fill="#7a5230"/></g>', 300, [{ transform: px(p, 0, -20) + ' rotate(0deg)' }, { transform: px({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, 0, -56) + ' rotate(200deg)' }, { transform: px(q, 0, -8) + ' rotate(420deg)' }]); await wait(270); }
+            else { const m = { x: p.x + (q.x - p.x) * (d - 44) / d, y: p.y + (q.y - p.y) * (d - 44) / d }; tween(a, [{ transform: px(p) }, { transform: px(m) }, { transform: px(p) }], 300, 'ease-in'); await wait(140); }
+            SFX.peck();
+          }
+          else if (e.e === 'hurt') { if (!el) continue; const q = place(el), u = S.unit(g, e.u), n = +el.querySelector('.hearts text').textContent - e.n; hearts(el, Math.max(0, n)); rise(q, '−' + e.n, '#d8391c'); burst(q, el.classList.contains('t0') ? '#93a2b6' : '#2b2f38', 4); tween(el.querySelector('.lift'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], 240); await wait(e.by ? 260 : 120); void u; }
+          else if (e.e === 'gone') { if (!el) continue; const q = place(el); burst(q, el.classList.contains('t0') ? '#93a2b6' : '#2b2f38', 9); SFX.gone(); el.classList.add('air'); el.querySelector('.hearts').style.display = el.querySelector('.ringbase').style.display = 'none'; delete els[e.u]; const away = q.x > (art.box.x + art.box.w / 2) ? 1 : -1; face(el, away); tween(el, [{ transform: px(q), opacity: 1 }, { transform: px(q, away * 240, -330), opacity: 0 }], 900, 'ease-in').then(() => el.remove()); await wait(280); }
+          else if (e.e === 'heal') { if (!el) continue; const n = +el.querySelector('.hearts text').textContent + e.n; hearts(el, n); rise(place(el), '+' + e.n, '#23845c'); SFX.heal(); await wait(120); }
+          else if (e.e === 'steal') { if (el) { rise({ x: place(el).x + 22, y: place(el).y }, '+' + e.n, '#b9731c'); SFX.crumb(); } hud(); }
+          else if (e.e === 'income') { if (e.side === g.player && g.hatch) { SFX.crumb(); hud(); } }
+          else if (e.e === 'hatch') { const u = S.unit(g, e.u); if (!u) continue; const b = makeBird(u); hearts(b, u.hp); svg.querySelectorAll('[data-eggs="' + e.cell + '"]').forEach((x) => { x.style.display = 'none'; }); SFX.hatch(); hud(); burst(home2(e.cell), '#fbf6ea', 6); await tween(b.querySelector('.lift'), [{ transform: 'scale(.2)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], 340); }
+          else if (e.e === 'power') { const q = home2(e.cell); say(t.power[e.side][0]); if (e.side === 0) { fx('<g transform="scale(3.4) translate(-12 -12)" style="color:#fbf9f2">' + POWER[0].replace('class="ico"', 'width="24" height="24"') + '</g>', 900, [{ transform: px(q, 0, -170) + ' scale(.3)', opacity: 1 }, { transform: px(q) + ' scale(1)', opacity: 1, offset: 0.35 }, { transform: px(q) + ' scale(1.05)', opacity: 1, offset: 0.7 }, { transform: px(q) + ' scale(1.05)', opacity: 0 }]); await wait(300); SFX.splat(); } else { SFX.call(1); fx('<circle r="40" fill="none" stroke="#ffc83d" stroke-width="8"/>', 700, [{ transform: px(q) + ' scale(.4)', opacity: 1 }, { transform: px(q) + ' scale(1.5)', opacity: 0 }]); await wait(320); } }
+          else if (e.e === 'turn') { hud(); if (e.side === g.player) { say(g.round === g.rounds ? t.last : t.yours); SFX.call(e.side); } }
+        }
+      }
+      function place(el) { const m = /translate\(([-\d.]+)px, ?([-\d.]+)px\)/.exec(el.style.transform); return { x: +m[1], y: +m[2] }; }
+      let quiet = 0;
+      function say(text) { const b = $('banner'); b.textContent = text; b.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(() => b.classList.remove('on'), 1500); }
+
+      /* ---------- Sheets ---------- */
+      let sheetKind = '', giftType = '';
+      function openSheet(kind, html) { sheetKind = kind; $('sheetBox').innerHTML = html; $('sheet').hidden = false; $('match').inert = true; const b = $('sheetBox').querySelector('button'); if (b) b.focus({ preventScroll: true }); }
+      function closeSheet() { if ($('sheet').hidden) return; $('sheet').hidden = true; $('match').inert = false; sheetKind = ''; }
+      const btn = (cls, act, label) => '<button class="' + cls + '" type="button" data-do="' + act + '">' + label + '</button>';
+      function pause() {
+        const copy = (id) => { const b = $(id); return '<button class="tool" type="button" data-tool="' + id + '" aria-label="' + b.getAttribute('aria-label') + '" aria-pressed="' + (b.getAttribute('aria-pressed') || '') + '">' + b.innerHTML + '</button>'; };
+        openSheet('pause', '<h2 id="sheetTitle">' + t.paused + '</h2><p>' + t.names[g.map] + ' · ' + t.round(g.round, g.rounds) + '</p><div class="stack">' + btn('primary', 'close', t.on) + btn('second', 'again', t.again) + btn('second', 'home', t.home) + '</div><div class="toolrow">' + copy('soundToggle') + copy('themeToggle') + copy('langToggle') + '</div>');
+      }
+      function finish() {
+        const me = g.player, won = g.over.winner === me, n = S.stars(g), m = S.mission(g.map), i = S.MISSIONS.indexOf(m), old = save.stars[me][m.id] || 0; giftType = '';
+        if (!g.free && won) { save.stars[me][m.id] = Math.max(old, n); const nx = S.MISSIONS[i + 1]; if (!old && nx && nx.tiers > m.tiers) giftType = S.FLOCKS[me][nx.tiers - 1]; }
+        save.game = null; keep(); if (won) SFX.win(); else SFX.lose(); refresh();
+        const id = run; setTimeout(() => { if (id === run) result(); }, calmMotion.matches ? 100 : 700);
+      }
+      function result() {
+        const me = g.player, won = g.over.winner === me, n = S.stars(g), m = S.mission(g.map), i = S.MISSIONS.indexOf(m), draw = g.over.winner < 0, more = !g.free && won && i < S.MISSIONS.length - 1;
+        const task = (ok, text) => '<li class="' + (ok ? 'on' : '') + '">' + STAR.replace('CLS', '') + text + '</li>';
+        openSheet('end', Art.birdSvg(HERO[won || draw ? me : 1 - me][0]) + '<h2 id="sheetTitle">' + (won ? t.win : draw ? t.draw : t.lose) + '</h2><p>' + (draw ? '' : won && !g.free && i === S.MISSIONS.length - 1 ? (me ? t.winAllCrow : t.winAll) : t.why[g.over.why][won ? 0 : 1]) + '</p>' +
+          (won ? stars(n) + '<ul class="tasks">' + task(true, t.task.win) + task(g.round <= m.par, t.task.par(m.par)) + task(g.lost[me] <= m.lost, t.task.lost(m.lost)) + '</ul>' : '') +
+          (giftType ? '<div class="gift">' + Art.birdSvg(giftType) + '<div>' + t.gift + '<b>' + name(giftType) + '</b></div></div>' : '') +
+          '<div class="stack">' + (more ? btn('primary', 'next', t.next) + btn('second', 'again', t.replay) : btn('primary', 'again', won ? t.replay : t.retry)) + btn('second', 'home', t.home) + '</div>');
+      }
+      $('sheet').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) { if (e.target === $('sheet') && sheetKind === 'pause') closeSheet(); return; }
+        if (b.dataset.tool) { $(b.dataset.tool).click(); pause(); refocus('[data-tool="' + b.dataset.tool + '"]'); return; }
+        const again = g && { map: g.map, player: g.player, free: g.free, level: g.level };
+        if (b.dataset.do === 'close') closeSheet(); else if (b.dataset.do === 'home') leave(); else if (b.dataset.do === 'again') begin(again);
+        else if (b.dataset.do === 'next') begin({ map: S.MISSIONS[S.MISSIONS.indexOf(S.mission(g.map)) + 1].id, player: g.player });
       });
 
-      // Header controls
-      document.getElementById('soundToggle').addEventListener('click', function(){
-        soundEnabled = !soundEnabled;
-        try { localStorage.setItem('manualai_sound', String(soundEnabled)); } catch(e){}
-        updateSoundUI();
+      /* ---------- Input ---------- */
+      svg.addEventListener('click', (e) => { const c = e.target.closest('.cell'); if (c) tap(+c.dataset.i); else if (g && mine()) { sel = null; spot = -1; mode = ''; refresh(); } });
+      svg.addEventListener('focusin', (e) => { const c = e.target.closest('.cell'); if (c) cursor = +c.dataset.i; });
+      $('info').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-hatch]'); if (!b || !mine()) return; const type = b.dataset.hatch;
+        if (egg === type) return hatch();
+        egg = type; learned('hatch'); refresh(); refocus('[data-hatch="' + type + '"]');
       });
-
-      document.getElementById('langToggle').addEventListener('click', function(){
-        lang = lang === 'de' ? 'en' : 'de';
-        document.documentElement.setAttribute('lang', lang);
-        try { localStorage.setItem('manualai_lang', lang); } catch(e){}
-        updateSoundUI();
-        renderDistricts();
+      $('undo').addEventListener('click', undo); $('endTurn').addEventListener('click', () => { if (egg && mine()) hatch(); else endTurn(); }); $('menu').addEventListener('click', () => { if (g) pause(); });
+      $('power').addEventListener('click', () => { if (!mine()) return; mode = mode === 'power' ? '' : 'power'; sel = null; spot = -1; refresh(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!$('sheet').hidden) { if (e.key === 'Escape' && sheetKind === 'pause') closeSheet(); else if (e.key === 'Tab') trap(e); return; }
+        if (!g) return;
+        const c = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.cell') : null, D = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (D) {
+          e.preventDefault(); let best = c ? -1 : cursor, top = 1e9; const q = map.cells[cursor];
+          if (c) map.cells.forEach((o) => { const dx = o.x - q.x, dy = o.y - q.y, along = dx * D[0] + dy * D[1], off = Math.abs(dx * D[1]) + Math.abs(dy * D[0]); if (o.i !== q.i && along > 20 && along + off * 2 < top) { top = along + off * 2; best = o.i; } });
+          if (best >= 0) { cursor = best; labels(); svg.querySelector('.cell[data-i="' + best + '"]').focus({ preventScroll: true }); }
+        } else if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(+c.dataset.i); }
+        else if (e.key === 'Escape') { if (sel || spot >= 0 || mode) { sel = null; spot = -1; mode = ''; refresh(); } else pause(); }
+        else if (e.key === 'e' || e.key === 'E') endTurn(); else if (e.key === 'z' || e.key === 'Z') undo(); else if ((e.key === 'p' || e.key === 'P') && !$('power').disabled && !$('power').hidden) $('power').click();
       });
+      function trap(e) { const f = [...$('sheetBox').querySelectorAll('button')], i = f.indexOf(document.activeElement); e.preventDefault(); if (f.length) f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
 
-      updateSoundUI();
-      renderDistricts();
-      startTimer();
+      /* ---------- Settings ---------- */
+      function settings() {
+        $('soundToggle').setAttribute('aria-pressed', String(sound)); $('soundToggle').setAttribute('aria-label', t.sound); $('themeToggle').setAttribute('aria-label', t.theme);
+        $('langToggle').textContent = t.langBtn; $('langToggle').setAttribute('aria-label', t.lang); root.lang = lang; document.title = t.title + ' | manualAI';
+        document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === 'dark' ? '#121916' : '#f3efe5';
+      }
+      $('soundToggle').addEventListener('click', () => { sound = !sound; write('manualai_sound', String(sound)); settings(); if (sound) SFX.call(save.side); });
+      $('themeToggle').addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; write('manualai_theme', root.dataset.theme); settings(); hud(); });
+      $('langToggle').addEventListener('click', () => { lang = lang === 'de' ? 'en' : 'de'; t = T[lang]; try { localStorage.setItem('manualai_lang', lang); } catch (e) { /* private mode */ } settings(); if (g) { hud(); refresh(); } home(); });
+
+      stop = nextStop(); settings(); home();
     })();
   </script>
 </body>

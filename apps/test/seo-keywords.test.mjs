@@ -36,10 +36,10 @@ describe('manualAI Head Meta Keywords and SEO Discoverability', () => {
     // Experience 4: Fish Royale
     assert.ok(keywords.includes('fish royale'), 'Keywords must include Fish Royale');
 
-    // Experience 5: Tauben vs Krähen / pidgeons & crows
+    // Experience 5: Tauben vs Krähen / pigeons and crows
     assert.ok(
-      keywords.includes('tauben') || keywords.includes('pidgeons') || keywords.includes('crows'),
-      'Keywords must include Tauben vs Krähen / pidgeons & crows'
+      keywords.includes('tauben') || keywords.includes('pigeons') || keywords.includes('crows'),
+      'Keywords must include Tauben vs Krähen / pigeons and crows'
     );
   });
 

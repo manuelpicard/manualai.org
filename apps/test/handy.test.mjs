@@ -25,8 +25,7 @@ const OPEN = {
   'pwnd/quiz': ALL,
   mydog: ['text'],
   mycat: ['text'],
-  'mycat/cats&dogs': ['width', 'text'],
-  TaubenVSKrähen: ALL
+  'mycat/cats&dogs': ['width', 'text']
 };
 
 const MIN_BUTTON = 40; // px, both directions
