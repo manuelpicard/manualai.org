@@ -237,9 +237,9 @@ describe('Celestial Colosseum: events', () => {
 });
 
 describe('Celestial Colosseum: heroes and rival', () => {
-  it('offers three heroes with three working abilities each', () => {
+  it('offers six heroes with three working abilities each', () => {
     const ids = Object.keys(E.HEROES);
-    assert.strictEqual(ids.length, 3);
+    assert.strictEqual(ids.length, 6);
     for (const hero of ids) for (const key of ['q', 'e', 'r']) {
       const s = match({ hero });
       const h = s.heroes[0];
@@ -253,6 +253,56 @@ describe('Celestial Colosseum: heroes and rival', () => {
       run(s, 0.5);
       assert.strictEqual(E.cast(s, 0, key), 'cooldown');
     }
+  });
+
+  const ready = (hero, tier = 3, gap = 90) => {
+    const s = match({ hero });
+    const h = s.heroes[0];
+    h.level = 8; h.points = 8;
+    ['q', 'e', 'r'].forEach((k) => E.learn(s, 0, k));
+    const camp = visit(s, tier, gap);
+    h.hp = 1e6;
+    return { s, h, foes: s.monsters.filter((m) => m.camp === camp.index) };
+  };
+
+  it('Brana leaps to her target, stuns it, and takes less damage with Ore Skin', () => {
+    const { s, h, foes } = ready('brana', 3, 200);
+    E.orderAttack(s, 0, foes[0].uid);
+    const gap = E.dist(h, foes[0]);
+    E.cast(s, 0, 'q');
+    run(s, 0.34);
+    assert.ok(E.dist(h, foes[0]) < gap - 60);
+    assert.ok(foes[0].stunT > 0 && foes[0].hp < foes[0].maxHp);
+    const plain = E.hurt(s, null, h, 100, 'magic');
+    E.cast(s, 0, 'r');
+    assert.ok(E.hurt(s, null, h, 100, 'magic') < plain * 0.75);
+  });
+
+  it('Kesh appears behind the target and some attacks miss in the mist', () => {
+    const { s, h, foes } = ready('kesh', 3, 200);
+    E.orderAttack(s, 0, foes[0].uid);
+    const from = h.x;
+    E.cast(s, 0, 'q');
+    assert.ok(from < foes[0].x && h.x > foes[0].x);
+    E.cast(s, 0, 'e');
+    let missed = 0;
+    for (let i = 0; i < 400; i++) if (E.hurt(s, foes[0], h, 10, 'blow') === 0) missed++;
+    assert.ok(missed > 200 && missed < 280, `${missed} of 400 missed`);
+  });
+
+  it('the swarm of Mirra follows its victim, and her balm heals', () => {
+    const { s, h, foes } = ready('mirra', 5, 200);
+    E.orderAttack(s, 0, foes[0].uid);
+    E.cast(s, 0, 'q');
+    const start = foes[0].hp;
+    run(s, 1);
+    const zone = s.zones.find((z) => z.look === 'swarm');
+    assert.ok(Math.hypot(zone.x - foes[0].x, zone.y - foes[0].y) < 6);
+    assert.ok(foes[0].hp < start);
+    const calm = match({ hero: 'mirra' });
+    calm.heroes[0].x = 380; calm.heroes[0].y = 620; calm.heroes[0].hp = 100;
+    E.learn(calm, 0, 'e'); E.cast(calm, 0, 'e'); run(calm, 3);
+    assert.ok(calm.heroes[0].hp > 150);
   });
 
   it('the rival hunts, levels up and shops without any help', () => {
@@ -274,7 +324,7 @@ describe('Celestial Colosseum: heroes and rival', () => {
   it('whole matches between two computer heroes always finish with a winner', () => {
     const ids = Object.keys(E.HEROES);
     ids.forEach((hero, i) => {
-      const s = E.createMatch({ hero, rival: ids[(i + 1) % 3], autoPlayer: 'normal', seed: 40 + i });
+      const s = E.createMatch({ hero, rival: ids[(i + 1) % ids.length], autoPlayer: 'normal', seed: 40 + i });
       run(s, 40 * 60);
       assert.strictEqual(s.phase, 'over', `${hero} did not finish`);
       assert.strictEqual(s.lives[1 - s.winner], 0);
@@ -293,12 +343,65 @@ describe('Celestial Colosseum: heroes and rival', () => {
   });
 });
 
+describe('Celestial Colosseum: tournament', () => {
+  it('has ten rounds with known heroes and rules, and the rival grows stronger', () => {
+    assert.strictEqual(E.LADDER.length, 10);
+    E.LADDER.forEach((r, i) => {
+      assert.ok(E.HEROES[r.rival] && E.LEVELS[r.level]);
+      assert.ok(!r.twist || E.TWISTS[r.twist]);
+      if (i) assert.ok(r.gain >= E.LADDER[i - 1].gain, `round ${i + 1}`);
+      const s = E.createMatch({ hero: 'ilvar', rival: r.rival, difficulty: r.level, gain: r.gain, twist: r.twist, lives: r.lives });
+      assert.strictEqual(s.ai[1].gain, r.gain, 'the announced share must be the real one');
+      assert.strictEqual(s.ai[0], null);
+    });
+  });
+
+  it('special rules do what they announce, for both sides', () => {
+    const plain = match(), at = (twist) => match({ twist });
+    const ram = (s) => s.monsters.find((m) => m.type === 'ram');
+    assert.strictEqual(ram(at('gold')).gold, Math.round(ram(plain).gold * 1.5));
+    assert.ok(ram(at('giants')).maxHp > ram(plain).maxHp && ram(at('giants')).r > ram(plain).r);
+    assert.strictEqual(at('rush').duelIn, 60);
+    for (const side of [0, 1]) {
+      const usual = E.stats(plain.heroes[side]);
+      assert.ok(Math.abs(E.stats(at('glass').heroes[side]).dmg / usual.dmg - 1.35) < 0.001);
+      assert.ok(E.stats(at('swift').heroes[side]).cdr > usual.cdr + 0.25);
+      assert.deepStrictEqual(at('core').heroes[side].items, ['core']);
+    }
+    const tight = at('ring');
+    tight.duelIn = 0.01;
+    run(tight, 5, (m) => m.phase === 'duel');
+    tight.heroes.forEach((h) => { h.hp = 1e6; });
+    run(tight, 10);
+    assert.ok(tight.ring < E.RULES.pitRadius);
+  });
+
+  it('gives one to three stars by the lives that are left', () => {
+    const stars = (winner, left) => E.starsFor({ winner, lives: [left, 0], startLives: 10 });
+    assert.deepStrictEqual([stars(1, 9), stars(0, 1), stars(0, 5), stars(0, 8)], [0, 1, 2, 3]);
+  });
+
+  it('continues matches stored by the previous version', () => {
+    const s = JSON.parse(JSON.stringify(match({ rivalAi: true })));
+    delete s.twist;
+    s.heroes.forEach((h) => ['fireT', 'fireTick', 'fireDmg', 'mistT', 'whirlT', 'whirlTick', 'balmT', 'balm', 'beeTick', 'twist'].forEach((k) => delete h[k]));
+    E.adopt(s);
+    run(s, 20);
+    s.heroes.forEach((h) => assert.ok(Number.isFinite(h.hp) && Number.isFinite(h.x)));
+  });
+});
+
 describe('Celestial Colosseum: page', () => {
   it('has German and English texts for the same keys', () => {
     const source = html.match(/var TEXT = ({[\s\S]*?\n {6}});/);
     const texts = new Function(`return ${source[1]}`)();
     assert.deepStrictEqual(Object.keys(texts.en).sort(), Object.keys(texts.de).sort());
     assert.strictEqual(texts.en.how.length, texts.de.how.length);
+    const names = new Function(`return ${html.match(/var NAMES = ({[\s\S]*?\n {6}});/)[1]}`)();
+    for (const lang of ['de', 'en']) {
+      for (const id of Object.keys(E.HEROES)) assert.ok(names[lang][id] && names[lang].skills[id].r, `${lang} ${id}`);
+      for (const id of Object.keys(E.TWISTS)) assert.ok(texts[lang][`tw_${id}`] && texts[lang][`tw_${id}Sub`], `${lang} ${id}`);
+    }
   });
 
   it('works without browser dialogs and without foreign servers', () => {

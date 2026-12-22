@@ -18,7 +18,7 @@ Stand: 22.12.2026 · von Claude · Maßgeblich bleibt der Code auf `main`.
 - Das Duell dauert höchstens 45 Sekunden. Ab Sekunde 18 wird der Ring enger. Läuft die Zeit ab, gewinnt, wer den größeren Anteil Leben hat.
 - Gekauft wird nur im eigenen Heiligtum. Der Rückruf dauert 2,5 Sekunden und bricht bei Schaden ab.
 - Sechs Teile, drei Kombinationen, drei stärkste Gegenstände. Für die stärksten braucht man einen Sternkern vom Nachtschlund, dem Boss in der Mitte.
-- Helden: Ilvar (Nahkampf, Stärke), Sira (Fernkampf, Agilität), Neru (Fernkampf, Intelligenz). Höchststufe 15.
+- Helden zum Start: Ilvar (Nahkampf, Stärke), Sira (Fernkampf, Agilität), Neru (Fernkampf, Intelligenz). Drei weitere stehen im Nachtrag. Höchststufe 15.
 
 ## Aufbau von `apps/celestialarena/index.html`
 
@@ -41,6 +41,21 @@ Alle Punkte: Claude, vorläufig.
 - Ein von selbst gewähltes Ziel wird höchstens 310 Einheiten weit verfolgt. Vorher lief der Held dem Rivalen bis nach Hause nach.
 - Gespeicherte Partien haben jetzt Version 2. Ältere werden verworfen.
 
+## Nachtrag 22.12.2026: Turnier und drei neue Helden
+
+Entscheidung Manuel, 22.12.2026: „ok mach alles was gestartet wurde fertig, stoppe dann aber“. Diese Stufe war begonnen und ist damit die letzte. Alles Weitere steht unter „Nächste Schritte“ als offen.
+
+Alle Punkte ab hier: Claude, vorläufig.
+
+- Neue Helden, eigene Entwürfe: Brana (Nahkampf, Stärke: Sprung mit Betäubung, Feuer um sich herum, weniger Schaden), Kesh (Nahkampf, Agilität: taucht hinter dem Ziel auf, weicht im Nebel aus, Wirbel), Mirra (Fernkampf, Intelligenz: Schwarm am Ziel, Heilung mit bremsendem Honig, Bienen).
+- Das Turnier hat zehn Runden (`LADDER`). Jeder Sieg öffnet die nächste. Der Rivale sammelt zuerst 40 % weniger Gold und Erfahrung als der Spieler, am Ende 10 % mehr. Der Anteil steht vor jeder Runde auf dem Bildschirm. Neun Runden gehen über 10 Leben, die letzte über 20.
+- Sterne nach übrigen Leben: ein Stern für den Sieg, zwei ab der Hälfte, drei ab vier Fünfteln.
+- Sonderregeln (`TWISTS`) gelten für beide Seiten: Goldrausch, Sternenfall, Eilmarsch, Enger Ring, Riesenwuchs, Glasklingen, Flinke Hände.
+- Medaillen je Held für einen Sieg auf Leicht, Normal und Schwer, in Turnier und freier Partie.
+- Das Turnier ist die Voreinstellung. So muss ein neuer Spieler weder Stärke noch Länge wählen.
+- Speicher: neu `manualai_celestial_path` (Sterne). `manualai_celestial_record` enthält jetzt auch Medaillen. Gespeicherte Partien haben Version 3, Version 2 wird übernommen (`adopt`).
+- Balance: 15 Heldenpaarungen mit je 24 Partien Computer gegen Computer, Siegquote je Paarung zwischen 25 und 75 %. Im Turnier gewinnt ein schwacher Computerspieler die ersten beiden Runden fast immer, Runde 10 nie. Ein normaler gewinnt Runde 10 in etwa einem von fünf Versuchen.
+
 ## Nicht geprüft
 
 - Schwierigkeit mit echten Spielern.
@@ -49,5 +64,5 @@ Alle Punkte: Claude, vorläufig.
 
 ## Nächste Schritte
 
-- Claude: weitere Helden und Gründe zum Wiederkommen, danach Balance nachstellen.
-- Manuel: eine Partie spielen und sagen, was zu leicht, zu schwer oder unklar ist.
+- Manuel: ein paar Turnierrunden auf dem eigenen Handy spielen und sagen, was zu leicht, zu schwer oder unklar ist.
+- Offen, nicht begonnen: Tageskampf, Sonderregeln in der freien Partie, weitere Gegenstände, Mehrspieler.
