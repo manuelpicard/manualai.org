@@ -85,7 +85,7 @@ All 10 apps are neatly organized into the `/apps` directory. Below is the direct
 ### 7. Rift Vanguard (Hero Line Wars Adaptation)
 - **Directory**: `/apps/riftvanguard/`
 - **Main Files**:
-  - `apps/riftvanguard/index.html`: Top-down hero control (WASD/Arrows + Q/W/E/R abilities), dual lane portal defense, 10-second income payout, mercenary creep queue.
+  - `apps/riftvanguard/index.html`: Three script blocks: `#rift-engine` (rules, no DOM), `#rift-art` (all figures drawn in code), `#rift-ui` (texts DE/EN, drawing, sound, input). Tap or arrow keys to move, Q/W/E spells, R seal, H potion, 1-3 send monsters, T next tier, 5-8 equipment.
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/riftvanguard/index.html` as the root `/index.html`.

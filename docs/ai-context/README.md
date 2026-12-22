@@ -14,6 +14,7 @@ Dieser Ordner enthält dauerhaft relevante Projekt- und Gesprächskontexte für 
 - [`fishroyale/2026-12-22-echtzeit-drei-bahnen.md`](fishroyale/2026-12-22-echtzeit-drei-bahnen.md) — Umbau zum Echtzeit-Kartenduell mit drei Bahnen: Entscheidungen, Aufbau, Balance, Quellen. Gilt vor dem älteren Fish-Royale-Kontext.
 - [`fishroyale/2026-10-10-conversation.json`](fishroyale/2026-10-10-conversation.json) — maschinenlesbares Manifest zum Fish-Royale-/pwnd-Kontext.
 - [`biomancer/2026-12-22-legion-td.md`](biomancer/2026-12-22-legion-td.md) — Umbau von Biomancer nach dem Vorbild Legion TD: Entscheidungen, Aufbau der Datei, Balance, offene Punkte.
+- [`riftvanguard/2026-12-22-hero-line-wars.md`](riftvanguard/2026-12-22-hero-line-wars.md) — Umbau von Rift Vanguard nach dem Vorbild Hero Line Wars: Entscheidungen, Aufbau der Datei, Balance, offene Punkte.
 
 ## Verwendung durch zukünftige KI-Sitzungen
 
