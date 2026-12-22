@@ -1,4 +1,5 @@
 import groovy.json.JsonSlurper
+import java.net.URLEncoder
 
 // Ein Projekt, zehn Apps: Jede App aus ../../apps.json wird eine eigene Variante mit eigenem Paketnamen.
 // Die App öffnet ihre Seite auf app.manualai.org im Vollbild (Trusted Web Activity).
@@ -36,7 +37,7 @@ android {
                 manifestPlaceholders["pathPrefix"] = "/$folder/"
                 resValue("string", "app_name", app["name"] as String)
                 resValue("string", "launcher_name", app["shortName"] as String)
-                resValue("string", "launch_url", "$origin/${java.net.URLEncoder.encode(folder, "UTF-8")}/")
+                resValue("string", "launch_url", "$origin/${URLEncoder.encode(folder, "UTF-8")}/")
                 resValue("color", "bar", app["theme"] as String)
                 resValue("color", "splash", app["background"] as String)
             }

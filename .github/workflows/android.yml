@@ -89,6 +89,9 @@ jobs:
           timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
       - name: App öffnen
         run: bash mobile/android/emulator-test.sh out
+      - name: Bilder ins Protokoll (nur zur Einrichtung)
+        if: always()
+        run: for f in shots/*.png; do echo "BILD $f"; convert "$f" -resize 300x -quality 60 jpg:- | base64 -w0 | fold -w 3000; echo; echo ENDE; done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
