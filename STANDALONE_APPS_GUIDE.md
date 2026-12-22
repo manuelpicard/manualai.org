@@ -62,12 +62,12 @@ Each app folder also holds `manifest.webmanifest`, `sw.js` and `icons/`, which m
 ### 5. TaubenVSKrähen (Pigeons vs. Crows Urban Strategy)
 - **Directory**: `/apps/TaubenVSKrähen/`
 - **Main Files**:
-  - `apps/TaubenVSKrähen/index.html`: Tactical territory grid, turn timer, AI opponent, procedural sound effects.
+  - `apps/TaubenVSKrähen/index.html`: Turn-based city strategy: `<script id="engine">` holds rules, maps, missions and the computer player without any page access (tested by `apps/test/tauben.test.mjs`), the second script draws the city as SVG and handles input and sound.
   - `apps/TaubenVSKrähen/favicon.png`: Dedicated retro bird badge.
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/TaubenVSKrähen/index.html` as the root `/index.html` and copy `favicon.png`.
-  3. Runs immediately without build steps or complex configurations.
+  3. Runs entirely in the client. Stars, chosen side and the running match are kept in localStorage (`taubenkraehen_save`).
 
 ---
 
@@ -136,7 +136,7 @@ Each app folder also holds `manifest.webmanifest`, `sw.js` and `icons/`, which m
 | **MyDog** | `/apps/mydog/` | Pet Matching | 30 Questions, 18 Dogs |
 | **MyCat** | `/apps/mycat/` | Pet Matching | 30 Questions, 18 Cat Types |
 | **Fish Royale** | `/apps/fishroyale/` | Real-Time Card Duel | Three Lanes: Sea and Land |
-| **TaubenVSKrähen** | `/apps/TaubenVSKrähen/` | Board Tactics | Park District Conquest |
+| **TaubenVSKrähen** | `/apps/TaubenVSKrähen/` | City Strategy | Pigeons vs. Crows, Campaign for Both Sides |
 | **Biomancer Garrison** | `/apps/biomancer/` | Tactical TD | Legion TD |
 | **Rift Vanguard** | `/apps/riftvanguard/` | Action Line Wars | Hero Line Wars |
 | **MegaMall Rush** | `/apps/malltd/` | Open Mazing TD | Shopping Maul |

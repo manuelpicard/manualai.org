@@ -50,7 +50,8 @@ apps/
 5. **`TaubenVSKrähen/`**
    - **Type**: Turn-Based Urban Strategy
    - **Entrypoint**: `apps/TaubenVSKrähen/index.html`
-   - **Features**: 5 park districts, turn timer, territory conquer mechanics.
+   - **Features**: City maps with quarters, water, parks, markets and towers. Two flocks, each with 5 kinds of birds and its own flock power, nests that hatch new birds, fights with an exact forecast. A campaign of 6 maps for pigeons and for crows, free play with 4 levels, bird book, saved game. Single player against the computer.
+   - **Structure**: `<script id="engine">` holds the pure rules and the computer player without DOM. `apps/test/tauben.test.mjs` loads it and plays whole matches.
 
 ---
 
