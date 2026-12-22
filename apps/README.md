@@ -4,7 +4,7 @@ This directory houses all 10 independent, modular web applications and games cre
 
 ```
 apps/
-├── pwnd/             # 01. Pond Ecosystem Quiz Battle & AI Strategy
+├── pwnd/             # 01. Pond Village Base Builder + quiz/ (quiz battle)
 ├── mydog/            # 02. Dog Matching (30 questions, 18 breeds)
 ├── mycat/            # 03. Cat Matching (30 questions, 18 types) + cats&dogs/ (dating profile, in progress)
 ├── fishroyale/       # 04. Three-Lane Real-Time Card Duel (sea lane + two land lanes)
@@ -22,10 +22,11 @@ apps/
 
 ### Part 1: Core manualAI Experiences
 1. **`pwnd/`**
-   - **Type**: Interactive Pond Simulation & Quiz Strategy
-   - **Entrypoint**: `apps/pwnd/index.html`
-   - **Key Assets**: `pwnd-ai-questions.json`
-   - **Server-authoritative rebuild**: `apps/pwnd/rebuild/` contains the full Node/MySQL game, deterministic engines, migrations, tests, approved plan and AI handoff. The existing static demo remains unchanged. See `apps/pwnd/rebuild/README.md` and `apps/pwnd/rebuild/ai-context/AI_HANDOFF.md`.
+   - **Type**: Base Builder in a Pond (village, animals, attacks on computer villages)
+   - **Entrypoint**: `apps/pwnd/index.html`, quiz battle: `apps/pwnd/quiz/index.html`
+   - **Features**: 28×28 grid, 15 buildings plus walls, build times, 7 trainable animals, 12 fox villages, raids on generated computer villages, fox visits while away, replays, save file. All opponents are played by the computer.
+   - **Key Assets**: `pwnd-ai-questions.json` (used by `api/pwnd-question.js`)
+   - **Server-authoritative rebuild**: `apps/pwnd/rebuild/` contains the full Node/MySQL game, deterministic engines, migrations, tests, approved plan and AI handoff. It is separate from the static game above. See `apps/pwnd/rebuild/README.md` and `apps/pwnd/rebuild/ai-context/AI_HANDOFF.md`.
 
 2. **`mydog/`**
    - **Type**: Two-Way Pet Matching (Canine)
