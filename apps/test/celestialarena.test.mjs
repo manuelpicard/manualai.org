@@ -179,6 +179,63 @@ describe('Celestial Colosseum: shop and items', () => {
   });
 });
 
+describe('Celestial Colosseum: events', () => {
+  it('no event in the first hunt, exactly one kind at a time afterwards', () => {
+    const s = match();
+    s.duelIn = 60;
+    assert.ok(!run(s, 59).some((e) => e.type === 'happening'));
+    run(s, 80, (m) => m.duelNo === 1 && m.phase === 'hunt');
+    s.duelIn = 90;
+    assert.strictEqual(run(s, 60).filter((e) => e.type === 'happening').length, 1);
+  });
+
+  it('gold rain falls in mirrored pairs and pays whoever walks over a coin', () => {
+    const s = match();
+    E.startHappening(s, 'rain');
+    run(s, 0.2);
+    assert.strictEqual(s.coins.length, 2);
+    assert.strictEqual(s.coins[0].x + s.coins[1].x, E.WORLD.w);
+    const gold = s.heroes[0].gold;
+    s.heroes[0].x = s.coins[0].x; s.heroes[0].y = s.coins[0].y;
+    const worth = s.coins[0].gold;
+    run(s, 0.5);
+    assert.strictEqual(s.heroes[0].gold, gold + worth);
+  });
+
+  it('the lantern blesses a hero who stands there alone, until after the next duel', () => {
+    const s = match();
+    const [a, b] = s.heroes;
+    E.startHappening(s, 'race');
+    a.x = b.x = s.happening.x; a.y = s.happening.y; b.y = s.happening.y + 40;
+    a.hp = b.hp = 1e6;
+    run(s, 4);
+    assert.ok(!a.bless && !b.bless, 'nobody wins while both are there');
+    b.x = E.HOMES[1].x; b.y = E.HOMES[1].y;
+    const before = E.stats(a).dmg;
+    run(s, 4);
+    assert.ok(a.bless);
+    assert.ok(E.stats(a).dmg > before);
+    s.duelIn = 0.01;
+    run(s, 5, (m) => m.phase === 'duel');
+    assert.ok(a.bless, 'the blessing counts in the duel');
+    E.hurt(s, a, b, 1e7, 'pure');
+    run(s, 0.1);
+    assert.ok(!a.bless);
+  });
+
+  it('double bounty doubles the gold of monsters', () => {
+    const pay = (kind) => {
+      const s = match();
+      if (kind) E.startHappening(s, kind);
+      const m = s.monsters.find((u) => u.type === 'ram');
+      const gold = s.heroes[0].gold;
+      E.hurt(s, s.heroes[0], m, 1e6, 'pure');
+      return s.heroes[0].gold - gold;
+    };
+    assert.strictEqual(pay('double'), 2 * pay(null));
+  });
+});
+
 describe('Celestial Colosseum: heroes and rival', () => {
   it('offers three heroes with three working abilities each', () => {
     const ids = Object.keys(E.HEROES);
