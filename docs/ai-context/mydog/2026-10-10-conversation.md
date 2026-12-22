@@ -204,3 +204,30 @@ Die Sätze am Ende stammen aus früheren Entscheidungen: „Vielleicht doch ein 
 1. **PICARD Legal/Datenschutz:** Rechtstexte prüfen und freigeben.
 2. **Nutzer:** Entscheiden, ob die echte Dating-App gebaut wird. Sie braucht Konten, einen Server mit Datenbank, eine Altersprüfung, Melden und Blockieren sowie einen geprüften Datenschutz.
 3. **Claude:** Danach das Konzept für die Dating-App schreiben. Offen ist die frühere Idee, nach Genotyp auszuwählen. Genetische Daten und Angaben zur sexuellen Orientierung sind nach [Art. 9 DSGVO](https://dejure.org/gesetze/DSGVO/9.html) besonders geschützt. Die aktuelle Version fragt beides nicht ab. Keine Rechtsberatung.
+
+## Nachtrag 22.12.2026, Stufe 2: zu zweit suchen, vergleichen, ausprobieren
+
+### Entscheidungen des Nutzers (22.12.2026)
+
+- Die Dating-App ist nur über MyDog oder MyCat erreichbar („Also die Dating App soll quasi nur über mydog bzw mycat erreichbar sein“).
+- Alle Apps werden Handy-Apps. Alle Apps werden laufend getestet und verbessert.
+
+### Umsetzung (Claude, 22.12.2026, vorläufig)
+
+- **Cats & Dogs** hat keinen Eintrag im Hub. Ohne Ergebnis aus einem der Tests zeigt die Seite nur den Weg zu MyDog und MyCat. Die Apps verlinken sie nur noch über „Mitnehmen und weiter“.
+- **Zu zweit suchen:** Die zweite Person macht den Test auf demselben Handy oder über einen Link. Zeit, Erfahrung und Platz gelten für den gemeinsamen Haushalt (`household`), Wünsche zählen für jede Person einzeln (`rankTwo`). Die App zeigt auch, wo sich beide einig sind und worüber sie reden sollten.
+- **Der Link** enthält die Testwerte hinter dem `#` und keine Namen. Browser senden diesen Teil nicht an den Server. Ein Prüfzeichen erkennt beschädigte Links. Von der zweiten Person speichert die App nur Testwerte, keine Antworten.
+- **Vergleichen:** bis zu drei gemerkte Tiere nebeneinander.
+- **Was wäre, wenn …?:** einzelne Alltagsantworten ändern und die neue Reihenfolge sofort sehen.
+- **Handy:** Navigation, Antworten und wichtige Knöpfe liegen unten im Daumenbereich.
+- **Zwergpudel:** Werte angepasst, weil er bei zufälligen Antworten zu oft vorne lag (vorher rund 28 %, jetzt rund 13 %).
+- **Deploy:** Der Dateiname des Pakets enthält jetzt die Nummer des Versuchs. Vorher scheiterte ein erneuter Start an zwei gleichnamigen Paketen.
+
+### Nicht geprüft
+
+- Der Weg „Link teilen“ über das Teilen-Menü eines echten Handys. Getestet wurde das Kopieren des Links und das Öffnen in einem zweiten Browser.
+
+### Nächste Schritte
+
+1. **Claude:** weiter testen und verbessern.
+2. **Nutzer:** klären, welche Gesellschaft Anbieter der Apps ist, siehe Rechtstexte.

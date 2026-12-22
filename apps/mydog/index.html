@@ -74,6 +74,7 @@
     /* Start */
     .home { display: grid; gap: 26px; align-items: center; }
     .home-copy { display: grid; gap: 18px; justify-items: start; }
+    .home-copy .btn-text:first-child { margin-left: -10px; }
     .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .trio svg { display: block; width: 100%; height: auto; }
     .trio svg:nth-child(2) { transform: translateY(18px); }
@@ -81,7 +82,8 @@
 
     /* Test */
     .quiz { max-width: 640px; margin: 0 auto; display: grid; gap: 20px; }
-    .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .quiz-top { display: grid; gap: 10px; }
+    .quiz .btn-text { margin-left: -10px; }
     .bar { height: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
     .bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
     .question { min-height: 3.3em; font-size: clamp(24px, 5vw, 34px); font-weight: 760; letter-spacing: -.04em; line-height: 1.12; text-wrap: balance; }
@@ -144,6 +146,33 @@
     .tile span { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.35; }
     .tile .pct { color: var(--forest-text); font-weight: 750; }
 
+    /* Zu zweit, Vergleich, Was wäre wenn */
+    .score.three .score-big { grid-row: span 3; }
+    .lab { position: sticky; bottom: 12px; z-index: 20; display: grid; gap: 12px 20px; padding: 14px 18px; border: 1px solid var(--line-strong); border-radius: 24px; background: var(--card); box-shadow: var(--shadow); }
+    .lab-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .lab-top a { display: grid; justify-items: center; color: var(--ink); text-align: center; text-decoration: none; font-size: 13px; line-height: 1.25; }
+    .lab-top svg { width: 58px; height: auto; }
+    .lab-top b { overflow-wrap: anywhere; }
+    .lab-top span { color: var(--forest-text); font-weight: 750; }
+    .lab-side .small { display: block; }
+    .lab-side { display: grid; gap: 10px; align-content: center; }
+    .lab-side .btn { min-height: 44px; padding: 8px 18px; font-size: 15px; }
+    @media (min-width: 640px) { .lab { grid-template-columns: 1.1fr 1fr; } .lab-top svg { width: 76px; } }
+    .labs { display: grid; gap: 14px; margin-top: 8px; }
+    .lab-row { display: grid; gap: 7px; font-weight: 700; }
+    .lab-row select { width: 100%; min-height: 52px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; font-weight: 600; }
+    .cmp { border: 1px solid var(--line); border-radius: 28px; background: var(--card); overflow: hidden; }
+    .cmp-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px 12px; padding: 14px 16px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.35; }
+    .cmp-row > b { grid-column: 1 / -1; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .cmp-row strong { display: block; margin-bottom: 5px; }
+    .cmp-row .bar { display: block; }
+    .cmp-top { border-top: 0; background: var(--stage); padding-bottom: 12px; }
+    .cmp-top a { display: grid; justify-items: center; align-content: start; gap: 8px; color: var(--ink); text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+    .cmp-top svg { width: min(100%, 150px); height: auto; }
+    @media (min-width: 820px) { .cmp-row { grid-template-columns: 170px repeat(var(--n), minmax(0, 1fr)); padding: 14px 24px; } .cmp-row > b { grid-column: auto; font-size: 13px; } }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (min-width: 820px) { .cmp-row > .sr { position: static; width: auto; height: auto; visibility: hidden; clip-path: none; } }
+
     /* Schluss und Info */
     .end { display: grid; gap: 14px; max-width: 720px; margin: 0 auto; padding-top: 16px; }
     .panel { display: grid; gap: 14px; justify-items: start; padding: 26px; border: 1px solid var(--line); border-radius: 28px; background: var(--card); }
@@ -159,16 +188,35 @@
     .trait span { color: var(--muted); }
     .trait b { grid-column: 1 / -1; }
 
-    .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 100; max-width: calc(100% - 40px); padding: 12px 20px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 650; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+    .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 100; width: max-content; max-width: calc(100% - 40px); text-align: center; padding: 12px 20px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 650; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .enter { animation: enter .35s ease both; }
     @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
+    /* Handy: Navigation und Knöpfe liegen unten, wo der Daumen hinkommt */
+    @media (max-width: 700px) {
+      .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; gap: 2px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--paper); }
+      .tab { flex: 1; min-height: 48px; padding: 0 6px; white-space: nowrap; }
+      main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+      .actions { bottom: calc(61px + env(safe-area-inset-bottom, 0px)); }
+      .lab { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); padding: 12px 14px; gap: 8px; }
+      .lab-top svg { width: 44px; }
+      .lab-top { gap: 6px; }
+      .lab-side { justify-items: center; text-align: center; gap: 4px; }
+      .now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .toast { bottom: calc(142px + env(safe-area-inset-bottom, 0px)); }
+      .home { gap: 34px; padding-top: 6px; }
+      .home .trio { order: -1; }
+      .home-copy .btn-row, .home-copy .btn-row .btn { width: 100%; }
+      body[data-view="test"] .tabs { display: none; }
+      body[data-view="test"] main { display: grid; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+      .quiz { width: 100%; grid-template-rows: auto 1fr auto auto; }
+      .ask { align-self: center; }
+      .question { min-height: 0; }
+    }
     @media (max-width: 460px) {
       header { padding-left: 14px; padding-right: 14px; }
       .btn-icon { padding: 0 9px; }
-      .tabs { padding-left: 8px; padding-right: 8px; gap: 0; }
-      .tab { padding: 0 12px; }
       .word { display: none; }
       .actions .btn { padding-left: 12px; padding-right: 12px; font-size: 15px; }
     }
@@ -305,6 +353,7 @@
     // near:  Beide sollen ähnlich sein.                             (Passt er zu dir?)
     // over:  So stark zählt es, wenn der Mensch deutlich mehr bietet, als das Tier braucht.
     // hard:  Fehlt hier viel, sinkt die ganze Seite zusätzlich.
+    var CODE = 'd1'; // Kennung im Link für die Suche zu zweit
     var RULES = {
       move: { side: 'you', kind: 'need', w: 3, over: 1, hard: 1 }, mind: { side: 'you', kind: 'need', w: 2, over: .9 }, exp: { side: 'you', kind: 'need', w: 2.2, over: .4, hard: 1 },
       care: { side: 'you', kind: 'need', w: 1.8, over: .2 }, space: { side: 'you', kind: 'need', w: 1.2, over: .3 }, alone: { side: 'you', kind: 'offer', w: 1.6, hard: 1 },
@@ -346,7 +395,7 @@
         t: { move: 90, mind: 90, exp: 80, care: 58, space: 78, alone: 34, size: 90, hair: 96, bark: 78, cuddle: 55, kids: 66, pets: 48, visit: 28 }, m: [34, 58, 56, 66, 32] },
       { id: 'poodle', name: { de: 'Zwergpudel', en: 'Miniature Poodle' }, type: { de: 'Der Schnelldenker', en: 'The Quick Mind' },
         desc: { de: 'Klug, leichtfüßig, haart kaum. Er lernt Tricks schneller, als dir neue einfallen.', en: 'Clever, light on its feet, hardly sheds. Learns tricks faster than you can invent them.' },
-        sz: 's', ex: 60, groom: 3, shed: 0, life: '12+', t: { move: 52, mind: 76, exp: 28, care: 96, space: 24, alone: 30, size: 26, hair: 4, bark: 52, cuddle: 78, kids: 78, pets: 80, visit: 66 }, m: [62, 94, 70, 40, 22] },
+        sz: 's', ex: 60, groom: 3, shed: 0, life: '12+', t: { move: 56, mind: 84, exp: 38, care: 98, space: 26, alone: 22, size: 24, hair: 4, bark: 62, cuddle: 80, kids: 68, pets: 70, visit: 66 }, m: [62, 94, 70, 40, 22] },
       { id: 'chihuahua', name: { de: 'Chihuahua', en: 'Chihuahua' }, type: { de: 'Der Mutige im Kleinformat', en: 'The Pocket-Sized Hero' },
         desc: { de: 'Wenig Hund, viel Charakter. Er sucht sich einen Lieblingsmenschen und meint es ernst.', en: 'Little dog, lots of character. Picks one favourite person and means it.' },
         sz: 's', ex: 30, groom: 1, shed: 1, life: '12+', health: { de: 'Keine „Teacup“-Zucht kaufen. Extrem kleine Tiere sind oft krank.', en: 'Do not buy “teacup” puppies. Extremely small dogs are often ill.' },
@@ -449,6 +498,62 @@
       return PETS.map(function (p) { return match(p, prof); }).sort(function (a, b) { return b.raw - a.raw; });
     }
 
+    /* Zu zweit: Den Alltag teilt ihr euch, die Wünsche hat jeder für sich. */
+    var TEAM = { move: 'more', play: 'more', mind: 'more', exp: 'more', care: 'more', alone: 'min', kids: 'max', pets: 'max', space: 'mid', out: 'mid', mate: 'mid', visit: 'mid' };
+    function household(a, b) {
+      var home = {};
+      Object.keys(TEAM).forEach(function (k) {
+        var x = a.v[k], y = b.v[k];
+        if (x === undefined && y === undefined) return;
+        if (x === undefined || y === undefined) home[k] = x === undefined ? y : x;
+        else home[k] = { max: Math.max(x, y), min: Math.min(x, y), more: Math.max(x, y) * .7 + Math.min(x, y) * .3, mid: (x + y) / 2 }[TEAM[k]];
+      });
+      return home;
+    }
+    function rankTwo(a, b) {
+      var home = household(a, b);
+      function inside(p) {
+        var v = {};
+        [p.v, home].forEach(function (from) { Object.keys(from).forEach(function (k) { v[k] = from[k]; }); });
+        return { v: v, b: p.b };
+      }
+      var one = inside(a), two = inside(b);
+      return PETS.map(function (p) {
+        var x = match(p, one), y = match(p, two);
+        var all = (Math.min(x.you, x.pet, y.pet) + (x.you + x.pet + y.pet) / 3) / 2 * (1 - (p.malus || 0) / 100);
+        return { id: p.id, all: Math.round(all), one: x.pet, two: y.pet, you: x.you, raw: all };
+      }).sort(function (m, n) { return n.raw - m.raw; });
+    }
+
+    // Link für die zweite Person: die Testwerte als kurze Zeichenkette, mit Prüfzeichen am Ende
+    var BIG5 = ['O', 'C', 'E', 'A', 'N'], KEYS = Object.keys(RULES).filter(function (k) { return RULES[k].kind !== 'temper'; });
+    function two36(n) { return ('0' + n.toString(36)).slice(-2); }
+    function checksum(s) { var n = 7, i; for (i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 1296; return two36(n); }
+    function pack(p) {
+      var body = CODE + KEYS.map(function (k) { return p.v[k]; }).concat(BIG5.map(function (k) { return p.b[k]; })).map(function (x) { return x === undefined ? 'zz' : two36(Math.round(x)); }).join('');
+      return body + checksum(body);
+    }
+    function unpack(code) {
+      var body = String(code).slice(0, -2), out = { v: {}, b: {} }, ok = true;
+      if (body.length !== 2 + 2 * (KEYS.length + 5) || body.slice(0, 2) !== CODE || !/^[0-9a-z]+$/.test(code) || checksum(body) !== code.slice(-2)) return null;
+      KEYS.concat(BIG5).forEach(function (k, i) {
+        var s = body.substr(2 + i * 2, 2), n = parseInt(s, 36), trait = i >= KEYS.length;
+        if (s === 'zz' && !trait) return;
+        if (!(n >= 0 && n <= 100)) ok = false;
+        out[trait ? 'b' : 'v'][k] = n;
+      });
+      return ok ? out : null;
+    }
+
+    // Worüber zwei Menschen reden sollten, und wo sie sich einig sind
+    function talk(a, b) {
+      var out = { differ: [], agree: [] };
+      Object.keys(TALK).map(function (k) { return { k: k, gap: a.v[k] === undefined || b.v[k] === undefined ? null : Math.abs(a.v[k] - b.v[k]) }; })
+        .filter(function (x) { return x.gap !== null; }).sort(function (x, y) { return y.gap - x.gap; })
+        .forEach(function (x) { if (x.gap >= 30) out.differ.push(TALK[x.k].t); else if (x.gap <= 12) out.agree.push(TALK[x.k].n); });
+      return out;
+    }
+
     // Sätze zu den Treffern. Reihenfolge zählt: Der erste passende Satz gewinnt. p = Tier, y = du.
     var WORDS = {
       move: { good: [
@@ -515,6 +620,14 @@
       [{ de: 'Er bringt Ruhe hinein, wenn es bei dir stürmt.', en: 'It brings calm when things get stormy for you.' }, { de: 'Du bleibst gelassen. Sein Tempo hältst du gut aus.', en: 'You stay relaxed. You can handle its pace.' }],
       [{ de: 'Ihr habt beide euren eigenen Kopf.', en: 'You both have a mind of your own.' }, { de: 'Ihr macht beide gern Dinge gemeinsam.', en: 'You both like doing things together.' }]
     ];
+
+    // Wünsche, bei denen zwei Menschen auseinanderliegen können
+    var TALK = {
+      size: { n: { de: 'Größe', en: 'size' }, t: { de: 'Eine Person stellt sich einen kleineren Hund vor als die andere.', en: 'One of you has a smaller dog in mind than the other.' } },
+      hair: { n: { de: 'Hundehaare', en: 'dog hair' }, t: { de: 'Hundehaare stören eine Person deutlich mehr als die andere.', en: 'Dog hair bothers one of you much more than the other.' } },
+      bark: { n: { de: 'Bellen', en: 'barking' }, t: { de: 'Beim Bellen ist eine Person viel empfindlicher als die andere.', en: 'One of you is much more sensitive to barking than the other.' } },
+      cuddle: { n: { de: 'Nähe', en: 'closeness' }, t: { de: 'Eine Person will den Hund ganz nah bei sich, die andere lieber mit etwas Abstand.', en: 'One of you wants the dog very close, the other prefers some distance.' } }
+    };
 
     function because(pet, res, prof) {
       function pick(list, p, y) { for (var i = 0; i < list.length; i++) if (list[i][0](p, y)) return list[i][1]; return null; }
@@ -702,6 +815,9 @@
       return null;
     }
     var SAY = {
+      twoLead: { de: 'Ein Hund zieht bei euch beiden ein. Deshalb rechnet MyDog hier mit zwei Tests und sucht den Hund, mit dem ihr beide gut lebt.', en: 'A dog moves in with both of you. So MyDog uses two tests here and looks for the dog you can both live with happily.' },
+      twoAsk: { de: 'Lass uns zu zweit nach einem Hund suchen. Mach den Test, dann sehen wir, wer zu uns beiden passt.', en: 'Let’s look for a dog together. Take the test and we will see which one suits us both.' },
+      weFit: { de: 'Ihr passt zu ihm', en: 'You two suit it' },
       mind: { de: 'Für neugierige Köpfe', en: 'For curious minds' },
       homeTitle: { de: 'Welcher Hund passt zu dir?', en: 'Which dog suits you?' },
       homeLead: { de: '30 Fragen zu deinem Alltag und deiner Art. Danach triffst du 18 Hunde, sortiert nach Passung. Und du erfährst, ob du auch zu ihnen passt.', en: '30 questions about your routine and your nature. Then you meet 18 dogs, sorted by fit. And you find out whether you suit them, too.' },
@@ -729,7 +845,7 @@
       start: { de: 'Test starten', en: 'Start the test' }, resume: { de: 'Weiter bei Frage {n}', en: 'Continue at question {n}' },
       toMatches: { de: 'Zu deinen Treffern', en: 'Go to your matches' }, again: { de: 'Test neu machen', en: 'Take the test again' },
       take: { de: 'Persönlichkeit aus {app} übernehmen (nur 14 Fragen)', en: 'Bring your personality from {app} (only 14 questions)' },
-      play: { de: 'Der Test ist ein Spiel zur Orientierung und keine Beratung. Deine Antworten bleiben in diesem Browser.', en: 'The test is a playful guide, not professional advice. Your answers stay in this browser.' },
+      play: { de: 'Der Test ist ein Spiel zur Orientierung und keine Beratung. Deine Antworten bleiben in diesem Browser, außer du teilst sie selbst.', en: 'The test is a playful guide, not professional advice. Your answers stay in this browser unless you share them yourself.' },
       tabTest: { de: 'Test', en: 'Test' }, tabMatch: { de: 'Treffer', en: 'Matches' }, tabFav: { de: 'Gemerkt', en: 'Saved' }, tabInfo: { de: 'Info', en: 'Info' },
       step: { de: 'Frage {n} von {m}', en: 'Question {n} of {m}' }, back: { de: 'Zurück', en: 'Back' }, you: { de: 'Deine Art', en: 'Your nature' },
       agree: { de: 'Wie sehr trifft das auf dich zu?', en: 'How much is this like you?' }, no: { de: 'gar nicht', en: 'not at all' }, yes: { de: 'genau so', en: 'exactly' },
@@ -745,7 +861,7 @@
       loveText: { de: 'Cats & Dogs ist unsere Dating-App. Sie ist noch im Aufbau: Du kannst dort schon dein Profil sehen, aber noch niemanden treffen.', en: 'Cats & Dogs is our dating app. It is still being built: you can already see your profile there, but you cannot meet anyone yet.' },
       askTitle: { de: 'Was nimmst du mit?', en: 'What do you bring along?' },
       askText: { de: '{pet} und deine fünf Persönlichkeitswerte. Deine einzelnen Antworten bleiben hier. Alles wird nur in diesem Browser gespeichert.', en: '{pet} and your five personality values. Your individual answers stay here. Everything is stored in this browser only.' },
-      askYes: { de: 'Mitnehmen und weiter', en: 'Bring it and continue' }, askNo: { de: 'Ohne Daten weiter', en: 'Continue without data' },
+      askYes: { de: 'Mitnehmen und weiter', en: 'Bring it and continue' }, askNo: { de: 'Nein, hier bleiben', en: 'No, stay here' }, loveNeed: { de: 'Der Weg dorthin führt über deinen Test. Mach ihn zuerst.', en: 'The way there leads through your test. Take it first.' },
       seeBest: { de: 'Noch mal zum besten Treffer', en: 'Back to the best match' },
       profTitle: { de: 'Dein Profil aus dem Test', en: 'Your profile from the test' },
       infoTitle: { de: 'So rechnet {app}', en: 'How {app} works' },
@@ -758,9 +874,26 @@
           '<h2>A game, not advice</h2><p>The personality part follows the five well-known areas from psychology, but it is not a validated test. Before getting a real animal, talk to a shelter or a vet.</p>']
       },
       infoSrc: { de: 'Woher die Angaben kommen', en: 'Where the facts come from' }, infoData: { de: 'Was gespeichert wird', en: 'What is stored' },
-      infoDataText: { de: 'Deine Antworten, deine Treffer und was du dir merkst, stehen nur im Speicher dieses Browsers. {app} hat kein Konto und schickt deine Antworten nirgendwohin. Hier kannst du alles löschen.', en: 'Your answers, your matches and what you save are kept only in this browser’s storage. {app} has no account and does not send your answers anywhere. You can delete everything here.' },
+      infoDataText: { de: 'Deine Antworten, deine Treffer und was du dir merkst, stehen nur im Speicher dieses Browsers. {app} hat kein Konto und schickt deine Antworten nirgendwohin. Suchst du zu zweit, stehen hier auch die Testwerte der anderen Person. Ein Link mit deinen Testwerten entsteht nur, wenn du ihn selbst teilst. Hier kannst du alles löschen.', en: 'Your answers, your matches and what you save are kept only in this browser’s storage. {app} has no account and does not send your answers anywhere. If you search as a pair, the other person’s test values are kept here too. A link with your test values is only created when you share it yourself. You can delete everything here.' },
       wipe: { de: 'Meine Daten in {app} löschen', en: 'Delete my {app} data' }, wiped: { de: 'Gelöscht', en: 'Deleted' },
       light: { de: 'Helles Design', en: 'Light theme' }, dark: { de: 'Dunkles Design', en: 'Dark theme' }, soundOn: { de: 'Ton ist an', en: 'Sound is on' }, soundOff: { de: 'Ton ist aus', en: 'Sound is off' }, langLabel: { de: 'Sprache: Deutsch. Zu Englisch wechseln', en: 'Language: English. Switch to German' },
+      more: { de: 'Weiter ausprobieren', en: 'Keep exploring' },
+      two: { de: 'Zu zweit suchen', en: 'Search as a pair' }, twoTitle: { de: 'Sucht ihr zu zweit?', en: 'Searching as a pair?' },
+      twoFirst: { de: 'Mach zuerst deinen eigenen Test. Danach kommt die zweite Person dazu.', en: 'Take your own test first. Then the second person joins in.' },
+      twoGot: { de: 'Die andere Person hat ihren Test schon gemacht. Jetzt fehlst nur noch du.', en: 'The other person has already taken the test. Now it is your turn.' },
+      hand: { de: 'Handy weitergeben', en: 'Pass the phone' }, handText: { de: 'Die zweite Person macht den Test gleich hier. Dein Ergebnis bleibt erhalten.', en: 'The second person takes the test right here. Your result is kept.' }, handBtn: { de: 'Test für die zweite Person', en: 'Test for the second person' },
+      link: { de: 'Link schicken', en: 'Send a link' }, linkText: { de: 'Im Link stecken deine Testwerte, zum Beispiel wie lange du am Tag weg bist. Dein Name steht nicht drin. Schick ihn nur an Menschen, denen du vertraust.', en: 'The link contains your test values, such as how long you are out each day. It does not contain your name. Only send it to people you trust.' }, linkBtn: { de: 'Link teilen', en: 'Share the link' }, linkBack: { de: 'Deinen Link schicken', en: 'Send your link' },
+      linkBad: { de: 'Der Link ist unvollständig', en: 'The link is incomplete' }, linkCopied: { de: 'Link kopiert', en: 'Link copied' },
+      person2: { de: 'Zweite Person', en: 'Second person' },
+      twoHit: { de: 'Euer bester Treffer', en: 'Your best match together' }, twoNext: { de: 'Das könnte auch gehen', en: 'These could work, too' },
+      fitsYou: { de: 'Passt zu dir', en: 'Suits you' }, fitsOther: { de: 'Passt zur anderen Person', en: 'Suits the other person' }, fits1: { de: 'Passt zu Person 1', en: 'Suits person 1' }, fits2: { de: 'Passt zu Person 2', en: 'Suits person 2' },
+      talk: { de: 'Darüber solltet ihr reden', en: 'Worth talking about' }, agreeOn: { de: 'Einig seid ihr euch bei: {list}.', en: 'You agree on: {list}.' }, noTalk: { de: 'Bei euren Wünschen liegt ihr nah beieinander.', en: 'Your wishes are close to each other.' },
+      twoHow: { de: 'Den Alltag teilt ihr euch: Vor allem zählt, wer mehr Zeit und Erfahrung hat. Die Wünsche zählen für jede Person einzeln, und die schwächste Seite zählt am stärksten.', en: 'You share the daily routine: whoever has more time and experience counts most. Wishes count for each person separately, and the weakest side counts most.' },
+      twoEnd: { de: 'Wieder allein suchen', en: 'Search alone again' },
+      what: { de: 'Was wäre, wenn …?', en: 'What if …?' }, whatLead: { de: 'Ändere etwas an deinem Alltag und schau, wer dann vorne liegt. Dein Ergebnis bleibt, bis du es übernimmst.', en: 'Change something about your routine and see who takes the lead. Your result stays until you apply the change.' },
+      whatNow: { de: 'Vorne: {name}, {pct} %', en: 'In the lead: {name}, {pct}%' }, whatWas: { de: 'Vorher: {name}, {pct} %', en: 'Before: {name}, {pct}%' }, whatSame: { de: 'So hast du geantwortet.', en: 'This is how you answered.' },
+      apply: { de: 'So übernehmen', en: 'Apply' }, reset: { de: 'Zurücksetzen', en: 'Reset' }, applied: { de: 'Übernommen', en: 'Applied' },
+      cmp: { de: 'Vergleichen', en: 'Compare' }, cmpFit: { de: 'Passung insgesamt', en: 'Overall fit' }, cmpTitle: { de: 'Im Vergleich', en: 'Side by side' }, cmpMax: { de: 'Du siehst deine drei besten gemerkten Treffer.', en: 'You see your three best saved matches.' }, toFav: { de: 'Zu den Gemerkten', en: 'Back to saved' }, none: { de: 'nichts Besonderes', en: 'nothing special' },
       swipe: { de: 'Wischen geht auch: links weiter, rechts merken.', en: 'You can swipe, too: left for next, right to save.' }
     };
     var TRAITS = { // [Name, niedrig, hoch]
@@ -774,8 +907,9 @@
     /* ---------- Zustand ---------- */
     var lang = document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'de';
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var main = document.getElementById('main'), filter = 'all', busy = false, prof = null, ranking = null, asking = false;
-    var state = { draft: null, result: null, pos: 0, fav: [] };
+    var main = document.getElementById('main'), filter = 'all', busy = false, prof = null, ranking = null, asking = false, trial = null;
+    function blank() { return { draft: null, result: null, pos: 0, fav: [], mate: null }; } // mate: Testwerte der zweiten Person
+    var state = blank();
 
     function L(o) { return o[lang]; }
     function t(k, vars) { var s = (SAY[k] || T[k])[lang]; Object.keys(vars || {}).forEach(function (v) { s = s.split('{' + v + '}').join(vars[v]); }); return s; }
@@ -792,10 +926,11 @@
     }
     function load() {
       var s = read(APP.key); if (!s || typeof s !== 'object') return;
-      if (s.draft && validAnswers(s.draft.a, s.draft.imp) && (!s.draft.imp || isBig5(s.draft.imp))) state.draft = { a: s.draft.a, i: Math.min(Math.max(0, s.draft.i | 0), count(s.draft) - 1), imp: s.draft.imp || null };
+      if (s.draft && validAnswers(s.draft.a, s.draft.imp) && (!s.draft.imp || isBig5(s.draft.imp))) state.draft = { a: s.draft.a, i: Math.min(Math.max(0, s.draft.i | 0), count(s.draft) - 1), imp: s.draft.imp || null, two: !!(s.draft.two && s.result) };
       if (s.result && (!s.result.imp || isBig5(s.result.imp)) && validAnswers(s.result.a, s.result.imp, true)) state.result = { a: s.result.a, imp: s.result.imp || null, b: s.result.b };
       if (Array.isArray(s.fav)) state.fav = s.fav.filter(byId);
       state.pos = Math.min(Math.max(0, s.pos | 0), PETS.length - 1);
+      if (s.mate && isBig5(s.mate.b) && s.mate.v && KEYS.every(function (k) { var x = s.mate.v[k]; return x === undefined || (typeof x === 'number' && x >= 0 && x <= 100); })) state.mate = { v: s.mate.v, b: s.mate.b, here: !!s.mate.here };
       compute();
     }
     function save() { write(APP.key, state); }
@@ -842,8 +977,9 @@
         '<dl class="facts">' + facts(pet).map(function (f) { return '<div><dt>' + L(f[0]) + '</dt><dd>' + L(f[1]) + '</dd></div>'; }).join('') + '</dl></div></article>';
     }
     function saveBtn(id) { var on = state.fav.indexOf(id) > -1; return '<button type="button" class="btn' + (on ? ' on' : '') + '" data-act="fav" data-id="' + id + '" aria-pressed="' + on + '">' + t(on ? 'saved' : 'save') + (on ? ' ✓' : '') + '</button>'; }
-    function tile(pet) {
-      var r = ranking && ranking.filter(function (x) { return x.id === pet.id; })[0];
+    function resOf(id) { return ranking && ranking.filter(function (x) { return x.id === id; })[0]; }
+    function tile(pet, r) {
+      r = r && r.id ? r : resOf(pet.id);
       return '<a class="tile" href="#tier-' + pet.id + '"><div class="pic">' + APP.art(pet, '').replace('role="img" aria-label=""', 'aria-hidden="true"') + '</div><div class="txt"><b>' + APP.title(pet) + '</b><span>' + APP.sub(pet) + '</span>' + (r ? '<span class="pct">' + r.all + ' % ' + t('fit') + '</span>' : '') + '</div></a>';
     }
 
@@ -855,16 +991,16 @@
         if (state.result) btns.push('<a class="btn' + (btns.length ? '' : ' primary') + '" href="#treffer">' + t('toMatches') + '</a>');
         btns.push('<button type="button" class="btn' + (btns.length ? '' : ' primary') + '" data-act="start">' + t(btns.length ? 'again' : 'start') + '</button>');
         if (canTake) btns.push('<button type="button" class="btn" data-act="take">' + t('take', { app: APP.other.name }) + '</button>');
-        return '<section class="home enter"><div class="home-copy"><p class="eyebrow">' + t('mind') + '</p><h1 tabindex="-1">' + t('homeTitle') + '</h1><p class="lead">' + t('homeLead') + '</p><div class="btn-row">' + btns.join('') + '</div><a class="btn-text" href="#alle">' + t('seeAll') + '</a><p class="small">' + t('play') + '</p></div>' +
+        return '<section class="home enter"><div class="home-copy"><p class="eyebrow">' + t('mind') + '</p><h1 tabindex="-1">' + t('homeTitle') + '</h1><p class="lead">' + t('homeLead') + '</p><div class="btn-row">' + btns.join('') + '</div><div><a class="btn-text" href="#alle">' + t('seeAll') + '</a><a class="btn-text" href="#zuzweit">' + t('two') + '</a></div><p class="small">' + t('play') + '</p></div>' +
           '<div class="trio">' + APP.trio.map(function (id) { return APP.art(byId(id), APP.title(byId(id))); }).join('') + '</div></section>';
       },
       test: function () {
         if (!state.draft) return go('start');
         var d = state.draft, q = QUESTIONS[d.i], m = count(d), a = d.a[d.i];
-        return '<section class="quiz" id="' + APP.quizId + '"><div class="quiz-top"><button type="button" class="btn-text" data-act="back">← ' + t('back') + '</button><p class="small">' + t('step', { n: d.i + 1, m: m }) + '</p></div>' + bar((d.i + 1) / m * 100) +
-          '<div><p class="eyebrow" style="margin-bottom:12px">' + (q.o ? L(q.cat) : t('you')) + '</p><h1 class="question" tabindex="-1">' + L(q.q) + '</h1></div>' +
+        return '<section class="quiz" id="' + APP.quizId + '"><div class="quiz-top"><p class="small">' + t('step', { n: d.i + 1, m: m }) + '</p>' + bar((d.i + 1) / m * 100) + '</div>' +
+          '<div class="ask"><p class="eyebrow" style="margin-bottom:12px">' + (d.two ? t('person2') + ' · ' : '') + (q.o ? L(q.cat) : t('you')) + '</p><h1 class="question" tabindex="-1">' + L(q.q) + '</h1></div>' +
           (q.o ? '<div class="options">' + q.o.map(function (o, i) { return '<button type="button" class="option" data-act="answer" data-v="' + i + '" aria-pressed="' + (a === i) + '">' + L(o.t) + '</button>'; }).join('') + '</div>'
-            : '<div><p class="small" style="margin-bottom:12px">' + t('agree') + '</p><div class="scale">' + T.levels[lang].map(function (w, i) { return '<button type="button" class="dot" data-act="answer" data-v="' + i + '" aria-pressed="' + (a === i) + '" aria-label="' + (i + 1) + ': ' + w + '">' + (i + 1) + '</button>'; }).join('') + '</div><p class="scale-ends" aria-hidden="true" style="margin-top:8px"><span>' + t('no') + '</span><span>' + t('yes') + '</span></p></div>') + '</section>';
+            : '<div><p class="small" style="margin-bottom:12px">' + t('agree') + '</p><div class="scale">' + T.levels[lang].map(function (w, i) { return '<button type="button" class="dot" data-act="answer" data-v="' + i + '" aria-pressed="' + (a === i) + '" aria-label="' + (i + 1) + ': ' + w + '">' + (i + 1) + '</button>'; }).join('') + '</div><p class="scale-ends" aria-hidden="true" style="margin-top:8px"><span>' + t('no') + '</span><span>' + t('yes') + '</span></p></div>') + '<div><button type="button" class="btn-text" data-act="back">← ' + t('back') + '</button></div></section>';
       },
       treffer: function () {
         if (!ranking) return go('start');
@@ -872,7 +1008,9 @@
         return '<section class="match">' + (n && state.pos === 0 ? '<p class="panel quiet" style="padding:16px 20px">' + L(n) + '</p>' : '') + card(pet, r, t('hit', { n: state.pos + 1 })) +
           '<div class="actions">' + saveBtn(pet.id) + '<button type="button" class="btn primary" data-act="next">' + t('next') + ' →</button></div>' +
           '<div class="minor">' + (state.pos ? '<button type="button" class="btn-text" data-act="prev">' + t('prev') + '</button>' : '') + shareRow(pet.id) + '<a class="btn-text" href="#ende">' + t('enough') + '</a></div>' +
-          (state.pos === 0 ? '<p class="small" style="text-align:center">' + t('swipe') + '</p>' : '') + '<p class="small" style="text-align:center">' + t('fair') + '</p></section>';
+          (state.pos === 0 ? '<p class="small" style="text-align:center">' + t('swipe') + '</p>' : '') +
+          (state.pos === 0 ? '<div class="panel quiet"><h2>' + t('more') + '</h2><div class="btn-row"><a class="btn" href="#zuzweit">' + t('two') + '</a><a class="btn" href="#probieren">' + t('what') + '</a></div></div>' : '') +
+          '<p class="small" style="text-align:center">' + t('fair') + '</p></section>';
       },
       tier: function (id) {
         var pet = byId(id); if (!pet) return go('alle');
@@ -880,21 +1018,53 @@
         return '<section class="match"><div><a class="btn-text" href="#alle">← ' + t('toAll') + '</a></div>' + card(pet, r, '') + '<div class="actions">' + saveBtn(id) + (r ? '<a class="btn" href="#treffer">' + t('toMatches') + '</a>' : '<button type="button" class="btn primary" data-act="start">' + t('start') + '</button>') + '</div>' + (r ? '<div class="minor">' + shareRow(id) + '</div>' : '') + '</section>';
       },
       gemerkt: function () {
-        return '<section class="enter"><div class="list-head"><h1 tabindex="-1">' + t('favTitle') + '</h1></div>' + (state.fav.length ? '<div class="grid">' + state.fav.map(byId).map(tile).join('') + '</div><div class="btn-row" style="margin-top:22px"><a class="btn" href="#ende">' + t('enough') + '</a></div>'
+        return '<section class="enter"><div class="list-head"><h1 tabindex="-1">' + t('favTitle') + '</h1></div>' + (state.fav.length ? '<div class="grid">' + state.fav.map(byId).map(function (p) { return tile(p); }).join('') + '</div><div class="btn-row" style="margin-top:22px">' + (state.fav.length > 1 ? '<a class="btn primary" href="#vergleich">' + t('cmp') + '</a>' : '') + '<a class="btn" href="#ende">' + t('enough') + '</a></div>'
           : '<p class="lead">' + t('favEmpty') + '</p><div class="btn-row" style="margin-top:18px">' + (ranking ? '<a class="btn primary" href="#treffer">' + t('toMatches') + '</a>' : '<button type="button" class="btn primary" data-act="start">' + t('start') + '</button>') + '</div>') + '</section>';
       },
       alle: function () {
         var f = FILTERS.filter(function (x) { return x.id === filter; })[0];
-        return '<section class="enter"><div class="list-head"><h1 tabindex="-1">' + t('allTitle') + '</h1></div><div class="chips">' + FILTERS.map(function (x) { return '<button type="button" class="chip" data-act="filter" data-id="' + x.id + '" aria-pressed="' + (x.id === filter) + '">' + L(x.t) + '</button>'; }).join('') + '</div><div class="grid" id="' + APP.gridId + '">' + PETS.filter(f.f).map(tile).join('') + '</div></section>';
+        return '<section class="enter"><div class="list-head"><h1 tabindex="-1">' + t('allTitle') + '</h1></div><div class="chips">' + FILTERS.map(function (x) { return '<button type="button" class="chip" data-act="filter" data-id="' + x.id + '" aria-pressed="' + (x.id === filter) + '">' + L(x.t) + '</button>'; }).join('') + '</div><div class="grid" id="' + APP.gridId + '">' + PETS.filter(f.f).map(function (p) { return tile(p); }).join('') + '</div></section>';
       },
       ende: function () {
         var best = ranking && byId(ranking[0].id);
         return '<section class="end enter"><h1 tabindex="-1">' + t(ranking && state.pos === PETS.length - 1 ? 'endTitle' : 'endEarly') + '</h1>' +
           '<div class="panel"><h2>' + t('endOther') + '</h2><p>' + t('endOtherText') + '</p><a class="btn primary" href="' + APP.other.href + '">' + t('toOther', { app: APP.other.name }) + '</a></div>' +
-          '<div class="panel quiet"><h2>' + t('endLove') + '</h2><p>' + t('loveText') + '</p>' + (asking && best
-            ? '<h3>' + t('askTitle') + '</h3><p>' + t('askText', { pet: '<b>' + APP.title(best) + '</b> (' + t('handDog') + ')' }) + '</p><div class="btn-row"><button type="button" class="btn primary" data-act="bring">' + t('askYes') + '</button><a class="btn" href="' + APP.dating + '">' + t('askNo') + '</a></div>'
-            : best ? '<button type="button" class="btn" data-act="love">' + t('loveBtn') + '</button>' : '<a class="btn" href="' + APP.dating + '">' + t('loveBtn') + '</a>') + '</div>' +
-          (ranking ? '<div class="btn-row"><button type="button" class="btn-text" data-act="best">' + t('seeBest') + '</button><button type="button" class="btn-text" data-act="start">' + t('again') + '</button></div>' : '') + '</section>';
+          '<div class="panel quiet"><h2>' + t('endLove') + '</h2><p>' + t('loveText') + (best ? '' : ' ' + t('loveNeed')) + '</p>' + (asking && best
+            ? '<h3>' + t('askTitle') + '</h3><p>' + t('askText', { pet: '<b>' + APP.title(best) + '</b> (' + t('handDog') + ')' }) + '</p><div class="btn-row"><button type="button" class="btn primary" data-act="bring">' + t('askYes') + '</button><button type="button" class="btn" data-act="stay">' + t('askNo') + '</button></div>'
+            : best ? '<button type="button" class="btn" data-act="love">' + t('loveBtn') + '</button>' : '<button type="button" class="btn" data-act="start">' + t('start') + '</button>') + '</div>' +
+          (ranking ? '<div class="btn-row"><button type="button" class="btn-text" data-act="best">' + t('seeBest') + '</button><a class="btn-text" href="#zuzweit">' + t('two') + '</a><button type="button" class="btn-text" data-act="start">' + t('again') + '</button></div>' : '') + '</section>';
+      },
+      zuzweit: function () {
+        var head = '<h1 tabindex="-1">' + t('twoTitle') + '</h1><p class="lead">' + t('twoLead') + '</p>', mate = state.mate;
+        if (!prof) return '<section class="end enter">' + head + '<div class="panel"><p>' + t(mate ? 'twoGot' : 'twoFirst') + '</p><button type="button" class="btn primary" data-act="start">' + t('start') + '</button></div>' + (mate ? '<div><button type="button" class="btn-text" data-act="alone">' + t('twoEnd') + '</button></div>' : '') + '</section>';
+        var link = '<div class="panel"><h2>' + t('link') + '</h2><p>' + t('linkText') + '</p><button type="button" class="btn" data-act="link">' + t(mate ? 'linkBack' : 'linkBtn') + '</button></div>';
+        if (!mate) return '<section class="end enter">' + head + '<div class="panel"><h2>' + t('hand') + '</h2><p>' + t('handText') + '</p><button type="button" class="btn primary" data-act="second">' + t('handBtn') + '</button></div>' + link + '</section>';
+        var list = rankTwo(prof, mate), r = list[0], pet = byId(r.id), say = talk(prof, mate);
+        function meter(label, x, cls) { return '<p class="meter' + cls + '"><span>' + t(label) + '</span><span>' + x + ' %</span>' + bar(x) + '</p>'; }
+        return '<section class="match"><article class="card enter"><div class="portrait">' + APP.art(pet, APP.title(pet)) + '</div><div class="facts-col"><div><p class="eyebrow" style="margin-bottom:10px">' + t('twoHit') + '</p><h1 class="pet-name" tabindex="-1">' + APP.title(pet) + '</h1><p class="pet-sub">' + APP.sub(pet) + '</p></div><p>' + L(pet.desc) + '</p>' +
+          '<div class="score three"><p class="score-big">' + r.all + ' %<small>' + t('fit') + '</small></p>' + meter(mate.here ? 'fits1' : 'fitsYou', r.one, ' pet') + meter(mate.here ? 'fits2' : 'fitsOther', r.two, ' pet') + meter('weFit', r.you, '') + '</div>' +
+          '<div><h2>' + t('talk') + '</h2>' + (say.differ.length ? '<ul class="points warn">' + say.differ.slice(0, 2).map(function (x) { return '<li><span>' + L(x) + '</span></li>'; }).join('') + '</ul>' : '<p style="margin-top:6px">' + t('noTalk') + '</p>') + (say.agree.length ? '<p style="margin-top:10px">' + t('agreeOn', { list: say.agree.map(L).join(', ') }) + '</p>' : '') + '</div>' +
+          (pet.health ? '<div><h2>' + t('health') + '</h2><p style="margin-top:6px">' + L(pet.health) + '</p></div>' : '') + '</div></article>' +
+          '<h2 style="margin-top:14px">' + t('twoNext') + '</h2><div class="grid">' + list.slice(1, 5).map(function (x) { return tile(byId(x.id), x); }).join('') + '</div><p class="small">' + t('twoHow') + '</p>' + (mate.here ? '' : link) +
+          '<div class="btn-row"><a class="btn" href="#treffer">' + t('toMatches') + '</a><button type="button" class="btn-text" data-act="alone">' + t('twoEnd') + '</button></div></section>';
+      },
+      probieren: function () {
+        if (!ranking) return go('start');
+        if (!trial) trial = state.result.a.slice();
+        return '<section class="end enter"><h1 tabindex="-1">' + t('what') + '</h1><p class="lead">' + t('whatLead') + '</p><div class="labs">' + QUESTIONS.map(function (q, i) {
+          return q.o ? '<label class="lab-row"><span>' + L(q.q) + '</span><select data-q="' + i + '">' + q.o.map(function (o, k) { return '<option value="' + k + '"' + (trial[i] === k ? ' selected' : '') + '>' + L(o.t) + '</option>'; }).join('') + '</select></label>' : '';
+        }).join('') + '</div><div class="lab" id="lab">' + labHead() + '</div></section>';
+      },
+      vergleich: function () {
+        if (state.fav.length < 2) return go('gemerkt');
+        var ids = ranking ? ranking.map(function (r) { return r.id; }).filter(function (id) { return state.fav.indexOf(id) > -1; }) : state.fav, pets = ids.slice(0, 3).map(byId);
+        function row(label, cells) { return '<div class="cmp-row" role="row"><b role="rowheader">' + label + '</b>' + cells.map(function (c) { return '<span role="cell">' + c + '</span>'; }).join('') + '</div>'; }
+        function pctRow(label, key) { return row(t(label), pets.map(function (p) { var x = resOf(p.id)[key]; return '<strong>' + x + ' %</strong>' + bar(x); })); }
+        return '<section class="enter"><div><a class="btn-text" href="#gemerkt">← ' + t('toFav') + '</a></div><div class="list-head"><h1 tabindex="-1">' + t('cmpTitle') + '</h1>' + (ids.length > 3 ? '<p class="small">' + t('cmpMax') + '</p>' : '') + '</div>' +
+          '<div class="cmp" role="table" aria-label="' + t('cmpTitle') + '" style="--n:' + pets.length + '"><div class="cmp-row cmp-top" role="row"><b role="columnheader" class="sr">' + t('favTitle') + '</b>' + pets.map(function (p) { return '<a role="columnheader" href="#tier-' + p.id + '">' + APP.art(p, '').replace('role="img" aria-label=""', 'aria-hidden="true"') + '<strong>' + APP.title(p) + '</strong></a>'; }).join('') + '</div>' +
+          (ranking ? pctRow('cmpFit', 'all') + pctRow('petFits', 'pet') + pctRow('youFit', 'you') : '') +
+          facts(pets[0]).map(function (f, i) { return row(L(f[0]), pets.map(function (p) { return L(facts(p)[i][1]); })); }).join('') +
+          (ranking ? row(t('warn'), pets.map(function (p) { var w = because(p, resOf(p.id), prof).warn[0]; return w ? L(w.t).replace('{ex}', typeof EX !== 'undefined' && p.ex ? L(EX[p.ex]) : '') : t('none'); })) : '') + '</div></section>';
       },
       info: function () {
         var v = { app: APP.name }, fill = function (s) { return s.split('{app}').join(APP.name); };
@@ -902,19 +1072,32 @@
           '<h2>' + t('infoSrc') + '</h2><ul>' + SAY.infoSources.map(function (s) { return '<li>' + L(s) + '</li>'; }).join('') + '</ul><h2>' + t('infoData') + '</h2><p>' + t('infoDataText', v) + '</p><div class="btn-row"><button type="button" class="btn" data-act="wipe">' + t('wipe', v) + '</button></div></section>';
       }
     };
+    function labHead() {
+      var now = rank(profile(trial, state.result.imp)), same = trial.every(function (x, i) { return x === state.result.a[i]; }), was = ranking[0];
+      return '<div class="lab-top">' + now.slice(0, 3).map(function (r) { return '<a href="#tier-' + r.id + '">' + APP.art(byId(r.id), '').replace('role="img" aria-label=""', 'aria-hidden="true"') + '<b>' + APP.title(byId(r.id)) + '</b><span>' + r.all + ' %</span></a>'; }).join('') + '</div><div class="lab-side"><p role="status"><b class="now">' + t('whatNow', { name: APP.title(byId(now[0].id)), pct: now[0].all }) + '</b> <span class="small">' + (same ? t('whatSame') : t('whatWas', { name: APP.title(byId(was.id)), pct: was.all })) + '</span></p>' +
+        (same ? '' : '<div class="btn-row"><button type="button" class="btn primary" data-act="apply">' + t('apply') + '</button><button type="button" class="btn-text" data-act="reset">' + t('reset') + '</button></div>') + '</div>';
+    }
     function shareRow(id) { return '<button type="button" class="btn-text" data-act="share" data-id="' + id + '">' + t('share') + '</button><button type="button" class="btn-text" data-act="image" data-id="' + id + '">' + t('image') + '</button>'; }
 
     /* ---------- Navigation ---------- */
     function route() { return (location.hash || '#start').slice(1); }
     function go(name) { if (route() === name) show(true); else location.hash = name; return ''; }
     function show(focus) {
-      var r = route(), name = r.indexOf('tier-') === 0 ? 'tier' : r, html = (Object.prototype.hasOwnProperty.call(VIEWS, name) ? VIEWS[name] : VIEWS.start)(r.slice(5));
+      var r = route();
+      if (r.indexOf('mit-') === 0) {
+        var mate = unpack(r.slice(4));
+        if (mate) { state.mate = mate; save(); } else toast(t('linkBad'));
+        return location.replace(mate ? '#zuzweit' : '#start');
+      }
+      if (r !== 'probieren') trial = null;
+      var name = r.indexOf('tier-') === 0 ? 'tier' : r, html = (Object.prototype.hasOwnProperty.call(VIEWS, name) ? VIEWS[name] : VIEWS.start)(r.slice(5));
       if (!html) return;
       main.innerHTML = html;
+      document.body.dataset.view = name;
       document.documentElement.lang = lang;
       document.getElementById('skipLink').textContent = lang === 'en' ? 'Skip to content' : 'Zum Inhalt';
       var tabs = [[ranking ? 'treffer' : state.draft ? 'test' : 'start', t(ranking ? 'tabMatch' : 'tabTest')], ['gemerkt', t('tabFav') + (state.fav.length ? ' ' + state.fav.length : '')], ['alle', t('tabAll')], ['info', t('tabInfo')]];
-      document.getElementById('tabs').innerHTML = tabs.map(function (x) { return '<a class="tab" href="#' + x[0] + '"' + (name === x[0] || (name === 'tier' && x[0] === 'alle') ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('');
+      document.getElementById('tabs').innerHTML = tabs.map(function (x) { return '<a class="tab" href="#' + x[0] + '"' + (name === x[0] || { tier: 'alle', vergleich: 'gemerkt', zuzweit: 'treffer', probieren: 'treffer' }[name] === x[0] ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('');
       settings();
       if (focus) { window.scrollTo(0, 0); var h = main.querySelector('h1'); if (h) h.focus({ preventScroll: true }); }
       swipe();
@@ -923,7 +1106,7 @@
     function toast(s) { var el = document.getElementById('toast'); el.textContent = s; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200); }
 
     /* ---------- Aktionen ---------- */
-    function begin(imp) { state.draft = { a: [], i: 0, imp: imp || null }; save(); go('test'); }
+    function begin(imp, two) { state.draft = { a: [], i: 0, imp: imp || null, two: !!two }; save(); go('test'); }
     function step(dir) {
       asking = false;
       if (dir > 0 && state.pos >= PETS.length - 1) return go('ende');
@@ -947,7 +1130,10 @@
         setTimeout(function () {
           busy = false;
           if (!last) { d.i++; save(); return show(true); }
-          state.result = { a: d.a, imp: d.imp }; state.draft = null; state.pos = 0; compute(); save(); location.replace('#treffer');
+          state.draft = null;
+          if (d.two) { var p2 = profile(d.a); state.mate = { v: p2.v, b: p2.b, here: true }; } // Von der zweiten Person bleiben nur die Testwerte
+          else { state.result = { a: d.a, imp: d.imp }; state.pos = 0; compute(); }
+          save(); location.replace(d.two || (state.mate && !state.mate.here) ? '#zuzweit' : '#treffer');
         }, calm ? 0 : 170);
       },
       next: function () { step(1); }, prev: function () { step(-1); },
@@ -955,19 +1141,30 @@
       fav: function (el) { var on = fav(el.dataset.id); tone(on ? 587 : 330, .15); toast(t(on ? 'saved' : 'unsaved')); var y = window.scrollY; show(false); window.scrollTo(0, y); var b = main.querySelector('[data-act="fav"]'); if (b) b.focus({ preventScroll: true }); },
       filter: function (el) { filter = el.dataset.id; show(false); var b = main.querySelector('.chip[data-id="' + filter + '"]'); if (b) b.focus(); },
       love: function () { asking = true; show(false); var b = main.querySelector('[data-act="bring"]'); if (b) b.focus(); },
+      stay: function () { asking = false; show(false); var b = main.querySelector('[data-act="love"]'); if (b) b.focus(); },
       bring: function () {
         var best = ranking[0], pet = byId(best.id), box = read('manualai_catsdogs_v1') || {};
         box.v = 1; box.big5 = { O: prof.b.O, C: prof.b.C, E: prof.b.E, A: prof.b.A, N: prof.b.N };
         box[APP.slot] = { id: pet.id, title: { de: pet.name.de, en: pet.name.en }, sub: { de: (pet.breed || pet.type).de, en: (pet.breed || pet.type).en }, fit: best.all };
         write('manualai_catsdogs_v1', box); location.href = APP.dating;
       },
-      wipe: function () { try { localStorage.removeItem(APP.key); } catch (e) {} state = { draft: null, result: null, pos: 0, fav: [] }; compute(); toast(t('wiped')); go('start'); },
+      wipe: function () { try { localStorage.removeItem(APP.key); } catch (e) {} state = blank(); compute(); toast(t('wiped')); go('start'); },
       share: function (el) {
         var pet = byId(el.dataset.id), text = shareText(pet);
         if (navigator.share) return navigator.share({ title: APP.name, text: text, url: APP.url }).catch(function () {});
         if (navigator.clipboard) return navigator.clipboard.writeText(text + ' ' + APP.url).then(function () { toast(t('copied')); }, function () { toast(t('noShare')); });
         toast(t('noShare'));
       },
+      second: function () { begin(null, true); },
+      alone: function () { state.mate = null; save(); go(ranking ? 'treffer' : 'start'); },
+      link: function () {
+        var url = location.origin + location.pathname + '#mit-' + pack(prof);
+        if (navigator.share) return navigator.share({ title: APP.name, text: t('twoAsk'), url: url }).catch(function () {});
+        if (navigator.clipboard) return navigator.clipboard.writeText(t('twoAsk') + ' ' + url).then(function () { toast(t('linkCopied')); }, function () { toast(t('noShare')); });
+        toast(t('noShare'));
+      },
+      apply: function () { state.result.a = trial.slice(); state.pos = 0; compute(); save(); tone(659, .2); toast(t('applied')); go('treffer'); },
+      reset: function () { trial = null; show(true); },
       image: function (el) { picture(byId(el.dataset.id)); }
     };
     function pct(pet) { return ranking.filter(function (x) { return x.id === pet.id; })[0].all; }
@@ -1030,6 +1227,10 @@
     });
     document.getElementById('skipLink').addEventListener('click', function (e) { e.preventDefault(); main.focus(); });
     main.addEventListener('click', function (e) { var el = e.target.closest('[data-act]'); if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el); });
+    main.addEventListener('change', function (e) {
+      if (!e.target.dataset.q || !trial) return;
+      trial[+e.target.dataset.q] = +e.target.value; document.getElementById('lab').innerHTML = labHead(); tone(466, .1);
+    });
     document.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       var r = route();

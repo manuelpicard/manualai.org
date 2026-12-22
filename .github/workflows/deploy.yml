@@ -67,8 +67,12 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
+          # Own name per attempt: "Re-run failed jobs" would otherwise find two artifacts and stop
+          name: github-pages-${{ github.run_attempt }}
           path: '.'
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

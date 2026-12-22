@@ -179,7 +179,7 @@
       status: { de: 'Im Aufbau', en: 'Being built' },
       lead: { de: 'Hier laufen MyDog und MyCat zusammen. Aus deinen Tests wird ein Dating-Profil. Noch triffst du hier niemanden. Du siehst aber schon, wie andere dich kennenlernen würden.', en: 'This is where MyDog and MyCat meet. Your tests become a dating profile. You cannot meet anyone here yet. But you can already see how others would get to know you.' },
       scene: { de: 'Ein Hund schaut neugierig zu einer Katze. Sie wendet sich ab und schaut trotzdem hin.', en: 'A dog looks curiously at a cat. The cat turns away and looks anyway.' },
-      emptyH: { de: 'Bring ein Ergebnis mit', en: 'Bring a result along' }, emptyP: { de: 'Mach einen der beiden Tests. Am Ende kannst du dein Ergebnis hierher mitnehmen.', en: 'Take one of the two tests. At the end you can bring your result here.' },
+      emptyH: { de: 'Der Weg hierher führt über ein Tier', en: 'The way here leads through a pet' }, emptyP: { de: 'Cats & Dogs öffnet sich mit deinem Ergebnis aus MyDog oder MyCat. Mach einen der beiden Tests. Am Ende nimmst du dein Ergebnis hierher mit.', en: 'Cats & Dogs opens with your result from MyDog or MyCat. Take one of the two tests. At the end you bring your result here.' },
       dog: { de: 'Hundetyp', en: 'Dog type' }, cat: { de: 'Katzentyp', en: 'Cat type' }, open: { de: 'Noch offen', en: 'Still open' }, fit: { de: 'Passung', en: 'fit' },
       toDog: { de: 'Zu MyDog', en: 'Go to MyDog' }, toCat: { de: 'Zu MyCat', en: 'Go to MyCat' },
       roledog: { de: 'Du trittst auf als Hund', en: 'You appear as a dog' }, rolecat: { de: 'Du trittst auf als Katze', en: 'You appear as a cat' },
@@ -226,7 +226,9 @@
           '<section class="two">' + side('dog', box.dog) + side('cat', box.cat) + '</section>' +
           '<section class="panel"><h2>' + t('factsH') + '</h2><p>' + t('factsP') + '</p><ul class="sayings">' + ['E', 'O', 'C', 'A', 'N'].map(function (k) { return '<li><small>' + t(k) + '</small>' + saying(k, box.big5[k])[lang] + '</li>'; }).join('') + '</ul></section>';
       }
-      html += '<section class="panel quiet"><h2>' + t('nextH') + '</h2><p>' + t('nextP') + '</p>' + (box ? '<button type="button" class="btn" id="wipe">' + t('wipe') + '</button>' : '') + '</section>';
+      // Ohne Ergebnis aus MyDog oder MyCat bleibt nur der Weg dorthin
+      $('lead').hidden = $('status').hidden = !box;
+      if (box) html += '<section class="panel quiet"><h2>' + t('nextH') + '</h2><p>' + t('nextP') + '</p><button type="button" class="btn" id="wipe">' + t('wipe') + '</button></section>';
       $('stack').innerHTML = html;
       if ($('wipe')) $('wipe').addEventListener('click', function () { store(KEY, null); tone(330, .15); render(); $('title').focus(); window.scrollTo(0, 0); });
       settings();
