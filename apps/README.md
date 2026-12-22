@@ -55,7 +55,7 @@ apps/
 ### Part 2: Tactical Warcraft III Custom Game Adaptations
 6. **`biomancer/`** (Legion TD Adaptation)
    - **Entrypoint**: `apps/biomancer/index.html`
-   - **Features**: Two lanes against a computer rival, 6 units with 3 levels, attack and body kinds, mercenary sends, income cycle, reactor core upgrades, 3 difficulty levels, saved game.
+   - **Features**: Two lanes against a computer rival, 12 units in two lines (garden, pond or a mix) with 3 levels, attack and body kinds, arena after waves 5, 10 and 15, mercenary sends, income cycle, reactor core upgrades, 3 difficulty levels, saved game.
 
 7. **`riftvanguard/`** (Hero Line Wars Adaptation)
    - **Entrypoint**: `apps/riftvanguard/index.html`

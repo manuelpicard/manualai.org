@@ -26,6 +26,17 @@ function fight(g, watch) {
   return seconds;
 }
 
+/** Runs the arena that follows some waves, if there is one. */
+function arena(g) {
+  let seconds = 0;
+  while (g.phase === 'arena') {
+    E.step(g, E.STEP);
+    seconds += E.STEP;
+    g.events.length = 0;
+    assert.ok(seconds < 90, 'an arena must come to an end');
+  }
+}
+
 /** A game with plenty of gold and a solid wall on both lanes. */
 function richGame(level = 'normal') {
   const g = E.newGame(level, 42);
@@ -45,6 +56,7 @@ function playComputers(levels, seed) {
       E.planNow(g, side);
     }
     fight(g);
+    arena(g);
     assert.ok(g.wave < 40, 'a game must come to an end');
   }
   return g;
@@ -188,7 +200,7 @@ describe('Biomancer: reactor core', () => {
 describe('Biomancer: every ability on the cards really works', () => {
   /** One unit against one tame, sturdy creature (and friends of it). */
   function duel(type, setup) {
-    const g = E.newGame('normal', 21);
+    const g = E.newGame('normal', 21, E.LINES.pond.includes(type) ? 'pond' : 'garden');
     g.sides[ME].gold = 9999;
     E.build(g, ME, type, 4, 2);
     if (setup) setup(g);
@@ -255,12 +267,110 @@ describe('Biomancer: every ability on the cards really works', () => {
     assert.ok(E.ABILITY.aura.weaken > 1);
   });
 
+  it('Ram Tadpole: hits harder in a pack', () => {
+    const loss = (friends) => {
+      const { g, s } = duel('tadpole', (game) => { for (let i = 0; i < friends; i++) E.build(game, ME, 'tadpole', 5 + i, 2); });
+      s.spawn.length = 1;
+      s.fighters.slice(1).forEach((f) => { f.dmg = 0; });
+      run(g, 6);
+      return s.creeps[0].maxHp - s.creeps[0].hp;
+    };
+    assert.ok(loss(3) > loss(0));
+  });
+
+  it('Siphon Leech: heals itself by hitting', () => {
+    const { g, s } = duel('leech');
+    s.fighters[0].hp = 50;
+    run(g, 8);
+    assert.ok(s.fighters[0].hp > 50);
+  });
+
+  it('Reed Archer: every fourth shot hits three times as hard', () => {
+    const { g, s } = duel('reed');
+    s.spawn.length = 1;
+    const hits = [];
+    let hp = 5000;
+    run(g, 12, () => { const c = s.creeps[0]; if (c && c.hp < hp - 0.001) { hits.push(hp - c.hp); hp = c.hp; } });
+    assert.ok(hits.length >= 4);
+    assert.ok(Math.abs(hits[3] / hits[0] - 3) < 0.01, `${hits[3]} against ${hits[0]}`);
+  });
+
+  it('Lure Mussel: enemies go for it although somebody else is closer', () => {
+    const { g, s } = duel('mussel', (game) => { E.build(game, ME, 'tadpole', 4, 1); });
+    s.spawn.forEach((x) => { x.x = 180; });
+    run(g, 4);
+    const mussel = s.fighters.find((f) => f.type === 'mussel');
+    assert.ok(s.creeps.some((c) => c.target === mussel));
+  });
+
+  it('Mist Frog: slows down whoever it hits', () => {
+    const { g, s } = duel('frog');
+    let slow = false;
+    run(g, 6, () => { if (s.creeps.some((c) => c.slow > 0)) slow = true; });
+    assert.ok(slow);
+    assert.ok(E.ABILITY.slow.factor < 1);
+  });
+
+  it('Storm Eel: lightning jumps to two more enemies', () => {
+    const { g } = duel('eel');
+    let most = 0;
+    run(g, 6, () => { most = Math.max(most, g.events.filter((e) => e.k === 'beam' && !e.core && e.side === ME).length); });
+    assert.strictEqual(most, 2);
+  });
+
   it('every attack has exactly one strong and one weak match', () => {
     for (const row of Object.values(E.DAMAGE)) {
       const v = Object.values(row);
       assert.strictEqual(v.filter((x) => x > 1).length, 1);
       assert.strictEqual(v.filter((x) => x < 1).length, 1);
     }
+  });
+});
+
+describe('Biomancer: lines and arena', () => {
+  it('has six units per line with all kinds of attack, and draws six for a mix', () => {
+    const kinds = Object.keys(E.DAMAGE).sort();
+    const attacks = (list) => [...new Set(list.map((k) => E.UNITS[k].atk))].sort();
+    for (const list of Object.values(E.LINES)) {
+      assert.strictEqual(list.length, 6);
+      assert.deepStrictEqual(attacks(list), kinds);
+    }
+    for (let seed = 1; seed < 30; seed++) {
+      const { roster } = E.newGame('normal', seed, 'mix').sides[ME];
+      assert.strictEqual(new Set(roster).size, 6);
+      assert.deepStrictEqual(attacks(roster), kinds);
+    }
+  });
+
+  it('builds only units of the chosen line', () => {
+    const g = E.newGame('normal', 1, 'pond', 'garden');
+    assert.strictEqual(E.build(g, ME, 'thorn', 0, 0), null);
+    assert.ok(E.build(g, ME, 'tadpole', 0, 0));
+  });
+
+  it('follows waves 5, 10 and 15, pays the stronger troop more and harms nothing', () => {
+    const g = richGame();
+    g.wave = 5;
+    for (let c = 2; c <= 6; c++) E.build(g, ME, 'hydra', c, 3);
+    fight(g);
+    assert.strictEqual(g.phase, 'arena');
+    const before = g.sides.map((s) => ({ gold: s.gold, core: s.core.hp, units: s.units.length }));
+    arena(g);
+    assert.strictEqual(g.phase, 'build');
+    assert.strictEqual(g.wave, 6);
+    assert.strictEqual(g.report.arena.winner, ME);
+    assert.ok(g.report.arena.gold[ME] > g.report.arena.gold[FOE]);
+    g.sides.forEach((s, i) => {
+      assert.strictEqual(s.gold, before[i].gold + g.report.arena.gold[i]);
+      assert.strictEqual(s.core.hp, before[i].core);
+      assert.strictEqual(s.units.length, before[i].units);
+    });
+  });
+
+  it('does not follow the other waves', () => {
+    const g = richGame();
+    fight(g);
+    assert.strictEqual(g.phase, 'build');
   });
 });
 
@@ -291,7 +401,7 @@ describe('Biomancer: computer opponent', () => {
   it('beats somebody who never builds, on every level', () => {
     for (const level of ['easy', 'normal', 'hard']) {
       const g = E.newGame(level, 19);
-      while (g.phase !== 'over') { E.planNow(g, FOE); fight(g); }
+      while (g.phase !== 'over') { E.planNow(g, FOE); fight(g); arena(g); }
       assert.strictEqual(g.winner, FOE, level);
     }
   });
@@ -320,6 +430,7 @@ describe('Biomancer: page', () => {
     for (const lang of ['de', 'en']) {
       assert.deepStrictEqual(Object.keys(I18N[lang].units).sort(), [...E.UNIT_KEYS].sort());
       assert.deepStrictEqual(Object.keys(I18N[lang].sends).sort(), [...E.SEND_KEYS].sort());
+      assert.deepStrictEqual(Object.keys(I18N[lang].lines).sort(), [...Object.keys(E.LINES), 'mix'].sort());
       assert.strictEqual(I18N[lang].waves.length, E.MAX_WAVES);
       for (const m of html.matchAll(/data-i18n(?:-aria)?="(\w+)"/g)) assert.ok(I18N[lang][m[1]], `${lang}: ${m[1]}`);
     }
