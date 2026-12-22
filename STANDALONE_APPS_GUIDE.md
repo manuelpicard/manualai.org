@@ -53,7 +53,7 @@ All 10 apps are neatly organized into the `/apps` directory. Below is the direct
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/fishroyale/index.html` as the root `/index.html`.
-  3. Runs entirely in the client. Deck and beaten rivals are kept in localStorage (`fishroyale_save`).
+  3. Runs entirely in the client. Deck, beaten rivals, sea miles and daily wins are kept in localStorage (`fishroyale_save`).
 
 ---
 
