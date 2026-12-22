@@ -55,7 +55,7 @@ Each app folder also holds `manifest.webmanifest`, `sw.js` and `icons/`, which m
 - **Standalone Launch in Google AI Studio**:
   1. Click **Create App** in Google AI Studio.
   2. Copy `/apps/fishroyale/index.html` as the root `/index.html`.
-  3. Runs entirely in the client. Deck, beaten rivals, sea miles and daily wins are kept in localStorage (`fishroyale_save`).
+  3. Runs entirely in the client. Deck, beaten rivals, sea miles, daily wins and quiz progress are kept in localStorage (`fishroyale_save`).
 
 ---
 

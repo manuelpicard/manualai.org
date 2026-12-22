@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3efe5">
   <title>Fish Royale · Kartenduell auf drei Bahnen | manualAI</title>
-  <meta name="description" content="Fish Royale: Echtzeit-Kartenduell gegen den Computer. Drei Bahnen, 24 Karten, fünf Rivalen, Offene See und Tagesflut. Ohne Konto, ohne Käufe.">
+  <meta name="description" content="Fish Royale: Echtzeit-Kartenduell gegen den Computer. Drei Bahnen, 24 Karten, fünf Rivalen, Offene See, Tagesflut und Quiz. Ohne Konto, ohne Käufe.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <!-- handy-app:start · erzeugt von mobile/build.mjs, nicht von Hand ändern -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -151,6 +151,10 @@
     .harbours li { position: relative; z-index: 1; border-radius: 50%; border: 2px solid var(--paper); box-shadow: 0 0 0 2px var(--line-strong); }
     .harbours li.got { box-shadow: 0 0 0 2px var(--green); }
     .harbours canvas { width: 32px; height: 32px; border-radius: 50%; }
+    .post { display: flex; align-items: center; gap: 16px; }
+    .post canvas { flex: none; width: 84px; height: 84px; border-radius: 50%; }
+    .winds { display: flex; gap: 5px; margin-top: 8px; }
+    .winds i { width: 26px; height: 9px; border-radius: 5px; background: var(--tide-soft); } .winds i.on { background: var(--tide); }
     .minis { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; max-width: 420px; margin: 12px 0 0; padding: 0; list-style: none; }
     .minis .card { border-radius: 9px; border-width: 1px; }
     .minis .card .cost { left: 2px; top: 2px; min-width: 17px; height: 17px; padding: 0 3px; font-size: 11px; line-height: 17px; border-radius: 9px 9px 9px 2px; }
@@ -240,6 +244,29 @@
     .meter i { position: absolute; inset: 0; transform-origin: 0 50%; background: var(--tide); }
     .meter::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--paper) calc(10% - 2px) 10%); }
 
+    /* Flaschenpost: question on top, answers at the thumb */
+    #quiz { width: min(620px, 100%); height: calc(100vh - 65px); height: calc(100dvh - 65px); margin: 0 auto; padding: 16px 20px max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+    .qhead { display: flex; align-items: center; gap: 14px; min-height: 44px; }
+    .qhead span { color: var(--muted); font-size: 15px; font-weight: 700; margin-left: auto; text-align: right; }
+    .qhead .tool { padding: 0; }
+    .dots { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .dots li { width: 26px; height: 9px; border-radius: 5px; background: var(--line-strong); }
+    .dots li.now { background: var(--ink); } .dots li.yes { background: var(--green); } .dots li.no { background: var(--coral); }
+    .qbody { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; }
+    .qbody > :first-child { margin-top: auto; } .qbody > :last-child { margin-bottom: auto; }
+    .qbody canvas { flex: none; width: 112px; height: 112px; border-radius: 50%; }
+    .qbody h2 { font-size: clamp(22px, 5.6vw, 30px); line-height: 1.22; letter-spacing: -.03em; text-wrap: balance; outline: 0; }
+    .qbody p { max-width: 46ch; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: pretty; } .qbody p b { color: var(--ink); }
+    .qacts { display: grid; gap: 10px; }
+    .answer { min-height: 58px; padding: 10px 18px; border-radius: 18px; border: 2px solid var(--line-strong); background: var(--cream); font-weight: 700; font-size: 17px; line-height: 1.25; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .answer:hover:not(:disabled) { border-color: var(--ink); }
+    .answer:disabled { color: var(--muted); cursor: default; }
+    .answer.yes { border-color: var(--green); background: var(--green-soft); color: var(--ink); } .answer.no { border-color: var(--coral); background: var(--coral-soft); color: var(--ink); }
+    .answer small { font-weight: 500; color: var(--muted); font-size: 14px; }
+    .qacts .primary, .qacts .second { width: 100%; }
+    .later { height: 54px; }
+    @media (max-height: 600px) and (orientation: portrait) { .answer.rest { display: none; } .answer { min-height: 52px; } }
+
     .sheet { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: rgba(24, 36, 32, .5); }
     .sheet > div { width: min(420px, 100%); max-height: 100%; overflow: auto; background: var(--cream); border-radius: 26px; padding: 30px 28px; text-align: center; box-shadow: 0 30px 80px rgba(20, 30, 26, .3); }
     .sheet h2 { font-size: 34px; letter-spacing: -.045em; line-height: 1.05; }
@@ -259,7 +286,9 @@
       .demo { grid-column: 1; grid-row: auto; order: -1; aspect-ratio: auto; height: 19vh; min-height: 112px; border-radius: 20px; box-shadow: none; }
       h1 { font-size: 40px; }
       .lead { margin-top: 8px; max-width: none; font-size: 16px; line-height: 1.4; }
-      .modes { width: 100%; margin-top: 2px; } .modes button { flex: 1; padding: 0 6px; }
+      .modes { width: 100%; margin-top: 2px; } .modes button { flex: 1 1 auto; padding: 0 7px; font-size: 14px; }
+      body.asking .bar { display: none; }
+      #quiz { height: 100vh; height: 100dvh; padding: max(8px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)); }
       .panel { margin-top: 12px; min-height: 112px; } .harbours, .minis { max-width: none; }
       .rivals { margin: 0 -16px; padding: 0 12px 4px; overflow-x: auto; gap: 2px; }
       .rival { flex: 1 0 68px; width: auto; }
@@ -307,6 +336,7 @@
       .hand .card { height: clamp(72px, 25vh, 112px); aspect-ratio: auto; } .next { flex-direction: row; } .next .card { width: 26px; }
       .sheet { padding: 8px; } .sheet > div { padding: 16px 20px; width: min(560px, 100%); } .sheet h2 { font-size: 26px; } .sheet .score { font-size: 32px; margin-top: 6px; } .acts { grid-auto-flow: column; margin-top: 14px; } .loot figure { width: 64px; }
       .demo { height: 26vh; }
+      #quiz { width: 100%; padding: 6px max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); gap: 6px; } .qbody canvas { display: none; } .qacts { grid-template-columns: 1fr 1fr; gap: 8px; } .answer { min-height: 48px; } .qacts .primary, .later { min-height: 48px; height: 48px; grid-column: 1 / -1; }
     }
 
     /* Respect the system setting "reduce motion" */
@@ -334,11 +364,12 @@
         </div>
         <div class="demo"><canvas id="demo" role="img" data-label="demoLabel"></canvas></div>
         <div>
-          <div class="modes" id="modes" role="group" data-label="modes"><button type="button" data-mode="reef" data-t="mReef"></button><button type="button" data-mode="sea" data-t="mSea"></button><button type="button" data-mode="day" data-t="mDay"></button></div>
+          <div class="modes" id="modes" role="group" data-label="modes"><button type="button" data-mode="reef" data-t="mReef"></button><button type="button" data-mode="sea" data-t="mSea"></button><button type="button" data-mode="day" data-t="mDay"></button><button type="button" data-mode="quiz" data-t="mQuiz"></button></div>
           <div class="panel">
             <ul class="rivals" id="rivals"></ul>
             <div id="route" hidden></div>
             <div id="daily" hidden></div>
+            <div id="post" hidden></div>
           </div>
           <p class="about" id="about"></p>
           <div class="go"><button class="primary" id="start" type="button"></button></div>
@@ -355,6 +386,12 @@
           <div class="grid" id="rest"></div>
         </div>
       </div>
+    </section>
+
+    <section id="quiz" hidden>
+      <div class="qhead"><button class="tool" id="qClose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><ol class="dots" id="qDots"></ol><span id="qCat"></span></div>
+      <div class="qbody"><canvas id="qArt" aria-hidden="true"></canvas><h2 id="qText" tabindex="-1"></h2><p id="qWhy" role="status"></p></div>
+      <div class="qacts" id="qActs"></div>
     </section>
 
     <section id="match" hidden>
@@ -511,7 +548,7 @@
       var g = { t: 0, R: R, rnd: rnd, sides: [], units: [], towers: [], shots: [], zones: [], events: [], phase: 'calm', over: false, winner: null, reason: '', nextId: 1 };
       for (var s = 0; s < 2; s++) {
         var order = shuffle(opts.decks[s], rnd);
-        g.sides.push({ tide: R.tideStart, hand: order.slice(0, R.hand), queue: order.slice(R.hand), pearls: 0, gifts: 0, marks: {}, full: 0, played: 0, spent: 0 });
+        g.sides.push({ tide: Math.min(R.tideMax, R.tideStart + (opts.wind && opts.wind[s] || 0)), hand: order.slice(0, R.hand), queue: order.slice(R.hand), pearls: 0, gifts: 0, marks: {}, full: 0, played: 0, spent: 0 });
         g.towers.push(makeTower(s, 'castle', 0), makeTower(s, 'gate', 1), makeTower(s, 'castle', 2), makeTower(s, 'clam', 1));
       }
       if (R.openGates) g.towers.forEach(function (t) { if (t.tower === 'gate') { t.dead = true; t.hp = 0; } if (t.tower === 'clam') t.awake = true; });
@@ -1140,6 +1177,145 @@
   })();
   </script>
 
+  <script id="quizlogic">
+  /* Flaschenpost: picks questions. Pure logic, no DOM. The questions themselves sit in <script id="questions">.
+     Never edit them here:
+     change the question database and embed again (see docs/ai-context/fishroyale/).
+     Format: { cats: { id: { de, en } }, q: [{ id, cat, level 1-5, de: { q, a: [right, wrong, wrong, wrong], why }, en: { … } }] } */
+  var FishQuiz = (function () {
+    'use strict';
+    var ROUND = 3, MAX_WIND = 3, START_LEVEL = 2;
+
+    function clean(s) {
+      s = s && typeof s === 'object' ? s : {};
+      function ids(v) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; }
+      function count(v, max) { return typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0; }
+      var lvl = {}, k;
+      for (k in s.lvl || {}) if (typeof s.lvl[k] === 'number' && isFinite(s.lvl[k])) lvl[k] = Math.max(1, Math.min(5, s.lvl[k]));
+      return { wind: count(s.wind, MAX_WIND), right: count(s.right, 1e6), asked: count(s.asked, 1e6), lvl: lvl, seen: ids(s.seen), miss: ids(s.miss) };
+    }
+    function shuffle(list, rnd) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+    // Three categories to choose from. Ones with unseen questions come first.
+    function offer(all, state, rnd) {
+      var open = {}, cats = [];
+      all.forEach(function (q) { if (cats.indexOf(q.cat) < 0) cats.push(q.cat); if (state.seen.indexOf(q.id) < 0) open[q.cat] = (open[q.cat] || 0) + 1; });
+      var mixed = shuffle(cats, rnd);
+      return mixed.filter(function (c) { return open[c] >= ROUND; }).concat(mixed.filter(function (c) { return !(open[c] >= ROUND); })).slice(0, 3);
+    }
+
+    // Three questions of one category, close to the player's level. New ones first,
+    // then those answered wrongly before, then the ones seen longest ago.
+    function draw(all, state, cat, rnd) {
+      var lvl = state.lvl[cat] || START_LEVEL, pool = all.filter(function (q) { return q.cat === cat; });
+      function rank(q) {
+        var at = state.seen.indexOf(q.id), gap = Math.abs(q.level - lvl) + rnd() * 0.9;
+        return at < 0 ? gap : 100 + (state.miss.indexOf(q.id) >= 0 ? 0 : 50) + at / state.seen.length * 20;
+      }
+      var ranked = pool.map(function (q) { return { q: q, r: rank(q) }; }).sort(function (a, b) { return a.r - b.r; }).slice(0, ROUND);
+      return ranked.map(function (x) { return x.q; }).sort(function (a, b) { return a.level - b.level; });
+    }
+
+    // The right answer is stored first, so the order has to be mixed for every question.
+    function order(rnd) { return shuffle([0, 1, 2, 3], rnd); }
+
+    // Books an answer. The level moves slowly, so three questions stay doable but not dull.
+    function answer(state, q, right) {
+      var lvl = state.lvl[q.cat] || START_LEVEL;
+      state.asked++; if (right) state.right++;
+      state.lvl[q.cat] = Math.max(1, Math.min(5, lvl + (right ? 0.35 : -0.4)));
+      state.seen = state.seen.filter(function (id) { return id !== q.id; }); state.seen.push(q.id);
+      state.miss = state.miss.filter(function (id) { return id !== q.id; }); if (!right) state.miss.push(q.id);
+    }
+    // A better bottle replaces a weaker one. Bottles do not add up.
+    function reward(state, right) { state.wind = Math.max(state.wind, Math.min(MAX_WIND, right)); return state.wind; }
+
+    return { ROUND: ROUND, MAX_WIND: MAX_WIND, clean: clean, offer: offer, draw: draw, order: order, answer: answer, reward: reward };
+  })();
+  </script>
+
+  <script type="application/json" id="questions">
+{"cats":{"pond":{"de":"Teich und Ufer","en":"Pond and shore"},"animal":{"de":"Tiere","en":"Animals"},"water":{"de":"Wasser","en":"Water"},"air":{"de":"Luft und Wetter","en":"Air and weather"},"energy":{"de":"Sonne und Energie","en":"Sun and energy"}},"q":[
+{"id":"wasser-001","cat":"pond","level":2,"de":{"q":"Wie nehmen Frösche Wasser auf?","a":["Durch die Haut","Mit der Zunge","Durch die Nase","Mit den Zehen"],"why":"Frösche nehmen Wasser und auch Sauerstoff direkt durch die Haut auf."},"en":{"q":"How do frogs take in water?","a":["Through the skin","With the tongue","Through the nose","With the toes"],"why":"Frogs absorb water, and oxygen too, directly through their skin."}},
+{"id":"wasser-002","cat":"pond","level":2,"de":{"q":"Womit atmen Kaulquappen am Anfang?","a":["Mit Kiemen","Mit Lungen","Mit dem Schwanz","Mit dem Maul an der Luft"],"why":"Kaulquappen beginnen mit äußeren Kiemen. Später liegen die Kiemen innen."},"en":{"q":"What do tadpoles breathe with at first?","a":["Gills","Lungs","Their tail","Their mouth, at the surface"],"why":"Tadpoles start with external gills. Later the gills are inside."}},
+{"id":"landtiere-001","cat":"animal","level":4,"de":{"q":"Der Waldfrosch kann eingefroren überleben. Was schützt seine Organe?","a":["Viel Traubenzucker","Eine dicke Fettschicht","Salz im Blut","Warme Luftblasen"],"why":"Viel Glukose im Körper schützt die lebenswichtigen Organe vor dem Gefrieren."},"en":{"q":"The wood frog can survive being frozen. What protects its organs?","a":["Lots of glucose","A thick layer of fat","Salt in the blood","Warm air bubbles"],"why":"A high concentration of glucose protects the vital organs from freezing."}},
+{"id":"wasser-003","cat":"pond","level":2,"de":{"q":"Wo leben die Larven der Libellen?","a":["Im Wasser","In Baumrinde","In der Erde","In Blüten"],"why":"Libellenlarven verbringen den größten Teil ihres Lebens unter Wasser."},"en":{"q":"Where do dragonfly larvae live?","a":["In the water","In tree bark","In the soil","In flowers"],"why":"Dragonfly larvae spend most of their lives under water."}},
+{"id":"landtiere-002","cat":"animal","level":2,"de":{"q":"Wie viele Flügel hat eine Libelle?","a":["Vier","Zwei","Sechs","Acht"],"why":"Libellen haben zwei Flügelpaare, also vier Flügel."},"en":{"q":"How many wings does a dragonfly have?","a":["Four","Two","Six","Eight"],"why":"Dragonflies have two pairs of wings, so four in total."}},
+{"id":"landtiere-003","cat":"animal","level":3,"de":{"q":"Wie oft fängt eine Libelle die Beute, der sie nachjagt? Eine Studie fand bis zu …","a":["95 Prozent","50 Prozent","25 Prozent","10 Prozent"],"why":"Eine Studie an einer Segellibelle fand bis zu 95 Prozent Erfolg. Kaum ein Jäger ist besser."},"en":{"q":"How often does a dragonfly catch the prey it chases? One study found up to …","a":["95 percent","50 percent","25 percent","10 percent"],"why":"A study of one skimmer species found success rates of up to 95 percent."}},
+{"id":"landtiere-004","cat":"animal","level":4,"de":{"q":"Wie groß war die Spannweite der größten Urzeit-Verwandten der Libelle?","a":["Etwa 75 Zentimeter","Etwa 15 Zentimeter","Etwa 2 Meter","Etwa 5 Meter"],"why":"Die ausgestorbene Meganeuropsis hatte rund 75 Zentimeter Spannweite."},"en":{"q":"How wide were the wings of the largest ancient relatives of dragonflies?","a":["About 75 centimetres","About 15 centimetres","About 2 metres","About 5 metres"],"why":"The extinct Meganeuropsis had a wingspan of around 75 centimetres."}},
+{"id":"wasser-004","cat":"pond","level":2,"de":{"q":"Warum bauen Biber Dämme?","a":["Um einen Schutzteich zu stauen","Um Fische zu fangen","Um über den Fluss zu gehen","Um Holz zu trocknen"],"why":"Der Damm staut das Wasser. Der Teich ist Lebensraum und Schutz zugleich."},"en":{"q":"Why do beavers build dams?","a":["To make a pond for protection","To catch fish","To walk across the river","To dry wood"],"why":"The dam holds back water. The pond is both home and protection."}},
+{"id":"landtiere-005","cat":"animal","level":3,"de":{"q":"Warum sind Biberzähne orange?","a":["Im Zahnschmelz steckt Eisen","Vom Karottenfressen","Von Baumharz","Weil sie faulen"],"why":"Eisenverbindungen färben den harten Zahnschmelz orange bis rotbraun."},"en":{"q":"Why are beaver teeth orange?","a":["The enamel contains iron","From eating carrots","From tree resin","Because they rot"],"why":"Iron compounds colour the hard enamel orange to reddish brown."}},
+{"id":"landtiere-006","cat":"animal","level":3,"de":{"q":"Was macht der Biber mit seinem Schwanz nicht?","a":["Bäume fällen","Beim Schwimmen steuern","Fett für den Winter speichern","Sich im Stehen abstützen"],"why":"Der Schwanz ist Ruder, Stütze und Fettspeicher. Bäume fällt der Biber mit den Zähnen."},"en":{"q":"Which of these does a beaver not do with its tail?","a":["Fell trees","Steer while swimming","Store fat for winter","Prop itself up when standing"],"why":"The tail is a rudder, a support and a fat store. Trees are felled with the teeth."}},
+{"id":"wasser-005","cat":"pond","level":3,"de":{"q":"Wo ist der Eingang einer Biberburg?","a":["Unter Wasser","Ganz oben","Auf der Sonnenseite","In einem hohlen Baum"],"why":"Man kommt nur tauchend hinein. Das hält viele Feinde fern."},"en":{"q":"Where is the entrance of a beaver lodge?","a":["Under water","At the very top","On the sunny side","In a hollow tree"],"why":"You have to dive to get in. That keeps many enemies out."}},
+{"id":"wasser-006","cat":"animal","level":3,"de":{"q":"Welches Tier hat das dichteste Fell?","a":["Der Seeotter","Der Eisbär","Das Schaf","Der Polarfuchs"],"why":"Beim Seeotter wachsen bis zu 150.000 Haare auf einem Quadratzentimeter."},"en":{"q":"Which animal has the densest fur?","a":["The sea otter","The polar bear","The sheep","The arctic fox"],"why":"A sea otter has up to 150,000 hairs on a single square centimetre."}},
+{"id":"wasser-007","cat":"animal","level":2,"de":{"q":"Womit knacken Seeotter Muscheln?","a":["Mit einem Stein","Mit dem Schwanz","Mit heißem Wasser","Mit den Hinterpfoten"],"why":"Seeotter nutzen Steine als Werkzeug. Den Stein tragen sie in einer Hauttasche unter dem Vorderbein."},"en":{"q":"What do sea otters use to crack shells?","a":["A stone","Their tail","Hot water","Their hind feet"],"why":"Sea otters use stones as tools and carry them in a pouch under the foreleg."}},
+{"id":"wasser-008","cat":"pond","level":4,"de":{"q":"Seeotter fressen Seeigel. Wem hilft das besonders?","a":["Den Tangwäldern","Den Walen","Den Seemöwen","Den Korallen"],"why":"Ohne Seeotter fressen zu viele Seeigel die Tangwälder kahl."},"en":{"q":"Sea otters eat sea urchins. Who benefits most?","a":["The kelp forests","The whales","The seagulls","The corals"],"why":"Without sea otters, too many urchins destroy the kelp forests."}},
+{"id":"wasser-009","cat":"pond","level":2,"de":{"q":"Wie jagt ein Hecht?","a":["Er lauert und stößt dann zu","Er jagt im Schwarm","Er gräbt im Schlamm","Er filtert das Wasser"],"why":"Hechte sind Lauerjäger. Sie stehen lange still und stoßen dann blitzschnell zu."},"en":{"q":"How does a pike hunt?","a":["It lurks, then strikes","It hunts in a school","It digs in the mud","It filters the water"],"why":"Pike are ambush hunters. They hold still for long periods and then strike fast."}},
+{"id":"landtiere-007","cat":"animal","level":3,"de":{"q":"Woher stammt der Bisam ursprünglich?","a":["Aus Nordamerika","Aus Afrika","Aus Australien","Aus Indien"],"why":"Der Bisam kommt aus Nordamerika. Nach Europa haben ihn Menschen gebracht."},"en":{"q":"Where does the muskrat originally come from?","a":["North America","Africa","Australia","India"],"why":"The muskrat is native to North America. People brought it to Europe."}},
+{"id":"landtiere-008","cat":"animal","level":4,"de":{"q":"Wie lange kann ein Bisam unter Wasser schwimmen?","a":["12 bis 17 Minuten","Etwa 1 Minute","Etwa 1 Stunde","Gar nicht"],"why":"Zwölf bis siebzehn Minuten sind möglich."},"en":{"q":"How long can a muskrat swim under water?","a":["12 to 17 minutes","About 1 minute","About 1 hour","Not at all"],"why":"Twelve to seventeen minutes are possible."}},
+{"id":"landtiere-009","cat":"animal","level":2,"de":{"q":"Kann eine Schildkröte ihren Panzer ausziehen?","a":["Nein, er ist festgewachsen","Ja, einmal im Jahr","Ja, wenn sie schläft","Nur Jungtiere können das"],"why":"Der Panzer gehört zum Skelett. Er besteht vor allem aus Knochen."},"en":{"q":"Can a turtle take off its shell?","a":["No, it is part of the skeleton","Yes, once a year","Yes, when it sleeps","Only young ones can"],"why":"The shell is part of the skeleton. It is mostly bone."}},
+{"id":"landtiere-010","cat":"animal","level":4,"de":{"q":"Was entscheidet bei den meisten Schildkröten, ob Männchen oder Weibchen schlüpfen?","a":["Die Temperatur im Nest","Die Größe des Eis","Der Mond","Das Futter der Mutter"],"why":"Bei den meisten Arten bestimmt die Temperatur beim Ausbrüten das Geschlecht."},"en":{"q":"In most turtles, what decides whether males or females hatch?","a":["The nest temperature","The size of the egg","The moon","What the mother ate"],"why":"In most species the incubation temperature determines the sex."}},
+{"id":"landtiere-011","cat":"animal","level":2,"de":{"q":"Wie weit können Eulen den Kopf drehen?","a":["Etwa 270 Grad","Etwa 90 Grad","Genau 360 Grad","Gar nicht"],"why":"Rund 270 Grad in jede Richtung. Das sind drei Viertel einer ganzen Drehung."},"en":{"q":"How far can owls turn their heads?","a":["About 270 degrees","About 90 degrees","Exactly 360 degrees","Not at all"],"why":"Roughly 270 degrees either way. That is three quarters of a full turn."}},
+{"id":"landtiere-012","cat":"animal","level":3,"de":{"q":"Warum drehen Eulen ständig den Kopf?","a":["Ihre Augen sind unbeweglich","Um warm zu bleiben","Weil sie schlecht hören","Um die Federn zu ordnen"],"why":"Eulenaugen sitzen fest im Kopf. Wer zur Seite schauen will, muss den ganzen Kopf drehen."},"en":{"q":"Why do owls keep turning their heads?","a":["They cannot move their eyes","To stay warm","Because they hear badly","To tidy their feathers"],"why":"Owl eyes are fixed in place. To look sideways, the whole head has to turn."}},
+{"id":"landtiere-013","cat":"air","level":3,"de":{"q":"Warum fliegen Eulen fast lautlos?","a":["Gezackte Federn dämpfen","Sie schlagen nie mit den Flügeln","Sie fliegen nur bei Wind","Ihre Knochen sind aus Knorpel"],"why":"Gezackte Kanten und eine samtige Oberfläche schlucken das Geräusch."},"en":{"q":"Why do owls fly almost silently?","a":["Serrated feathers muffle it","They never flap their wings","They only fly when it is windy","Their bones are cartilage"],"why":"Serrated edges and a velvety surface swallow the sound."}},
+{"id":"landtiere-014","cat":"animal","level":2,"de":{"q":"Was verrät der Schwänzeltanz der Honigbiene?","a":["Den Weg zum Futter","Das Wetter von morgen","Das Alter der Königin","Die Zahl der Bienen"],"why":"So erfahren die anderen, wohin und wie weit sie fliegen müssen."},"en":{"q":"What does the waggle dance of honey bees tell?","a":["The way to food","Tomorrow's weather","The age of the queen","The number of bees"],"why":"It tells the others where to fly and how far."}},
+{"id":"landtiere-015","cat":"animal","level":2,"de":{"q":"Woraus machen Bienen Honig?","a":["Aus Nektar","Aus Wachs","Aus Morgentau","Aus Blättern"],"why":"Bienen sammeln Nektar, verarbeiten ihn und lagern ihn in Waben."},"en":{"q":"What do bees make honey from?","a":["Nectar","Wax","Morning dew","Leaves"],"why":"Bees collect nectar, process it and store it in honeycombs."}},
+{"id":"landtiere-016","cat":"animal","level":3,"de":{"q":"Wer erledigt die Arbeit im Bienenstock?","a":["Weibliche Bienen","Männliche Bienen","Nur die Königin","Junge und alte Männchen"],"why":"Alle Arbeiterinnen sind Weibchen."},"en":{"q":"Who does the work in a beehive?","a":["Female bees","Male bees","Only the queen","Young and old males"],"why":"All worker bees are female."}},
+{"id":"landtiere-017","cat":"energy","level":3,"de":{"q":"Wie halten Honigbienen ihren Stock im Winter warm?","a":["Sie kuscheln sich an und zittern","Sie fliegen in den Süden","Sie schlafen im Boden","Sie bauen dickere Waben"],"why":"Die Wintertraube zittert mit den Muskeln. Die Kraft dafür kommt aus dem Honig."},"en":{"q":"How do honey bees keep warm in winter?","a":["They huddle together and shiver","They fly south","They sleep in the ground","They build thicker combs"],"why":"The winter cluster shivers to make heat. Honey supplies the energy."}},
+{"id":"landtiere-018","cat":"animal","level":3,"de":{"q":"Welches Raubtier ist am weitesten verbreitet?","a":["Der Rotfuchs","Der Löwe","Der Braunbär","Der Dachs"],"why":"Kein anderes Mitglied der Raubtiere lebt in so vielen Gegenden. In Südamerika und der Antarktis fehlt er."},"en":{"q":"Which carnivoran is the most widespread?","a":["The red fox","The lion","The brown bear","The badger"],"why":"No other member of the order lives in so many regions. It is missing in South America and Antarctica."}},
+{"id":"landtiere-019","cat":"animal","level":2,"de":{"q":"Wie fängt ein Rotfuchs Mäuse im hohen Gras?","a":["Er springt von oben auf sie","Er gräbt lange Fallen","Er lockt sie mit Futter","Er wartet, bis sie schlafen"],"why":"Er ortet die Maus nach Gehör, springt hoch und lenkt mit dem Schwanz."},"en":{"q":"How does a red fox catch mice in tall grass?","a":["It leaps on them from above","It digs long traps","It lures them with food","It waits until they sleep"],"why":"It locates the mouse by sound, leaps high and steers with its tail."}},
+{"id":"landtiere-020","cat":"animal","level":2,"de":{"q":"Was macht das Fell des weißen Polarfuchses im Sommer?","a":["Es wird braun","Es bleibt weiß","Es fällt ganz aus","Es wird grün"],"why":"Im Sommer ist er meist braun, im Winter ganz weiß."},"en":{"q":"What does the white arctic fox's fur do in summer?","a":["It turns brown","It stays white","It falls out completely","It turns green"],"why":"It is generally brown in summer and entirely white in winter."}},
+{"id":"landtiere-021","cat":"animal","level":2,"de":{"q":"Wozu braucht der Wüstenfuchs so große Ohren?","a":["Zum Kühlen und zum Lauschen","Zum Graben","Als Sonnenschirm für Junge","Zum Wasserholen"],"why":"Die Ohren geben Wärme ab. Außerdem hört er damit Beute unter dem Sand."},"en":{"q":"Why does the fennec fox have such large ears?","a":["For cooling and for listening","For digging","As a sunshade for its young","For fetching water"],"why":"The ears give off heat and help it hear prey under the sand."}},
+{"id":"landtiere-022","cat":"animal","level":3,"de":{"q":"Welcher ist der kleinste aller Wildhunde und Füchse?","a":["Der Wüstenfuchs","Der Rotfuchs","Der Polarfuchs","Der Schakal"],"why":"Der Wüstenfuchs, auch Fennek genannt, wiegt oft weniger als zwei Kilogramm."},"en":{"q":"Which is the smallest of all canids?","a":["The fennec fox","The red fox","The arctic fox","The jackal"],"why":"The fennec fox often weighs less than two kilograms."}},
+{"id":"pflanzen-001","cat":"pond","level":2,"de":{"q":"Wofür nutzen Menschen Schilf seit langem?","a":["Für Dächer","Für Brillen","Für Nägel","Für Glas"],"why":"Reetdächer aus Schilf gibt es in vielen Gegenden."},"en":{"q":"What have people long used reed for?","a":["For roofs","For glasses","For nails","For glass"],"why":"Thatched roofs made of reed are found in many regions."}},
+{"id":"pflanzen-002","cat":"pond","level":3,"de":{"q":"Wie hilft Schilf in Pflanzenkläranlagen?","a":["Mit Bakterien an den Wurzeln","Es kocht das Wasser ab","Es saugt den Teich leer","Es färbt das Wasser klar"],"why":"An den Wurzeln leben Bakterien. Sie nehmen einen Teil der Nährstoffe aus dem Abwasser."},"en":{"q":"How does reed help in wetland water treatment?","a":["With bacteria on its roots","It boils the water","It drains the pond","It dyes the water clear"],"why":"Bacteria live on its roots and take some of the nutrients out of the wastewater."}},
+{"id":"stoffe-001","cat":"water","level":3,"de":{"q":"Bei welcher Temperatur ist Wasser am dichtesten?","a":["Bei etwa 4 Grad","Bei 0 Grad","Bei 20 Grad","Bei 100 Grad"],"why":"Bei knapp 4 Grad Celsius ist Wasser am schwersten und sinkt nach unten."},"en":{"q":"At what temperature is water densest?","a":["At about 4 °C","At 0 °C","At 20 °C","At 100 °C"],"why":"At just under 4 °C water is at its heaviest and sinks."}},
+{"id":"stoffe-002","cat":"water","level":2,"de":{"q":"Warum schwimmt Eis?","a":["Es ist weniger dicht als Wasser","Es enthält Fett","Kaltes steigt immer auf","Es ist hohl"],"why":"Beim Gefrieren wird Wasser um rund 9 Prozent weniger dicht."},"en":{"q":"Why does ice float?","a":["It is less dense than water","It contains fat","Cold things always rise","It is hollow"],"why":"Water becomes about 9 percent less dense when it freezes."}},
+{"id":"erde-001","cat":"water","level":3,"de":{"q":"Wie viel vom Wasser der Erde ist Süßwasser?","a":["Etwa 2,5 Prozent","Etwa 25 Prozent","Etwa 50 Prozent","Etwa 75 Prozent"],"why":"Nur ein kleiner Teil ist Süßwasser, und davon ist das meiste Eis oder Grundwasser."},"en":{"q":"How much of Earth's water is fresh water?","a":["About 2.5 percent","About 25 percent","About 50 percent","About 75 percent"],"why":"Only a small part is fresh, and most of that is ice or groundwater."}},
+{"id":"erde-002","cat":"water","level":4,"de":{"q":"Wie viel vom Süßwasser liegt offen in Seen, Flüssen und Sümpfen?","a":["Etwa 0,3 Prozent","Etwa 10 Prozent","Etwa 40 Prozent","Etwa 90 Prozent"],"why":"Das meiste Süßwasser steckt in Eis, Schnee und im Boden."},"en":{"q":"How much of the fresh water is liquid and at the surface?","a":["About 0.3 percent","About 10 percent","About 40 percent","About 90 percent"],"why":"Most fresh water is locked in ice, snow and the ground."}},
+{"id":"wasser-010","cat":"pond","level":2,"de":{"q":"Warum kann der Wasserläufer auf dem Wasser stehen?","a":["Die Wasseroberfläche trägt ihn","Er hat Luftblasen an den Füßen","Er schwimmt sehr schnell","Er steht auf Algen"],"why":"Die Oberflächenspannung trägt ihn. Seine langen Beine stoßen Wasser ab."},"en":{"q":"Why can a water strider stand on water?","a":["The water surface carries it","It has air bubbles on its feet","It swims very fast","It stands on algae"],"why":"Surface tension carries it. Its long legs repel water."}},
+{"id":"wasser-011","cat":"pond","level":3,"de":{"q":"Wie bemerkt der Wasserläufer seine Beute?","a":["Er spürt die kleinen Wellen","Er riecht sie","Er sieht sie unter Wasser","Er hört ihr Summen"],"why":"Zappelt ein Insekt im Wasser, spürt er die Wellen mit den Vorderbeinen."},"en":{"q":"How does a water strider notice its prey?","a":["It feels the ripples","It smells it","It sees it under water","It hears it buzz"],"why":"When an insect struggles, it feels the ripples with its front legs."}},
+{"id":"erde-003","cat":"water","level":3,"de":{"q":"Wie viel Salz steckt im Schnitt in einem Liter Meerwasser?","a":["Etwa 35 Gramm","Etwa 3 Gramm","Etwa 150 Gramm","Etwa 350 Gramm"],"why":"Das sind rund 3,5 Prozent."},"en":{"q":"How much salt is in one litre of seawater on average?","a":["About 35 grams","About 3 grams","About 150 grams","About 350 grams"],"why":"That is around 3.5 percent."}},
+{"id":"erde-004","cat":"water","level":4,"de":{"q":"Bei welcher Temperatur gefriert normales Meerwasser?","a":["Bei etwa −2 Grad","Bei 0 Grad","Bei etwa −20 Grad","Bei 4 Grad"],"why":"Das Salz senkt den Gefrierpunkt um rund 2 Grad."},"en":{"q":"At what temperature does typical seawater freeze?","a":["At about −2 °C","At 0 °C","At about −20 °C","At 4 °C"],"why":"The salt lowers the freezing point by about 2 °C."}},
+{"id":"erde-005","cat":"air","level":2,"de":{"q":"Woraus besteht trockene Luft zum größten Teil?","a":["Aus Stickstoff","Aus Sauerstoff","Aus Kohlendioxid","Aus Wasserstoff"],"why":"Rund 78 Prozent sind Stickstoff, rund 21 Prozent Sauerstoff."},"en":{"q":"What is dry air mostly made of?","a":["Nitrogen","Oxygen","Carbon dioxide","Hydrogen"],"why":"About 78 percent is nitrogen, about 21 percent oxygen."}},
+{"id":"erde-006","cat":"air","level":3,"de":{"q":"In welcher Schicht der Luft spielt sich fast das ganze Wetter ab?","a":["In der Troposphäre","In der Stratosphäre","In der Mesosphäre","In der Exosphäre"],"why":"Die unterste Schicht enthält fast den ganzen Wasserdampf."},"en":{"q":"In which layer of the air does nearly all weather happen?","a":["The troposphere","The stratosphere","The mesosphere","The exosphere"],"why":"The lowest layer holds nearly all the water vapour."}},
+{"id":"erde-007","cat":"air","level":3,"de":{"q":"Was hält die Ozonschicht zurück?","a":["UV-Strahlung der Sonne","Regenwolken","Schall","Mondlicht"],"why":"Ozon nimmt ultraviolette Strahlung auf. Dabei wird die Schicht wärmer."},"en":{"q":"What does the ozone layer hold back?","a":["UV radiation from the Sun","Rain clouds","Sound","Moonlight"],"why":"Ozone absorbs ultraviolet radiation, which also warms that layer."}},
+{"id":"erde-008","cat":"air","level":2,"de":{"q":"Wie entsteht Wind?","a":["Durch Unterschiede im Luftdruck","Durch schwankende Bäume","Durch die Kraft des Mondes","Durch Wolken, die zusammenstoßen"],"why":"Luft strömt von hohem zu niedrigem Druck. Die Unterschiede entstehen vor allem durch Temperatur."},"en":{"q":"How does wind form?","a":["From air pressure differences","From swaying trees","From the pull of the moon","From clouds colliding"],"why":"Air flows from high to low pressure. The differences come mainly from temperature."}},
+{"id":"erde-009","cat":"air","level":3,"de":{"q":"Woher weht der Seewind an einem warmen Tag?","a":["Vom Meer aufs Land","Vom Land aufs Meer","Immer aus Norden","Von oben nach unten"],"why":"Das Land wird schneller warm. Warme Luft steigt dort auf und kühle Luft vom Meer strömt nach."},"en":{"q":"Where does the sea breeze blow from on a warm day?","a":["From the sea to the land","From the land to the sea","Always from the north","Straight down"],"why":"Land warms faster. Warm air rises there and cooler air flows in from the sea."}},
+{"id":"stoffe-003","cat":"air","level":3,"de":{"q":"Wo ist Schall schneller?","a":["Im Wasser","In der Luft","Überall gleich schnell","Im leeren Weltall"],"why":"Im Wasser ist er mehr als viermal so schnell wie in der Luft."},"en":{"q":"Where does sound travel faster?","a":["In water","In air","The same everywhere","In empty space"],"why":"In water it is more than four times as fast as in air."}},
+{"id":"erde-010","cat":"air","level":3,"de":{"q":"Warum ist der Himmel am Tag blau?","a":["Luft streut blaues Licht stärker","Er spiegelt das Meer","Das Weltall ist blau","Ozon ist blau angemalt"],"why":"Stickstoff und Sauerstoff lenken blaues Licht stärker in alle Richtungen als rotes."},"en":{"q":"Why is the daytime sky blue?","a":["Air scatters blue light more","It mirrors the sea","Space is blue","Ozone is painted blue"],"why":"Nitrogen and oxygen scatter blue light in all directions more than red."}},
+{"id":"pflanzen-003","cat":"air","level":2,"de":{"q":"Was geben Pflanzen bei der Photosynthese ab?","a":["Sauerstoff","Kohlendioxid","Stickstoff","Helium"],"why":"Pflanzen nehmen Kohlendioxid und Wasser auf und geben Sauerstoff ab."},"en":{"q":"What do plants release during photosynthesis?","a":["Oxygen","Carbon dioxide","Nitrogen","Helium"],"why":"Plants take in carbon dioxide and water and release oxygen."}},
+{"id":"pflanzen-004","cat":"energy","level":3,"de":{"q":"Warum sehen Blätter grün aus?","a":["Sie werfen grünes Licht zurück","Sie leuchten von selbst","Sie saugen Farbe aus der Erde","Wasser ist innen grün"],"why":"Chlorophyll nimmt rotes und blaues Licht auf und wirft grünes zurück."},"en":{"q":"Why do leaves look green?","a":["They reflect green light","They glow by themselves","They draw dye from the soil","Water is green inside"],"why":"Chlorophyll absorbs red and blue light and reflects green."}},
+{"id":"weltall-001","cat":"energy","level":3,"de":{"q":"Woher kommt die Energie der Sonne?","a":["Wasserstoff wird zu Helium","Kohle verbrennt","Blitze schlagen ein","Vulkane brechen aus"],"why":"Im Kern läuft Kernfusion. Ein kleiner Teil der Masse wird dabei zu Energie."},"en":{"q":"Where does the Sun's energy come from?","a":["Hydrogen fuses into helium","Coal burns","Lightning strikes","Volcanoes erupt"],"why":"Nuclear fusion runs in the core. A small part of the mass turns into energy."}},
+{"id":"weltall-002","cat":"energy","level":3,"de":{"q":"Wie lange braucht Sonnenlicht bis zur Erde?","a":["Etwa 8 Minuten","Etwa 1 Sekunde","Etwa 1 Stunde","Etwa 1 Tag"],"why":"Rund 8 Minuten und 20 Sekunden. Du siehst die Sonne also immer, wie sie vorhin war."},"en":{"q":"How long does sunlight take to reach Earth?","a":["About 8 minutes","About 1 second","About 1 hour","About 1 day"],"why":"Around 8 minutes and 20 seconds. You always see the Sun as it was a moment ago."}},
+{"id":"weltall-003","cat":"energy","level":4,"de":{"q":"Wie viele Erden passen nebeneinander quer durch die Sonne?","a":["Etwa 109","Etwa 10","Etwa 1.000","Etwa 1 Million"],"why":"Der Durchmesser der Sonne ist rund 109-mal so groß wie der der Erde."},"en":{"q":"How many Earths fit side by side across the Sun?","a":["About 109","About 10","About 1,000","About 1 million"],"why":"The Sun's diameter is about 109 times that of Earth."}},
+{"id":"technik-001","cat":"energy","level":2,"de":{"q":"Was macht eine Solarzelle?","a":["Sie macht aus Licht Strom","Sie macht aus Strom Licht","Sie speichert Wärme im Glas","Sie kühlt das Dach"],"why":"Licht wird direkt in elektrischen Strom umgewandelt. Meist geschieht das in Silizium."},"en":{"q":"What does a solar cell do?","a":["It turns light into electricity","It turns electricity into light","It stores heat in glass","It cools the roof"],"why":"Light is converted directly into electricity, mostly in silicon."}},
+{"id":"zahlen-001","cat":"energy","level":3,"de":{"q":"Was bedeutet 1 Watt?","a":["1 Joule pro Sekunde","1 Joule pro Stunde","1 Liter pro Sekunde","1 Grad pro Minute"],"why":"Watt misst Leistung, also Energie pro Zeit. Der Name kommt von James Watt."},"en":{"q":"What does 1 watt mean?","a":["1 joule per second","1 joule per hour","1 litre per second","1 degree per minute"],"why":"The watt measures power, energy per time. It is named after James Watt."}},
+{"id":"stoffe-004","cat":"energy","level":2,"de":{"q":"Was passiert mit Energie, wenn du eine Lampe einschaltest?","a":["Sie wird umgewandelt","Sie verschwindet","Sie entsteht neu","Sie wird älter"],"why":"Energie entsteht nie neu und geht nie verloren. Sie wechselt nur ihre Form."},"en":{"q":"What happens to energy when you switch on a lamp?","a":["It changes form","It disappears","It is newly created","It gets older"],"why":"Energy is never created or destroyed. It only changes form."}},
+{"id":"erde-011","cat":"water","level":2,"de":{"q":"Wo steht die Sonne, wenn du einen Regenbogen siehst?","a":["Hinter dir","Genau im Bogen","Links vom Bogen","Sie ist untergegangen"],"why":"Das Licht kommt von hinten und wird in den Tropfen gebrochen und zurückgeworfen."},"en":{"q":"Where is the Sun when you see a rainbow?","a":["Behind you","Right inside the arc","To the left of the arc","It has already set"],"why":"Light comes from behind you and is refracted and reflected in the droplets."}},
+{"id":"erde-012","cat":"water","level":3,"de":{"q":"Welche Farbe liegt beim Hauptregenbogen ganz außen?","a":["Rot","Blau","Grün","Violett"],"why":"Außen ist Rot, innen Violett."},"en":{"q":"Which colour is on the outer edge of a primary rainbow?","a":["Red","Blue","Green","Violet"],"why":"Red is outside, violet inside."}},
+{"id":"wasser-012","cat":"pond","level":3,"de":{"q":"Warum kann zu viel Dünger einen Teich umkippen lassen?","a":["Algen rauben den Sauerstoff","Das Wasser wird zu kalt","Die Fische wachsen zu schnell","Das Wasser verdunstet"],"why":"Zu viele Nährstoffe lassen Algen wuchern. Am Ende fehlt den Fischen Sauerstoff."},"en":{"q":"Why can too much fertiliser ruin a pond?","a":["Algae use up the oxygen","The water gets too cold","The fish grow too fast","The water evaporates"],"why":"Too many nutrients make algae bloom. In the end the fish lack oxygen."}},
+{"id":"wasser-013","cat":"pond","level":2,"de":{"q":"Was können Molche nachwachsen lassen?","a":["Ganze Beine","Nur Zähne","Nur Haut","Gar nichts"],"why":"Molche können Gliedmaßen und sogar Teile von Organen neu bilden."},"en":{"q":"What can newts regrow?","a":["Whole legs","Only teeth","Only skin","Nothing at all"],"why":"Newts can regrow limbs and even parts of organs."}},
+{"id":"landtiere-023","cat":"pond","level":3,"de":{"q":"Woran erkennst du einen fliegenden Graureiher?","a":["Der Hals ist eingezogen","Der Hals ist lang gestreckt","Er fliegt auf dem Rücken","Er schlägt nie mit den Flügeln"],"why":"Störche und Kraniche strecken den Hals, der Graureiher legt ihn wie ein S zusammen."},"en":{"q":"How do you recognise a grey heron in flight?","a":["The neck is pulled in","The neck is stretched out","It flies on its back","It never flaps its wings"],"why":"Storks and cranes stretch their necks. The heron folds it into an S."}},
+{"id":"landtiere-024","cat":"pond","level":2,"de":{"q":"Welche Stechmücken stechen?","a":["Nur die Weibchen","Nur die Männchen","Männchen und Weibchen","Nur die Larven"],"why":"Die Weibchen brauchen Eiweiß aus dem Blut für ihre Eier. Männchen trinken Nektar."},"en":{"q":"Which mosquitoes bite?","a":["Only the females","Only the males","Males and females","Only the larvae"],"why":"Females need protein from blood for their eggs. Males drink nectar."}},
+{"id":"erde-013","cat":"water","level":2,"de":{"q":"Woraus bestehen Wolken?","a":["Aus Tröpfchen und Eiskristallen","Aus Rauch","Aus Watte","Aus reinem Sauerstoff"],"why":"Die Tropfen und Kristalle sind so klein, dass sie in der Luft schweben."},"en":{"q":"What are clouds made of?","a":["Tiny droplets and ice crystals","Smoke","Cotton","Pure oxygen"],"why":"The droplets and crystals are so small that they float in the air."}},
+{"id":"erde-014","cat":"air","level":2,"de":{"q":"Wie entsteht Donner?","a":["Der Blitz erhitzt die Luft","Wolken prallen aufeinander","Regen trommelt auf die Wolke","Der Wind reißt die Luft auf"],"why":"Die heiße Luft dehnt sich schlagartig aus. Die Druckwelle hörst du als Donner."},"en":{"q":"What causes thunder?","a":["Lightning heats the air","Clouds crash into each other","Rain drums on the cloud","Wind tears the air apart"],"why":"The hot air expands suddenly. You hear the shock wave as thunder."}},
+{"id":"erde-015","cat":"air","level":3,"de":{"q":"Zwischen Blitz und Donner zählst du 6 Sekunden. Wie weit ist der Blitz weg?","a":["Etwa 2 Kilometer","Etwa 6 Kilometer","Etwa 200 Meter","Etwa 20 Kilometer"],"why":"Teile die Sekunden durch drei. Dann hast du die Kilometer."},"en":{"q":"You count 6 seconds between lightning and thunder. How far away was it?","a":["About 2 kilometres","About 6 kilometres","About 200 metres","About 20 kilometres"],"why":"Divide the seconds by three to get kilometres."}},
+{"id":"wasser-014","cat":"water","level":3,"de":{"q":"Wo laicht der Europäische Aal?","a":["In der Sargassosee","In der Nordsee","Im Bodensee","Im Mittelmeer"],"why":"Sie liegt im Atlantik. Die Larven treiben rund 300 Tage bis nach Europa."},"en":{"q":"Where does the European eel spawn?","a":["In the Sargasso Sea","In the North Sea","In Lake Constance","In the Mediterranean"],"why":"It is part of the Atlantic. The larvae drift for around 300 days to reach Europe."}},
+{"id":"wasser-015","cat":"pond","level":3,"de":{"q":"Wo lebt der Axolotl in freier Natur?","a":["In Mexiko","In Japan","In Ägypten","In Norwegen"],"why":"Nur im Tal von Mexiko, heute vor allem in den Kanälen von Xochimilco."},"en":{"q":"Where does the axolotl live in the wild?","a":["In Mexico","In Japan","In Egypt","In Norway"],"why":"Only in the Valley of Mexico, today mainly in the canals of Xochimilco."}},
+{"id":"wasser-016","cat":"pond","level":4,"de":{"q":"Was ist am erwachsenen Axolotl besonders?","a":["Er behält seine Kiemen","Er verliert die Beine","Er lebt auf Bäumen","Er bekommt Flügel"],"why":"Er wird erwachsen, ohne sich zu verwandeln, und bleibt im Wasser."},"en":{"q":"What is special about an adult axolotl?","a":["It keeps its gills","It loses its legs","It lives in trees","It grows wings"],"why":"It matures without metamorphosis and stays in the water."}},
+{"id":"wasser-017","cat":"pond","level":2,"de":{"q":"Wohin wandern viele Erdkröten im Frühling?","a":["Zu ihrem Geburtsteich","Ins Gebirge","Ans Meer","In warme Keller"],"why":"Oft ist es genau der Teich, aus dem sie selbst stammen."},"en":{"q":"Where do many common toads travel in spring?","a":["To the pond where they hatched","Into the mountains","To the seaside","Into warm cellars"],"why":"It is often the very pond they came from themselves."}},
+{"id":"erde-016","cat":"water","level":3,"de":{"q":"Woher kommt das meiste Wasser, das auf der Erde verdunstet?","a":["Aus den Meeren","Aus den Flüssen","Aus den Wäldern","Aus Pfützen"],"why":"Rund 86 Prozent verdunsten aus den Meeren."},"en":{"q":"Where does most of the water that evaporates on Earth come from?","a":["The oceans","The rivers","The forests","Puddles"],"why":"About 86 percent evaporates from the oceans."}},
+{"id":"erde-017","cat":"water","level":2,"de":{"q":"Was treibt den Wasserkreislauf an?","a":["Die Sonne","Der Mond","Die Pumpen der Städte","Die Fische"],"why":"Sonnenenergie lässt Wasser verdunsten. Danach fällt es als Regen oder Schnee zurück."},"en":{"q":"What drives the water cycle?","a":["The Sun","The moon","City pumps","The fish"],"why":"Solar energy makes water evaporate. It then falls back as rain or snow."}},
+{"id":"technik-002","cat":"energy","level":2,"de":{"q":"Was macht ein Windrad mit dem Wind?","a":["Es macht aus Bewegung Strom","Es macht den Wind schneller","Es kühlt die Luft","Es sammelt Sauerstoff"],"why":"Die Bewegungsenergie der Luft wird zu elektrischer Energie."},"en":{"q":"What does a wind turbine do with the wind?","a":["It turns motion into electricity","It speeds up the wind","It cools the air","It collects oxygen"],"why":"The kinetic energy of the air becomes electrical energy."}},
+{"id":"technik-003","cat":"energy","level":4,"de":{"q":"Wie viel der Windenergie kann ein Windrad höchstens nutzen?","a":["Etwa 59 Prozent","Etwa 10 Prozent","Etwa 85 Prozent","100 Prozent"],"why":"Das ist das Betzsche Gesetz. Würde man alles entnehmen, stünde die Luft still."},"en":{"q":"What is the most a wind turbine can take from the wind?","a":["About 59 percent","About 10 percent","About 85 percent","100 percent"],"why":"This is Betz's law. Taking everything would bring the air to a halt."}},
+{"id":"landtiere-025","cat":"pond","level":2,"de":{"q":"Wie fängt der Eisvogel Fische?","a":["Er stürzt sich ins Wasser","Er läuft durch flaches Wasser","Er taucht stundenlang","Er stiehlt sie anderen Vögeln"],"why":"Er wartet auf einem Ast und taucht dann steil ein, meist nur 25 Zentimeter tief."},"en":{"q":"How does the kingfisher catch fish?","a":["It dives in from above","It wades through the shallows","It dives for hours","It steals them from other birds"],"why":"It waits on a perch and dives steeply, usually no deeper than 25 centimetres."}},
+{"id":"landtiere-026","cat":"pond","level":4,"de":{"q":"Wo brütet der Eisvogel?","a":["In einer Röhre im Steilufer","In einem Baumnest","Auf dem Wasser","Auf Hausdächern"],"why":"Er gräbt einen Gang in die senkrechte Uferwand. Am Ende liegt das Nest."},"en":{"q":"Where does the kingfisher nest?","a":["In a tunnel in the riverbank","In a tree nest","On the water","On rooftops"],"why":"It digs a burrow into a vertical bank. The nest is at the end."}},
+{"id":"wasser-018","cat":"water","level":4,"de":{"q":"Was muss der Schützenfisch beim Zielen ausgleichen?","a":["Wasser lenkt das Licht ab","Die Drehung der Erde","Die Farbe des Himmels","Das Salz im Wasser"],"why":"Unter Wasser sieht ein Ziel in der Luft verschoben aus. Der Fisch rechnet das ein."},"en":{"q":"What must an archerfish correct for when aiming?","a":["Light bends at the water surface","The rotation of the Earth","The colour of the sky","The salt in the water"],"why":"From under water, a target in the air appears shifted. The fish allows for that."}},
+{"id":"wasser-019","cat":"pond","level":3,"de":{"q":"Wie hoch trifft ein Schützenfisch mit seinem Wasserstrahl?","a":["Bis zu 3 Meter","Bis zu 10 Zentimeter","Bis zu 30 Meter","Bis zu 100 Meter"],"why":"Bis zu 3 Meter über dem Wasser holt er Insekten herunter."},"en":{"q":"How high can an archerfish hit with its jet of water?","a":["Up to 3 metres","Up to 10 centimetres","Up to 30 metres","Up to 100 metres"],"why":"It can bring down insects up to 3 metres above the water."}}
+]}
+  </script>
+
   <script>
   /* Drawing. Every creature is seen from above, faces up and is about 20 units long, so one function serves arena, cards and portraits. */
   var Art = (function () {
@@ -1391,6 +1567,16 @@
         });
         ell(c, 0, 9, 5.6, 3.4, '#5d6569'); ell(c, 0, 8.2, 4.6, 2.5, '#9aa3a6');
       },
+      /* A bottle with a letter, for the quiz */
+      bottle: function (c, t) {
+        c.save(); c.rotate(-0.5 + Math.sin(t * 2) * 0.06);
+        c.fillStyle = 'rgba(214,244,232,.55)'; c.strokeStyle = '#2f7d6b'; c.lineWidth = 1.4;
+        c.beginPath(); c.moveTo(-2.6, -15); c.lineTo(-2.6, -9); c.bezierCurveTo(-7.4, -6.4, -7.4, -4, -7.4, -1); c.lineTo(-7.4, 11); c.quadraticCurveTo(-7.4, 14, -4.4, 14); c.lineTo(4.4, 14); c.quadraticCurveTo(7.4, 14, 7.4, 11); c.lineTo(7.4, -1); c.bezierCurveTo(7.4, -4, 7.4, -6.4, 2.6, -9); c.lineTo(2.6, -15); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#b98553'; c.beginPath(); c.roundRect(-2.2, -18, 4.4, 5, 1.2); c.fill();
+        c.fillStyle = '#fbf3dc'; c.beginPath(); c.roundRect(-4.4, -3.4, 8.8, 14, 2.2); c.fill(); c.strokeStyle = '#d9c491'; c.lineWidth = 0.8; c.stroke();
+        line(c, [-2.4, 0, 2.4, 0], '#a98f5e', 0.9); line(c, [-2.4, 2.6, 2.4, 2.6], '#a98f5e', 0.9); line(c, [-2.4, 5.2, 1, 5.2], '#a98f5e', 0.9); ell(c, 0, 8.4, 1.3, 1.3, '#c8553d');
+        line(c, [-5.4, -1, -5.4, 8], 'rgba(255,255,255,.8)', 1.2); c.restore();
+      },
       octopus: function (c, t) {
         for (var i = 0; i < 8; i++) { var s = i < 4 ? -1 : 1, k = i % 4, w = Math.sin((t || 0) * 2 + i) * 1.4; line(c, [s * (2 + k * 1.4), 3, s * (4 + k * 3.4), 8 + k * 0.6 + w, s * (3 + k * 3.8), 14 - k * 2.6], k % 2 ? '#8a5f96' : '#7a5087', 3); }
         ell(c, 0, -3.6, 8.4, 9.4, '#9a6fa6'); ell(c, -2.6, -7, 3, 3.6, '#b28dbd', -0.4); eyes(c, 3.4, -0.4, 2.2);
@@ -1597,7 +1783,7 @@
         demoLabel: 'Vorschau: zwei Computergegner spielen eine Partie auf drei Bahnen.',
         arenaLabel: 'Spielfeld mit drei Bahnen. Tasten 1 bis 4 wählen eine Karte, Pfeiltasten bewegen sie, Eingabe setzt sie, Escape legt sie zurück, P macht Pause.',
         play: 'Gegen {n} spielen', locked: 'gesperrt', beaten: 'besiegt', gives: 'Ein Sieg bringt dir zwei neue Karten.', gave: 'Schon besiegt. Eine Revanche geht immer.', last: 'Die letzte Rivalin.',
-        modes: 'Spielart', mReef: 'Rivalen', mSea: 'Offene See', mDay: 'Tagesflut', opensLater: 'Erst einen Rivalen besiegen',
+        modes: 'Spielart', mReef: 'Rivalen', mSea: 'Offene See', mDay: 'Tagesflut', mQuiz: 'Quiz', opensLater: 'Erst einen Rivalen besiegen',
         miles: '{n} Seemeilen', toHarbour: 'Noch {n} bis Hafen {m}', allHarbours: 'Alle Häfen erreicht. Dein Rekord: {n}', harbour: 'Hafen {n}', reached: 'erreicht', seaFoe: 'Nächster Computergegner: {n}. Sieg +30, Niederlage −20 Seemeilen.',
         dayDeck: 'Deck des Tages', dayFoe: 'Echo spielt heute genau dasselbe Deck wie du.', dayDone: 'Heute schon geschafft.', dayCount: 'Gewonnene Tage: {n}', playDay: 'Tagesflut spielen',
         milesUp: '+{n} Seemeilen. Du stehst bei {m}.', milesDown: '−{n} Seemeilen. Du stehst bei {m}.', milesStay: 'Du bleibst sicher im Hafen, bei {n} Seemeilen.', newHarbour: 'Hafen {n} erreicht. Neu für dein Deck:', openedSea: 'Neu für dich offen: Offene See und Tagesflut.', dayWon: 'Tagesflut geschafft. Morgen wartet eine andere.', dayLost: 'Du kannst es heute so oft versuchen, wie du magst.',
@@ -1611,6 +1797,7 @@
         waitTide: 'Es fehlt noch Flut für {n}.',
         win: 'Perle geholt!', winPlain: 'Gewonnen!', lose: 'Diesmal nicht.', draw: 'Unentschieden.',
         rClam: 'Du hast die Muschel von {n} geknackt.', rClamL: '{n} hat deine Muschel geknackt.', rTime: 'Du hast mehr Türme zerstört.', rTimeL: '{n} hat mehr Türme zerstört.', rStorm: 'In der Sturmflut fiel zuerst ein Turm von {n}.', rStormL: 'In der Sturmflut fiel zuerst einer deiner Türme.', rWeak: 'Gleich viele Türme, aber deine stehen besser da.', rWeakL: 'Gleich viele Türme, aber die von {n} stehen besser da.', rDraw: 'Die Sturmflut hat auf beiden Seiten gleichzeitig Türme geholt.', rEven: 'Beide Seiten stehen genau gleich gut da.',
+        qTitle: 'Flaschenpost', qRule: 'Drei Fragen. Jede richtige Antwort bringt dir eine Flut mehr zum Start.', qAbout: 'Der Rückenwind gilt für dein nächstes Duell gegen einen Rivalen oder auf der Offenen See.', qScore: '{n} von {m} Fragen richtig beantwortet.', qOpen: 'Flasche öffnen', qChoose: 'Worum soll es gehen?', qRight: 'Richtig!', qWrong: 'Nicht ganz.', qNext: 'Weiter', qDone: 'Ergebnis', qResult: '{n} von {m} richtig', qWind: 'Rückenwind! Du startest dein nächstes Duell mit {n} Flut.', qNoWind: 'Diesmal ohne Rückenwind. Die nächste Flasche kommt bestimmt.', qPlay: 'Zum Duell', qAgain: 'Noch eine Flasche', qClose: 'Flaschenpost schließen', qStep: 'Frage {n} von {m}', windOf: 'Rückenwind: {n} von {m}', windOn: 'Rückenwind: Du startest mit {n} Flut.',
         hBest: 'Am stärksten gegen die Türme: {n}.', hWorst: 'Am meisten Schaden an deinen Türmen: {n}.', hHelp: 'Das hilft dagegen: {n}.', hHelpNew: 'Das hilft dagegen: {n}. Noch nicht in deinem Deck.', hFull: 'Deine Flut war {n} Sekunden lang randvoll. Setz früher eine Karte, sonst läuft sie über.',
         gAir: 'Wenig gegen Flieger', gSea: 'Wenig für die Seebahn', gLand: 'Wenig für die Landbahnen', gCost: 'Sehr teuer',
         loot: 'Neu für dein Deck', crown: 'Damit hast du alle fünf besiegt. Die Lagune gehört dir, draußen wartet die Offene See.', again: 'Noch einmal', onward: 'Weiter gegen {n}',
@@ -1625,7 +1812,7 @@
         demoLabel: 'Preview: two computer players in a match on three lanes.',
         arenaLabel: 'Battlefield with three lanes. Keys 1 to 4 pick a card, arrow keys move it, Enter places it, Escape puts it back, P pauses.',
         play: 'Play against {n}', locked: 'locked', beaten: 'beaten', gives: 'A win brings you two new cards.', gave: 'Already beaten. A rematch is always on.', last: 'The last rival.',
-        modes: 'Game mode', mReef: 'Rivals', mSea: 'Open Sea', mDay: 'Daily tide', opensLater: 'Beat a rival first',
+        modes: 'Game mode', mReef: 'Rivals', mSea: 'Open Sea', mDay: 'Daily tide', mQuiz: 'Quiz', opensLater: 'Beat a rival first',
         miles: '{n} sea miles', toHarbour: '{n} more to harbour {m}', allHarbours: 'You have reached every harbour. Your record: {n}', harbour: 'Harbour {n}', reached: 'reached', seaFoe: 'Next computer opponent: {n}. Win +30, loss −20 sea miles.',
         dayDeck: 'Deck of the day', dayFoe: 'Today, Echo plays exactly the same deck as you.', dayDone: 'Done for today.', dayCount: 'Days won: {n}', playDay: 'Play the daily tide',
         milesUp: '+{n} sea miles. You are at {m}.', milesDown: '−{n} sea miles. You are at {m}.', milesStay: 'You stay safe in the harbour, at {n} sea miles.', newHarbour: 'You reached harbour {n}. New for your deck:', openedSea: 'Now open for you: Open Sea and the daily tide.', dayWon: 'Daily tide done. A different one is waiting tomorrow.', dayLost: 'You can try as often as you like today.',
@@ -1639,6 +1826,7 @@
         waitTide: 'Not enough tide for {n} yet.',
         win: 'You got the pearl!', winPlain: 'You win!', lose: 'Not this time.', draw: 'A draw.',
         rClam: 'You cracked {n}’s clam.', rClamL: '{n} cracked your clam.', rTime: 'You destroyed more towers.', rTimeL: '{n} destroyed more towers.', rStorm: 'In the storm surge, one of {n}’s towers fell first.', rStormL: 'In the storm surge, one of your towers fell first.', rWeak: 'Same number of towers, but yours are in better shape.', rWeakL: 'Same number of towers, but {n}’s are in better shape.', rDraw: 'The storm surge took towers on both sides at the same moment.', rEven: 'Both sides are in exactly the same shape.',
+        qTitle: 'Message in a bottle', qRule: 'Three questions. Every right answer gives you one extra tide at the start.', qAbout: 'The tailwind counts for your next duel against a rival or on the Open Sea.', qScore: '{n} of {m} questions answered correctly.', qOpen: 'Open a bottle', qChoose: 'What should it be about?', qRight: 'Right!', qWrong: 'Not quite.', qNext: 'Next', qDone: 'Result', qResult: '{n} of {m} right', qWind: 'Tailwind! You start your next duel with {n} tide.', qNoWind: 'No tailwind this time. The next bottle is on its way.', qPlay: 'To the duel', qAgain: 'Another bottle', qClose: 'Close the quiz', qStep: 'Question {n} of {m}', windOf: 'Tailwind: {n} of {m}', windOn: 'Tailwind: You start with {n} tide.',
         hBest: 'Strongest against the towers: {n}.', hWorst: 'Most damage to your towers: {n}.', hHelp: 'This helps against it: {n}.', hHelpNew: 'This helps against it: {n}. Not in your deck yet.', hFull: 'Your tide was full for {n} seconds. Place cards sooner, or it spills over.',
         gAir: 'Little against flyers', gSea: 'Little for the sea lane', gLand: 'Little for the land lanes', gCost: 'Very expensive',
         loot: 'New for your deck', crown: 'That makes all five. The lagoon is yours, and the Open Sea is waiting.', again: 'Play again', onward: 'On to {n}',
@@ -1714,7 +1902,7 @@
 
     /* ---- Saved progress ---- */
     // miles, best: Open Sea now and at its highest · trips: matches finished there · day: last tide of the day won · days: how many in total
-    var save = { beaten: [], deck: F.STARTER.slice(), tips: 0, miles: 0, best: 0, trips: 0, day: 0, days: 0 };
+    var save = { beaten: [], deck: F.STARTER.slice(), tips: 0, miles: 0, best: 0, trips: 0, day: 0, days: 0, quiz: FishQuiz.clean() };
     function harbours() { return Math.min(F.HARBOUR_CARDS.length, Math.floor(save.best / F.HARBOUR)); }
     function owned() {
       var o = F.STARTER.slice();
@@ -1727,7 +1915,7 @@
         if (!s) return;
         if (Array.isArray(s.beaten)) save.beaten = F.RIVALS.map(function (r) { return r.id; }).filter(function (id) { return s.beaten.indexOf(id) >= 0; });
         ['miles', 'best', 'trips', 'day', 'days'].forEach(function (k) { if (typeof s[k] === 'number' && isFinite(s[k]) && s[k] > 0) save[k] = Math.floor(s[k]); });
-        save.best = Math.max(save.best, save.miles);
+        save.best = Math.max(save.best, save.miles); save.quiz = FishQuiz.clean(s.quiz);
         var own = owned(), d = Array.isArray(s.deck) ? s.deck.filter(function (id, i, a) { return own.indexOf(id) >= 0 && a.indexOf(id) === i; }) : [];
         if (d.length === F.RULES.deck) save.deck = d;
         save.tips = s.tips ? 1 : 0;
@@ -1744,7 +1932,7 @@
 
     /* ---- Who is next? One description for all three ways to play ---- */
     var mode = 'reef';
-    function modeOpen(m) { return m === 'reef' || save.beaten.length > 0; }
+    function modeOpen(m) { return m === 'reef' || m === 'quiz' || save.beaten.length > 0; }
     function opponent(m) {
       if (m === 'sea') {
         var seed = save.trips * 7717 + 41, L = F.seaRival(save.miles, seed), rnd = F.makeRng(seed + 5), who = SAILORS[(save.trips * 7 + 3) % SAILORS.length];
@@ -1994,8 +2182,9 @@
     function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
     function renderModes() {
       document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); b.classList.toggle('shut', !modeOpen(b.dataset.mode)); });
-      $('rivals').hidden = mode !== 'reef'; $('route').hidden = mode !== 'sea'; $('daily').hidden = mode !== 'day';
-      ({ reef: renderRivals, sea: renderRoute, day: renderDaily })[mode]();
+      $('rivals').hidden = mode !== 'reef'; $('route').hidden = mode !== 'sea'; $('daily').hidden = mode !== 'day'; $('post').hidden = mode !== 'quiz';
+      ({ reef: renderRivals, sea: renderRoute, day: renderDaily, quiz: renderPost })[mode]();
+      if (save.quiz.wind && (mode === 'reef' || mode === 'sea') && modeOpen(mode)) $('about').textContent += ' ' + t('windOn', F.RULES.tideStart + save.quiz.wind);
       $('start').disabled = !modeOpen(mode);
       if (!modeOpen(mode)) $('start').textContent = t('opensLater');
     }
@@ -2039,6 +2228,16 @@
       box.appendChild(top); box.appendChild(row); paint(row);
       $('about').textContent = t('dayFoe') + (save.day === o.day ? ' ' + t('dayDone') : '') + (save.days ? ' ' + t('dayCount', save.days) + '.' : '');
       $('start').textContent = t('playDay');
+    }
+
+    function winds() { var w = make('div', 'winds'); w.setAttribute('role', 'img'); w.setAttribute('aria-label', t('windOf', save.quiz.wind, FishQuiz.MAX_WIND)); for (var i = 0; i < FishQuiz.MAX_WIND; i++) w.appendChild(make('i', i < save.quiz.wind ? 'on' : '')); return w; }
+    function renderPost() {
+      var box = $('post'), row = make('div', 'post'), cv = make('canvas'), log = make('div', 'log'), z = save.quiz;
+      box.textContent = ''; cv.setAttribute('aria-hidden', 'true');
+      log.appendChild(make('b', '', t('qTitle'))); log.appendChild(make('span', '', t('qRule'))); log.appendChild(winds());
+      row.appendChild(cv); row.appendChild(log); box.appendChild(row); Art.portrait(cv, 'bottle', theme);
+      $('about').textContent = z.asked ? t('qScore', num(z.right, 0), num(z.asked, 0)) + ' ' + (z.wind ? t('windOn', F.RULES.tideStart + z.wind) : '') : t('qAbout');
+      $('start').textContent = t('qOpen');
     }
 
     function renderHome() {
@@ -2099,16 +2298,68 @@
       Art.card(cv, id, theme, false);
     }
 
+    /* ---- Flaschenpost: three questions, tailwind for the next duel ---- */
+    var ASK = JSON.parse($('questions').textContent), Q = null, lastDuel = 'reef';
+    function openQuiz() {
+      Q = { cats: FishQuiz.offer(ASK.q, save.quiz, Math.random), list: null, at: 0, marks: [], given: -1 };
+      document.body.classList.add('asking'); $('home').hidden = true; $('quiz').hidden = false; window.scrollTo(0, 0); drawQuiz(true);
+    }
+    function closeQuiz() { Q = null; document.body.classList.remove('asking'); $('quiz').hidden = true; $('home').hidden = false; fitDemo(); renderHome(); $('start').focus({ preventScroll: true }); }
+    function catName(id) { return ASK.cats[id][lang]; }
+    function qButton(cls, text, go) { var b = make('button', cls, text); b.type = 'button'; b.addEventListener('click', go); $('qActs').appendChild(b); return b; }
+    function drawQuiz(focus) {
+      var acts = $('qActs'), dots = $('qDots'), n = FishQuiz.ROUND, over = Q.list && Q.at >= n, q = Q.list && !over ? Q.list[Q.at] : null;
+      acts.textContent = ''; dots.textContent = ''; $('qWhy').textContent = '';
+      $('qClose').setAttribute('aria-label', t('qClose')); $('qCat').textContent = Q.cat ? catName(Q.cat) : t('qTitle');
+      for (var i = 0; i < n; i++) dots.appendChild(make('li', i < Q.marks.length ? (Q.marks[i] ? 'yes' : 'no') : q && i === Q.at ? 'now' : ''));
+      dots.setAttribute('role', 'img'); dots.setAttribute('aria-label', q ? t('qStep', Q.at + 1, n) : t('qTitle'));
+      $('qArt').hidden = !!q; if (!q) Art.portrait($('qArt'), 'bottle', theme);
+      if (!Q.list) {
+        $('qText').textContent = t('qChoose');
+        Q.cats.forEach(function (c) { qButton('answer', catName(c), function () { Q.cat = c; Q.list = FishQuiz.draw(ASK.q, save.quiz, c, Math.random); Q.order = FishQuiz.order(Math.random); Snd.pick(); drawQuiz(true); }); });
+      } else if (q) {
+        var texts = q[lang];
+        $('qText').textContent = texts.q;
+        Q.order.forEach(function (k) {
+          var b = qButton('answer', texts.a[k], function () { give(k); });
+          if (Q.given >= 0) { b.disabled = true; if (k === 0) b.classList.add('yes'); else b.classList.add(k === Q.given ? 'no' : 'rest'); }
+        });
+        // the button keeps its place, so the answers never jump under the thumb
+        if (Q.given < 0) acts.appendChild(make('div', 'later'));
+        else {
+          $('qWhy').appendChild(make('b', '', t(Q.given === 0 ? 'qRight' : 'qWrong'))); $('qWhy').appendChild(document.createTextNode(' ' + texts.why));
+          var next = qButton('primary', t(Q.at === n - 1 ? 'qDone' : 'qNext'), function () { Q.at++; Q.given = -1; Q.order = FishQuiz.order(Math.random); if (Q.at === n) { var got = Q.marks.filter(Boolean).length; FishQuiz.reward(save.quiz, got); store(); Snd.end(got ? 1 : 0); } else Snd.pick(); drawQuiz(true); });
+          next.focus({ preventScroll: true }); return;
+        }
+      } else {
+        var won = Q.marks.filter(Boolean).length;
+        $('qText').textContent = t('qResult', won, n);
+        $('qWhy').textContent = save.quiz.wind ? t('qWind', F.RULES.tideStart + save.quiz.wind) : t('qNoWind');
+        qButton('primary', t('qPlay'), function () { mode = lastDuel; closeQuiz(); });
+        qButton('second', t('qAgain'), openQuiz);
+      }
+      if (focus) $('qText').focus({ preventScroll: true });
+    }
+    function give(k) {
+      if (!Q || Q.given >= 0) return;
+      Q.given = k; Q.marks.push(k === 0); FishQuiz.answer(save.quiz, Q.list[Q.at], k === 0); store();
+      if (k === 0) Snd.gift(); else Snd.no();
+      drawQuiz();
+    }
+
     /* ---- Match ---- */
     var M = null, arena = $('arena'), view = View(arena);
     function startMatch() {
       if (!modeOpen(mode)) return;
-      var o = opponent(mode), seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-      M = { g: F.create({ seed: seed, decks: [o.mine, o.deck], rules: o.rules }), bots: [null, F.makeBot(o.level)], foe: o, rival: rival, sel: -1, acc: 0, paused: false, hand: [], key: null, drag: null, tip: save.tips ? 0 : 1, sec: -1, done: false };
+      if (mode === 'quiz') { openQuiz(); return; }
+      lastDuel = mode;
+      var wind = mode === 'day' ? 0 : save.quiz.wind, o = opponent(mode), seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+      M = { g: F.create({ seed: seed, decks: [o.mine, o.deck], rules: o.rules, wind: [wind, 0] }), bots: [null, F.makeBot(o.level)], foe: o, rival: rival, sel: -1, acc: 0, paused: false, hand: [], key: null, drag: null, tip: save.tips ? 0 : 1, sec: -1, done: false };
+      if (wind) { save.quiz.wind = 0; store(); }      // the tailwind is used up as soon as the duel begins
       view.coast = o.coast;
       document.body.classList.add('playing'); $('home').hidden = true; $('match').hidden = false; $('endSheet').hidden = true; $('pauseSheet').hidden = true;
       view.reset(); view.ghost = null; view.lanes = null; window.scrollTo(0, 0);
-      buildHand(); matchTexts(); fit(); drawFaces(); hud(true); say(M.tip ? t('tip1') : ''); banner(o.tide ? TIDE[o.tide][lang][1] : t('bGo'), o.tide ? 3200 : 900); Snd.sea(true); arena.focus({ preventScroll: true });
+      buildHand(); matchTexts(); fit(); drawFaces(); hud(true); say(M.tip ? t('tip1') : ''); banner(o.tide ? TIDE[o.tide][lang][1] : wind ? t('windOn', F.RULES.tideStart + wind) : t('bGo'), o.tide || wind ? 3200 : 900); Snd.sea(true); arena.focus({ preventScroll: true });
     }
     function leaveMatch() { M = null; Snd.sea(false); document.body.classList.remove('playing'); $('match').hidden = true; $('home').hidden = false; view.ghost = null; view.lanes = null; fitDemo(); renderHome(); $('start').focus({ preventScroll: true }); }
 
@@ -2305,8 +2556,10 @@
     window.addEventListener('pointercancel', function () { if (M) { M.drag = null; if (!M.key) view.ghost = null; } });
 
     document.addEventListener('keydown', function (e) {
-      if (!M || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       var k = e.key;
+      if (Q) { if (k === 'Escape') closeQuiz(); else if (k >= '1' && k <= '4') { var a = $('qActs').querySelectorAll('.answer:not(:disabled)')[k - 1]; if (a) { a.click(); e.preventDefault(); } } return; }
+      if (!M) return;
       if (!$('endSheet').hidden || M.paused) {
         var box = $(M.paused ? 'pauseSheet' : 'endSheet'), bs = box.querySelectorAll('button');
         if (M.paused && (k === 'Escape' || k === 'p' || k === 'P')) { pauseMatch(false); e.preventDefault(); }
@@ -2325,6 +2578,7 @@
 
     document.querySelectorAll('#modes button').forEach(function (b) { b.addEventListener('click', function () { mode = b.dataset.mode; Snd.pick(); renderModes(); }); });
     $('start').addEventListener('click', startMatch);
+    $('qClose').addEventListener('click', closeQuiz);
     $('pause').addEventListener('click', function () { pauseMatch(true); });
     $('resume').addEventListener('click', function () { pauseMatch(false); });
     $('quit').addEventListener('click', leaveMatch);
@@ -2339,11 +2593,11 @@
       document.querySelectorAll('[data-label]').forEach(function (e) { e.setAttribute('aria-label', t(e.dataset.label)); });
       $('langToggle').textContent = lang === 'de' ? 'EN' : 'DE'; $('langToggle').setAttribute('aria-label', t('lang'));
       $('soundToggle').setAttribute('aria-label', t('sound')); $('soundToggle').setAttribute('aria-pressed', String(soundOn)); $('themeToggle').setAttribute('aria-label', t('theme'));
-      if (M) { matchTexts(); hud(true); $('banner').classList.remove('on'); say(M.tip && !M.done ? t('tip' + M.tip) : ''); if (!$('endSheet').hidden) showEnd(); } else renderHome();
+      if (M) { matchTexts(); hud(true); $('banner').classList.remove('on'); say(M.tip && !M.done ? t('tip' + M.tip) : ''); if (!$('endSheet').hidden) showEnd(); } else if (Q) drawQuiz(); else renderHome();
     }
     function applyTheme() {
       doc.setAttribute('data-theme', theme); document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#121916' : '#f3efe5');
-      if (M) { matchTexts(); drawFaces(); hud(true); paint($('loot')); } else renderHome();
+      if (M) { matchTexts(); drawFaces(); hud(true); paint($('loot')); } else if (Q) drawQuiz(); else renderHome();
       still = true;
     }
     function setSound(on) { soundOn = on; $('soundToggle').setAttribute('aria-pressed', String(on)); $('pauseSound').textContent = t(on ? 'soundOff' : 'soundOn'); Snd.sea(on && M && !M.paused && !M.done); }
@@ -2366,7 +2620,7 @@
     }
     function fitDemo() { var b = $('demo').parentNode.getBoundingClientRect(); if (b.width) demo.view.size(Math.max(b.width, b.height * F.W / F.H)); still = true; }
     var resizeTimer = 0;
-    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { fit(); fitDemo(); if (M) { for (var i = 0; i < 4; i++) M.hand[i] = null; M.nextId = null; hud(true); } else renderHome(); }, 80); });
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { fit(); fitDemo(); if (M) { for (var i = 0; i < 4; i++) M.hand[i] = null; M.nextId = null; hud(true); } else if (!Q) renderHome(); }, 80); });
 
     var lastTime = 0, still = true;
     function frame(now) {
@@ -2381,6 +2635,7 @@
         view.draw(M.g, M.done ? 1 : M.acc / F.STEP, M.paused ? 0 : now / 1000, M.paused ? 0 : dt);
         return;
       }
+      if (Q) return;
       if (calm()) { if (still) { demo.view.draw(demo.g, 1, 0, 1); still = false; } return; }      // reduced motion: a still picture
       demo.acc += dt;
       while (demo.acc >= F.STEP) { demo.acc -= F.STEP; tick(demo.g, demo.bots); while (demo.g.events.length) demo.view.event(demo.g.events.shift()); }
