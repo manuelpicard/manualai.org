@@ -1,0 +1,35 @@
+{
+  "id": "/citadelwars/",
+  "name": "Citadel Dominion",
+  "short_name": "Citadel",
+  "description": "Baue Kasernen, schicke Armeen los und bring die Festung zu Fall.",
+  "lang": "de",
+  "start_url": "/citadelwars/",
+  "scope": "/citadelwars/",
+  "display": "standalone",
+  "theme_color": "#141210",
+  "background_color": "#141210",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

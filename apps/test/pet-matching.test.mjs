@@ -191,7 +191,7 @@ for (const app of apps) {
       assert.ok(bring, 'handover action must exist');
       assert.doesNotMatch(bring[1], /result\.a|draft|answers/, 'raw answers must stay in the app');
       assert.match(html, /data-act="bring"/);
-      assert.ok(html.includes('/mycat/cats%26dogs/'));
+      assert.ok(html.includes(`/${app.dir}/cats%26dogs/`), 'Cats & Dogs opens inside the same app');
       assert.strictEqual(html.match(/APP\.dating/g).length, 1, 'the handover is the only way to Cats & Dogs');
     });
   });
