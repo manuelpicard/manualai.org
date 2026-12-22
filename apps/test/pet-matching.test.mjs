@@ -109,6 +109,52 @@ for (const app of apps) {
       assert.strictEqual(E.rank(prof).length, 18);
     });
 
+    it('pair search: shares the household, keeps wishes separate, treats both people alike', () => {
+      const D = engineOf(html, 'QUESTIONS, RULES, TEAM, TALK, KEYS, profile, rankTwo, household, talk');
+      const rnd = seeded(31), winners = new Set();
+      for (const k of D.KEYS) assert.ok(D.TEAM[k] || D.TALK[k], `${k} is neither shared nor a wish`);
+      for (let i = 0; i < 200; i++) {
+        const a = D.profile(answersFrom(rnd)), b = D.profile(answersFrom(rnd));
+        const ab = D.rankTwo(a, b), ba = D.rankTwo(b, a);
+        assert.strictEqual(ab.length, 18);
+        for (const r of ab) {
+          for (const k of ['all', 'one', 'two', 'you']) assert.ok(r[k] >= 0 && r[k] <= 100, `${r.id}.${k} = ${r[k]}`);
+          const m = ba.find((x) => x.id === r.id);
+          assert.deepStrictEqual([m.all, m.one, m.two], [r.all, r.two, r.one], 'order of the two people must not matter');
+        }
+        winners.add(ab[0].id);
+        assert.strictEqual(D.household(a, b).alone, Math.min(a.v.alone, b.v.alone), 'the pet is only alone when both are out');
+        for (const x of D.talk(a, b).differ) both(x, 'talk');
+        assert.deepStrictEqual(D.talk(a, a).differ, []);
+      }
+      assert.ok(winners.size >= 8, `only ${winners.size} different best matches for pairs`);
+    });
+
+    it('pair link: carries the test values, rejects damaged or foreign links', () => {
+      const D = engineOf(html, 'QUESTIONS, profile, pack, unpack, rank');
+      const rnd = seeded(41);
+      for (let i = 0; i < 100; i++) {
+        const p = D.profile(answersFrom(rnd)), code = D.pack(p), back = D.unpack(code);
+        assert.match(code, /^[a-z0-9]+$/);
+        assert.deepStrictEqual(Object.keys(back.v).sort(), Object.keys(p.v).sort());
+        for (const k of Object.keys(p.v)) assert.ok(Math.abs(back.v[k] - p.v[k]) <= .5);
+        assert.deepStrictEqual(back.b, p.b);
+        const at = 2 + Math.floor(rnd() * (code.length - 2)), other = code[at] === 'a' ? 'b' : 'a';
+        assert.strictEqual(D.unpack(code.slice(0, at) + other + code.slice(at + 1)), null, 'one wrong character');
+        assert.strictEqual(D.unpack(code.slice(0, -4)), null, 'cut off');
+      }
+      for (const bad of ['', 'd1', 'c1', '<img src=x>', '%3Cscript%3E', 'z'.repeat(40), 'z'.repeat(42)]) assert.strictEqual(D.unpack(bad), null, bad);
+      const o = engineOf(readApp(app.dir === 'mydog' ? 'mycat' : 'mydog', 'index.html'), 'QUESTIONS, profile, pack');
+      assert.strictEqual(D.unpack(o.pack(o.profile(o.QUESTIONS.map(() => 1)))), null, 'link from the other app');
+    });
+
+    it('pair search on one phone: keeps no answers of the second person and says what the link contains', () => {
+      assert.match(html, /state\.mate = \{ v: p2\.v, b: p2\.b, here: true \}/);
+      assert.match(html, /Im Link stecken deine Testwerte/);
+      assert.match(html, /The link contains your test values/);
+      assert.match(html, /auch die Testwerte der anderen Person/);
+    });
+
     it('is self-contained: no external scripts, styles, fonts or images', () => {
       assert.doesNotMatch(html, /<script[^>]+src=/i);
       assert.doesNotMatch(html, /<link[^>]+rel="stylesheet"/i);
@@ -131,6 +177,7 @@ for (const app of apps) {
       assert.doesNotMatch(bring[1], /result\.a|draft|answers/, 'raw answers must stay in the app');
       assert.match(html, /data-act="bring"/);
       assert.ok(html.includes('/mycat/cats%26dogs/'));
+      assert.strictEqual(html.match(/APP\.dating/g).length, 1, 'the handover is the only way to Cats & Dogs');
     });
   });
 }
@@ -182,6 +229,12 @@ describe('Cats & Dogs: joint profile page', () => {
     assert.match(html, /Im Aufbau/);
     assert.match(html, /Noch triffst du hier niemanden/);
     assert.doesNotMatch(html, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|<script[^>]+src=/);
+  });
+
+  it('opens only with a result from MyDog or MyCat and is not linked in the hub', () => {
+    assert.match(html, /if \(box\) html \+= '<section class="panel quiet">/);
+    assert.match(html, /Cats & Dogs öffnet sich mit deinem Ergebnis aus MyDog oder MyCat/);
+    assert.doesNotMatch(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /cats(&|%26|&amp;)dogs/i);
   });
 
   it('back link, language, theme, sound and reduced motion follow the project standard', () => {
