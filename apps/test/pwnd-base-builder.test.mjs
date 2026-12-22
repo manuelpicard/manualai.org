@@ -404,7 +404,8 @@ describe('pwnd: the quiz duel', () => {
   }
 
   it('has complete questions in both languages, short enough for a phone', () => {
-    assert.ok(questions.length >= 70);
+    assert.ok(questions.length >= 1000);
+    assert.ok(Object.keys(bank.cats).length >= 20);
     assert.strictEqual(new Set(questions.map((q) => q.id)).size, questions.length);
     for (const q of questions) {
       assert.ok(bank.cats[q.cat]?.de && bank.cats[q.cat]?.en, q.cat);
