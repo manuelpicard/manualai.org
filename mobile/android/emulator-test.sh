@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Installiert zwei Apps im laufenden Emulator, öffnet sie und prüft, dass Chrome die Seite im Vollbild zeigt.
+# Braucht Python mit Pillow.
 # Aufruf: emulator-test.sh <Ordner mit den APKs>
 set -euo pipefail
 PACKAGES="$1"
@@ -18,23 +19,33 @@ mkdir -p shots
 
 on_top() { "$ADB" shell dumpsys activity activities | grep -m1 'topResumedActivity' || true; }
 
+# Der Startbildschirm ist oben einfarbig. Erst wenn dort mehr zu sehen ist, steht die Seite da.
+page_visible() {
+  "$ADB" exec-out screencap -p > "shots/$1.png"
+  python3 -c "
+import sys
+from PIL import Image
+i = Image.open(sys.argv[1]).convert('RGB'); w, h = i.size
+sys.exit(len(i.crop((0, h * 8 // 100, w, h * 30 // 100)).getcolors(1 << 24)) < 20)" "shots/$1.png"
+}
+
 open_app() { # Variante Paketname
   "$ADB" install -r "$(ls "$PACKAGES"/app-"$1"-debug.apk)" > /dev/null
   "$ADB" logcat -c
   "$ADB" shell am start -W -n "$2/com.google.androidbrowserhelper.trusted.LauncherActivity" -a android.intent.action.MAIN -c android.intent.category.LAUNCHER
-  for _ in $(seq 1 20); do
-    case "$(on_top)" in *com.android.chrome*) break ;; esac
-    sleep 3
+  for _ in $(seq 1 30); do
+    case "$(on_top)" in *com.android.chrome*) if page_visible "$1"; then
+      echo "$1: Seite ist sichtbar. Texte darauf:"
+      { "$ADB" exec-out uiautomator dump /dev/tty | grep -oE 'text="[^"]+"' | head -12; } || true
+      return
+    fi ;; esac
+    sleep 4
   done
-  sleep 15 # Seite laden lassen
-  "$ADB" exec-out screencap -p > "shots/$1.png"
+  echo "$1: Seite wurde nicht geöffnet"
   on_top
-  case "$(on_top)" in *com.android.chrome*) ;; *)
-    echo "$1: Seite wurde nicht geöffnet"
-    "$ADB" logcat -d -b crash | tail -60
-    "$ADB" logcat -d | grep -E "ActivityTaskManager|TWA|$2" | tail -40
-    exit 1 ;;
-  esac
+  "$ADB" logcat -d -b crash | tail -60
+  "$ADB" logcat -d | grep -E "ActivityTaskManager|TWA|$2" | tail -40
+  exit 1
 }
 open_app mydog org.manualai.mydog
 open_app riftvanguard org.manualai.riftvanguard

@@ -65,9 +65,15 @@ Warum so: Eine Codebasis für alles. Neue Versionen sind sofort in jeder install
 3. Den Fingerabdruck der Play-App-Signatur in `/.well-known/assetlinks.json` eintragen, für jede App ein Eintrag. Ohne ihn zeigt Chrome eine Adressleiste. Die Datei gibt es noch nicht, weil Google den Fingerabdruck erst mit dem Konto vergibt.
 4. Store-Texte, Bilder, Altersfreigabe und Datensicherheit ausfüllen, dann den geschlossenen Test starten.
 
+## Geprüft (22.12.2026)
+
+- Alle zehn Apps im Testbrowser (Chromium, 360 Pixel breit): installierbar, Start ohne Netz, keine Seitenfehler.
+- MyDog und Rift Vanguard als Android-Paket im Emulator (Android 16). Dort fiel ein Absturz beim Start auf, der alle zehn Pakete betraf: Im Manifest fehlte `ManageDataLauncherActivity`. Seit der Korrektur öffnen beide im Vollbild ohne Adressleiste. Die Prüfung der Zugehörigkeit (`assetlinks.json`) ist im Emulator abgeschaltet.
+
 ## Nicht geprüft
 
 - Installation und Offline-Start auf echten Handys, Safari auf dem iPhone.
+- Die acht übrigen Android-Pakete im Emulator. Sie entstehen aus demselben Projekt, nur Name, Symbol, Farben und Adresse sind anders.
 - Markenlage aller zehn Namen.
 - Ob die Datenschutztexte von MyDog und MyCat (PR 84) auch für eine Store-App reichen. Die acht Spiele haben noch keine Datenschutzerklärung, Google Play verlangt sie für jede App.
 
