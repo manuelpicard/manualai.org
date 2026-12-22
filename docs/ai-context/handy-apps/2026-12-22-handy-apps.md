@@ -6,6 +6,8 @@ Stand: 22.12.2026. Technik im Einzelnen: [`mobile/README.md`](../../../mobile/RE
 
 - „Also es sollen alles hamdyapps werden“
 - „Also die Dating App soll quasi nur über mydog bzw mycat erreichbar sein.“
+- „ok mach alles was gestartet wurde fertig, stoppe dann aber“: Die Android-Pakete werden noch fertig, danach beginnt keine neue Stufe ohne Auftrag.
+- „das mit dem legal zeugs kann warten. erstmal entwickeln“: Rechtliche Punkte in diesem Dokument sind geparkt. Sie werden erst vor einer Store-Einreichung wieder wichtig.
 
 ## Gewählter Weg (Claude, vorläufig)
 
@@ -26,6 +28,7 @@ Warum so: Eine Codebasis für alles. Neue Versionen sind sofort in jeder install
 | Eine Adresse | Alle zehn bleiben unter app.manualai.org. | web.dev empfiehlt getrennte Adressen. Gemeinsame Sprache, Ton und Spielstände von MyDog und MyCat brauchen aber dieselbe. |
 | Paketname Fish Royale | `org.manualai.fishduel` | Paketnamen sind nach der Veröffentlichung endgültig, der App-Name nicht. |
 | Android ab | Version 8 (API 26), Ziel Android 16 (API 36) | Vorgabe von Google Play für neue Apps seit 31.08.2026. |
+| Anbieter in den Stores | PICARD Leathergoods GmbH, also Firmenkonten | So steht es im Impressum von MyDog und MyCat. Firmenkonten sind von der Pflicht zum Test mit 12 Personen nicht betroffen, sie gilt nur für neue Privatkonten. |
 | Ausrichtung | Nicht festgelegt | Einige Spiele sind noch im Umbau. |
 
 ## Was die Stores verlangen (offizielle Quellen, abgerufen am 22.12.2026)
@@ -70,7 +73,7 @@ Warum so: Eine Codebasis für alles. Neue Versionen sind sofort in jeder install
 
 ## Nächste Schritte
 
-1. **Nutzer:** Entscheiden, wer Anbieter in den Stores ist. Sinnvoll ist dieselbe Person oder Firma wie im Impressum.
-2. **Nutzer:** Okay für das Google-Konto (25 US-Dollar) geben und es anlegen.
+1. **Nutzer:** Wenn die Apps in den Play Store sollen: Okay für das Google-Konto (einmalig 25 US-Dollar) geben und es anlegen. Bis dahin ist nichts zu tun.
+2. **Nutzer:** Anbieter ändern, falls es nicht die Firma aus dem Impressum sein soll.
 3. **Claude:** Danach Schlüssel, assetlinks.json, Datenschutzerklärung für die acht Spiele, Store-Texte und geschlossenen Test vorbereiten.
 4. **Claude:** Hülle für den App Store erst bauen, wenn Google Play läuft.
