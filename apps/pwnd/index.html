@@ -235,7 +235,7 @@
     .foe { padding: 8px 12px; display: grid; gap: 3px; justify-self: start; } .foe h2 { font-size: 15px; } .foe .price { font-size: 13.5px; font-weight: 700; }
     .score { padding: 8px 13px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; display: grid; gap: 1px; justify-items: end; } .score .blooms { font-size: 19px; } .score time { font-size: 18px; }
     .hand { display: flex; gap: 6px; padding: 6px; border-radius: 19px; max-width: 100%; overflow-x: auto; }
-    .hand .troop { width: 72px; flex: none; min-height: 72px; border: 2px solid transparent; padding: 5px 4px; } .hand .troop[aria-pressed="true"] { border-color: var(--coral); background: var(--coral-soft); } .hand .thumb { width: 50px; height: 36px; margin-top: 16px; }
+    .hand .troop { width: 72px; flex: none; min-height: 72px; border: 2px solid transparent; padding: 5px 4px; } .hand .sky { background: color-mix(in srgb, var(--paper-2) 60%, #9fd0dc); } .hand .troop[aria-pressed="true"] { border-color: var(--coral); background: var(--coral-soft); } .hand .thumb { width: 50px; height: 36px; margin-top: 16px; }
     .hint { padding: 7px 14px; font-weight: 650; font-size: 14px; border-radius: 13px; }
 
     #toasts { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); display: grid; gap: 6px; justify-items: center; pointer-events: none; width: min(92vw, 440px); }
@@ -254,6 +254,8 @@
       .sheet.modal.duo .body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: min-content; gap: 8px 20px; } .duo .body > * { grid-column: 1; } .duo .body > .answers, .duo .body > .topics { grid-column: 2; grid-row: 1 / span 6; align-content: start; }
       .duo .body > .hero { grid-column: 2; grid-row: 1 / span 3; } .duo .body > .two { grid-column: 2; grid-row: 4; } .duo .ask { min-height: 0; font-size: 17px; }
     }
+    #battleHint { pointer-events: none; }
+    @media (max-height: 520px) and (min-width: 560px) { #battleHint { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); max-width: 38vw; text-align: center; } }
     @media (max-height: 520px) { .dock button { min-height: 44px; } .dock .ic { width: 18px; height: 18px; } .sheet:not(.modal) { max-height: 92vh; } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
@@ -358,6 +360,18 @@
     wind_harp: { size: 2, cat: 'defense', hp: [480, 580, 700, 900, 1180], limit: [0, 0, 0, 1, 2],
       cost: pair('energy', [6000, 7000, 8500, 12000, 24000], 'air', [800, 1000, 1400, 2500, 5000]), time: [900, 1200, 1800, 3600, 9000],
       weapon: { range: 8.5, every: 10, dmg: [55, 72, 95, 125, 160], hits: 'air', kind: 'gust', slow: 12 } },
+    weather_frog: { size: 2, cat: 'army', hp: [420, 540, 690, 870], limit: [0, 1, 1, 1, 1], levels: 4, lag: 1,
+      cost: pair('water', [1200, 3500, 9000, 22000], 'air', [200, 700, 2200, 6000]), time: [120, 900, 3000, 7800],
+      places: [1, 2, 3, 4] },
+    puffball: { size: 1, cat: 'trap', limit: [0, 2, 3, 4, 6],
+      cost: same('energy', [300, 700, 2000, 6000, 14000]), time: [10, 60, 480, 1800, 5400],
+      trap: { near: 1.2, wait: 6, r: 2, dmg: [30, 42, 58, 80, 110], hits: 'ground' } },
+    snap_mussel: { size: 1, cat: 'trap', limit: [0, 0, 2, 3, 4],
+      cost: pair('energy', [1500, 2200, 3200, 7500, 16000], 'air', [100, 200, 400, 1000, 2400]), time: [60, 180, 600, 2100, 6000],
+      trap: { near: 0.9, wait: 2, dmg: [150, 220, 320, 460, 640], hits: 'ground' } },
+    dew_web: { size: 1, cat: 'trap', limit: [0, 0, 0, 2, 3],
+      cost: pair('energy', [3000, 4000, 6000, 9000, 18000], 'air', [500, 700, 1000, 1800, 3600]), time: [120, 300, 900, 2400, 6600],
+      trap: { near: 1.6, wait: 3, r: 1.6, dmg: [60, 80, 110, 150, 200], slow: 40, hits: 'air' } },
     reed_wall: { size: 1, cat: 'wall', hp: [200, 400, 800, 1500, 2600], limit: [12, 24, 44, 64, 88],
       cost: same('energy', [30, 120, 450, 1500, 4000]), time: [0, 0, 0, 0, 0] }
   };
@@ -382,6 +396,15 @@
   const TROOP_TYPES = Object.keys(TROOPS);
   const TROOP_POWER = [1, 1.22, 1.48, 1.8];
   const MAX_TROOP_LEVEL = 4;
+
+  // Weather for an attack. The weather frog makes it, its level sets the strength.
+  const WEATHER = {
+    rain: { frog: 1, r: 3.5, len: 100, heal: [14, 20, 28, 38], cost: { water: 200, air: 40 }, time: 90 },
+    spout: { frog: 2, r: 2, len: 14, dmg: [220, 300, 440, 620], cost: { water: 500, air: 150, honey: 20 }, time: 150 },
+    wind: { frog: 3, r: 3.5, len: 100, speed: 1.6, power: 1.4, cost: { water: 900, air: 300, honey: 40 }, time: 180 },
+    mist: { frog: 4, r: 4, len: 70, cost: { water: 1400, air: 500, honey: 70 }, time: 240 }
+  };
+  const WEATHER_TYPES = Object.keys(WEATHER);
 
   const OBSTACLES = {
     weed: { size: 1, cost: { energy: 40 }, time: 6, love: [1, 2] },
@@ -445,11 +468,13 @@
       res: { energy: 800, water: 800, air: 0, honey: 0, love: 30 },
       buildings: [], obstacles: [], nextObstacle: now + OBSTACLE_EVERY,
       troops: {}, troopLv: {}, queue: [], unitStart: null, unitEnd: null, research: null, lastArmy: null,
+      weather: {}, brew: [], brewStart: null, brewEnd: null,
       pearls: 0, shield: now + 24 * HOUR, stages: {}, stageLoot: {}, raids: 0, foxRaids: 0,
       quests: {}, reports: [], quiz: { stock: DUEL.stock, next: null, duels: 0, wins: 0, right: 0, seen: {}, known: {} },
-      stats: { collected: 0, trained: 0, wins: 0, raidWins: 0, held: 0, cleared: 0, researched: 0, best: 0 }
+      stats: { collected: 0, trained: 0, wins: 0, raidWins: 0, held: 0, cleared: 0, researched: 0, best: 0, helped: 0 }
     };
     TROOP_TYPES.forEach(t => { s.troops[t] = 0; s.troopLv[t] = 1; });
+    WEATHER_TYPES.forEach(t => { s.weather[t] = 0; });
     const put = (type, x, y) => s.buildings.push({ id: s.nextId++, type, x, y, lv: 1, acc: 0, t0: now });
     put('core', 12, 12);
     put('solar_lily', 8, 13);
@@ -664,14 +689,18 @@
     if (kind === 'build') { const b = byId(s, id); if (!b || !b.job) return fail('unknown'); end = b.job; }
     else if (kind === 'research') { if (!s.research) return fail('unknown'); end = s.research; }
     else if (kind === 'train') { if (!s.queue.length) return fail('unknown'); }
+    else if (kind === 'brew') { if (!s.brew.length) return fail('unknown'); }
     else return fail('unknown');
-    const ms = kind === 'train' ? trainingLeft(s, now) : end.end - now;
+    const ms = kind === 'train' ? trainingLeft(s, now) : kind === 'brew' ? brewLeft(s, now) : end.end - now;
     const love = hurryCost(ms);
     if (s.res.love < love) return fail('cost', { missing: { love: love - s.res.love } });
     s.res.love -= love;
     if (kind === 'train') {
       s.queue.forEach(q => { s.troops[q.type] += q.n; s.stats.trained += q.n; });
       s.queue = []; s.unitStart = s.unitEnd = null;
+    } else if (kind === 'brew') {
+      s.brew.forEach(t => { s.weather[t]++; });
+      s.brew = []; s.brewStart = s.brewEnd = null;
     } else { end.end = now; advance(s, now); }
     return done({ love });
   }
@@ -741,6 +770,34 @@
     return Math.max(0, ms);
   }
 
+  // Weather is made one after the other. Everything ready or in the making needs a place.
+  const frogLevel = s => { const p = s.buildings.find(b => b.type === 'weather_frog'); return p ? p.lv : 0; };
+  const weatherPlaces = s => frogLevel(s) ? BUILDINGS.weather_frog.places[frogLevel(s) - 1] : 0;
+  const weatherUsed = s => WEATHER_TYPES.reduce((n, t) => n + s.weather[t], 0) + s.brew.length;
+  function brew(s, type, now) {
+    const d = WEATHER[type];
+    if (!d) return fail('unknown');
+    if (frogLevel(s) < d.frog) return fail(frogLevel(s) ? 'frogLevel' : 'frog', { core: d.frog });
+    if (weatherUsed(s) >= weatherPlaces(s)) return fail('places');
+    if (!canPay(s, d.cost)) return fail('cost', { missing: missing(s, d.cost) });
+    pay(s, d.cost); s.brew.push(type);
+    startBrew(s, now);
+    return done();
+  }
+  function unbrew(s, index, now) {
+    if (!WEATHER[s.brew[index]]) return fail('unknown');
+    gain(s, WEATHER[s.brew[index]].cost);
+    s.brew.splice(index, 1);
+    if (index === 0) s.brewStart = s.brewEnd = null;
+    startBrew(s, now);
+    return done();
+  }
+  function startBrew(s, at) {
+    if (s.brewEnd || !s.brew.length || !frogLevel(s)) return;
+    s.brewStart = at; s.brewEnd = at + WEATHER[s.brew[0]].time * 1000;
+  }
+  const brewLeft = (s, now) => s.brew.length ? Math.max(0, (s.brewEnd || now) - now) + s.brew.slice(1).reduce((n, t) => n + WEATHER[t].time * 1000, 0) : 0;
+
   function researchInfo(s, type) {
     const lv = s.troopLv[type];
     if (lv >= MAX_TROOP_LEVEL) return { state: 'max' };
@@ -780,6 +837,7 @@
     s.buildings.forEach(b => { b.t0 += ms; if (b.job) { b.job.start += ms; b.job.end += ms; } });
     s.obstacles.forEach(o => { if (o.job) { o.job.start += ms; o.job.end += ms; } });
     if (s.unitEnd) { s.unitStart += ms; s.unitEnd += ms; }
+    if (s.brewEnd) { s.brewStart += ms; s.brewEnd += ms; }
     if (s.research) { s.research.start += ms; s.research.end += ms; }
   }
 
@@ -792,6 +850,7 @@
       s.buildings.forEach(b => { if (b.job && b.job.end < at) { at = b.job.end; ev = { t: 'built', b }; } });
       s.obstacles.forEach(o => { if (o.job && o.job.end < at) { at = o.job.end; ev = { t: 'cleared', o }; } });
       if (s.unitEnd && s.unitEnd < at) { at = s.unitEnd; ev = { t: 'trained' }; }
+      if (s.brewEnd && s.brewEnd < at) { at = s.brewEnd; ev = { t: 'brewed' }; }
       if (s.research && s.research.end < at) { at = s.research.end; ev = { t: 'researched' }; }
       if (s.nextObstacle < at) { at = s.nextObstacle; ev = { t: 'grown' }; }
       if (!ev) break;
@@ -813,6 +872,12 @@
         s.unitStart = s.unitEnd = null;
         startUnit(s, at);
         events.push({ t: 'trained', type: q.type, last: !s.queue.length });
+      } else if (ev.t === 'brewed') {
+        const type = s.brew.shift();
+        s.weather[type]++;
+        s.brewStart = s.brewEnd = null;
+        startBrew(s, at);
+        events.push({ t: 'brewed', type });
       } else if (ev.t === 'researched') {
         s.troopLv[s.research.type]++; s.stats.researched++;
         events.push({ t: 'researched', type: s.research.type, lv: s.troopLv[s.research.type] });
@@ -846,6 +911,9 @@
     { id: 'near', need: 1, have: s => s.buildings.some(b => isWorking(b) && (neighbourBonus(s, b) || {}).active) ? 1 : 0, reward: { love: 8 } },
     { id: 'heron', need: 1, have: s => has(s, 'heron_watch') ? 1 : 0, reward: { water: 800 } },
     { id: 'raid', need: 1, have: s => s.stats.raidWins, reward: { love: 10 } },
+    { id: 'frog', need: 1, have: s => has(s, 'weather_frog') ? 1 : 0, reward: { love: 8 } },
+    { id: 'weather', need: 3, have: s => s.stats.helped, reward: { love: 12 } },
+    { id: 'traps', need: 2, have: s => s.buildings.filter(b => BUILDINGS[b.type].trap && b.lv).length, reward: { love: 8 } },
     { id: 'stages4', need: 4, have: wonStages, reward: { love: 15 } },
     { id: 'triple', need: 3, have: s => Math.max(0, ...Object.values(s.stages)), reward: { love: 10 } },
     { id: 'core3', need: 3, have: coreLevel, reward: { love: 40 } },
@@ -960,6 +1028,14 @@
         if (x > 0 && x < GRID && free(x, y, 1, 0)) put({ type: 'reed_wall', lv: wallLv }, x, y);
       }
     }
+    // Traps come last: hidden on free tiles in and around the inner part.
+    const area = box || { x0: cx - 4, y0: cy - 4, x1: cx + 7, y1: cy + 7 };
+    BUILDING_TYPES.filter(t => BUILDINGS[t].trap).forEach(type => {
+      for (let n = Math.round(BUILDINGS[type].limit[core - 1] * fill); n > 0; n--) for (let i = 0; i < 40; i++) {
+        const x = clamp(area.x0 - 3 + Math.floor(r() * (area.x1 - area.x0 + 7)), 1, GRID - 2), y = clamp(area.y0 - 3 + Math.floor(r() * (area.y1 - area.y0 + 7)), 1, GRID - 2);
+        if (free(x, y, 1, 0)) { put({ type, lv: level(type) }, x, y); break; }
+      }
+    });
     return { core, buildings: placed };
   }
 
@@ -1023,7 +1099,8 @@
     const at = (cx, cy) => (cy + MARGIN) * FIELD + cx + MARGIN;
     const inField = (cx, cy) => cx >= -MARGIN && cy >= -MARGIN && cx < GRID + MARGIN && cy < GRID + MARGIN;
 
-    const bs = o.base.buildings.map((b, i) => {
+    const traps = o.base.buildings.filter(b => BUILDINGS[b.type].trap).map((b, i) => ({ i, type: b.type, x: b.x, y: b.y, cx: b.x + 0.5, cy: b.y + 0.5, lv: b.lv, off: !!b.off, due: null, done: false }));
+    const bs = o.base.buildings.filter(b => !BUILDINGS[b.type].trap).map((b, i) => {
       const d = BUILDINGS[b.type], hp = d.hp[Math.min(b.lv, d.hp.length) - 1];
       for (let y = b.y; y < b.y + d.size; y++) for (let x = b.x; x < b.x + d.size; x++) occ[at(x, y)] = i + 1;
       return { i, id: b.id, type: b.type, x: b.x, y: b.y, s: d.size, cx: b.x + d.size / 2, cy: b.y + d.size / 2, lv: b.lv,
@@ -1045,7 +1122,7 @@
     const total = bs.filter(b => !b.wall).length;
 
     const B = {
-      tick: 0, started: false, over: false, reason: null, blossoms: 0, destruction: 0, buildings: bs, units: [], shells: [],
+      tick: 0, started: false, over: false, reason: null, blossoms: 0, destruction: 0, buildings: bs, traps, units: [], shells: [], zones: [],
       army: Object.assign({}, o.army), spent: {}, loot: { energy: 0, water: 0, air: 0, honey: 0 }, lootMax: {}, log: [], events: [],
       seed: o.seed, coreDown: false
     };
@@ -1066,7 +1143,56 @@
     B.blocked = (cx, cy) => !inField(cx, cy) || mask[at(cx, cy)] === 1;
     B.canDeploy = (x, y) => !B.blocked(Math.floor(x), Math.floor(y));
 
+    // Weather may be placed anywhere, also right above the village.
+    function cast(type, x, y) {
+      if (B.over) return fail('over');
+      if (!B.army[type]) return fail('empty');
+      const px = Math.round(x * 100) / 100, py = Math.round(y * 100) / 100;
+      if (!inField(Math.floor(px), Math.floor(py))) return fail('bounds');
+      const d = WEATHER[type], lv = clamp(levels.weather || 1, 1, 4);
+      B.army[type]--;
+      B.spent[type] = (B.spent[type] || 0) + 1;
+      B.log.push([B.tick, type, px, py]);
+      B.zones.push({ type, x: px, y: py, r: d.r, lv, from: B.tick, until: B.tick + d.len, hit: false });
+      B.started = true;
+      B.events.push({ t: 'cast', type, x: px, y: py, r: d.r });
+      return done();
+    }
+    function stepWeather() {
+      B.zones = B.zones.filter(z => z.until > B.tick);
+      B.zones.forEach(z => {
+        const d = WEATHER[z.type], close = (x, y) => Math.hypot(x - z.x, y - z.y) <= z.r;
+        if (z.type === 'rain') B.units.forEach(u => { if (!u.dead && close(u.x, u.y)) u.hp = Math.min(u.max, u.hp + d.heal[z.lv - 1] / TPS); });
+        else if (z.type === 'wind') B.units.forEach(u => { if (!u.dead && close(u.x, u.y)) u.wind = B.tick + 1; });
+        else if (z.type === 'mist') bs.forEach(b => { if (b.weapon && close(b.cx, b.cy)) b.mist = B.tick + 1; });
+        else if (!z.hit && B.tick >= z.from + 8) {
+          z.hit = true;
+          bs.forEach(b => { if (!b.dead && rectDist(z.x, z.y, b) <= z.r) hurtBuilding(b, d.dmg[z.lv - 1]); });
+          B.events.push({ t: 'spout', x: z.x, y: z.y, r: z.r });
+        }
+      });
+    }
+    const windy = u => u.wind >= B.tick;
+
+    // A trap waits unseen until an animal comes close, then it goes off once.
+    function stepTrap(t) {
+      if (t.done || t.off) return;
+      const w = BUILDINGS[t.type].trap, fits = u => !u.dead && u.fly === (w.hits === 'air');
+      const dist = u => Math.hypot(u.x - t.cx, u.y - t.cy);
+      if (t.due == null) {
+        if (B.units.some(u => fits(u) && dist(u) <= w.near)) { t.due = B.tick + w.wait; B.events.push({ t: 'trap', type: t.type, x: t.cx, y: t.cy }); }
+        return;
+      }
+      if (B.tick < t.due) return;
+      t.done = true;
+      let hit = B.units.filter(u => fits(u) && dist(u) <= (w.r || w.near + 0.6));
+      if (!w.r) hit = hit.sort((a, b) => dist(a) - dist(b) || a.i - b.i).slice(0, 1);
+      hit.forEach(u => { hurtUnit(u, w.dmg[t.lv - 1]); if (w.slow) u.slow = w.slow; });
+      B.events.push({ t: 'snap', type: t.type, x: t.cx, y: t.cy, r: w.r || 0.8 });
+    }
+
     B.deploy = function (type, x, y) {
+      if (WEATHER[type]) return cast(type, x, y);
       if (B.over) return fail('over');
       if (!B.army[type]) return fail('empty');
       const px = Math.round(x * 100) / 100, py = Math.round(y * 100) / 100;
@@ -1183,7 +1309,7 @@
 
     function stepDefence(b) {
       const w = b.weapon;
-      if (!w || b.dead) return;
+      if (!w || b.dead || b.mist >= B.tick) return;
       if (b.cd > 0) { b.cd--; return; }
       const can = u => !u.dead && (w.hits === 'both' || (w.hits === 'air') === u.fly);
       const dist = u => Math.hypot(u.x - b.cx, u.y - b.cy);
@@ -1214,7 +1340,7 @@
       }
       const boost = d.bonus && d.bonus.resource && b.rich ? d.bonus.resource : 1;
       if (d.range > 1.5) B.events.push({ t: 'spit', type: u.type, x: u.x, y: u.y, tx: b.cx, ty: b.cy, fly: u.fly });
-      hurtBuilding(b, u.dmg * boost, u);
+      hurtBuilding(b, u.dmg * boost * (windy(u) ? WEATHER.wind.power : 1), u);
     }
 
     function stepUnit(u) {
@@ -1238,6 +1364,7 @@
       }
       const dx = gx - u.x, dy = gy - u.y, len = Math.hypot(dx, dy) || 1e-6;
       let step = d.speed / TPS;
+      if (windy(u)) step *= WEATHER.wind.speed;
       if (u.slow > 0) { u.slow--; step *= 0.5; }
       if (len <= step) { u.x = gx; u.y = gy; u.pi++; } else { u.x += dx / len * step; u.y += dy / len * step; }
       if (Math.abs(dx - dy) > 0.05) u.dir = dx - dy >= 0 ? 1 : -1;
@@ -1255,11 +1382,13 @@
         B.events.push({ t: 'splash', x: s.x, y: s.y, r: s.r });
         B.units.forEach(u => { if (!u.dead && !u.fly && Math.hypot(u.x - s.x, u.y - s.y) <= s.r) hurtUnit(u, s.dmg); });
       }
+      stepWeather();
+      traps.forEach(stepTrap);
       bs.forEach(stepDefence);
       B.units.forEach(stepUnit);
       if (down === total) B.end('all');
       else if (B.tick >= BATTLE_TICKS) B.end('time');
-      else if (!B.units.some(alive) && TROOP_TYPES.every(t => !B.army[t]) && !(o.plan && o.plan.length)) B.end('army');
+      else if (!B.units.some(alive) && TROOP_TYPES.every(t => !B.army[t]) && !(o.plan && o.plan.length) && !B.army.spout && !B.zones.some(z => z.type === 'spout')) B.end('army');
       return B;
     };
     B.end = function (reason) {
@@ -1340,13 +1469,14 @@
       s.raids++;
       if (win) { s.stats.wins++; s.stats.raidWins++; const b = leagueOf(s.pearls).bonus; if (b) bonus = { energy: b, water: b }; }
     }
-    s.lastArmy = Object.assign({}, res.spent);
+    s.lastArmy = {}; TROOP_TYPES.forEach(t => { if (res.spent[t]) s.lastArmy[t] = res.spent[t]; });
+    WEATHER_TYPES.forEach(t => { s.stats.helped += res.spent[t] || 0; });
     startUnit(s, now);
     const got = gain(s, res.loot);
     const extra = bonus ? gain(s, bonus) : {};
     const rep = { side: 'attack', at: now, kind: base.kind, ref: base.kind === 'stage' ? base.id : base.name, fox: base.fox, blossoms: res.blossoms, destruction: res.destruction,
       loot: got, bonus: extra, pearls, spent: res.spent,
-      replay: { base: { kind: base.kind, core: base.core, buildings: base.buildings, loot: base.loot }, lv: Object.assign({}, s.troopLv), seed: B.seed, log: B.log, ticks: B.tick } };
+      replay: { base: { kind: base.kind, core: base.core, buildings: base.buildings, loot: base.loot }, lv: Object.assign({ weather: Math.max(1, frogLevel(s)) }, s.troopLv), seed: B.seed, log: B.log, ticks: B.tick } };
     addReport(s, rep);
     return { report: rep, got, extra, pearls, league: leagueOf(s.pearls).id !== before ? leagueOf(s.pearls).id : null, full: STORED.some(k => (res.loot[k] || 0) > (got[k] || 0)) };
   }
@@ -1523,6 +1653,9 @@
     TROOP_TYPES.forEach(t => { s.troops[t] = int((raw.troops || {})[t], 0, 999, 0); s.troopLv[t] = int((raw.troopLv || {})[t], 1, MAX_TROOP_LEVEL, 1); });
     s.queue = list(raw.queue).filter(q => known(TROOPS, q.type) && q.n >= 1).map(q => ({ type: q.type, n: int(q.n, 1, 999, 1) }));
     if (s.queue.length && num(raw.unitStart) && num(raw.unitEnd)) { s.unitStart = raw.unitStart; s.unitEnd = raw.unitEnd; }
+    WEATHER_TYPES.forEach(t => { s.weather[t] = int((raw.weather || {})[t], 0, 9, 0); });
+    s.brew = (Array.isArray(raw.brew) ? raw.brew : []).filter(t => known(WEATHER, t)).slice(0, 9);
+    if (s.brew.length && num(raw.brewStart) && num(raw.brewEnd)) { s.brewStart = raw.brewStart; s.brewEnd = raw.brewEnd; }
     if (raw.research && known(TROOPS, raw.research.type) && job(raw.research) && s.troopLv[raw.research.type] < MAX_TROOP_LEVEL) s.research = Object.assign({ type: raw.research.type }, job(raw.research));
     if (raw.lastArmy) s.lastArmy = amounts(raw.lastArmy, TROOP_TYPES);
     ['pearls', 'raids', 'foxRaids'].forEach(k => { s[k] = int(raw[k], 0, 1e9, 0); });
@@ -1543,13 +1676,14 @@
       if (r.side === 'attack' ? !stage && !(r.kind === 'raid' && num(r.ref)) : r.side !== 'defense') return null;
       const o = { side: r.side, at: time(r.at, last), kind: stage ? 'stage' : r.side === 'attack' ? 'raid' : 'home', fox: FOXES.includes(r.fox) ? r.fox : r.side === 'defense' ? 'red' : undefined,
         ref: stage ? r.ref : r.side === 'attack' ? int(r.ref, 0, NAMES - 1, 0) : undefined, blossoms: int(r.blossoms, 0, 3, 0), destruction: int(r.destruction, 0, 100, 0),
-        loot: amounts(r.loot, RESOURCES), bonus: r.bonus ? amounts(r.bonus, RESOURCES) : undefined, pearls: int(r.pearls, -1e6, 1e6, 0), spent: amounts(r.spent, TROOP_TYPES) };
+        loot: amounts(r.loot, RESOURCES), bonus: r.bonus ? amounts(r.bonus, RESOURCES) : undefined, pearls: int(r.pearls, -1e6, 1e6, 0), spent: amounts(r.spent, TROOP_TYPES.concat(WEATHER_TYPES)) };
       if (r.unread) o.unread = true;
       const lv = {}; TROOP_TYPES.forEach(t => { lv[t] = int((p.lv || {})[t], 1, MAX_TROOP_LEVEL, 1); });
+      if (num((p.lv || {}).weather)) lv.weather = int(p.lv.weather, 1, 4, 1);
       o.replay = { lv, seed: int(p.seed, 0, 4294967295, 1), ticks: int(p.ticks, 0, BATTLE_TICKS, BATTLE_TICKS),
         base: { kind: o.kind, core: int(p.base.core, 1, MAX_CORE, 1), loot: amounts(p.base.loot, STORED),
           buildings: p.base.buildings.map(b => ({ id: int(b.id, 0, 1e9, undefined), type: b.type, x: b.x, y: b.y, lv: clamp(Math.floor(b.lv), 1, top(b.type)), off: b.off ? true : undefined, own: num(b.own) && b.own > 0 ? b.own : undefined })) },
-        log: p.log.filter(e => Array.isArray(e) && num(e[0]) && known(TROOPS, e[1]) && num(e[2]) && num(e[3])).slice(0, 999).map(e => e.slice(0, 4)) };
+        log: p.log.filter(e => Array.isArray(e) && num(e[0]) && (known(TROOPS, e[1]) || known(WEATHER, e[1])) && num(e[2]) && num(e[3])).slice(0, 999).map(e => e.slice(0, 4)) };
       return o;
     }).filter(Boolean);
     s.last = last;
@@ -1557,11 +1691,11 @@
   }
 
   root.PwndEngine = {
-    VERSION, GRID, MARGIN, FIELD, TPS, BATTLE_TICKS, HOUR, MAX_CORE, STORED, RESOURCES, BUILDINGS, BUILDING_TYPES, NEIGHBOURS, TROOPS, TROOP_TYPES, TROOP_POWER, MAX_TROOP_LEVEL,
+    VERSION, GRID, MARGIN, FIELD, TPS, BATTLE_TICKS, HOUR, MAX_CORE, STORED, RESOURCES, BUILDINGS, BUILDING_TYPES, NEIGHBOURS, TROOPS, TROOP_TYPES, TROOP_POWER, MAX_TROOP_LEVEL, WEATHER, WEATHER_TYPES,
     OBSTACLES, FOXES, NAMES, LEAGUES, STAGES, QUESTS, rng, mix, clamp, copy,
     newVillage, coreLevel, byId, countOf, limitOf, maxLevel, capacity, gapBetween, neighbourBonus, rateOf, pending, builders, busyBuilders, freeBuilders, canPay, missing, gain,
     placeError, areaError, buildCost, nextUnlock, build, move, upgradeInfo, upgrade, upgradeWalls, cancelJob, hurryCost, hurry, collect,
-    armyRoom, armyUsed, queuedSpace, poolLevel, owlLevel, trainTime, trainError, train, untrain, trainingLeft, researchInfo, research, clearObstacle, advance, comeBack,
+    armyRoom, armyUsed, queuedSpace, poolLevel, owlLevel, trainTime, trainError, train, untrain, trainingLeft, researchInfo, research, frogLevel, weatherPlaces, weatherUsed, brew, unbrew, brewLeft, clearObstacle, advance, comeBack,
     questState, claimQuest, leagueOf, makeBase, stageBase, stageOpen, raidBase, skipCost, skipRaid, ownBase, createBattle, simulate, feed, foxPlan, foxArmy, foxLevels, foxVisit, applyFoxRaid, finishAttack,
     DUEL, refillDuels, startDuel, duelTopics, foxPicks, foxTopic, duelRound, duelAnswer, duelScore, roundDone, finishDuel, knownCount,
     pack, unpack
@@ -1598,8 +1732,19 @@
       heron_watch: ['Reiherwacht', 'Trifft Tiere am Boden und in der Luft.'],
       bubble_pot: ['Blubberkessel', 'Wirft Blasen auf Gruppen. Trifft nichts, was direkt daneben steht.'],
       wind_harp: ['Windharfe', 'Trifft nur fliegende Tiere und bremst sie.'],
+      weather_frog: ['Wetterfrosch', 'Macht Wetter, das deinen Tieren im Angriff hilft.'],
+      puffball: ['Bovist', 'Falle: platzt, wenn Tiere am Boden nah kommen, und trifft die ganze Gruppe.'],
+      snap_mussel: ['Klappmuschel', 'Falle: zwickt ein einzelnes Tier am Boden sehr kräftig.'],
+      dew_web: ['Spinnennetz', 'Falle: fängt fliegende Tiere und bremst sie.'],
       reed_wall: ['Schilfwall', 'Hält Tiere am Boden auf.']
     },
+    w: {
+      rain: ['Warmer Regen', 'Heilt Tiere im Kreis um {n} Leben pro Sekunde, 10 Sekunden lang.'],
+      spout: ['Wasserhose', 'Trifft alle Gebäude und Wälle im Kreis mit {n} Schaden.'],
+      wind: ['Rückenwind', 'Tiere im Kreis sind 10 Sekunden lang schneller und stärker.'],
+      mist: ['Morgennebel', 'Türme im Kreis sehen 7 Sekunden lang nichts und schießen nicht.']
+    },
+    weather: { tabTroops: 'Tiere', tab: 'Wetter', none: 'Der Wetterfrosch macht Wetter für deine Angriffe.', from: 'Ab Wetterfrosch Stufe {n}', ready: 'Bereit: {a} von {b}', queue: 'Wird gemacht', add: '{w} bestellen', remove: 'Abbrechen: {w}', done: '{w} ist bereit', use: 'Im Angriff wählst du das Wetter unten aus und tippst dorthin, wo es wirken soll.', hint: 'Tippe dorthin, wo das Wetter wirken soll.' },
     t: {
       frog: ['Sprungfrosch', 'Günstig und mutig. Greift das nächste Gebäude an.'],
       archerfish: ['Schützenfisch', 'Spuckt aus der Ferne. Hält wenig aus.'],
@@ -1611,7 +1756,7 @@
     },
     o: { weed: 'Schilfbüschel', stones: 'Steine', mushroom: 'Teichpilz', log: 'Treibholz' },
     clear: 'Wegräumen', clearHint: 'Bringt etwas Liebe.',
-    stat: { hp: 'Festigkeit', rate: 'Ertrag pro Stunde', buffer: 'Speichert bis', cap: 'Lagerplatz', room: 'Truppenplätze', speed: 'Ausbildungszeit', dps: 'Schaden pro Sekunde', range: 'Reichweite', dmg: 'Schaden', unlock: 'Neue Tiere', troopLevel: 'Forschung bis Stufe', opens: 'Neu verfügbar', more: 'mehr davon' },
+    stat: { hp: 'Festigkeit', rate: 'Ertrag pro Stunde', buffer: 'Speichert bis', cap: 'Lagerplatz', room: 'Truppenplätze', speed: 'Ausbildungszeit', dps: 'Schaden pro Sekunde', range: 'Reichweite', dmg: 'Schaden', unlock: 'Neue Tiere', troopLevel: 'Forschung bis Stufe', opens: 'Neu verfügbar', area: 'Wirkt im Umkreis', places: 'Plätze für Wetter', newWeather: 'Neues Wetter', more: 'mehr davon' },
     near: { sunwater: 'Sonnenwasser', reedflow: 'Schilfstrom', blossom: 'Blütenweide' },
     nearOn: 'aktiv: +{p} % Ertrag', nearOff: '+{p} % Ertrag, wenn {b} höchstens {n} Felder entfernt steht',
     act: { info: 'Details', upgrade: 'Ausbauen', collect: 'Einsammeln', move: 'Bewegen', army: 'Ausbilden', research: 'Forschen', hurry: 'Fertigstellen', cancel: 'Abbrechen', place: 'Hier bauen', drop: 'Hier hinstellen', all: 'Alle Wälle dieser Stufe' },
@@ -1620,7 +1765,7 @@
     lockCore: 'Ab Teichkern Stufe {n}', lockAll: 'Alle gebaut', count: '{a} von {b}',
     err: {
       cost: 'Es fehlt noch: {m}', builders: 'Alle Biber sind beschäftigt.', collision: 'Hier ist kein Platz.', bounds: 'Das liegt außerhalb des Dorfes.', limit: 'Mehr davon erlaubt der Teichkern noch nicht.', core: 'Erst den Teichkern auf Stufe {n} bringen.', full: 'Dein Lager für {r} ist voll.', max: 'Schon auf der höchsten Stufe.', busy: 'Hier wird schon gearbeitet.',
-      room: 'Im Uferlager ist kein Platz mehr.', pool: 'Baue zuerst ein Laichbecken.', camp: 'Baue zuerst ein Uferlager.', level: 'Das Laichbecken braucht Stufe {n}.', owl: 'Die Eulenwarte braucht eine höhere Stufe.', empty: 'Hier ist gerade nichts zu holen.', blocked: 'Zu nah am Dorf. Setze die Tiere weiter außen ein.', unknown: 'Das geht gerade nicht.'
+      room: 'Im Uferlager ist kein Platz mehr.', pool: 'Baue zuerst ein Laichbecken.', camp: 'Baue zuerst ein Uferlager.', level: 'Das Laichbecken braucht Stufe {n}.', owl: 'Die Eulenwarte braucht eine höhere Stufe.', empty: 'Hier ist gerade nichts zu holen.', blocked: 'Zu nah am Dorf. Setze die Tiere weiter außen ein.', frog: 'Baue zuerst den Wetterfrosch.', frogLevel: 'Der Wetterfrosch braucht Stufe {n}.', places: 'Alle Plätze für Wetter sind belegt.', unknown: 'Das geht gerade nicht.'
     },
     army: { title: 'Truppen', none: 'Du brauchst ein Laichbecken und ein Uferlager.', goBuild: 'Zum Bauen', camp: 'Im Lager', queue: 'In Ausbildung', empty: 'Gerade wird niemand ausgebildet.', again: 'Letzte Truppe nochmal', from: 'Ab Laichbecken Stufe {n}', remove: 'Eins abbrechen: {t}', space: 'Platz', hp: 'Leben', add: '{t} ausbilden' },
     owl: { title: 'Eulenwarte', none: 'Die Eulenwarte gibt es ab Teichkern Stufe 3.', pool: 'Erst im Laichbecken freischalten', lv: 'Eulenwarte Stufe {n} nötig', run: 'Die Eule erforscht gerade: {t}', gain: 'Mehr Leben und Schaden' },
@@ -1633,10 +1778,10 @@
     result: { win: 'Sieg', lose: 'Nicht geschafft', triple: 'Alles erobert', loot: 'Erbeutet', bonus: 'Bonus', full: 'Ein Teil passte nicht mehr ins Lager.', home: 'Zurück ins Dorf', again: 'Nochmal', next: 'Nächster Nachbar', none: 'Keine Beute', tip: 'Tipp: Schildkröten zuerst, Fische dahinter.', heldT: 'Dein Dorf hat gehalten', fellT: 'Der Fuchs war stärker', practice: 'Nur eine Übung. Du hast nichts verloren.', replayT: 'Ende der Wiederholung', improve: 'Dorf verbessern' },
     reports: { title: 'Berichte', none: 'Noch keine Kämpfe.', attack: 'Dein Angriff auf {n}', defense: '{n} hat dein Dorf angegriffen', watch: 'Ansehen', lost: 'Verloren', ago: 'vor {t}', now: 'gerade eben' },
     goals: { title: 'Ziele', claim: 'Abholen', done: 'Geschafft', now: 'Jetzt', later: 'Danach', finished: 'Erledigt' },
-    q: { collect: 'Sammle Energie oder Wasser ein', pool: 'Baue ein Laichbecken', camp: 'Baue ein Uferlager', frogs: 'Bilde 15 Tiere aus', first: 'Gewinne in der Kieselbucht', duel: 'Gewinne ein Quizduell', wise: 'Löse 30 verschiedene Quizfragen', sling: 'Baue eine Kieselschleuder', walls: 'Setze 8 Schilfwälle', clear: 'Räume 3 Hindernisse weg', core2: 'Bringe den Teichkern auf Stufe 2', windmill: 'Baue ein Schilf-Windrad', near: 'Nutze einen Nachbarschaftsbonus', heron: 'Baue eine Reiherwacht', raid: 'Gewinne einen Streifzug', stages4: 'Schlage 4 Fuchsdörfer', triple: 'Hole 3 Blüten in einem Fuchsdorf', core3: 'Bringe den Teichkern auf Stufe 3', owl: 'Erforsche eine stärkere Truppe', hold: 'Halte einem Fuchsangriff ganz stand', league: 'Erreiche 350 Perlen', stages8: 'Schlage 8 Fuchsdörfer', core4: 'Bringe den Teichkern auf Stufe 4', core5: 'Bringe den Teichkern auf Stufe 5', stages12: 'Schlage alle 12 Fuchsdörfer' },
+    q: { collect: 'Sammle Energie oder Wasser ein', pool: 'Baue ein Laichbecken', camp: 'Baue ein Uferlager', frogs: 'Bilde 15 Tiere aus', first: 'Gewinne in der Kieselbucht', duel: 'Gewinne ein Quizduell', wise: 'Löse 30 verschiedene Quizfragen', sling: 'Baue eine Kieselschleuder', walls: 'Setze 8 Schilfwälle', clear: 'Räume 3 Hindernisse weg', core2: 'Bringe den Teichkern auf Stufe 2', windmill: 'Baue ein Schilf-Windrad', near: 'Nutze einen Nachbarschaftsbonus', heron: 'Baue eine Reiherwacht', raid: 'Gewinne einen Streifzug', frog: 'Baue den Wetterfrosch', weather: 'Setze dreimal Wetter im Angriff ein', traps: 'Stelle 2 Fallen auf', stages4: 'Schlage 4 Fuchsdörfer', triple: 'Hole 3 Blüten in einem Fuchsdorf', core3: 'Bringe den Teichkern auf Stufe 3', owl: 'Erforsche eine stärkere Truppe', hold: 'Halte einem Fuchsangriff ganz stand', league: 'Erreiche 350 Perlen', stages8: 'Schlage 8 Fuchsdörfer', core4: 'Bringe den Teichkern auf Stufe 4', core5: 'Bringe den Teichkern auf Stufe 5', stages12: 'Schlage alle 12 Fuchsdörfer' },
     duel: { title: 'Quizduell', chip: 'Quizduell', intro: 'Neun Fragen gegen den Fuchs. In Runde 1 und 3 wählst du das Thema, in Runde 2 wählt er. Wer mehr weiß, gewinnt.', paid: 'Für einen Sieg', stock: '{n} von {m} Duellen mit Belohnung', nextIn: 'Das nächste in {t}', free: 'Gerade gibt es keine Vorräte zu gewinnen. Du kannst trotzdem spielen und dazulernen.', go: 'Duell starten', timer: 'Ohne Zeitdruck spielen', known: 'Du hast {a} von {b} Fragen gelöst.', knownMore: 'Für je 10 neue gibt es 5 Liebe.', you: 'Du', pick: 'Wähle ein Thema', round: 'Runde {n} von {m}', foxPick: '{f} wählt: {c}', start: 'Fragen zeigen', right: 'Richtig', wrong: 'Leider falsch', late: 'Zeit abgelaufen', foxToo: '{f} wusste es auch.', foxNot: '{f} lag daneben.', next: 'Weiter', toResult: 'Zum Ergebnis', left: 'Noch {n} Sekunden', love: '10 neue Fragen gelöst: +5 Liebe', win: 'Du hast gewonnen', draw: 'Unentschieden', loss: 'Der Fuchs wusste mehr', again: 'Neues Duell', foxMark: 'Antwort des Fuchses', played: 'Den Fuchs spielt der Computer.' },
     menuS: { list: 'Gebäudeliste', help: 'So geht es', quiz: 'Quizduell', quizOld: 'Zum früheren Quizbattle', save: 'Spielstand sichern', load: 'Spielstand laden', reset: 'Neu anfangen', saveText: 'Dein Dorf liegt nur in diesem Browser. Sichere es ab und zu als Datei.', resetSure: 'Dein Dorf wird gelöscht. Wirklich neu anfangen?', resetYes: 'Ja, löschen', keep: 'Behalten', loaded: 'Spielstand geladen.', bad: 'Diese Datei passt nicht.', options: 'Einstellungen', soundOn: 'Ton an', soundOff: 'Ton aus', light: 'Hell', dark: 'Dunkel', loadSure: 'Der geladene Stand ersetzt dein jetziges Dorf.', loadYes: 'Ersetzen' },
-    help: [['Bauen', 'Tippe auf „Bauen“, wähle ein Gebäude und ziehe es an seinen Platz. Jeder Bau braucht einen freien Biber und etwas Zeit. Die Zeit läuft weiter, wenn du weg bist.'], ['Sammeln', 'Seerose, Quelle, Windrad und Bienen arbeiten von allein. Tippe auf die Blase darüber. Passende Nachbarn bringen 25 % mehr.'], ['Angreifen', 'Bilde Tiere aus und greife Computerdörfer an. Eine Blüte gibt es für die Hälfte der Gebäude, eine für den Teichkern und eine für alles.'], ['Schützen', 'Ab Teichkern Stufe 2 kommt manchmal ein Fuchs, wenn du mehr als drei Stunden weg bist. Er nimmt einen kleinen Teil deiner Vorräte mit, aber nie deine Liebe. Danach hast du einige Stunden Ruhe.'], ['Quizduell', 'Neun Fragen gegen den Fuchs bringen Vorräte und Liebe. Alle zwei Stunden kommt ein Duell mit Belohnung dazu. Höchstens drei warten auf dich.'], ['Liebe', 'Liebe beschleunigt Arbeiten und bringt neue Biber. Du bekommst sie nur im Spiel. Kaufen kann man hier nichts.'], ['Tastatur', 'B Bauen, T Truppen, A Angriff, Z Ziele, R Berichte, C Einsammeln, Q Quizduell. Pfeile bewegen, Eingabe wählt, Escape schließt, + und − zoomen. Im Kampf wählen 1 bis 7 die Tiere, im Quiz 1 bis 4 die Antwort.']],
+    help: [['Bauen', 'Tippe auf „Bauen“, wähle ein Gebäude und ziehe es an seinen Platz. Jeder Bau braucht einen freien Biber und etwas Zeit. Die Zeit läuft weiter, wenn du weg bist.'], ['Sammeln', 'Seerose, Quelle, Windrad und Bienen arbeiten von allein. Tippe auf die Blase darüber. Passende Nachbarn bringen 25 % mehr.'], ['Angreifen', 'Bilde Tiere aus und greife Computerdörfer an. Eine Blüte gibt es für die Hälfte der Gebäude, eine für den Teichkern und eine für alles.'], ['Schützen', 'Ab Teichkern Stufe 2 kommt manchmal ein Fuchs, wenn du mehr als drei Stunden weg bist. Er nimmt einen kleinen Teil deiner Vorräte mit, aber nie deine Liebe. Danach hast du einige Stunden Ruhe.'], ['Wetter und Fallen', 'Der Wetterfrosch macht Regen, Wasserhose, Wind und Nebel für deine Angriffe. Fallen in deinem Dorf sieht der Angreifer erst, wenn sie zuschnappen. Danach stellen sie sich von allein wieder auf.'], ['Quizduell', 'Neun Fragen gegen den Fuchs bringen Vorräte und Liebe. Alle zwei Stunden kommt ein Duell mit Belohnung dazu. Höchstens drei warten auf dich.'], ['Liebe', 'Liebe beschleunigt Arbeiten und bringt neue Biber. Du bekommst sie nur im Spiel. Kaufen kann man hier nichts.'], ['Tastatur', 'B Bauen, T Truppen, A Angriff, Z Ziele, R Berichte, C Einsammeln, Q Quizduell. Pfeile bewegen, Eingabe wählt, Escape schließt, + und − zoomen. Im Kampf wählen 1 bis 7 die Tiere, im Quiz 1 bis 4 die Antwort.']],
     welcome: { title: 'Willkommen an deinem Teich', text: 'Hier entsteht dein Dorf. Bau es aus, sammle Vorräte und bilde Tiere aus. Drei Füchse haben sich am Fluss breitgemacht. Hol dir ihre Beute.', note: 'Alle Gegner steuert der Computer. Dein Dorf wird nur in diesem Browser gespeichert.', go: 'Los geht es' },
     back2: { title: 'Schön, dass du wieder da bist', built: 'Fertig: {b}', trained: '{n} Tiere ausgebildet', research: 'Erforscht: {t}' },
     tab: { title: 'pwnd läuft in einem anderen Tab', text: 'Damit nichts verloren geht, spielst du immer nur in einem Tab.', go: 'Hier weiterspielen' },
@@ -1667,8 +1812,19 @@
       heron_watch: ['Heron Watch', 'Hits animals on the ground and in the air.'],
       bubble_pot: ['Bubble Pot', 'Throws bubbles at groups. Cannot hit anything right beside it.'],
       wind_harp: ['Wind Harp', 'Hits only flying animals and slows them.'],
+      weather_frog: ['Weather Frog', 'Makes weather that helps your animals in an attack.'],
+      puffball: ['Puffball', 'Trap: bursts when animals on the ground come close and hits the whole group.'],
+      snap_mussel: ['Snap Mussel', 'Trap: pinches a single animal on the ground very hard.'],
+      dew_web: ['Spider Web', 'Trap: catches flying animals and slows them.'],
       reed_wall: ['Reed Wall', 'Holds up animals on the ground.']
     },
+    w: {
+      rain: ['Warm Rain', 'Heals animals in the circle by {n} health per second for 10 seconds.'],
+      spout: ['Waterspout', 'Hits every building and wall in the circle for {n} damage.'],
+      wind: ['Tailwind', 'Animals in the circle are faster and stronger for 10 seconds.'],
+      mist: ['Morning Mist', 'Towers in the circle see nothing for 7 seconds and do not shoot.']
+    },
+    weather: { tabTroops: 'Animals', tab: 'Weather', none: 'The Weather Frog makes weather for your attacks.', from: 'From Weather Frog level {n}', ready: 'Ready: {a} of {b}', queue: 'In the making', add: 'Order {w}', remove: 'Cancel: {w}', done: '{w} is ready', use: 'In an attack, pick the weather at the bottom and tap where it should work.', hint: 'Tap where the weather should work.' },
     t: {
       frog: ['Leap Frog', 'Cheap and brave. Attacks the nearest building.'],
       archerfish: ['Archerfish', 'Spits from a distance. Fragile.'],
@@ -1680,7 +1836,7 @@
     },
     o: { weed: 'Tuft of reeds', stones: 'Stones', mushroom: 'Pond mushroom', log: 'Driftwood' },
     clear: 'Clear away', clearHint: 'Gives you a little love.',
-    stat: { hp: 'Sturdiness', rate: 'Yield per hour', buffer: 'Holds up to', cap: 'Storage', room: 'Troop places', speed: 'Training time', dps: 'Damage per second', range: 'Range', dmg: 'Damage', unlock: 'New animals', troopLevel: 'Research up to level', opens: 'Newly available', more: 'more of these' },
+    stat: { hp: 'Sturdiness', rate: 'Yield per hour', buffer: 'Holds up to', cap: 'Storage', room: 'Troop places', speed: 'Training time', dps: 'Damage per second', range: 'Range', dmg: 'Damage', unlock: 'New animals', troopLevel: 'Research up to level', opens: 'Newly available', area: 'Works within', places: 'Places for weather', newWeather: 'New weather', more: 'more of these' },
     near: { sunwater: 'Sunwater', reedflow: 'Reed flow', blossom: 'Blossom meadow' },
     nearOn: 'active: +{p} % yield', nearOff: '+{p} % yield if {b} is at most {n} tiles away',
     act: { info: 'Details', upgrade: 'Upgrade', collect: 'Collect', move: 'Move', army: 'Train', research: 'Research', hurry: 'Finish now', cancel: 'Cancel', place: 'Build here', drop: 'Put it here', all: 'All walls of this level' },
@@ -1689,7 +1845,7 @@
     lockCore: 'From Pond Core level {n}', lockAll: 'All built', count: '{a} of {b}',
     err: {
       cost: 'Still missing: {m}', builders: 'All beavers are busy.', collision: 'There is no room here.', bounds: 'That is outside the village.', limit: 'The Pond Core does not allow more of these yet.', core: 'Bring the Pond Core to level {n} first.', full: 'Your storage for {r} is full.', max: 'Already at the highest level.', busy: 'Work is already going on here.',
-      room: 'There is no room left in the Shore Camp.', pool: 'Build a Spawning Pool first.', camp: 'Build a Shore Camp first.', level: 'The Spawning Pool needs level {n}.', owl: 'The Owl Tower needs a higher level.', empty: 'Nothing to collect here right now.', blocked: 'Too close to the village. Start further out.', unknown: 'That is not possible right now.'
+      room: 'There is no room left in the Shore Camp.', pool: 'Build a Spawning Pool first.', camp: 'Build a Shore Camp first.', level: 'The Spawning Pool needs level {n}.', owl: 'The Owl Tower needs a higher level.', empty: 'Nothing to collect here right now.', blocked: 'Too close to the village. Start further out.', frog: 'Build the Weather Frog first.', frogLevel: 'The Weather Frog needs level {n}.', places: 'All places for weather are taken.', unknown: 'That is not possible right now.'
     },
     army: { title: 'Troops', none: 'You need a Spawning Pool and a Shore Camp.', goBuild: 'Go to building', camp: 'In camp', queue: 'In training', empty: 'Nobody is training right now.', again: 'Same troops again', from: 'From Spawning Pool level {n}', remove: 'Cancel one: {t}', space: 'Room', hp: 'Health', add: 'Train {t}' },
     owl: { title: 'Owl Tower', none: 'The Owl Tower is available from Pond Core level 3.', pool: 'Unlock it in the Spawning Pool first', lv: 'Needs Owl Tower level {n}', run: 'The owl is researching: {t}', gain: 'More health and damage' },
@@ -1702,10 +1858,10 @@
     result: { win: 'Victory', lose: 'Not this time', triple: 'Total victory', loot: 'Loot', bonus: 'Bonus', full: 'Some of it did not fit into your storage.', home: 'Back to the village', again: 'Again', next: 'Next neighbour', none: 'No loot', tip: 'Tip: turtles first, fish behind them.', heldT: 'Your village held', fellT: 'The fox was stronger', practice: 'Only practice. You lost nothing.', replayT: 'End of the replay', improve: 'Improve the village' },
     reports: { title: 'Reports', none: 'No battles yet.', attack: 'Your attack on {n}', defense: '{n} attacked your village', watch: 'Watch', lost: 'Lost', ago: '{t} ago', now: 'just now' },
     goals: { title: 'Goals', claim: 'Claim', done: 'Done', now: 'Now', later: 'Next', finished: 'Finished' },
-    q: { collect: 'Collect energy or water', pool: 'Build a Spawning Pool', camp: 'Build a Shore Camp', frogs: 'Train 15 animals', first: 'Win at Pebble Cove', duel: 'Win a quiz duel', wise: 'Solve 30 different quiz questions', sling: 'Build a Pebble Sling', walls: 'Plant 8 reed walls', clear: 'Clear away 3 obstacles', core2: 'Bring the Pond Core to level 2', windmill: 'Build a Reed Windmill', near: 'Use a neighbour bonus', heron: 'Build a Heron Watch', raid: 'Win a raid', stages4: 'Beat 4 fox villages', triple: 'Earn 3 blossoms in one fox village', core3: 'Bring the Pond Core to level 3', owl: 'Research a stronger troop', hold: 'Fully hold off a fox attack', league: 'Reach 350 pearls', stages8: 'Beat 8 fox villages', core4: 'Bring the Pond Core to level 4', core5: 'Bring the Pond Core to level 5', stages12: 'Beat all 12 fox villages' },
+    q: { collect: 'Collect energy or water', pool: 'Build a Spawning Pool', camp: 'Build a Shore Camp', frogs: 'Train 15 animals', first: 'Win at Pebble Cove', duel: 'Win a quiz duel', wise: 'Solve 30 different quiz questions', sling: 'Build a Pebble Sling', walls: 'Plant 8 reed walls', clear: 'Clear away 3 obstacles', core2: 'Bring the Pond Core to level 2', windmill: 'Build a Reed Windmill', near: 'Use a neighbour bonus', heron: 'Build a Heron Watch', raid: 'Win a raid', frog: 'Build the Weather Frog', weather: 'Use weather in attacks three times', traps: 'Set 2 traps', stages4: 'Beat 4 fox villages', triple: 'Earn 3 blossoms in one fox village', core3: 'Bring the Pond Core to level 3', owl: 'Research a stronger troop', hold: 'Fully hold off a fox attack', league: 'Reach 350 pearls', stages8: 'Beat 8 fox villages', core4: 'Bring the Pond Core to level 4', core5: 'Bring the Pond Core to level 5', stages12: 'Beat all 12 fox villages' },
     duel: { title: 'Quiz duel', chip: 'Quiz duel', intro: 'Nine questions against the fox. You pick the topic in rounds 1 and 3, the fox picks in round 2. Whoever knows more wins.', paid: 'For a win', stock: '{n} of {m} duels with a reward', nextIn: 'Next one in {t}', free: 'There are no supplies to win right now. You can still play and learn.', go: 'Start duel', timer: 'Play without a time limit', known: 'You have solved {a} of {b} questions.', knownMore: 'Every 10 new ones give 5 love.', you: 'You', pick: 'Pick a topic', round: 'Round {n} of {m}', foxPick: '{f} picks: {c}', start: 'Show questions', right: 'Correct', wrong: 'Not quite', late: 'Out of time', foxToo: '{f} knew it too.', foxNot: '{f} got it wrong.', next: 'Next', toResult: 'See result', left: '{n} seconds left', love: '10 new questions solved: +5 love', win: 'You won', draw: 'A draw', loss: 'The fox knew more', again: 'New duel', foxMark: 'The fox’s answer', played: 'The computer plays the fox.' },
     menuS: { list: 'List of buildings', help: 'How to play', quiz: 'Quiz duel', quizOld: 'To the earlier quiz battle', save: 'Save to a file', load: 'Load a file', reset: 'Start over', saveText: 'Your village lives only in this browser. Save it to a file now and then.', resetSure: 'Your village will be deleted. Really start over?', resetYes: 'Yes, delete', keep: 'Keep it', loaded: 'Village loaded.', bad: 'This file does not fit.', options: 'Settings', soundOn: 'Sound on', soundOff: 'Sound off', light: 'Light', dark: 'Dark', loadSure: 'The loaded village replaces your current one.', loadYes: 'Replace' },
-    help: [['Building', 'Tap “Build”, pick a building and drag it into place. Every job needs a free beaver and some time. Time keeps running while you are away.'], ['Collecting', 'Lily, spring, windmill and bees work on their own. Tap the bubble above them. The right neighbours add 25 %.'], ['Attacking', 'Train animals and attack computer villages. You earn one blossom for half of the buildings, one for the Pond Core and one for everything.'], ['Defending', 'From Pond Core level 2 a fox may visit when you are away for more than three hours. It takes a small part of your supplies, but never your love. After that you have some hours of peace.'], ['Quiz duel', 'Nine questions against the fox bring supplies and love. A duel with a reward is added every two hours. Up to three wait for you.'], ['Love', 'Love speeds up work and brings new beavers. You earn it only by playing. There is nothing to buy here.'], ['Keyboard', 'B build, T troops, A attack, Z goals, R reports, C collect, Q quiz duel. Arrows move, Enter selects, Escape closes, + and − zoom. In battle 1 to 7 pick the animals, in the quiz 1 to 4 pick the answer.']],
+    help: [['Building', 'Tap “Build”, pick a building and drag it into place. Every job needs a free beaver and some time. Time keeps running while you are away.'], ['Collecting', 'Lily, spring, windmill and bees work on their own. Tap the bubble above them. The right neighbours add 25 %.'], ['Attacking', 'Train animals and attack computer villages. You earn one blossom for half of the buildings, one for the Pond Core and one for everything.'], ['Defending', 'From Pond Core level 2 a fox may visit when you are away for more than three hours. It takes a small part of your supplies, but never your love. After that you have some hours of peace.'], ['Weather and traps', 'The Weather Frog makes rain, waterspouts, wind and mist for your attacks. Attackers see the traps in your village only when they snap. Afterwards they reset by themselves.'], ['Quiz duel', 'Nine questions against the fox bring supplies and love. A duel with a reward is added every two hours. Up to three wait for you.'], ['Love', 'Love speeds up work and brings new beavers. You earn it only by playing. There is nothing to buy here.'], ['Keyboard', 'B build, T troops, A attack, Z goals, R reports, C collect, Q quiz duel. Arrows move, Enter selects, Escape closes, + and − zoom. In battle 1 to 7 pick the animals, in the quiz 1 to 4 pick the answer.']],
     welcome: { title: 'Welcome to your pond', text: 'This is where your village grows. Build it up, gather supplies and train animals. Three foxes have settled along the river. Go and take their loot.', note: 'All opponents are run by the computer. Your village is saved only in this browser.', go: 'Let’s go' },
     back2: { title: 'Good to have you back', built: 'Finished: {b}', trained: '{n} animals trained', research: 'Researched: {t}' },
     tab: { title: 'pwnd is open in another tab', text: 'To keep your village safe, you can play in one tab at a time.', go: 'Play here instead' },
@@ -1976,6 +2132,39 @@
       g.beginPath(); g.moveTo(L[0], L[1]); g.bezierCurveTo(b[0] - T * 0.1, b[1] - T * 1.36, b[0] + T * 0.1, b[1] - T * 0.86, M[0], M[1]); g.stroke();
       g.fillStyle = C.gold; g.beginPath(); g.arc(L[0], L[1], T * 0.075, 0, TAU); g.fill(); if (lv >= 3) { g.beginPath(); g.arc(M[0], M[1], T * 0.075, 0, TAU); g.fill(); }
     },
+    weather_frog(k, lv) {
+      const g = k.g, T = k.T, a = k.P(0, 0, 0.2), b = k.P(0, 0, 1.5), q = T * 0.4;
+      k.isle(0.9, 0.2, C.stoneDark, C.stone); k.cyl(0, 0, 0.2, 0.3, 0.66, 0.62, pick([C.wood, C.wood, C.coral, C.gold], lv));
+      // a glass with water, a small ladder and the frog on it
+      k.ell(0, 0, 0.32, 0.52, 'rgba(95,175,190,.85)'); k.cyl(0, 0, 0.32, 0.62, 0.52, 0.54, '#6cc3c4', '#a5e0dc');
+      const x = a[0] + T * 0.02, y0 = a[1] - T * 0.1, y1 = b[1] + T * 0.1; g.lineCap = 'round'; g.strokeStyle = C.woodDark; g.lineWidth = T * 0.035;
+      g.beginPath(); g.moveTo(x - T * 0.13, y0); g.lineTo(x - T * 0.07, y1); g.moveTo(x + T * 0.13, y0); g.lineTo(x + T * 0.09, y1); for (let i = 1; i < 5; i++) { const y = y0 + (y1 - y0) * i / 5; g.moveTo(x - T * 0.11, y); g.lineTo(x + T * 0.11, y); } g.stroke();
+      g.save(); g.translate(x, b[1] + T * (0.42 - lv * 0.05)); animal.frog(g, T * 1.05, 0, {}); g.restore();
+      g.fillStyle = C.glass; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = T * 0.028; g.beginPath(); g.moveTo(a[0] - q, a[1] - T * 0.06); g.lineTo(b[0] - q, b[1]); g.ellipse(b[0], b[1], q, q / 2, 0, Math.PI, 0, true); g.lineTo(a[0] + q, a[1] - T * 0.06); g.ellipse(a[0], a[1] - T * 0.06, q, q / 2, 0, 0, Math.PI); g.fill(); g.stroke();
+      g.beginPath(); g.ellipse(b[0], b[1], q, q / 2, 0, 0, TAU); g.stroke(); g.globalAlpha = 0.55; g.lineWidth = T * 0.05; g.beginPath(); g.moveTo(a[0] - q * 0.68, a[1] - T * 0.12); g.lineTo(b[0] - q * 0.68, b[1] + T * 0.26); g.stroke(); g.globalAlpha = 1;
+      if (lv >= 3) k.ball(0.56, 0.56, 0.34, 0.12, C.gold); if (lv >= 4) k.ball(-0.56, 0.56, 0.34, 0.12, C.coral);
+    },
+    puffball(k, lv) {
+      k.pad(0, 0, 0.44, 2.2, C.leafDark); const col = pick(['#efe3c6', '#efe3c6', '#e6cfa0', '#dfae84', '#d8795d'], lv);
+      k.ball(-0.02, -0.02, 0.24, 0.27, col); if (lv >= 2) k.ball(0.22, 0.12, 0.13, 0.15, col); if (lv >= 4) k.ball(-0.24, 0.16, 0.11, 0.13, col);
+      const p = k.P(-0.02, -0.02, 0.4), g = k.g; g.fillStyle = 'rgba(110,80,50,.6)'; [[0, 0, 0.035], [-0.1, 0.05, 0.02], [0.08, 0.07, 0.022], [-0.03, 0.12, 0.018]].forEach(d => { g.beginPath(); g.ellipse(p[0] + d[0] * k.T, p[1] + d[1] * k.T, d[2] * k.T, d[2] * k.T * 0.7, 0, 0, TAU); g.fill(); });
+    },
+    snap_mussel(k, lv) {
+      const g = k.g, T = k.T, p = k.P(0, 0, 0.1), col = pick(['#6f8fa6', '#6f8fa6', '#7c7fae', '#a9749a', '#e2b85c'], lv);
+      k.ell(0, 0, 0, 0.46, 'rgba(226,246,238,.35)');
+      const shell = (dy, turn, c) => { g.save(); g.translate(p[0], p[1] + dy * T); g.rotate(turn); g.fillStyle = c; g.beginPath(); g.moveTo(-T * 0.33, 0); g.bezierCurveTo(-T * 0.3, -T * 0.3, T * 0.3, -T * 0.3, T * 0.33, 0); g.closePath(); g.fill(); g.strokeStyle = tone(c, -0.35); g.lineWidth = T * 0.02; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * T * 0.03, 0); g.lineTo(i * T * 0.115, -T * (0.2 - Math.abs(i) * 0.025)); g.stroke(); } g.restore(); };
+      shell(-0.05, 0, tone(col, 0.12)); g.fillStyle = '#f7d9cd'; g.beginPath(); g.ellipse(p[0], p[1] - T * 0.02, T * 0.3, T * 0.09, 0, 0, TAU); g.fill();
+      g.fillStyle = '#fffdf6'; g.beginPath(); g.arc(p[0], p[1] - T * 0.05, T * 0.065, 0, TAU); g.fill();
+      g.save(); g.translate(p[0], p[1] + T * 0.02); g.scale(1, -0.62); g.fillStyle = tone(col, -0.12); g.beginPath(); g.moveTo(-T * 0.33, 0); g.bezierCurveTo(-T * 0.3, -T * 0.3, T * 0.3, -T * 0.3, T * 0.33, 0); g.closePath(); g.fill(); g.restore();
+    },
+    dew_web(k, lv) {
+      const g = k.g, T = k.T, a = [-0.38, 0.2], b = [0.38, -0.2], h = 1.05, L = k.P(a[0], a[1], h), M = k.P(b[0], b[1], h), l = k.P(a[0], a[1], 0.12), m = k.P(b[0], b[1], 0.12);
+      k.line([[a[0], a[1], 0], [a[0], a[1], h + 0.1]], 0.07, C.woodDark); k.line([[b[0], b[1], 0], [b[0], b[1], h + 0.1]], 0.07, C.woodDark);
+      const mid = [(L[0] + m[0]) / 2, (L[1] + m[1]) / 2], rim = [L, [(L[0] + M[0]) / 2, (L[1] + M[1]) / 2 + T * 0.05], M, [(M[0] + m[0]) / 2, (M[1] + m[1]) / 2], m, [(l[0] + m[0]) / 2, (l[1] + m[1]) / 2 - T * 0.05], l, [(L[0] + l[0]) / 2, (L[1] + l[1]) / 2]];
+      g.strokeStyle = lv >= 5 ? 'rgba(251,226,160,.95)' : 'rgba(255,255,255,.9)'; g.lineWidth = Math.max(0.8, T * 0.014); g.beginPath(); rim.forEach(q => { g.moveTo(mid[0], mid[1]); g.lineTo(q[0], q[1]); });
+      [0.35, 0.62, 0.9].forEach(f => rim.concat([rim[0]]).forEach((q, i) => { const x = mid[0] + (q[0] - mid[0]) * f, y = mid[1] + (q[1] - mid[1]) * f; i ? g.lineTo(x, y) : g.moveTo(x, y); })); g.stroke();
+      dots(g, 'rgba(180,232,240,.95)', [[mid[0] + T * 0.1, mid[1] - T * 0.12, T * 0.03], [mid[0] - T * 0.12, mid[1] + T * 0.04, T * 0.026], [mid[0] + T * 0.04, mid[1] + T * 0.15, T * 0.024]].slice(0, 1 + Math.ceil(lv / 2))); dots(g, C.ink, [[mid[0], mid[1], T * 0.035]]);
+    },
     reed_wall(k, lv, o) {
       const col = pick(['#7fa35a', '#c4aa62', '#c2b8a4', '#d58a6d', '#e2b85c'], lv), dark = tone(col, -0.3), h = 0.78 + lv * 0.05, links = o.links || 0;
       const seg = (dx, dy) => { for (let i = 1; i <= 2; i++) { const x = dx * i * 0.22, y = dy * i * 0.22; k.line([[x, y, 0], [x, y, h * 0.86]], 0.13, i % 2 ? col : tone(col, -0.12)); } k.line([[0, 0, h * 0.42], [dx * 0.5, dy * 0.5, h * 0.42]], 0.07, dark); };
@@ -1997,7 +2186,7 @@
     log(k) { k.ell(0, 0, 0, 0.95, 'rgba(226,246,238,.28)'); k.line([[-0.8, 0.3, 0.16], [0.75, -0.25, 0.16]], 0.36, C.woodDark); k.line([[-0.8, 0.3, 0.24], [0.75, -0.25, 0.24]], 0.24, C.wood); k.line([[-0.1, 0.05, 0.2], [0.25, 0.4, 0.55]], 0.12, C.woodDark); const p = k.P(-0.82, 0.31, 0.18); k.g.fillStyle = '#e0bb8c'; k.g.beginPath(); k.g.ellipse(p[0], p[1], k.T * 0.1, k.T * 0.17, 0.3, 0, TAU); k.g.fill(); k.ball(0.3, -0.35, 0.38, 0.13, C.moss); k.flower(0.5, 0.35, 0.05, 0.06, C.coralLight); }
   };
 
-  const TALL = { core: 2.4, reed_windmill: 1.8, owl_tower: 2.2, heron_watch: 2, wind_harp: 1.7, reed_wall: 0.9 };
+  const TALL = { core: 2.4, reed_windmill: 1.8, owl_tower: 2.2, heron_watch: 2, wind_harp: 1.7, weather_frog: 1.8, reed_wall: 0.9 };
   // Finished picture of a building, cached per size, level and time of day.
   const cache = new Map();
   function sprite(kind, type, size, lv, T, night, opt) {
@@ -2097,6 +2286,17 @@
     dots(g, C.ink, [[34, 50, 4, 5], [66, 50, 4, 5], [50, 84, 6, 4.5]]); dots(g, '#ffffff', [[35.5, 48, 1.5], [67.5, 48, 1.5]]); g.restore();
   }
 
+  // Pictures for the weather, drawn into a square of side s.
+  function weather(g, s, type) {
+    g.save(); g.scale(s / 100, s / 100); g.lineCap = g.lineJoin = 'round';
+    const cloud = (y, c) => { g.fillStyle = c; g.beginPath(); g.arc(32, y + 6, 17, 0, TAU); g.arc(52, y - 5, 22, 0, TAU); g.arc(71, y + 7, 16, 0, TAU); g.fill(); g.fillRect(32, y + 4, 40, 19); };
+    if (type === 'rain') { cloud(36, '#8fb6c4'); g.strokeStyle = '#2f8fa3'; g.lineWidth = 6; [[34, 70], [52, 74], [70, 70]].forEach(d => { g.beginPath(); g.moveTo(d[0], d[1]); g.lineTo(d[0] - 6, d[1] + 16); g.stroke(); }); g.fillStyle = '#c9557f'; g.beginPath(); g.moveTo(52, 50); g.bezierCurveTo(34, 38, 42, 24, 52, 33); g.bezierCurveTo(62, 24, 70, 38, 52, 50); g.fill(); }
+    else if (type === 'spout') { g.strokeStyle = '#2f7f97'; [[14, 40, 16], [28, 30, 14], [42, 21, 12], [56, 14, 10], [69, 9, 8]].forEach((d, i) => { g.lineWidth = d[2] * 0.7; g.strokeStyle = i % 2 ? '#6cc3c4' : '#2f7f97'; g.beginPath(); g.ellipse(50 + Math.sin(i * 1.3) * 5, d[0] + 4, d[1], d[1] * 0.26, 0, 0, TAU); g.stroke(); }); g.fillStyle = 'rgba(160,220,220,.9)'; g.beginPath(); g.ellipse(50, 88, 30, 8, 0, 0, TAU); g.fill(); }
+    else if (type === 'wind') { g.strokeStyle = '#5f8fb4'; g.lineWidth = 8; g.beginPath(); g.moveTo(10, 38); g.lineTo(58, 38); g.arc(58, 25, 13, Math.PI / 2, -Math.PI, true); g.moveTo(10, 56); g.lineTo(76, 56); g.arc(76, 70, 14, -Math.PI / 2, Math.PI * 0.8); g.moveTo(18, 74); g.lineTo(46, 74); g.stroke(); }
+    else { g.globalAlpha = 0.95; cloud(34, '#dfe9e6'); g.strokeStyle = '#9db5b2'; g.lineWidth = 7; [[20, 66, 64], [34, 79, 82], [22, 92, 62]].forEach(d => { g.beginPath(); g.moveTo(d[0], d[1]); g.lineTo(d[2], d[1]); g.stroke(); }); }
+    g.restore();
+  }
+
   // ------------------------------------------------------------ the pond itself
   const SKY = {
     day: { grass: '#8fae70', grass2: '#7fa062', sand: '#e6d8b2', wet: '#cdbf97', w0: '#8cc7b4', w1: '#5fae9f', w2: '#43968c', tree: '#5f8f58', tree2: '#4b7a4b' },
@@ -2128,7 +2328,7 @@
     return { cv, T, w, h, mid, back: S.grass };
   }
 
-  root.PwndArt = { C, tone, kit, sprite, drawAnimal, fox, ground };
+  root.PwndArt = { C, tone, kit, sprite, drawAnimal, fox, weather, ground };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
   </script>
   <script type="application/json" id="quiz-questions">
@@ -2261,6 +2461,7 @@
   const SOUNDS = {
     tap: () => tone(520, 0, 0.07, 'sine', 0.04), drop: () => tone(300 + Math.random() * 120, 0, 0.18, 'sine', 0.06, 180), collect: () => { tone(660, 0, 0.1, 'triangle', 0.07); tone(990, 0.06, 0.14, 'triangle', 0.06); },
     place: () => { tone(180, 0, 0.12, 'triangle', 0.12, 110); tone(420, 0.05, 0.08, 'sine', 0.05); }, ready: () => [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.22, 'triangle', 0.07)),
+    cast: () => { tone(300, 0, 0.5, 'sine', 0.07, 620); tone(450, 0.08, 0.5, 'triangle', 0.04, 240); }, snap: () => { tone(620, 0, 0.06, 'square', 0.04, 180); tone(110, 0.03, 0.22, 'triangle', 0.11, 50); },
     no: () => tone(190, 0, 0.16, 'triangle', 0.07, 140), deploy: () => tone(230 + Math.random() * 60, 0, 0.12, 'square', 0.025, 340), shot: () => tone(380, 0, 0.05, 'triangle', 0.025, 200), splash: () => tone(150, 0, 0.2, 'sine', 0.07, 60),
     down: () => { tone(120, 0, 0.3, 'triangle', 0.13, 45); tone(70, 0.03, 0.3, 'sine', 0.1, 40); }, bloom: () => [587, 740, 880, 1175].forEach((f, i) => tone(f, i * 0.07, 0.26, 'triangle', 0.07)), win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.36, 'triangle', 0.08)), lose: () => [392, 330, 262].forEach((f, i) => tone(f, i * 0.16, 0.34, 'sine', 0.08))
   };
@@ -2280,7 +2481,7 @@
     const h = Math.floor(m / 60); m %= 60; if (h < 48) return h + ' h' + (m ? ' ' + m + ' min' : '');
     return Math.floor(h / 24) + (lang === 'de' ? ' Tagen' : ' days');
   }
-  const bName = t => L.b[t][0], tName = t => L.t[t][0];
+  const bName = t => L.b[t][0], tName = t => (L.t[t] || L.w[t])[0];
   function price(cost, against) {
     const keys = Object.keys(cost).filter(k => cost[k]);
     if (!keys.length) return '<span class="price">' + L.free + '</span>';
@@ -2321,6 +2522,7 @@
       if (e.t === 'built') { play('ready'); toast(e.lv === 1 ? fill(L.toast.built, { b: bName(e.type) }) : fill(L.toast.up, { b: bName(e.type), n: e.lv }), true); }
       if (e.t === 'cleared') { play('collect'); toast(fill(L.toast.love, { n: e.love }), true); }
       if (e.t === 'trained' && e.last) { play('ready'); toast(L.toast.army, true); }
+      if (e.t === 'brewed') { play('ready'); toast(fill(L.weather.done, { w: tName(e.type) }), true); }
       if (e.t === 'researched') { play('ready'); toast(fill(L.toast.research, { t: tName(e.type), n: e.lv }), true); }
     });
   }
@@ -2389,7 +2591,8 @@
           if (d.rate) html += button('collect', L.act.collect, { cls: 'go', id: b.id });
           if (b.type === 'spawn_pool' || b.type === 'camp') html += button('open', L.act.army, { cls: 'go', name: 'army', icon: 'paw' });
           if (b.type === 'owl_tower') html += button('open', L.act.research, { cls: 'go', name: 'owl' });
-          if (info.state !== 'max') html += button('upgradeView', L.act.upgrade, { id: b.id, icon: 'up', cls: info.state === 'ok' && !d.rate && b.type !== 'spawn_pool' && b.type !== 'camp' && b.type !== 'owl_tower' ? 'go' : '' });
+          if (b.type === 'weather_frog') html += button('weather', L.weather.tab, { cls: 'go' });
+          if (info.state !== 'max') html += button('upgradeView', L.act.upgrade, { id: b.id, icon: 'up', cls: info.state === 'ok' && !d.rate && b.type !== 'spawn_pool' && b.type !== 'camp' && b.type !== 'owl_tower' && b.type !== 'weather_frog' ? 'go' : '' });
           else if (d.levels !== 1) html += button('upgradeView', L.act.info, { id: b.id });
           html += button('move', L.act.move, { id: b.id, icon: 'move' });
         }
@@ -2401,7 +2604,7 @@
   }
   function clocks() {
     document.querySelectorAll('[data-until]').forEach(e => { const t = span(+e.dataset.until - now()); if (e.textContent !== t) e.textContent = t; });
-    document.querySelectorAll('[data-hurry]').forEach(e => { const n = E.hurryCost(e.dataset.hurry === 'train' ? E.trainingLeft(S, now()) : +e.dataset.hurry - now()), t = icon('love') + ' ' + n; if (e.dataset.n !== String(n)) { e.dataset.n = n; e.innerHTML = t; } });
+    document.querySelectorAll('[data-hurry]').forEach(e => { const n = E.hurryCost(e.dataset.hurry === 'train' ? E.trainingLeft(S, now()) : e.dataset.hurry === 'brew' ? E.brewLeft(S, now()) : +e.dataset.hurry - now()), t = icon('love') + ' ' + n; if (e.dataset.n !== String(n)) { e.dataset.n = n; e.innerHTML = t; } });
     document.querySelectorAll('[data-from]').forEach(e => { e.style.width = Math.min(100, (now() - e.dataset.from) / (e.dataset.to - e.dataset.from) * 100) + '%'; });
   }
 
@@ -2437,6 +2640,7 @@
       const d = Math.min(3, window.devicePixelRatio || 1), w = c.clientWidth || 68, h = c.clientHeight || 60; c.width = w * d; c.height = h * d;
       const x = c.getContext('2d'), kind = c.dataset.pic, t = c.dataset.id; x.scale(d, d);
       if (kind === 'fox') return A.fox(x, Math.min(w, h), t);
+      if (kind === 'w') { const q = Math.min(w, h); x.translate((w - q) / 2, (h - q) / 2); return A.weather(x, q, t); }
       const s = kind === 't' ? portrait(t) : A.sprite('b', t, E.BUILDINGS[t].size, +c.dataset.lv || 1, w > 100 ? 124 : 68, false, { fill: 0.75 }), b = s.box || (s.box = trim(s.cv)), k = Math.min(w / b[2], h / b[3]);
       x.drawImage(s.cv, b[0], b[1], b[2], b[3], (w - b[2] * k) / 2, (h - b[3] * k) / 2, b[2] * k, b[3] * k);
     });
@@ -2460,7 +2664,9 @@
     if (d.speed) { add('speed', d.speed[i] * 100, to && d.speed[to - 1] * 100, n => Math.round(n) + ' %'); const t = to && E.TROOP_TYPES.filter(x => E.TROOPS[x].pool === to).map(tName).join(', '); if (t) rows.push([L.stat.unlock, '', t, x => x]); }
     if (b.type === 'owl_tower') add('troopLevel', b.lv + 1, to && to + 1);
     if (d.weapon) { const w = d.weapon, per = n => Math.round(n * E.TPS / w.every); if (w.splash) add('dmg', w.dmg[i], to && w.dmg[to - 1]); else add('dps', per(w.dmg[i]), to && per(w.dmg[to - 1])); rows.push([L.stat.range, w.range, null, n => (w.min ? w.min + '–' : '') + n]); }
-    add('hp', d.hp[Math.min(i, d.hp.length - 1)], to && d.hp[to - 1]);
+    if (d.trap) { add('dmg', d.trap.dmg[i], to && d.trap.dmg[to - 1]); if (d.trap.r) rows.push([L.stat.area, d.trap.r, null, n => n]); }
+    if (d.places) { add('places', d.places[i], to && d.places[to - 1]); const w = to && E.WEATHER_TYPES.filter(x => E.WEATHER[x].frog === to).map(tName).join(', '); if (w) rows.push([L.stat.newWeather, '', w, x => x]); }
+    if (d.hp) add('hp', d.hp[Math.min(i, d.hp.length - 1)], to && d.hp[to - 1]);
     if (b.type === 'core' && to) E.BUILDING_TYPES.forEach(t => { const x = E.BUILDINGS[t].limit, n = x[to - 1] - x[to - 2]; if (n > 0) rows.push([bName(t), x[to - 2], x[to - 1], num]); });
     return '<table>' + rows.map(r => '<tr><th scope="row">' + r[0] + '</th><td>' + (r[1] === '' ? '' : r[3](r[1])) + (r[2] != null && r[2] !== 0 && r[2] !== r[1] ? (r[1] === '' ? '' : ' → ') + '<em>' + r[3](r[2]) + '</em>' : '') + '</td></tr>').join('') + '</table>';
   }
@@ -2468,12 +2674,12 @@
   const when = at => { const ms = now() - at; return ms < 60000 ? L.reports.now : fill(L.reports.ago, { t: span(Math.floor(ms / 60000) * 60000) }); };
   const foeName = r => r.kind === 'stage' ? L.stages[E.STAGES.findIndex(s => s.id === r.ref)] : L.names[r.ref];
 
-  let buildTab = null, attackTab = 'river';
+  let buildTab = null, attackTab = 'river', armyTab = 'troops';
   const SHEETS = {
     build: {
       title: () => L.dock.build,
       body() {
-        const inTab = c => E.BUILDING_TYPES.filter(t => t !== 'core' && (E.BUILDINGS[t].cat === c || (c === 'defense' && t === 'reed_wall'))), can = t => E.countOf(S, t) < E.limitOf(S, t);
+        const inTab = c => E.BUILDING_TYPES.filter(t => t !== 'core' && (E.BUILDINGS[t].cat === c || (c === 'defense' && (t === 'reed_wall' || E.BUILDINGS[t].trap)))), can = t => E.countOf(S, t) < E.limitOf(S, t);
         if (!buildTab) buildTab = Object.keys(L.cats).find(c => inTab(c).some(can)) || 'production';
         const types = inTab(buildTab).filter(can).concat(inTab(buildTab).filter(t => !can(t)));
         return tabs(Object.keys(L.cats).map(c => [c, L.cats[c]]), buildTab, 'buildTab') + '<div class="list">' + types.map(t => {
@@ -2501,10 +2707,18 @@
     army: {
       title: () => L.army.title,
       body() {
-        const pool = E.poolLevel(S), room = E.armyRoom(S), used = E.armyUsed(S), inQueue = E.queuedSpace(S);
-        if (!pool || !room) return '<p>' + L.army.none + '</p>' + button('goArmyBuild', L.army.goBuild, { cls: 'go wide' });
+        const pool = E.poolLevel(S), room = E.armyRoom(S), used = E.armyUsed(S), inQueue = E.queuedSpace(S), frog = E.frogLevel(S);
+        const head = E.limitOf(S, 'weather_frog') ? tabs([['troops', L.weather.tabTroops], ['weather', L.weather.tab]], armyTab, 'armyTab') : '';
+        if (head && armyTab === 'weather') {
+          if (!frog) return head + '<p>' + L.weather.none + '</p>' + (E.countOf(S, 'weather_frog') ? '<p class="muted">' + L.building + '</p>' : button('goArmyBuild', L.army.goBuild, { cls: 'go wide' }));
+          const mine = E.WEATHER_TYPES.filter(t => S.weather[t]), places = E.weatherPlaces(S);
+          return head + '<div><b>' + fill(L.weather.ready, { a: mine.reduce((n, t) => n + S.weather[t], 0), b: places }) + '</b>' + (mine.length ? '<p class="muted small">' + mine.map(t => S.weather[t] + '× ' + tName(t)).join(', ') + '</p>' : '') + '</div>' +
+            (S.brew.length ? '<div class="sum"><b>' + L.weather.queue + '</b>' + button('hurry', L.act.hurry, { name: 'brew', after: '<span class="price" data-hurry="brew"></span>' }) + '</div><div class="queue">' + S.brew.map((t, i) => '<button type="button" class="troop" data-act="unbrew" data-id="' + i + '" aria-label="' + fill(L.weather.remove, { w: tName(t) }) + '">' + pic('w', t) + (i === 0 && S.brewEnd ? '<span data-until="' + S.brewEnd + '"></span>' : '<span class="muted">×</span>') + '</button>').join('') + '</div>' : '') +
+            '<div class="list">' + E.WEATHER_TYPES.map(t => { const d = E.WEATHER[t], ok = frog >= d.frog, n = (d.heal || d.dmg || [])[Math.max(frog, d.frog) - 1]; return '<button type="button" class="item' + (ok ? '' : ' off') + '" data-act="brew" data-name="' + t + '"' + (ok ? '' : ' disabled') + ' aria-label="' + fill(L.weather.add, { w: tName(t) }) + '">' + pic('w', t) + '<div><h3>' + tName(t) + '</h3><p class="muted small">' + fill(L.w[t][1], { n }) + '</p><p class="small">' + (ok ? price(d.cost, S) + ' <span class="muted">· ' + span(d.time * 1000) + '</span>' : '<b>' + fill(L.weather.from, { n: d.frog }) + '</b>') + '</p></div></button>'; }).join('') + '</div><p class="muted small">' + L.weather.use + '</p>';
+        }
+        if (!pool || !room) return head + '<p>' + L.army.none + '</p>' + button('goArmyBuild', L.army.goBuild, { cls: 'go wide' });
         const own = E.TROOP_TYPES.filter(t => S.troops[t]);
-        let html = '<div><b>' + L.army.camp + ': ' + used + ' / ' + room + '</b>' + (own.length ? '<p class="muted small">' + own.map(t => S.troops[t] + '× ' + tName(t)).join(', ') + '</p>' : '') + '</div><div class="bar" style="color:var(--green)"><i style="width:' + Math.min(100, (used + inQueue) / room * 100) + '%"></i></div>';
+        let html = head + '<div><b>' + L.army.camp + ': ' + used + ' / ' + room + '</b>' + (own.length ? '<p class="muted small">' + own.map(t => S.troops[t] + '× ' + tName(t)).join(', ') + '</p>' : '') + '</div><div class="bar" style="color:var(--green)"><i style="width:' + Math.min(100, (used + inQueue) / room * 100) + '%"></i></div>';
         if (S.queue.length) html += '<div class="sum"><b>' + L.army.queue + '</b>' + button('hurry', L.act.hurry, { name: 'train', after: '<span class="price" data-hurry="train"></span>' }) + '</div><div class="queue">' + S.queue.map((q, i) => '<button type="button" class="troop" data-act="untrain" data-id="' + i + '" aria-label="' + fill(L.army.remove, { t: tName(q.type) }) + '"><b>' + q.n + '</b>' + pic('t', q.type) + (i === 0 && S.unitEnd ? '<span data-until="' + S.unitEnd + '"></span>' : '<span class="muted">×</span>') + '</button>').join('') + '</div>';
         html += '<div class="troops">' + E.TROOP_TYPES.map(t => { const d = E.TROOPS[t], ok = pool >= d.pool; return '<button type="button" class="troop" data-act="train" data-name="' + t + '"' + (ok ? '' : ' disabled') + ' aria-label="' + fill(L.army.add, { t: tName(t) }) + '">' + pic('t', t) + '<span>' + tName(t) + '</span>' + (ok ? price(d.cost, S) + '<span class="muted small">' + L.army.space + ' ' + d.space + ' · ' + span(E.trainTime(S, t)) + '</span>' : '<span class="small">' + fill(L.army.from, { n: d.pool }) + '</span>') + '</button>'; }).join('') + '</div>';
         if (S.lastArmy && Object.keys(S.lastArmy).length && used + inQueue < room) html += button('again', L.army.again, { cls: 'wide' });
@@ -2662,6 +2876,8 @@
     cancelJob: d => { if (tell(E.cancelJob(S, +d.id, now()), 'tap') && !E.byId(S, sel)) sel = null; hud(); },
     hurry: d => { const before = S.last, r = E.hurry(S, d.name, +d.id, now()); if (tell(r, 'ready') && sheet) drawSheet(); },
     train: d => { if (tell(E.train(S, d.name, 1, now()), 'tap')) drawSheet(); },
+    armyTab: d => { armyTab = d.name; drawSheet(); }, weather: () => { armyTab = 'weather'; open('army'); },
+    brew: d => { if (tell(E.brew(S, d.name, now()), 'tap')) drawSheet(); }, unbrew: d => { tell(E.unbrew(S, +d.id, now()), 'tap'); drawSheet(); },
     untrain: d => { tell(E.untrain(S, +d.id, now()), 'tap'); drawSheet(); },
     again() { let err = null, any = false; E.TROOP_TYPES.forEach(t => { const n = (S.lastArmy[t] || 0) - S.troops[t] - S.queue.reduce((k, q) => k + (q.type === t ? q.n : 0), 0); if (n > 0) { const r = E.train(S, t, n, now()); if (r.ok) any = true; else err = err || r; } }); if (any) { play('tap'); commit(); } else refuse(err || { err: 'room' }); drawSheet(); },
     research: d => { if (tell(E.research(S, d.name, now()), 'ready')) drawSheet(); },
@@ -2684,7 +2900,7 @@
     nextRaid: () => { const r = E.skipRaid(S); if (tell(r, 'tap')) startAttack(E.raidBase(S)); },
     practice: () => { const v = E.foxVisit(S, now(), (Math.random() * 4e9) >>> 0, 0.9); startShow({ base: v.base, army: v.army, lv: v.lv, seed: v.seed, plan: v.plan, name: L.fox[E.FOXES[v.seed % 3]], fox: E.FOXES[v.seed % 3], practice: true }); },
     replay: d => { const r = S.reports[+d.id]; if (!r) return; const army = {}; r.replay.log.forEach(e => { army[e[1]] = (army[e[1]] || 0) + 1; }); startShow({ base: r.replay.base, army, lv: r.replay.lv, seed: r.replay.seed, plan: r.replay.log, stop: r.replay.ticks, name: r.side === 'attack' ? foeName(r) : L.fox[r.fox], fox: r.fox || null }); },
-    pick: d => { battle.pick = d.name; hand(); }, speed: () => { battle.speed = battle.speed >= 4 ? 1 : battle.speed * 2; battleBar(true); },
+    pick: d => { battle.pick = d.name; hand(); battleBar(); }, speed: () => { battle.speed = battle.speed >= 4 ? 1 : battle.speed * 2; battleBar(true); },
     endBattle: () => { if (!battle) return; if (battle.show || !battle.B.started) goHome(); else open('ask', { name: 'end' }); },
     skipShow: () => { const b = battle; while (!b.B.over) { stepOnce(b); } b.B.events.length = 0; }, home: () => { shut(true); goHome(); },
     again2: () => { const b = battle; shut(true); if (b.base.kind === 'stage') { if (E.armyUsed(S)) startAttack(E.stageBase(b.base.id, S)); else { goHome(); open('army'); } } else if (E.armyUsed(S)) startAttack(E.raidBase(S)); else { goHome(); open('army'); } }
@@ -2722,7 +2938,8 @@
   function startAttack(base) {
     const army = {}; E.TROOP_TYPES.forEach(t => { if (S.troops[t]) army[t] = S.troops[t]; });
     if (!Object.keys(army).length) return refuse({ err: 'empty' });
-    enter({ base, B: E.createBattle({ base, army, troopLv: S.troopLv, seed: E.mix(S.seed, now()) }), speed: 1, pick: Object.keys(army)[0], blockShow: 0 });
+    E.WEATHER_TYPES.forEach(t => { if (S.weather[t]) army[t] = S.weather[t]; });
+    enter({ base, B: E.createBattle({ base, army, troopLv: Object.assign({ weather: Math.max(1, E.frogLevel(S)) }, S.troopLv), seed: E.mix(S.seed, now()) }), speed: 1, pick: Object.keys(army)[0], blockShow: 0 });
   }
   function startShow(o) { const plan = o.plan.slice(), B = E.createBattle({ base: o.base, army: o.army, troopLv: o.lv, seed: o.seed, plan }); enter({ base: o.base, B, plan, show: true, practice: o.practice, stop: o.stop, speed: 1, name: o.name, fox: o.fox }); E.feed(B, plan); }
   function goHome() { battle = null; mode = 'home'; fx = []; $('#homeTop').hidden = $('#homeBottom').hidden = false; $('#battleHud').hidden = true; Object.assign(cam, homeCam || { x: 14, y: 14, T: homeZoom() }); homeCam = null; news(E.advance(S, now())); commit(); canvas.focus({ preventScroll: true }); }
@@ -2739,23 +2956,23 @@
     $('#score').innerHTML = blooms(B.blossoms) + '<span>' + B.destruction + ' %</span><time aria-label="' + L.battle.timer + '">' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</time>';
   }
   function battleBar(force) {
-    const b = battle, state = [b.B.started, b.speed, b.B.over].join(); if (!force && state === b.bar) return; b.bar = state;
-    $('#battleHint').textContent = L.battle.hint; $('#battleHint').hidden = b.show || b.B.started;
+    const b = battle, state = [b.B.started, b.speed, b.B.over, !!E.WEATHER[b.pick], b.B.zones.length].join(); if (!force && state === b.bar) return; b.bar = state;
+    $('#battleHint').textContent = E.WEATHER[b.pick] ? L.weather.hint : L.battle.hint; $('#battleHint').hidden = b.show || (b.B.started && (!E.WEATHER[b.pick] || b.B.log.some(e => E.WEATHER[e[1]])));
     $('#battleActions').innerHTML = button('endBattle', b.show || !b.B.started ? L.battle.leave : L.battle.end) + (b.show || b.B.started ? button('speed', L.battle.speed + ' ' + b.speed + '×') : '') + (b.show ? button('skipShow', L.battle.skip) : '') + (!b.show && !b.B.started && b.base.kind === 'raid' ? button('nextRaid', L.battle.next, { after: price(E.skipCost(S), S) }) : '');
   }
   function hand() {
     const b = battle, el = $('#hand'); el.hidden = !!b.show; if (b.show) return;
-    const types = E.TROOP_TYPES.filter(t => b.B.army[t] != null); if (!b.B.army[b.pick]) b.pick = types.find(t => b.B.army[t]) || null;
+    const types = E.TROOP_TYPES.concat(E.WEATHER_TYPES).filter(t => b.B.army[t] != null); if (!b.B.army[b.pick]) b.pick = types.find(t => b.B.army[t]) || null;
     const sig = types.map(t => t + b.B.army[t]).join() + b.pick; if (sig === b.hand) return;
     const fresh = !b.hand; b.hand = sig; el.setAttribute('aria-label', L.army.title);
-    if (fresh || el.children.length !== types.length) { el.innerHTML = types.map(t => '<button type="button" class="troop" data-act="pick" data-name="' + t + '"><b></b>' + pic('t', t) + '<span class="sr">' + tName(t) + '</span></button>').join(''); thumbs(el); }
+    if (fresh || el.children.length !== types.length) { el.innerHTML = types.map(t => '<button type="button" class="troop' + (E.WEATHER[t] ? ' sky' : '') + '" data-act="pick" data-name="' + t + '"><b></b>' + pic(E.WEATHER[t] ? 'w' : 't', t) + '<span class="sr">' + tName(t) + '</span></button>').join(''); thumbs(el); }
     types.forEach((t, i) => { const c = el.children[i]; c.querySelector('b').textContent = b.B.army[t]; c.disabled = !b.B.army[t]; c.setAttribute('aria-pressed', t === b.pick); c.title = tName(t); });
   }
   function deploy(x, y) {
     const b = battle; if (!b || b.show || b.B.over || !b.pick) return false;
     const type = b.pick, r = b.B.deploy(type, x, y);
     if (!r.ok) { if (r.err === 'blocked') { b.blockShow = 1.4; if (performance.now() - (b.warned || 0) > 2500) { b.warned = performance.now(); refuse(r); } } return false; }
-    S.troops[type] = Math.max(0, S.troops[type] - 1); play('deploy'); hand(); battleBar(); save(); return true;
+    const from = E.WEATHER[type] ? S.weather : S.troops; from[type] = Math.max(0, from[type] - 1); play(E.WEATHER[type] ? 'cast' : 'deploy'); hand(); battleBar(); save(); return true;
   }
   function stepOnce(b) { const B = b.B; B.units.forEach(u => { u.lx = u.x; u.ly = u.y; }); B.step(); if (b.plan) E.feed(B, b.plan); if (b.stop && B.tick >= b.stop && !B.over) B.end('stopped'); }
   function runBattle(dt) {
@@ -2780,6 +2997,8 @@
     else if (e.t === 'dig') { if (!soft) for (let i = 0; i < 7; i++) { const a = Math.random() * TAU; fx.push({ k: 'bit', x: e.x, y: e.y, vx: Math.cos(a), vy: Math.sin(a), vz: 2.4, c: '#7a5c3f', t: 0, len: 0.5 }); } }
     else if (e.t === 'lost') fx.push({ k: 'soul', x: e.x, y: e.y, t: 0, len: 0.9 });
     else if (e.t === 'deploy') fx.push({ k: 'ring', x: e.x, y: e.y, r: 0.5, t: 0, len: 0.4 });
+    else if (e.t === 'spout') { fx.push({ k: 'ring', x: e.x, y: e.y, r: e.r, t: 0, len: 0.6 }); play('down'); if (!soft) for (let i = 0; i < 18; i++) { const a = Math.random() * TAU, v = 1 + Math.random() * 2.4; fx.push({ k: 'bit', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: 3 + Math.random() * 3, c: i % 2 ? '#b7e6df' : '#6cc3c4', t: 0, len: 0.9 }); } }
+    else if (e.t === 'snap') { fx.push({ k: 'ring', x: e.x, y: e.y, r: e.r, t: 0, len: 0.5 }); play('snap'); if (!soft) for (let i = 0; i < 10; i++) { const a = Math.random() * TAU; fx.push({ k: 'bit', x: e.x, y: e.y, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6, vz: 2.6, c: e.type === 'puffball' ? '#d9c79a' : '#e9f3ee', t: 0, len: 0.6 }); } }
     else if (e.t === 'blossom') { play('bloom'); battle.flash = 1.5; }
   }
 
@@ -2834,6 +3053,7 @@
     if (ghost) { tiles(0, 0, E.GRID, E.GRID, 'rgba(240,252,246,.1)'); g.beginPath(); for (let i = 0; i <= E.GRID; i++) { g.moveTo(X(i, 0), Y(i, 0)); g.lineTo(X(i, E.GRID), Y(i, E.GRID)); g.moveTo(X(0, i), Y(0, i)); g.lineTo(X(E.GRID, i), Y(E.GRID, i)); } g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 1; g.stroke(); }
     if (s0 && !ghost) {
       const size = s0.kind ? E.OBSTACLES[s0.kind].size : E.BUILDINGS[s0.type].size; tiles(s0.x, s0.y, size, size, 'rgba(255,253,246,.3)', '#fffdf6', 2.5);
+      const trap = !s0.kind && E.BUILDINGS[s0.type].trap; if (trap) circle(s0.x + 0.5, s0.y + 0.5, trap.r || trap.near, 'rgba(255,253,246,.12)', '#fffdf6');
       const w = !s0.kind && E.BUILDINGS[s0.type].weapon; if (w) { circle(s0.x + size / 2, s0.y + size / 2, w.range, 'rgba(255,253,246,.12)', '#fffdf6'); if (w.min) circle(s0.x + size / 2, s0.y + size / 2, w.min, 'rgba(200,90,60,.18)', 'rgba(255,253,246,.7)', [5, 5]); }
       if (!s0.kind) friends(s0.type, s0.x, s0.y, s0.id);
     }
@@ -2871,8 +3091,12 @@
     if (!b.show && (!B.started || b.blockShow > 0)) { g.beginPath(); for (let y = -E.MARGIN; y < E.GRID + E.MARGIN; y++) for (let x = -E.MARGIN; x < E.GRID + E.MARGIN; x++) if (B.blocked(x, y)) { g.moveTo(X(x, y), Y(x, y)); g.lineTo(X(x + 1, y), Y(x + 1, y)); g.lineTo(X(x + 1, y + 1), Y(x + 1, y + 1)); g.lineTo(X(x, y + 1), Y(x, y + 1)); } g.fillStyle = b.blockShow > 0 ? 'rgba(214,92,62,.4)' : 'rgba(255,250,238,.2)'; g.fill(); }
     B.buildings.forEach(e => items.push({ d: e.dead ? -99 + (e.x + e.y) * 0.01 : e.x + e.y + e.s, e }));
     B.units.forEach(u => { if (!u.dead) { const x = u.lx == null ? u.x : u.lx + (u.x - u.lx) * mix, y = u.ly == null ? u.y : u.ly + (u.y - u.ly) * mix; items.push({ d: u.fly ? 200 + x + y : x + y + 0.4, u, x, y }); } });
+    // Hidden traps show up only once they snap. In your own village you see them all.
+    B.traps.forEach(t => { if (t.due != null || b.base.kind === 'home') items.push({ d: t.x + t.y + 1, trap: t }); });
+    B.zones.forEach(z => sky(z, false));
     const bars = [];
     order(items).forEach(i => {
+      if (i.trap) { const t = i.trap; sprite('b', t.type, 1, t.lv, t.x, t.y, {}, t.done || t.off ? 0.45 : null); return; }
       if (i.e) {
         const e = i.e, d = E.BUILDINGS[e.type]; if (e.dead) { sprite('b', 'rubble', e.s, 1, e.x, e.y, { size: e.s, fill: e.s }, 0.9); return; }
         const hit = B.tick - e.hitAt < 2 && !calm.matches ? Math.sin(time * 70) * 0.04 : 0;
@@ -2883,7 +3107,18 @@
         if (u.hp < u.max) bars.push(() => bar(px, py - size * (u.fly ? 1.25 : u.type === 'turtle' || u.type === 'pike' ? 0.72 : 0.58), size * 0.8, u.hp / u.max, '#a9e3f0'));
       }
     });
-    bars.forEach(f => f());
+    bars.forEach(f => f()); B.zones.forEach(z => sky(z, true));
+  }
+  // Weather on the field: a circle on the ground, then what falls or drifts above it.
+  function sky(z, above) {
+    const age = (battle.B.tick - z.from) / E.TPS, left = (z.until - battle.B.tick) / E.TPS, a = Math.min(1, age * 3 + 0.2, left * 1.5 + 0.1), T = cam.T, still = calm.matches, t = still ? 0 : time;
+    const col = { rain: '90,170,210', spout: '47,127,151', wind: '250,246,214', mist: '236,244,242' }[z.type]; g.globalAlpha = a;
+    if (!above) circle(z.x, z.y, z.r, 'rgba(' + col + ',.24)', 'rgba(' + col + ',.95)');
+    else if (z.type === 'rain') { g.strokeStyle = 'rgba(205,238,250,.9)'; g.lineWidth = Math.max(1.4, T * 0.035); g.lineCap = 'round'; g.beginPath(); for (let i = 0; i < 26; i++) { const n = i * 2.399, q = z.r * Math.sqrt((i + 0.5) / 26), h = 3 * (1 - (t * 1.4 + i * 0.37) % 1), x = X(z.x + Math.cos(n) * q, z.y + Math.sin(n) * q), y = Y(z.x + Math.cos(n) * q, z.y + Math.sin(n) * q, h); g.moveTo(x, y); g.lineTo(x - T * 0.05, y + T * 0.24); } g.stroke(); }
+    else if (z.type === 'wind') { g.strokeStyle = 'rgba(255,253,236,.9)'; g.lineWidth = Math.max(1.6, T * 0.045); g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const n = i * 2.399 + t * 0.9, q = z.r * (0.3 + 0.65 * ((i * 0.37) % 1)); g.beginPath(); for (let k = 0; k <= 6; k++) { const m = n + k * 0.11, px = X(z.x + Math.cos(m) * q, z.y + Math.sin(m) * q), py = Y(z.x + Math.cos(m) * q, z.y + Math.sin(m) * q, 0.7 + (i % 3) * 0.35); k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); } }
+    else if (z.type === 'mist') { for (let i = 0; i < 16; i++) { const n = i * 2.399, q = z.r * Math.sqrt((i + 0.4) / 16) * 0.92, px = X(z.x + Math.cos(n) * q, z.y + Math.sin(n) * q) + Math.sin(t * 0.7 + i) * T * 0.25, py = Y(z.x + Math.cos(n) * q, z.y + Math.sin(n) * q, 0.9 + (i % 3) * 0.3), r = T * (0.75 + (i % 4) * 0.12), k = g.createRadialGradient(px, py, 0, px, py, r); k.addColorStop(0, 'rgba(240,247,245,.62)'); k.addColorStop(1, 'rgba(240,247,245,0)'); g.fillStyle = k; g.beginPath(); g.arc(px, py, r, 0, TAU); g.fill(); } }
+    else for (let i = 0; i < 7; i++) { const h = i * 0.55, q = 0.35 + i * 0.17 * Math.min(1, age * 2), sway = Math.sin(t * 7 + i * 0.8) * 0.14; g.lineWidth = Math.max(2, T * 0.09); g.strokeStyle = i % 2 ? 'rgba(183,230,223,.92)' : 'rgba(47,127,151,.85)'; g.beginPath(); g.ellipse(X(z.x, z.y) + sway * T, Y(z.x, z.y, h), q * T * 0.7, q * T * 0.3, 0, 0, TAU); g.stroke(); }
+    g.globalAlpha = 1;
   }
   function drawFx(dt) {
     fx = fx.filter(f => { f.t += dt; return f.t < f.len; });
@@ -3016,7 +3251,7 @@
     if (out.raid) { delete out.raid.unread; return open('raided', { rep: out.raid }); }
     if (out.away < 300000) return news(out.events);
     const lines = out.events.filter(e => e.t === 'built').map(e => fill(L.back2.built, { b: bName(e.type) + ' (' + L.lv + ' ' + e.lv + ')' })), n = out.events.filter(e => e.t === 'trained').length;
-    out.events.filter(e => e.t === 'researched').forEach(e => lines.push(fill(L.back2.research, { t: tName(e.type) }))); if (n) lines.push(fill(L.back2.trained, { n }));
+    out.events.filter(e => e.t === 'researched').forEach(e => lines.push(fill(L.back2.research, { t: tName(e.type) }))); if (n) lines.push(fill(L.back2.trained, { n })); out.events.filter(e => e.t === 'brewed').forEach(e => lines.push(fill(L.weather.done, { w: tName(e.type) })));
     if (lines.length && !sheet) open('back', { lines });
   }
 
