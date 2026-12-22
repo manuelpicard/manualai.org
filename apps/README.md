@@ -59,7 +59,7 @@ apps/
 
 7. **`riftvanguard/`** (Hero Line Wars Adaptation)
    - **Entrypoint**: `apps/riftvanguard/index.html`
-   - **Features**: Two lanes against a computer opponent that plays by the same rules, three heroes with three spells each, 12 monsters in four tiers, income every 10 s, shop, win/lose/restart. Phone first.
+   - **Features**: Two lanes against a computer opponent that plays by the same rules, three heroes with three spells each, 12 monsters in four tiers, income every 10 s (6 s in short matches), shop, a climb of ten computer rivals with their own styles, short and long matches, running match survives a reload. Phone first.
    - **Rules without DOM**: script block `#rift-engine`, tested headless in `apps/test/riftvanguard.test.mjs`. Background: `docs/ai-context/riftvanguard/`.
 
 8. **`malltd/`** (Shopping Mall TD Adaptation)
