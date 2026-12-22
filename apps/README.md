@@ -13,7 +13,7 @@ apps/
 ├── riftvanguard/     # 07. Hero Line Wars Adaptation (Portal defense, hero action & creep sends)
 ├── malltd/           # 08. Shopping Mall TD Adaptation (Open-maze kiosks & shopper hordes)
 ├── citadelwars/      # 09. Castle Wars Adaptation (Dual fortress barracks & siege warfare)
-└── celestialarena/   # 10. Angel Arena Adaptation (Hero brawler, jungle creeps, stat tomes & pit duels)
+└── celestialarena/   # 10. Angel Arena Adaptation (Heroes, monster camps, item combining & duels vs. a computer rival)
 ```
 
 ---
@@ -71,7 +71,8 @@ apps/
 
 10. **`celestialarena/`** (Angel Arena Adaptation)
     - **Entrypoint**: `apps/celestialarena/index.html`
-    - **Features**: Top-down WASD hero combat, neutral jungle camps, stat tome shop, scheduled 1v1 pit duels.
+    - **Features**: Hero arena against a computer rival: three heroes, monster camps and a boss, items that combine, tomes, shared lives and scheduled duels. One thumb or keyboard.
+    - **Rules**: `<script id="celestial-engine">` holds all rules without DOM access; `apps/test/celestialarena.test.mjs` plays whole matches with it.
 
 ---
 
