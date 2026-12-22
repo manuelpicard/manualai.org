@@ -8,7 +8,7 @@ describe('manualAI All Five Games & Interactive Experiences', () => {
 
   const games = [
     { dir: 'pwnd', name: 'pwnd', keyElement: 'pondCanvas' },
-    { dir: 'fishroyale', name: 'Fish Royale', keyElement: 'btnEndTurn' },
+    { dir: 'fishroyale', name: 'Fish Royale', keyElement: 'arena' },
     { dir: 'TaubenVSKrähen', name: 'pidgeons & crows', keyElement: 'districtsContainer' },
     { dir: 'mydog', name: 'MyDog', keyElement: 'quizSection' },
     { dir: 'mycat', name: 'MyCat', keyElement: 'catGrid' }

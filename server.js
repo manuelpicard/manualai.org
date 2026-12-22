@@ -27,8 +27,6 @@ export const appConfig = {
   taubenWinTerritories: parseInt(process.env.TAUBEN_WIN_TERRITORIES || '4', 10),
   pwndDefaultDifficulty: parseFloat(process.env.PWND_DEFAULT_DIFFICULTY || '0.50'),
   pwndMaxStreakBonus: parseFloat(process.env.PWND_MAX_STREAK_BONUS || '1.5'),
-  fishRoyaleMaxEnergy: parseInt(process.env.FISHROYALE_MAX_ENERGY || '3', 10),
-  fishRoyaleRounds: parseInt(process.env.FISHROYALE_ROUNDS || '6', 10),
   petsRecommendationCount: parseInt(process.env.PETS_RECOMMENDATION_COUNT || '3', 10),
   chatDefaultLevel: process.env.CHAT_DEFAULT_LEVEL || 'coach',
   chatDefaultDepth: process.env.CHAT_DEFAULT_DEPTH || 'normal',

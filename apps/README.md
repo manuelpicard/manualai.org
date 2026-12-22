@@ -7,7 +7,7 @@ apps/
 ├── pwnd/             # 01. Pond Ecosystem Quiz Battle & AI Strategy
 ├── mydog/            # 02. Dog Breed Compatibility Profiler (30 questions)
 ├── mycat/            # 03. Feline Character & Archetype Analyzer (18 profiles)
-├── fishroyale/       # 04. Deep Reef Turn-Based Tactic Card Duel
+├── fishroyale/       # 04. Three-Lane Real-Time Card Duel (sea lane + two land lanes)
 ├── TaubenVSKrähen/   # 05. Urban District Strategy (Pigeons vs. Crows)
 ├── biomancer/        # 06. Legion TD Adaptation (Bio-lane defense, King reactor & mercenary income)
 ├── riftvanguard/     # 07. Hero Line Wars Adaptation (Portal defense, hero action & creep sends)
@@ -38,9 +38,10 @@ apps/
    - **Features**: 18 archetype cards, filter tabs, sound synthesis.
 
 4. **`fishroyale/`**
-   - **Type**: Turn-Based Reef Card Duel
+   - **Type**: Real-Time Three-Lane Card Duel vs. Computer
    - **Entrypoint**: `apps/fishroyale/index.html`
-   - **Features**: 6-round strategy match, energy management, zero RNG loot.
+   - **Features**: One sea lane between two land lanes, 16 cards, deck of 8, refilling tide, 5 rivals, 2:30 matches with spring tide and storm surge. No accounts, purchases or loot.
+   - **Structure**: `<script id="engine">` holds the pure rules without DOM. `apps/test/fishroyale.test.mjs` loads it and plays whole matches.
 
 5. **`TaubenVSKrähen/`**
    - **Type**: Turn-Based Urban Strategy
