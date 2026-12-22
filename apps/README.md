@@ -5,8 +5,8 @@ This directory houses all 10 independent, modular web applications and games cre
 ```
 apps/
 ├── pwnd/             # 01. Pond Ecosystem Quiz Battle & AI Strategy
-├── mydog/            # 02. Dog Breed Compatibility Profiler (30 questions)
-├── mycat/            # 03. Feline Character & Archetype Analyzer (18 profiles)
+├── mydog/            # 02. Dog Matching (30 questions, 18 breeds)
+├── mycat/            # 03. Cat Matching (30 questions, 18 types) + cats&dogs/ (dating profile, in progress)
 ├── fishroyale/       # 04. Three-Lane Real-Time Card Duel (sea lane + two land lanes)
 ├── TaubenVSKrähen/   # 05. Urban District Strategy (Pigeons vs. Crows)
 ├── biomancer/        # 06. Legion TD Adaptation (Bio-lane defense, King reactor & mercenary income)
@@ -28,14 +28,15 @@ apps/
    - **Server-authoritative rebuild**: `apps/pwnd/rebuild/` contains the full Node/MySQL game, deterministic engines, migrations, tests, approved plan and AI handoff. The existing static demo remains unchanged. See `apps/pwnd/rebuild/README.md` and `apps/pwnd/rebuild/ai-context/AI_HANDOFF.md`.
 
 2. **`mydog/`**
-   - **Type**: Lifestyle & Personality Profiler (Canine)
+   - **Type**: Two-Way Pet Matching (Canine)
    - **Entrypoint**: `apps/mydog/index.html`
-   - **Features**: 30-question interactive test, audio synthesis, match engine.
+   - **Features**: 14 everyday + 16 personality questions, two-way match engine ("it suits you" / "you suit it"), 18 breeds with own SVG art, favourites, swipe, share image, resume.
 
 3. **`mycat/`**
-   - **Type**: Lifestyle & Character Profiler (Feline)
+   - **Type**: Two-Way Pet Matching (Feline)
    - **Entrypoint**: `apps/mycat/index.html`
-   - **Features**: 18 archetype cards, filter tabs, sound synthesis.
+   - **Features**: Same engine as MyDog with its own questions and 18 cat types, filter chips, optional import of the MyDog personality part.
+   - **`cats&dogs/`**: Page where both results become one dating profile. In progress: no accounts, no server, no real people. Data is handed over only after consent, as aggregated values.
 
 4. **`fishroyale/`**
    - **Type**: Real-Time Three-Lane Card Duel vs. Computer

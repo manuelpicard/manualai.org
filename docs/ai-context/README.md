@@ -5,7 +5,7 @@ Dieser Ordner enthält dauerhaft relevante Projekt- und Gesprächskontexte für 
 ## Dateien
 
 - [`conversation-2026-10.md`](conversation-2026-10.md) — sichtbarer Gesprächsverlauf vom 2026-10-02 bis zum Export am 2026-10-10, einschließlich Designentscheidungen, Domain-/Deployment-Status und Repository-Synchronisierung.
-- [`mydog/2026-10-10-conversation.md`](mydog/2026-10-10-conversation.md) — bereinigter MyDog-/MyCat-Handoff mit Nutzerentscheidungen, historischem PWA-/Play-Stand und dem aktuellen `apps/mydog`-Repositorypfad.
+- [`mydog/2026-10-10-conversation.md`](mydog/2026-10-10-conversation.md) — bereinigter MyDog-/MyCat-Handoff mit Nutzerentscheidungen, historischem PWA-/Play-Stand und dem aktuellen `apps/mydog`-Repositorypfad. Nachtrag vom 22.12.2026: Haustier-Matching, Rechenweg und Vorstufe der Dating-App.
 - [`pwnd/2026-10-10-conversation.md`](pwnd/2026-10-10-conversation.md) — separater pwnd-Projektkontext.
 - [`pwnd/live-playtest-2026-10-02/conversation.md`](pwnd/live-playtest-2026-10-02/conversation.md) und [`pwnd/live-playtest-2026-10-02/report.md`](pwnd/live-playtest-2026-10-02/report.md) — Gesprächsarchiv und vollständiger historischer Live-Testbericht zu freiem Quiz, Fuchsduell, Teich und Speichern; getestet gegen Commit `6188851`, daher nicht ungeprüft auf den heutigen Neuaufbau übertragen.
 - [`tauben-vs-kraehen/2026-10-10-conversation.md`](tauben-vs-kraehen/2026-10-10-conversation.md) — vollständiger sichtbarer Kontext zur Prüfung, Fehleranalyse und Synchronisierung von „Pigeons & Crows“.
