@@ -10,6 +10,8 @@ Die `index.html` bleibt in sich geschlossen: Fehlen die Zusatzdateien, läuft si
 | `head.html` | Block für den `<head>` jeder App: Manifest, Offline-Betrieb, Installieren-Leiste |
 | `sw.js` | Vorlage für den Offline-Betrieb (Service Worker) |
 | `build.mjs` | schreibt daraus die Dateien in `apps/<ordner>/` |
+| `check-live.mjs` | vergleicht app.manualai.org mit dem Repo |
+| `android/` | Android-Projekt, baut aus `apps.json` zehn Apps |
 
 ## Wenn du eine App änderst
 
@@ -32,3 +34,11 @@ node mobile/build.mjs --icons   # zusätzlich die PNG-Symbole, braucht Playwrigh
 - Antippen neben der Leiste blendet sie für diesen Besuch aus, das Kreuz für immer.
 - In der installierten App und am Computer erscheint sie nicht.
 
+## Android-Pakete
+
+Der Workflow „Android-Pakete“ (`.github/workflows/android.yml`) läuft von Hand oder bei Änderungen an `mobile/android/`. Er baut zehn Testpakete (APK) und zehn Store-Pakete (AAB), startet zwei Apps im Emulator und legt alles als „android-pakete“ zum Herunterladen ab.
+
+- Ohne Schlüssel sind die Store-Pakete unsigniert. Schlüssel kommen nie ins Repo.
+- Testpakete zeigen oben eine Adressleiste, weil ihr Schlüssel nicht zu app.manualai.org gehört. Das ändert sich mit der Play-Signatur.
+
+Entscheidungen, Store-Regeln und Kosten: [`docs/ai-context/handy-apps/2026-12-22-handy-apps.md`](../docs/ai-context/handy-apps/2026-12-22-handy-apps.md).

@@ -16,6 +16,7 @@ Dieser Ordner enthält dauerhaft relevante Projekt- und Gesprächskontexte für 
 - [`celestialarena/2026-12-22-heldenarena.md`](celestialarena/2026-12-22-heldenarena.md) — Umbau von Celestial Colosseum zur Heldenarena gegen einen Computer-Rivalen: Entscheidungen, Regeln, Aufbau, Balance.
 - [`biomancer/2026-12-22-legion-td.md`](biomancer/2026-12-22-legion-td.md) — Umbau von Biomancer nach dem Vorbild Legion TD: Entscheidungen, Aufbau der Datei, Balance, offene Punkte.
 - [`riftvanguard/2026-12-22-hero-line-wars.md`](riftvanguard/2026-12-22-hero-line-wars.md) — Umbau von Rift Vanguard nach dem Vorbild Hero Line Wars: Entscheidungen, Aufbau der Datei, Balance, offene Punkte.
+- [`handy-apps/2026-12-22-handy-apps.md`](handy-apps/2026-12-22-handy-apps.md) — alle zehn Apps als Handy-Apps: gewählter Weg, Store-Regeln und Kosten, Risiken, nächste Schritte.
 
 ## Verwendung durch zukünftige KI-Sitzungen
 
