@@ -31,11 +31,13 @@ apps/
 2. **`mydog/`**
    - **Type**: Two-Way Pet Matching (Canine)
    - **Entrypoint**: `apps/mydog/index.html`
+   - **Legal**: `apps/mydog/legal/privacy.html`, `apps/mydog/legal/impressum.html` (German). Update them whenever stored data or hosting changes.
    - **Features**: 14 everyday + 16 personality questions, two-way match engine ("it suits you" / "you suit it"), 18 breeds with own SVG art, favourites, swipe, share image, resume. Search as a pair (second person on the same phone or by link), compare saved pets, "what if" view for single answers.
 
 3. **`mycat/`**
    - **Type**: Two-Way Pet Matching (Feline)
    - **Entrypoint**: `apps/mycat/index.html`
+   - **Legal**: `apps/mycat/legal/privacy.html`, `apps/mycat/legal/impressum.html` (German). Update them whenever stored data or hosting changes.
    - **Features**: Same engine as MyDog with its own questions and 18 cat types, filter chips, optional import of the MyDog personality part. Same pair search, comparison and "what if" view.
    - **`cats&dogs/`**: Page where both results become one dating profile. In progress: no accounts, no server, no real people. Data is handed over only after consent, as aggregated values. Reachable only with a result from MyDog or MyCat, not linked in the hub.
 

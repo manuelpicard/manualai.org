@@ -260,3 +260,25 @@ describe('Cats & Dogs: joint profile page', () => {
     assert.ok(E.clean({ v: 1, big5, dog: res(70) }).dog);
   });
 });
+
+describe('MyDog and MyCat: legal pages match what the apps really do', () => {
+  for (const [dir, key, other] of [['mydog', 'manualai_mydog_v1', 'manualai_mycat_v1'], ['mycat', 'manualai_mycat_v1', 'manualai_mydog_v1']]) {
+    const app = readApp(dir, 'index.html');
+    const privacy = readApp(dir, 'legal', 'privacy.html');
+    const imprint = readApp(dir, 'legal', 'impressum.html');
+
+    it(`${dir}: linked from the app, names every storage key and the real host`, () => {
+      assert.ok(app.includes(`/${dir}/legal/privacy.html`) && app.includes(`/${dir}/legal/impressum.html`));
+      const used = new Set(app.match(/manualai_[a-z0-9_]+/g));
+      for (const k of used) assert.ok(privacy.includes(k), `${k} is missing in the privacy page`);
+      assert.ok(privacy.includes(key) && privacy.includes(other));
+      assert.match(privacy, /GitHub Pages/);
+      assert.doesNotMatch(privacy, /Vercel|Service Worker|Dog CEO/i);
+    });
+
+    it(`${dir}: provider is the same company on both pages`, () => {
+      const firm = (html) => html.match(/<strong>(PICARD[^<]+)<\/strong>/)[1];
+      assert.strictEqual(firm(privacy), firm(imprint));
+    });
+  }
+});

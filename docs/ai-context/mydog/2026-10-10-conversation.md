@@ -230,4 +230,20 @@ Die Sätze am Ende stammen aus früheren Entscheidungen: „Vielleicht doch ein 
 ### Nächste Schritte
 
 1. **Claude:** weiter testen und verbessern.
-2. **Nutzer:** klären, welche Gesellschaft Anbieter der Apps ist, siehe Rechtstexte.
+2. **Nutzer:** klären, welche Gesellschaft Anbieter der Apps ist, siehe nächsten Nachtrag.
+
+## Nachtrag 22.12.2026, Rechtstexte
+
+- Der Nutzer meldete am 22.12.2026: PICARD hat freigegeben. Freigegeben hatte PICARD laut Repo am 02.10.2026 die Texte für die frühere PWA (Branch `chore/mydog-preflight-picard-approved`).
+- Diese Texte passen in zwei Punkten nicht mehr. **Anbieter:** Dort steht PICARD Lederwaren GmbH & Co. KG. Das [PICARD-Impressum](https://picard-fashion.com/pages/impressum) nennt am 22.12.2026 die PICARD Leathergoods GmbH, die den Geschäftsbetrieb seit dem 01.10.2026 führt ([FashionUnited](https://fashionunited.de/nachrichten/business/investorenlosung-gefunden-picard-bleibt-in-familienhand/2026100268786)). **Hosting:** Dort steht Vercel. Die Apps liegen jetzt bei GitHub Pages.
+- Neu geschrieben (Claude, vorläufig): `apps/mydog/legal/` und `apps/mycat/legal/`, jeweils `privacy.html` und `impressum.html`, unter den früheren Adressen. Sie beschreiben nur, was die Apps heute tun. Die Tests prüfen, dass jeder Speicherschlüssel dort genannt ist.
+- Die Texte gibt es nur auf Deutsch. Eine Übersetzung bräuchte eine eigene Freigabe.
+
+### Nicht geprüft
+
+- Ob die PICARD Leathergoods GmbH Anbieter der Apps ist und die neuen Texte kennt. Keine Rechtsberatung.
+
+### Nächste Schritte
+
+1. **Nutzer:** Anbieter bestätigen.
+2. **Claude:** danach veröffentlichen.

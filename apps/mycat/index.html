@@ -173,6 +173,9 @@
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     @media (min-width: 820px) { .cmp-row > .sr { position: static; width: auto; height: auto; visibility: hidden; clip-path: none; } }
 
+    .legal { display: flex; flex-wrap: wrap; gap: 0 18px; }
+    .legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 13px; }
+
     /* Schluss und Info */
     .end { display: grid; gap: 14px; max-width: 720px; margin: 0 auto; padding-top: 16px; }
     .panel { display: grid; gap: 14px; justify-items: start; padding: 26px; border: 1px solid var(--line); border-radius: 28px; background: var(--card); }
@@ -966,7 +969,7 @@
         if (state.result) btns.push('<a class="btn' + (btns.length ? '' : ' primary') + '" href="#treffer">' + t('toMatches') + '</a>');
         btns.push('<button type="button" class="btn' + (btns.length ? '' : ' primary') + '" data-act="start">' + t(btns.length ? 'again' : 'start') + '</button>');
         if (canTake) btns.push('<button type="button" class="btn" data-act="take">' + t('take', { app: APP.other.name }) + '</button>');
-        return '<section class="home enter"><div class="home-copy"><p class="eyebrow">' + t('mind') + '</p><h1 tabindex="-1">' + t('homeTitle') + '</h1><p class="lead">' + t('homeLead') + '</p><div class="btn-row">' + btns.join('') + '</div><div><a class="btn-text" href="#alle">' + t('seeAll') + '</a><a class="btn-text" href="#zuzweit">' + t('two') + '</a></div><p class="small">' + t('play') + '</p></div>' +
+        return '<section class="home enter"><div class="home-copy"><p class="eyebrow">' + t('mind') + '</p><h1 tabindex="-1">' + t('homeTitle') + '</h1><p class="lead">' + t('homeLead') + '</p><div class="btn-row">' + btns.join('') + '</div><div><a class="btn-text" href="#alle">' + t('seeAll') + '</a><a class="btn-text" href="#zuzweit">' + t('two') + '</a></div><p class="small">' + t('play') + '</p><p class="legal"><a href="/mycat/legal/impressum.html">' + (lang === 'en' ? 'Imprint (German)' : 'Impressum') + '</a><a href="/mycat/legal/privacy.html">' + (lang === 'en' ? 'Privacy (German)' : 'Datenschutz') + '</a></p></div>' +
           '<div class="trio">' + APP.trio.map(function (id) { return APP.art(byId(id), APP.title(byId(id))); }).join('') + '</div></section>';
       },
       test: function () {
@@ -1044,7 +1047,7 @@
       info: function () {
         var v = { app: APP.name }, fill = function (s) { return s.split('{app}').join(APP.name); };
         return '<section class="prose enter"><h1 tabindex="-1">' + t('infoTitle', v) + '</h1>' + T.info[lang].map(fill).join('') + (prof ? '<h2>' + t('profTitle') + '</h2>' + traits(prof.b) : '') +
-          '<h2>' + t('infoSrc') + '</h2><ul>' + SAY.infoSources.map(function (s) { return '<li>' + L(s) + '</li>'; }).join('') + '</ul><h2>' + t('infoData') + '</h2><p>' + t('infoDataText', v) + '</p><div class="btn-row"><button type="button" class="btn" data-act="wipe">' + t('wipe', v) + '</button></div></section>';
+          '<h2>' + t('infoSrc') + '</h2><ul>' + SAY.infoSources.map(function (s) { return '<li>' + L(s) + '</li>'; }).join('') + '</ul><h2>' + t('infoData') + '</h2><p>' + t('infoDataText', v) + '</p><div class="btn-row"><button type="button" class="btn" data-act="wipe">' + t('wipe', v) + '</button></div><p class="legal"><a href="/mycat/legal/impressum.html">' + (lang === 'en' ? 'Imprint (German)' : 'Impressum') + '</a><a href="/mycat/legal/privacy.html">' + (lang === 'en' ? 'Privacy (German)' : 'Datenschutz') + '</a></p></section>';
       }
     };
     function labHead() {
