@@ -2,1225 +2,2285 @@
 <html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Biomancer Garrison — Legion TD Taktik | manualAI</title>
-  <meta name="description" content="Biomancer Garrison: Baue autonome Bio-Konstrukte, verteidige deinen Kern gegen mutierte Schwärme und entsende Söldner-Dronen.">
+  <meta name="description" content="Biomancer Garrison: Baue lebende Verteidiger, schütze deinen Reaktorkern und schicke Söldner auf die Bahn deines Computergegners.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+    // Set theme and language before the first paint.
+    (function () {
+      var root = document.documentElement, theme = null, lang = null;
+      try {
+        theme = localStorage.getItem('manualai_theme');
+        lang = localStorage.getItem('manualai_lang');
+      } catch (e) { /* storage blocked */ }
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      root.setAttribute('data-theme', theme);
+      root.lang = lang === 'en' ? 'en' : 'de';
+    })();
+  </script>
   <style>
     :root {
-      --bg: #0b1210;
-      --card-bg: #13211d;
-      --panel-bg: rgba(19, 33, 29, 0.92);
-      --accent: #22c55e;
-      --accent-glow: rgba(34, 197, 94, 0.35);
-      --amber: #f59e0b;
-      --coral: #ef4444;
-      --cyan: #06b6d4;
-      --purple: #a855f7;
-      --text: #e6f4ea;
-      --text-muted: #8ea89d;
-      --line: #1e3a32;
-      --line-bright: #2d5a4e;
+      color-scheme: light;
+      --bg: #f3efe5; --panel: #fbf8f0; --panel-2: #ece5d6; --ink: #1d2925; --muted: #5a665f;
+      --line: rgba(29, 41, 37, .16); --line-strong: rgba(29, 41, 37, .34);
+      --green: #286d59; --green-soft: #d8e8d8; --on-green: #ffffff;
+      --coral: #ad4f33; --coral-soft: #f3dccf; --amber: #83560b; --blue: #2f6169;
+      --glass: rgba(251, 248, 240, .93);
+      --shadow: 0 14px 40px rgba(62, 67, 51, .16);
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
-    [data-theme="light"] {
-      --bg: #f2f7f4;
-      --card-bg: #ffffff;
-      --panel-bg: rgba(255, 255, 255, 0.95);
-      --accent: #15803d;
-      --accent-glow: rgba(21, 128, 61, 0.25);
-      --amber: #d97706;
-      --coral: #dc2626;
-      --cyan: #0891b2;
-      --purple: #9333ea;
-      --text: #0f241d;
-      --text-muted: #4b6b60;
-      --line: #d1e2db;
-      --line-bright: #9ec2b4;
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121916; --panel: #1a2420; --panel-2: #24312b; --ink: #f0f4f1; --muted: #a3b0a8;
+      --line: rgba(240, 244, 241, .15); --line-strong: rgba(240, 244, 241, .34);
+      --green: #62bd9f; --green-soft: #1e3a30; --on-green: #0e1713;
+      --coral: #ec9679; --coral-soft: #40281f; --amber: #e3b65f; --blue: #8fc6cb;
+      --glass: rgba(26, 36, 32, .93);
+      --shadow: 0 14px 40px rgba(0, 0, 0, .45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      user-select: none;
-      overflow-x: hidden;
+      min-height: 100vh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink);
+      font: 15px/1.45 var(--sans); overflow-x: hidden;
     }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .num { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    /* Header Nav */
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 24px;
-      border-bottom: 1px solid var(--line);
-      background: var(--panel-bg);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 50;
+    /* Top bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: inherit;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 40px; color: inherit; text-decoration: none; }
     .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--accent), var(--cyan));
-      display: grid;
-      place-items: center;
-      font-weight: bold;
-      color: #0b1210;
-      font-size: 18px;
+      flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+      background: var(--green); color: var(--on-green); font-size: 16px;
     }
-    .brand-title {
-      font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-    }
-    .brand-title small {
-      font-size: 0.75rem;
-      color: var(--accent);
-      margin-left: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .top-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand-title { font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title small { margin-left: 6px; font-weight: 500; font-size: 13px; color: var(--muted); }
+    .top-controls { display: flex; gap: 6px; flex: none; }
     .btn-toggle {
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      transition: all 0.2s;
+      min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 20px;
+      background: transparent; font-size: 13px; font-weight: 600;
     }
-    .btn-toggle:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .btn-toggle:hover { border-color: var(--green); }
 
-    /* Main Container */
+    /* Page layout */
     main {
-      flex: 1;
-      max-width: 1400px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 16px;
+      flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 14px 20px 20px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start;
     }
-    @media (max-width: 1024px) {
-      main { grid-template-columns: 1fr; }
-    }
+    .arena { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 
-    /* Arena View */
-    .arena-container {
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
+    /* Both reactor cores */
+    .duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; }
+    .side {
+      display: block; width: 100%; padding: 4px 6px; border: 1px solid transparent; border-radius: 10px;
+      background: none; text-align: left; color: var(--ink);
     }
-    .arena-status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 18px;
-      background: var(--panel-bg);
-      border-bottom: 1px solid var(--line);
-      font-size: 0.95rem;
-      font-weight: 600;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .stat-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .stat-badge span.val {
-      color: var(--accent);
-      font-weight: 700;
-      font-family: monospace;
-      font-size: 1.1rem;
-    }
+    .side:disabled { cursor: default; }
+    .side.foe { text-align: right; }
+    .side-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 650; }
+    .side.foe .side-top { flex-direction: row-reverse; }
+    .side-top span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar { height: 8px; margin: 4px 0; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 100%; border-radius: 4px; background: var(--green); transition: width .25s; }
+    .side.foe .bar i { background: var(--coral); margin-left: auto; }
+    .side-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .short { display: none; }
+    .wave-no { text-align: center; line-height: 1.15; white-space: nowrap; }
+    .wave-no small { display: block; font-size: 11.5px; color: var(--muted); }
+    .wave-no .num { font-size: 19px; }
 
-    .canvas-wrap {
-      position: relative;
-      flex: 1;
-      min-height: 480px;
-      background: #060d0a;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      touch-action: manipulation;
+    /* Board with overlays */
+    .stage { display: flex; justify-content: center; }
+    .board { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--panel-2); }
+    .board canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+    .board canvas:focus-visible { outline-offset: -3px; }
+    .preview {
+      position: absolute; top: 8px; left: 8px; right: 8px; margin: 0 auto; max-width: 480px;
+      padding: 7px 12px; border-radius: 10px; background: var(--glass); border: 1px solid var(--line);
+      font-size: 12.5px; line-height: 1.35; pointer-events: none;
     }
-    canvas#gameCanvas {
-      display: block;
-      background: #081410;
-      cursor: crosshair;
-      max-width: 100%;
-      height: auto;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
+    .preview strong { font-size: 13.5px; }
+    .preview p { color: var(--muted); }
+    .preview b { color: var(--ink); font-weight: 650; }
+    .inspector {
+      position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 9px 12px; border-radius: 10px;
+      background: var(--glass); border: 1px solid var(--line-strong); font-size: 12.5px; line-height: 1.35;
     }
+    .dual .inspector { right: auto; width: calc(50% - 22px); }
+    .dual .inspector.at-foe { left: auto; right: 8px; }
+    .inspector h3 { font-size: 14px; padding-right: 34px; }
+    .inspector p { color: var(--muted); }
+    .inspector-actions { display: flex; gap: 8px; margin-top: 7px; }
+    .inspector-actions button {
+      flex: 1; min-height: 40px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line-strong);
+      background: var(--panel); font-weight: 650; font-size: 12.5px;
+    }
+    .inspector-actions button:disabled { opacity: .5; }
+    .inspector-actions .up { background: var(--green); border-color: var(--green); color: var(--on-green); }
+    .close { position: absolute; top: 3px; right: 3px; width: 40px; height: 40px; border: 0; background: none; font-size: 17px; color: var(--muted); }
+    .toast {
+      position: absolute; top: 67.5%; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px);
+      padding: 7px 16px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow); text-align: center; pointer-events: none; opacity: 0; transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+    .toast strong { display: block; font-size: 15px; }
+    .toast span { font-size: 13px; color: var(--muted); }
 
-    @media (max-width: 768px) {
-      .canvas-wrap { min-height: 380px; }
-      .arena-status-bar { font-size: 0.8rem; padding: 8px 12px; }
-      .unit-grid { grid-template-columns: 1fr 1fr; }
-      .arena-controls { flex-direction: column; align-items: stretch; }
-      .btn-primary { width: 100%; justify-content: center; }
-    }
-
-    /* Bottom Control Strip */
-    .arena-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      background: var(--panel-bg);
-      border-top: 1px solid var(--line);
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+    /* Purse and main button */
+    .dock { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .purse { display: flex; gap: 14px; flex: 1; list-style: none; }
+    .purse li { font-size: 12px; color: var(--muted); line-height: 1.2; }
+    .purse .num { display: block; font-size: 17px; }
+    .gold .num { color: var(--amber); } .essence .num { color: var(--blue); } .income .num { color: var(--green); }
+    .btn-speed { min-width: 50px; height: 44px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #15803d);
-      color: #fff;
-      border: none;
-      padding: 10px 22px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 14px var(--accent-glow);
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      min-height: 44px; padding: 0 22px; border: 0; border-radius: 10px;
+      background: var(--green); color: var(--on-green); font-weight: 700; font-size: 15px;
     }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px var(--accent-glow);
-    }
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-primary:disabled { background: var(--panel-2); color: var(--muted); }
+    .keys { font-size: 12px; color: var(--muted); }
+    kbd { font: 600 11.5px var(--mono); padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--ink); }
 
-    /* Sidebar Panels */
-    .side-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    /* Shop */
+    .shop { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+    .tabs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--panel-2); }
+    .tabs button { flex: 1; height: 40px; border: 0; border-radius: 8px; background: none; font-weight: 650; font-size: 13.5px; color: var(--muted); }
+    .tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+    .grid { display: grid; gap: 8px; margin-top: 10px; }
+    .card {
+      position: relative; display: grid; grid-template-columns: 40px auto 1fr auto; column-gap: 8px; align-items: center; width: 100%;
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); text-align: left;
     }
-    .panel-box {
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .panel-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .card:hover { border-color: var(--green); }
+    .card[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); }
+    .card.poor canvas, .card.poor .glyph { opacity: .45; }
+    .card.poor .price { color: var(--muted); }
+    .card canvas, .card .glyph { width: 40px; height: 40px; }
+    .card .glyph { display: grid; place-items: center; font-size: 22px; border-radius: 10px; background: var(--panel-2); }
+    .card .name { font-weight: 650; font-size: 13.5px; line-height: 1.2; overflow-wrap: anywhere; }
+    .card .desc { grid-column: 2 / -1; font-size: 12px; line-height: 1.35; color: var(--muted); }
+    .card .price { grid-column: 4; font-size: 13.5px; white-space: nowrap; color: var(--amber); }
+    .card .price.ess { color: var(--blue); }
+    .card .inc { display: none; }
+    .fit { font-size: 11.5px; font-weight: 700; }
+    .fit.good { color: var(--green); } .fit.bad { color: var(--coral); }
+    .note { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+    .queue { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; }
+    .queue button { min-height: 40px; padding: 3px 12px; border-radius: 20px; border: 1px solid var(--line-strong); background: var(--coral-soft); font-size: 12.5px; }
 
-    /* Unit Builders */
-    .unit-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+    /* Dialogs */
+    dialog {
+      width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); margin: auto; padding: 24px; overflow: auto;
+      border: 1px solid var(--line-strong); border-radius: 18px; background: var(--panel); color: var(--ink); box-shadow: var(--shadow);
     }
-    .unit-card {
-      background: rgba(0, 0, 0, 0.2);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .unit-card:hover {
-      border-color: var(--accent);
-      background: rgba(34, 197, 94, 0.08);
-    }
-    .unit-card.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
-      background: rgba(34, 197, 94, 0.15);
-    }
-    .unit-card.disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      border-color: var(--line);
-    }
-    .unit-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-    .unit-cost {
-      color: var(--amber);
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-    .unit-stats {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      line-height: 1.3;
-    }
+    dialog::backdrop { background: rgba(10, 16, 13, .62); }
+    dialog h2 { font-size: 24px; line-height: 1.15; letter-spacing: -.02em; margin-bottom: 8px; }
+    dialog h3 { font-size: 15px; margin: 16px 0 6px; }
+    dialog p, dialog li { font-size: 14.5px; }
+    dialog ol, dialog ul { padding-left: 20px; display: grid; gap: 5px; margin-top: 8px; }
+    dialog table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    dialog th, dialog td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 500; }
+    dialog td.good { color: var(--green); font-weight: 700; } dialog td.bad { color: var(--coral); font-weight: 700; }
+    .levels { display: grid; gap: 8px; border: 0; margin-top: 16px; }
+    .levels legend { font-weight: 650; margin-bottom: 6px; }
+    .levels label { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+    .levels label:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
+    .levels input { accent-color: var(--green); width: 17px; height: 17px; }
+    .levels small { grid-column: 2; color: var(--muted); font-size: 12.5px; }
+    .dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .dialog-actions button { flex: 1; min-width: 150px; }
+    .btn-plain { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line-strong); background: none; font-weight: 650; }
 
-    /* Mercenary / Income Sends */
-    .send-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+    @media (max-width: 1180px) and (min-width: 901px) {
+      main { grid-template-columns: minmax(0, 1fr) 290px; }
     }
-    .send-card {
-      background: rgba(0, 0, 0, 0.2);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .send-card:hover {
-      border-color: var(--cyan);
-      background: rgba(6, 182, 212, 0.08);
-    }
-    .send-card.disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-    .send-head {
-      font-size: 0.85rem;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-    }
-    .send-cost {
-      color: var(--cyan);
-      font-size: 0.82rem;
-    }
-    .send-income {
-      color: var(--accent);
-      font-size: 0.75rem;
-      margin-top: 4px;
-    }
-
-    /* Economy Workers */
-    .econ-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      font-size: 0.9rem;
-    }
-    .btn-worker {
-      background: var(--amber);
-      color: #000;
-      font-weight: 700;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-    .btn-worker:hover { opacity: 0.9; }
-    .btn-worker:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    /* Info modal / floating status */
-    .round-announcement {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: rgba(11, 18, 16, 0.9);
-      border: 2px solid var(--accent);
-      border-radius: 12px;
-      padding: 24px 36px;
-      text-align: center;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.7);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.3s;
-      z-index: 100;
-    }
-    .round-announcement.show {
-      opacity: 1;
-    }
-    .round-announcement h2 {
-      font-size: 1.8rem;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    /* Keyboard hint */
-    .kbd-hint {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    kbd {
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      padding: 2px 6px;
-      font-family: monospace;
-      color: var(--accent);
+    @media (max-width: 900px) {
+      .topbar { padding: 6px 12px; }
+      .brand-mark { width: 26px; height: 26px; }
+      .brand-title .hub { display: none; }
+      .brand-title small { margin-left: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+      main { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 6px 10px 82px; padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+      .arena { gap: 6px; }
+      .duel { gap: 6px; }
+      .side { padding: 2px 6px; }
+      .side.viewing { border-color: var(--line-strong); background: var(--panel); }
+      .side-top { font-size: 12.5px; }
+      .side-sub { font-size: 11.5px; }
+      .bar { height: 6px; margin: 2px 0; }
+      .keys, .long { display: none; }
+      .short { display: inline; }
+      .dock {
+        position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; flex-wrap: nowrap; gap: 8px;
+        padding: 8px 12px; padding-bottom: calc(8px + env(safe-area-inset-bottom));
+        background: var(--panel); border-top: 1px solid var(--line-strong);
+      }
+      .purse { gap: 10px; }
+      .purse li { font-size: 11.5px; }
+      .purse .num { font-size: 15px; }
+      .btn-primary { padding: 0 14px; }
+      .shop { padding: 6px; border-radius: 12px; }
+      .tabs { padding: 2px; }
+      .shop .note, .shop .queue { display: none; }
+      /* One row of tiles, everything within reach of the thumb. */
+      .grid { grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 6px; }
+      .grid.units { grid-template-columns: repeat(6, 1fr); }
+      .card { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 4px 2px; min-height: 64px; text-align: center; touch-action: manipulation; }
+      .card canvas { width: 32px; height: 32px; }
+      .card .glyph { display: none; }
+      .card .price { font-size: 12.5px; line-height: 1.2; }
+      .card .inc { display: block; font-size: 12px; line-height: 1.1; color: var(--green); }
+      .card .desc, #unitGrid .name, #sendGrid .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .card .name { font-size: 12px; line-height: 1.25; }
+      .card .name .lvl { display: block; font-weight: 500; color: var(--muted); }
+      .card .fit { position: absolute; top: 2px; right: 4px; margin: 0; }
+      .fit span { display: none; }
+      .queue { margin-top: 5px; font-size: 11.5px; }
+      .queue button { pointer-events: auto; font-size: 12px; padding: 2px 10px; }
+      .wave-no .num { font-size: 16px; }
+      .preview { top: 4px; left: 4px; right: 4px; padding: 4px 9px; font-size: 11.5px; line-height: 1.3; }
+      .preview strong { font-size: 12.5px; }
+      .inspector.hint { left: 4px; right: 4px; bottom: 4px; padding: 5px 9px; font-size: 11.5px; line-height: 1.3; pointer-events: none; }
+      .inspector:not(.hint) {
+        position: fixed; z-index: 19; left: 10px; right: 10px; bottom: calc(68px + env(safe-area-inset-bottom)); padding: 12px 14px 14px;
+        background: var(--panel); font-size: 13.5px; box-shadow: var(--shadow);
+      }
+      .inspector-actions button { min-height: 44px; font-size: 13.5px; }
+      .fit span { display: none; }
+      .note { font-size: 12px; }
     }
     /* Respect the system setting "reduce motion" */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
+        animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important; scroll-behavior: auto !important;
       }
     }
-
   </style>
 </head>
 <body>
-  <header>
-    <a href="/" class="brand" title="manualAI Startseite">
-      <div class="brand-mark">✦</div>
-      <div class="brand-title">
-        manualAI <small>Biomancer Garrison</small>
-      </div>
+  <header class="topbar">
+    <a href="/" class="brand" data-i18n-aria="toHub" aria-label="Zurück zu manualAI">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span class="brand-title"><span class="hub">manualAI</span> <small>Biomancer<span class="hub"> Garrison</span></small></span>
     </a>
     <div class="top-controls">
-      <button id="langToggle" class="btn-toggle" type="button" aria-label="Sprache wechseln">DE / EN</button>
-      <button id="soundToggle" class="btn-toggle" type="button" aria-label="Ton an/aus">🔊 Ton</button>
-      <button id="themeToggle" class="btn-toggle" type="button" aria-label="Design umschalten">🌓</button>
+      <button id="helpToggle" class="btn-toggle" type="button" data-i18n-aria="help" aria-label="Anleitung">?</button>
+      <button id="langToggle" class="btn-toggle" type="button" data-i18n-aria="langLabel" aria-label="Sprache wechseln">EN</button>
+      <button id="soundToggle" class="btn-toggle" type="button" data-i18n-aria="soundLabel" aria-label="Ton">🔊</button>
+      <button id="themeToggle" class="btn-toggle" type="button" data-i18n-aria="themeLabel" aria-label="Hell oder dunkel">🌓</button>
     </div>
   </header>
 
   <main>
-    <!-- Left: Combat Arena -->
-    <section class="arena-container">
-      <div class="arena-status-bar">
-        <div class="stat-badge">
-          <span data-i18n="round">Welle</span>:
-          <span class="val" id="dispWave">1 / 15</span>
-        </div>
-        <div class="stat-badge">
-          <span data-i18n="gold">Gold</span>:
-          <span class="val" id="dispGold">180</span>
-        </div>
-        <div class="stat-badge">
-          <span data-i18n="essence">Synthese</span>:
-          <span class="val" id="dispEssence">40</span>
-        </div>
-        <div class="stat-badge">
-          <span data-i18n="income">Einkommen</span>:
-          <span class="val" id="dispIncome">+18</span>/Rnd
-        </div>
-        <div class="stat-badge">
-          <span data-i18n="reactorCore">Reaktorkern</span>:
-          <span class="val" id="dispCoreHp" style="color:var(--coral)">100%</span>
-        </div>
-      </div>
-
-      <div class="canvas-wrap">
-        <canvas id="gameCanvas" width="880" height="540"></canvas>
-        <div id="roundAnnouncement" class="round-announcement">
-          <h2 id="annTitle">WELLE 1</h2>
-          <p id="annSub">Die Sporenkäfer rücken vor!</p>
-        </div>
-      </div>
-
-      <div class="arena-controls">
-        <div class="kbd-hint">
-          <span data-i18n="controlsHint">Tastatur:</span>
-          <kbd>1-4</kbd> <span data-i18n="buildKey">Einheit</span>
-          <kbd>Leertaste</kbd> <span data-i18n="waveKey">Welle starten</span>
-          <kbd>Esc</kbd> <span data-i18n="cancelKey">Abbrechen</span>
-        </div>
-        <button id="btnStartWave" class="btn-primary">
-          <span id="btnWaveText">⚔️ Welle starten</span>
+    <section class="arena" data-i18n-aria="arena" aria-label="Spielfeld">
+      <div class="duel">
+        <button class="side me viewing" id="viewMe" type="button">
+          <span class="side-top"><span data-i18n="you">Du</span><span class="num" id="dispCoreHp">1000</span></span>
+          <span class="bar" style="display:block"><i id="barMe"></i></span>
+          <span class="side-sub" id="subMe"></span>
+        </button>
+        <div class="wave-no"><small data-i18n="wave">Welle</small><span class="num" id="dispWave">1 / 15</span></div>
+        <button class="side foe" id="viewFoe" type="button">
+          <span class="side-top"><span><span data-i18n="rival">Rivale</span> <span class="long" data-i18n="computer">(Computer)</span></span><span class="num" id="dispFoeHp">1000</span></span>
+          <span class="bar" style="display:block"><i id="barFoe"></i></span>
+          <span class="side-sub" id="subFoe"></span>
         </button>
       </div>
+
+      <div class="stage" id="stage">
+        <div class="board" id="board">
+          <canvas id="gameCanvas" tabindex="0" role="application" data-i18n-aria="canvasLabel" aria-label="Bahn"></canvas>
+          <div class="preview" id="preview"></div>
+          <div class="inspector" id="inspector" hidden></div>
+          <div class="toast" id="toast"><strong id="toastTitle"></strong><span id="toastText"></span></div>
+        </div>
+      </div>
+
+      <div class="dock">
+        <ul class="purse">
+          <li class="gold"><span class="num" id="dispGold">250</span><span data-i18n="gold">Gold</span></li>
+          <li class="essence"><span class="num" id="dispEssence">40</span><span data-i18n="essence">Essenz</span></li>
+          <li class="income"><span class="num" id="dispIncome">+20</span><span data-i18n="income">Einkommen</span></li>
+        </ul>
+        <button class="btn-speed num" id="btnSpeed" type="button">1×</button>
+        <button class="btn-primary" id="btnStartWave" type="button"></button>
+      </div>
+      <p class="keys" id="keys"></p>
     </section>
 
-    <!-- Right: Command & Construction Sidebar -->
-    <aside class="side-panel">
-      <!-- Unit Builder Box -->
-      <div class="panel-box">
-        <div class="panel-title">
-          <span data-i18n="bioUnits">Bio-Verteidiger</span>
-          <small id="selectedInfo" style="color:var(--accent); font-size:0.75rem"></small>
-        </div>
-        <div class="unit-grid">
-          <div class="unit-card" data-unit="thorn">
-            <div class="unit-head">
-              <span>🌿 Dornenwächter</span>
-              <span class="unit-cost">50g</span>
-            </div>
-            <div class="unit-stats">Nahkampf · Schnell · 180 HP · 18 DMG</div>
-          </div>
-          <div class="unit-card" data-unit="spore">
-            <div class="unit-head">
-              <span>🍄 Sporen-Speier</span>
-              <span class="unit-cost">80g</span>
-            </div>
-            <div class="unit-stats">Fernkampf · Gift-DoT · 120 HP · 28 DMG</div>
-          </div>
-          <div class="unit-card" data-unit="chitin">
-            <div class="unit-head">
-              <span>🪲 Chitin-Koloss</span>
-              <span class="unit-cost">140g</span>
-            </div>
-            <div class="unit-stats">Panzer · Flächenhieb · 450 HP · 32 DMG</div>
-          </div>
-          <div class="unit-card" data-unit="hydra">
-            <div class="unit-head">
-              <span>🐍 Säure-Hydra</span>
-              <span class="unit-cost">220g</span>
-            </div>
-            <div class="unit-stats">Elite · Säure-Aura · 380 HP · 64 DMG</div>
-          </div>
-        </div>
+    <aside class="shop" data-i18n-aria="shop" aria-label="Ausbau">
+      <div class="tabs" role="tablist">
+        <button role="tab" type="button" id="tab-units" aria-controls="panel-units" aria-selected="true" data-i18n="tabUnits">Bauen</button>
+        <button role="tab" type="button" id="tab-sends" aria-controls="panel-sends" aria-selected="false" tabindex="-1" data-i18n="tabSends">Söldner</button>
+        <button role="tab" type="button" id="tab-core" aria-controls="panel-core" aria-selected="false" tabindex="-1" data-i18n="tabCore">Kern</button>
       </div>
-
-      <!-- Economy & Workers Box -->
-      <div class="panel-box">
-        <div class="panel-title">
-          <span data-i18n="synthesizers">Synthese-Extraktoren</span>
-        </div>
-        <div class="econ-row">
-          <span>Extraktoren: <strong id="dispWorkers" style="color:var(--amber)">1</strong></span>
-          <button id="btnBuyWorker" class="btn-worker">+ Extraktor (50g)</button>
-        </div>
-        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
-          Extraktoren generieren während der Welle Synthese-Essenz für Söldner-Entsendungen.
-        </div>
+      <div role="tabpanel" id="panel-units" aria-labelledby="tab-units"><div class="grid units" id="unitGrid"></div></div>
+      <div role="tabpanel" id="panel-sends" aria-labelledby="tab-sends" hidden>
+        <div class="grid" id="sendGrid"></div>
+        <div class="queue" id="queue"></div>
+        <p class="note" data-i18n="sendNote"></p>
       </div>
-
-      <!-- Mercenary Sends (Lumber / Essence mechanic) -->
-      <div class="panel-box">
-        <div class="panel-title">
-          <span data-i18n="mercenaries">Söldner-Entsendungen</span>
-        </div>
-        <div class="send-grid">
-          <div class="send-card" data-send="scout">
-            <div class="send-head">
-              <span>⚡ Hetzer-Drohne</span>
-              <span class="send-cost">20 Essenz</span>
-            </div>
-            <div class="send-income">+2 Gold/Rnd</div>
-          </div>
-          <div class="send-card" data-send="fiend">
-            <div class="send-head">
-              <span>🦂 Gift-Skorpion</span>
-              <span class="send-cost">40 Essenz</span>
-            </div>
-            <div class="send-income">+5 Gold/Rnd</div>
-          </div>
-          <div class="send-card" data-send="goliath">
-            <div class="send-head">
-              <span>🦍 Bio-Goliath</span>
-              <span class="send-cost">80 Essenz</span>
-            </div>
-            <div class="send-income">+12 Gold/Rnd</div>
-          </div>
-          <div class="send-card" data-send="behemoth">
-            <div class="send-head">
-              <span>🐉 Mutanten-Leviathan</span>
-              <span class="send-cost">150 Essenz</span>
-            </div>
-            <div class="send-income">+25 Gold/Rnd</div>
-          </div>
-        </div>
-        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">
-          Söldner belasten den feindlichen Sektor und erhöhen dein garantiertes Rundeneinkommen dauerhaft.
-        </div>
+      <div role="tabpanel" id="panel-core" aria-labelledby="tab-core" hidden>
+        <div class="grid" id="coreGrid"></div>
+        <p class="note" data-i18n="coreNote"></p>
       </div>
     </aside>
   </main>
 
-  <script>
-    (function() {
-      // Audio Synthesizer
-      var audioCtx = null;
-      var soundEnabled = localStorage.getItem('manualai_sound') !== 'false';
+  <dialog id="startDialog" aria-labelledby="startTitle">
+    <h2 id="startTitle" data-i18n="startTitle"></h2>
+    <p data-i18n="startText"></p>
+    <fieldset class="levels">
+      <legend data-i18n="levelLegend"></legend>
+      <label><input type="radio" name="level" value="easy"><span data-i18n="easy"></span><small data-i18n="easyText"></small></label>
+      <label><input type="radio" name="level" value="normal" checked><span data-i18n="normal"></span><small data-i18n="normalText"></small></label>
+      <label><input type="radio" name="level" value="hard"><span data-i18n="hard"></span><small data-i18n="hardText"></small></label>
+    </fieldset>
+    <p class="note" id="record"></p>
+    <div class="dialog-actions">
+      <button class="btn-plain" id="btnContinue" type="button" hidden></button>
+      <button class="btn-primary" id="btnNewGame" type="button" data-i18n="newGame"></button>
+    </div>
+  </dialog>
 
-      function playSound(type) {
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" data-i18n="helpTitle"></h2>
+    <div id="helpBody"></div>
+    <div class="dialog-actions">
+      <button class="btn-plain" id="btnRestart" type="button" data-i18n="restart"></button>
+      <button class="btn-primary" id="btnHelpClose" type="button" data-i18n="gotIt"></button>
+    </div>
+  </dialog>
+
+  <dialog id="endDialog" aria-labelledby="endTitle">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <ul id="endStats"></ul>
+    <div class="dialog-actions"><button class="btn-primary" id="btnAgain" type="button" data-i18n="again"></button></div>
+  </dialog>
+
+  <p class="sr-only" id="live" aria-live="polite"></p>
+
+  <script id="engine">
+    /*
+     * Game rules without any page access: two identical lanes, one economy,
+     * one computer opponent that plays by the same rules as the person.
+     * The page script below only draws the state and calls these functions.
+     */
+    var BioEngine = (function () {
+      'use strict';
+
+      var STEP = 1 / 30;
+      var MAX_WAVES = 15;
+      var LANE = { w: 360, h: 480, cell: 40, cols: 9, rows: 6, top: 80, coreX: 180, coreY: 430, coreR: 26 };
+      LANE.bottom = LANE.top + LANE.rows * LANE.cell;
+
+      // Attack kind against body kind. Every attack has one strong and one weak match.
+      var DAMAGE = {
+        thorn: { hide: 1.4, slime: 1, shell: 0.7 },
+        toxin: { shell: 1.4, hide: 1, slime: 0.7 },
+        crush: { slime: 1.4, shell: 1, hide: 0.7 }
+      };
+
+      var LEVEL_POWER = [1, 1.95, 3.8];
+      var LEVEL_COST = [1, 1, 2];
+      var MAX_LEVEL = 3;
+      var RESALE = 0.7;
+
+      var UNITS = {
+        thorn:  { cost: 50,  hp: 160, dmg: 13, rate: 1.1,  range: 8,   atk: 'thorn', arm: 'hide',  ability: 'reflect', r: 13 },
+        spore:  { cost: 80,  hp: 140, dmg: 18, rate: 0.85, range: 115, atk: 'toxin', arm: 'slime', ability: 'poison',  r: 12 },
+        needle: { cost: 110, hp: 165, dmg: 26, rate: 0.9,  range: 150, atk: 'thorn', arm: 'slime', ability: 'pierce',  r: 12 },
+        chitin: { cost: 140, hp: 580, dmg: 26, rate: 0.75, range: 10,  atk: 'crush', arm: 'shell', ability: 'cleave',  r: 16 },
+        moss:   { cost: 160, hp: 330, dmg: 24, rate: 0.8,  range: 90,  atk: 'crush', arm: 'hide',  ability: 'heal',    r: 14 },
+        hydra:  { cost: 220, hp: 450, dmg: 43, rate: 0.95, range: 100, atk: 'toxin', arm: 'shell', ability: 'aura',    r: 16 }
+      };
+      var UNIT_KEYS = Object.keys(UNITS);
+
+      var ABILITY = {
+        reflect: 0.25,          // share of a melee hit that goes back to the attacker
+        poison: { share: 0.5, time: 3 },   // damage per second as a share of the hit
+        pierce: { share: 0.6, reach: 80 },
+        cleave: { share: 0.5, reach: 52 },
+        heal: { share: 0.75, reach: 105 }, // health per second as a share of the damage value
+        aura: { share: 0.25, reach: 75, weaken: 1.15 }
+      };
+
+      // Cheap mercenaries pay more income per essence, expensive ones hurt more.
+      var SENDS = {
+        scout:    { cost: 20,  income: 4,  hp: 130,  dmg: 11, rate: 1.2, spd: 74, range: 8,   atk: 'thorn', arm: 'hide',  r: 10 },
+        fiend:    { cost: 40,  income: 7,  hp: 250,  dmg: 21, rate: 0.9, spd: 48, range: 95,  atk: 'toxin', arm: 'shell', r: 12 },
+        goliath:  { cost: 80,  income: 12, hp: 900,  dmg: 34, rate: 0.8, spd: 40, range: 10,  atk: 'crush', arm: 'hide',  r: 16 },
+        behemoth: { cost: 150, income: 19, hp: 1750, dmg: 62, rate: 0.7, spd: 34, range: 14,  atk: 'toxin', arm: 'slime', r: 20, splash: 0.5 }
+      };
+      var SEND_KEYS = Object.keys(SENDS);
+      var SEND_GROWTH = 0.12;
+      var SEND_BOUNTY = 0.25;
+
+      // Total health and damage of a wave are spread over its creatures.
+      var WAVES = [
+        { atk: 'thorn', arm: 'hide',  count: 10, spd: 44, range: 8 },
+        { atk: 'crush', arm: 'slime', count: 10, spd: 38, range: 8 },
+        { atk: 'crush', arm: 'shell', count: 9,  spd: 36, range: 8 },
+        { atk: 'toxin', arm: 'hide',  count: 14, spd: 62, range: 8 },
+        { atk: 'toxin', arm: 'slime', count: 5,  spd: 34, range: 12, boss: 1 },
+        { atk: 'thorn', arm: 'shell', count: 11, spd: 40, range: 8 },
+        { atk: 'toxin', arm: 'slime', count: 12, spd: 38, range: 90 },
+        { atk: 'thorn', arm: 'hide',  count: 20, spd: 58, range: 8 },
+        { atk: 'crush', arm: 'shell', count: 9,  spd: 34, range: 8 },
+        { atk: 'crush', arm: 'hide',  count: 6,  spd: 36, range: 12, boss: 2 },
+        { atk: 'crush', arm: 'slime', count: 12, spd: 36, range: 8 },
+        { atk: 'thorn', arm: 'hide',  count: 14, spd: 40, range: 110 },
+        { atk: 'toxin', arm: 'shell', count: 12, spd: 42, range: 8 },
+        { atk: 'thorn', arm: 'slime', count: 22, spd: 62, range: 8 },
+        { atk: 'crush', arm: 'shell', count: 7,  spd: 32, range: 14, boss: 1 }
+      ];
+      var WAVE_HP = 780, WAVE_DPS = 50, WAVE_GROWTH = 1.2;
+
+      var START = { gold: 250, essence: 40, income: 20, workers: 1, core: 1000 };
+      var WORKER_COST = 50, WORKER_STEP = 10, WORKER_YIELD = 12, MAX_WORKERS = 12;
+      var CORE_REGEN = 0.05;
+      var CORE_UPGRADES = {
+        attack: { cost: 40, step: 15, income: 5 },
+        armor:  { cost: 40, step: 15, income: 5 },
+        regen:  { cost: 40, step: 15, income: 5 }
+      };
+      var CORE_MAX = 6;
+
+      /* ---------- small helpers ---------- */
+
+      function random(state) {
+        state.rng = (state.rng + 0x6D2B79F5) | 0;
+        var t = Math.imul(state.rng ^ (state.rng >>> 15), 1 | state.rng);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+
+      function waveInfo(n) {
+        var over = n > MAX_WAVES;
+        var index = over ? 10 + ((n - MAX_WAVES - 1) % 5) : n - 1;
+        var base = WAVES[index];
+        var power = Math.pow(WAVE_GROWTH, n - 1) * (over ? Math.pow(1.12, n - MAX_WAVES) : 1);
+        var weight = base.count + (base.boss ? base.boss * 5 : 0);
+        var hp = WAVE_HP * power / weight;
+        var dps = WAVE_DPS * Math.pow(power, 0.92) / weight;
+        var ranged = base.range > 40;
+        return {
+          n: n, index: index, over: over,
+          atk: base.atk, arm: base.arm, count: base.count, boss: base.boss || 0,
+          spd: base.spd, range: base.range, ranged: ranged,
+          hp: hp * (ranged ? 0.8 : 1), dmg: dps * (ranged ? 0.6 : 1),
+          bounty: (50 + 13 * n) / weight
+        };
+      }
+
+      function waveCreeps(n) {
+        var w = waveInfo(n), list = [];
+        for (var i = 0; i < w.count; i++) {
+          var boss = i < w.boss;
+          var mul = boss ? 6 : 1;
+          list.push({
+            kind: 'wave', key: w.index, boss: boss, atk: w.atk, arm: w.arm,
+            hp: w.hp * mul, dmg: w.dmg * (boss ? 4 : 1), rate: boss ? 0.8 : 1,
+            spd: w.spd * (boss ? 0.85 : 1), range: w.range,
+            r: boss ? 21 : (w.count > 16 ? 9 : 11), splash: boss ? 0.5 : 0,
+            bounty: w.bounty * mul
+          });
+        }
+        return list;
+      }
+
+      function sendCreep(key, n) {
+        var s = SENDS[key], k = 1 + SEND_GROWTH * (n - 1);
+        return {
+          kind: 'send', key: key, boss: false, atk: s.atk, arm: s.arm,
+          hp: s.hp * k, dmg: s.dmg * k, rate: s.rate, spd: s.spd, range: s.range,
+          r: s.r, splash: s.splash || 0, bounty: s.cost * SEND_BOUNTY
+        };
+      }
+
+      function unitStats(type, level) {
+        var u = UNITS[type], k = LEVEL_POWER[level - 1];
+        return { hp: u.hp * k, dmg: u.dmg * k, rate: u.rate, range: u.range, atk: u.atk, arm: u.arm, ability: u.ability };
+      }
+
+      function upgradeCost(unit) {
+        return unit.level >= MAX_LEVEL ? Infinity : UNITS[unit.type].cost * LEVEL_COST[unit.level];
+      }
+
+      function sellValue(unit) {
+        return Math.floor(unit.fresh + (unit.paid - unit.fresh) * RESALE);
+      }
+
+      function workerCost(side) {
+        return side.workers >= MAX_WORKERS ? Infinity : WORKER_COST + WORKER_STEP * (side.workers - 1);
+      }
+
+      function coreCost(side, what) {
+        var level = side.core[what];
+        return level >= CORE_MAX ? Infinity : CORE_UPGRADES[what].cost + CORE_UPGRADES[what].step * level;
+      }
+
+      function coreMax(core) { return START.core * (1 + 0.2 * core.armor); }
+      function coreRegen(core) { return coreMax(core) * (CORE_REGEN + 0.03 * core.regen); }
+      // The core hardens with every wave, otherwise one late leak would end the game.
+      var CORE_SHELL = 0.15;
+      function coreShell(wave) { return 1 + CORE_SHELL * (wave - 1); }
+      function coreDamage(core, wave) { return 26 * (1 + 0.45 * core.attack) * (1 + 0.14 * (wave - 1)); }
+
+      /* ---------- game state ---------- */
+
+      function newSide() {
+        return {
+          gold: START.gold, essence: START.essence, income: START.income, workers: START.workers,
+          core: { hp: START.core, attack: 0, armor: 0, regen: 0, cd: 0 },
+          units: [], queue: [], received: [],
+          fighters: [], creeps: [], spawn: [], shots: [], t: 0, cleared: true,
+          leaks: 0, stats: { kills: 0, leaks: 0, sent: 0, bonus: 0 }
+        };
+      }
+
+      function newGame(level, seed) {
+        return {
+          v: 2, level: level || 'normal', rng: seed | 0, nextId: 1,
+          wave: 1, phase: 'build', winner: null, report: null,
+          sides: [newSide(), newSide()], events: []
+        };
+      }
+
+      function cellPos(c, r) {
+        return { x: (c + 0.5) * LANE.cell, y: LANE.top + (r + 0.5) * LANE.cell };
+      }
+
+      function unitAt(side, c, r) {
+        for (var i = 0; i < side.units.length; i++) {
+          if (side.units[i].c === c && side.units[i].r === r) return side.units[i];
+        }
+        return null;
+      }
+
+      function unitById(side, id) {
+        for (var i = 0; i < side.units.length; i++) if (side.units[i].id === id) return side.units[i];
+        return null;
+      }
+
+      /* ---------- actions in the build phase ---------- */
+
+      function build(g, i, type, c, r) {
+        var s = g.sides[i], u = UNITS[type];
+        if (g.phase !== 'build' || !u || s.gold < u.cost) return null;
+        if (c < 0 || r < 0 || c >= LANE.cols || r >= LANE.rows || unitAt(s, c, r)) return null;
+        s.gold -= u.cost;
+        var unit = { id: g.nextId++, type: type, level: 1, c: c, r: r, paid: u.cost, fresh: u.cost };
+        s.units.push(unit);
+        return unit;
+      }
+
+      function upgrade(g, i, id) {
+        var s = g.sides[i], unit = unitById(s, id);
+        if (g.phase !== 'build' || !unit) return false;
+        var cost = upgradeCost(unit);
+        if (s.gold < cost) return false;
+        s.gold -= cost;
+        unit.level++;
+        unit.paid += cost;
+        unit.fresh += cost;
+        return true;
+      }
+
+      function sell(g, i, id) {
+        var s = g.sides[i], unit = unitById(s, id);
+        if (g.phase !== 'build' || !unit) return 0;
+        var value = sellValue(unit);
+        s.gold += value;
+        s.units.splice(s.units.indexOf(unit), 1);
+        return value;
+      }
+
+      function buyWorker(g, i) {
+        var s = g.sides[i], cost = workerCost(s);
+        if (g.phase !== 'build' || s.gold < cost) return false;
+        s.gold -= cost;
+        s.workers++;
+        return true;
+      }
+
+      function send(g, i, key) {
+        var s = g.sides[i], def = SENDS[key];
+        if (g.phase !== 'build' || !def || s.essence < def.cost) return false;
+        s.essence -= def.cost;
+        s.income += def.income;
+        s.queue.push(key);
+        return true;
+      }
+
+      function unsend(g, i, index) {
+        var s = g.sides[i], key = s.queue[index];
+        if (g.phase !== 'build' || !key) return false;
+        s.queue.splice(index, 1);
+        s.essence += SENDS[key].cost;
+        s.income -= SENDS[key].income;
+        return true;
+      }
+
+      function upgradeCore(g, i, what) {
+        var s = g.sides[i];
+        if (g.phase !== 'build' || !CORE_UPGRADES[what]) return false;
+        var cost = coreCost(s, what);
+        if (s.essence < cost) return false;
+        s.essence -= cost;
+        s.income += CORE_UPGRADES[what].income;
+        var before = coreMax(s.core);
+        s.core[what]++;
+        s.core.hp += coreMax(s.core) - before;
+        return true;
+      }
+
+      /* ---------- battle ---------- */
+
+      function makeFighter(unit) {
+        var st = unitStats(unit.type, unit.level), p = cellPos(unit.c, unit.r);
+        return {
+          unit: unit.id, type: unit.type, level: unit.level, team: 0,
+          x: p.x, y: p.y, px: p.x, py: p.y, hx: p.x, hy: p.y,
+          hp: st.hp, maxHp: st.hp, dmg: st.dmg, rate: st.rate, range: st.range, spd: 62,
+          atk: st.atk, arm: st.arm, ability: st.ability, r: UNITS[unit.type].r,
+          cd: 0, pulse: 0, think: 0, target: null
+        };
+      }
+
+      function makeCreep(def, x) {
+        return {
+          kind: def.kind, key: def.key, boss: def.boss, team: 1,
+          x: x, y: -14, px: x, py: -14,
+          hp: def.hp, maxHp: def.hp, dmg: def.dmg, rate: def.rate, range: def.range, spd: def.spd,
+          atk: def.atk, arm: def.arm, r: def.r, splash: def.splash, bounty: def.bounty,
+          cd: 0, think: 0, target: null, leaked: false,
+          poison: 0, poisonTime: 0, weak: 0
+        };
+      }
+
+      function prepareLane(side, n, sends, rng) {
+        side.fighters = side.units.map(makeFighter);
+        side.creeps = [];
+        side.shots = [];
+        side.spawn = [];
+        side.t = 0;
+        side.leaks = 0;
+        side.cleared = false;
+        side.core.cd = 0;
+        var list = waveCreeps(n), gap = Math.min(0.55, 7 / list.length);
+        list.forEach(function (def, i) {
+          side.spawn.push({ t: 0.2 + i * gap, x: 40 + random(rng) * (LANE.w - 80), def: def });
+        });
+        sends.forEach(function (key, i) {
+          side.spawn.push({ t: 1.2 + i * 0.5, x: 60 + random(rng) * (LANE.w - 120), def: sendCreep(key, n) });
+        });
+        side.spawn.sort(function (a, b) { return a.t - b.t; });
+      }
+
+      function hurt(target, amount, atk) {
+        var d = amount * DAMAGE[atk][target.arm];
+        if (target.weak > 0) d *= ABILITY.aura.weaken;
+        target.hp -= d;
+      }
+
+      // Nobody fights in the entry zone: the front line stays where it was built.
+      var FRONT = LANE.top - 15;
+
+      function nearest(list, x, y, reach) {
+        var best = null, bd = reach;
+        for (var i = 0; i < list.length; i++) {
+          var o = list[i];
+          if (o.hp <= 0 || o.y < FRONT) continue;
+          var dx = o.x - x, dy = o.y - y, d = Math.sqrt(dx * dx + dy * dy) - o.r;
+          if (d < bd) { bd = d; best = o; }
+        }
+        return best;
+      }
+
+      function gap(a, b) {
+        var dx = b.x - a.x, dy = b.y - a.y;
+        return Math.sqrt(dx * dx + dy * dy) - a.r - b.r;
+      }
+
+      function walk(e, x, y, dt) {
+        var dx = x - e.x, dy = y - e.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 1) return;
+        var s = Math.min(d, e.spd * dt) / d;
+        e.x += dx * s;
+        e.y += dy * s;
+      }
+
+      function spread(list, dt) {
+        for (var i = 0; i < list.length; i++) {
+          var a = list[i];
+          for (var j = i + 1; j < list.length; j++) {
+            var b = list[j], dx = b.x - a.x, dy = b.y - a.y, min = (a.r + b.r) * 0.9;
+            if (dx > min || dx < -min || dy > min || dy < -min) continue;
+            var d = Math.sqrt(dx * dx + dy * dy);
+            if (d >= min) continue;
+            if (d < 0.01) { dx = 0.7 * (i % 2 ? 1 : -1); dy = 0.7; d = 1; }
+            var push = Math.min(min - d, 70 * dt) * 0.5 / d;
+            a.x -= dx * push; a.y -= dy * push;
+            b.x += dx * push; b.y += dy * push;
+          }
+          if (a.x < a.r) a.x = a.r;
+          if (a.x > LANE.w - a.r) a.x = LANE.w - a.r;
+        }
+      }
+
+      function strikeFromFighter(s, f, target, ev, i) {
+        hurt(target, f.dmg, f.atk);
+        if (f.ability === 'poison') {
+          target.poison = Math.max(target.poison, f.dmg * ABILITY.poison.share);
+          target.poisonTime = ABILITY.poison.time;
+        } else if (f.ability === 'pierce') {
+          var second = null, bd = ABILITY.pierce.reach;
+          s.creeps.forEach(function (c) {
+            if (c === target || c.hp <= 0) return;
+            var d = Math.hypot(c.x - target.x, c.y - target.y);
+            if (d < bd) { bd = d; second = c; }
+          });
+          if (second) {
+            hurt(second, f.dmg * ABILITY.pierce.share, f.atk);
+            if (ev) ev.push({ k: 'beam', side: i, x: target.x, y: target.y, x2: second.x, y2: second.y });
+          }
+        } else if (f.ability === 'cleave') {
+          s.creeps.forEach(function (c) {
+            if (c === target || c.hp <= 0) return;
+            if (Math.hypot(c.x - target.x, c.y - target.y) < ABILITY.cleave.reach) {
+              hurt(c, f.dmg * ABILITY.cleave.share, f.atk);
+            }
+          });
+          if (ev) ev.push({ k: 'ring', side: i, x: target.x, y: target.y, r: ABILITY.cleave.reach });
+        }
+        if (ev) ev.push({ k: 'hit', side: i, x: target.x, y: target.y, atk: f.atk });
+      }
+
+      function strikeFromCreep(s, c, target, ev, i) {
+        // After a long battle the swarm gets wilder, so no battle can last forever.
+        var rage = s.t > 40 ? 1 + (s.t - 40) * 0.12 : 1;
+        hurt(target, c.dmg * rage, c.atk);
+        if (target.ability === 'reflect' && c.range < 40) c.hp -= c.dmg * ABILITY.reflect * DAMAGE.thorn[c.arm];
+        if (c.splash) {
+          s.fighters.forEach(function (f) {
+            if (f !== target && f.hp > 0 && Math.hypot(f.x - target.x, f.y - target.y) < 50) {
+              hurt(f, c.dmg * rage * c.splash, c.atk);
+            }
+          });
+          if (ev) ev.push({ k: 'ring', side: i, x: target.x, y: target.y, r: 50, foe: true });
+        }
+        if (ev) ev.push({ k: 'hit', side: i, x: target.x, y: target.y, atk: c.atk, foe: true });
+      }
+
+      function stepLane(s, other, n, dt, ev, i) {
+        var F = s.fighters, C = s.creeps, k, e, t;
+        s.t += dt;
+        while (s.spawn.length && s.spawn[0].t <= s.t) {
+          var sp = s.spawn.shift();
+          C.push(makeCreep(sp.def, sp.x));
+        }
+
+        var inLane = s.spawn.length > 0;
+        for (k = 0; k < C.length && !inLane; k++) if (!C[k].leaked) inLane = true;
+
+        // Defenders
+        for (k = 0; k < F.length; k++) {
+          e = F[k];
+          e.px = e.x; e.py = e.y;
+          if (e.hp <= 0) continue;
+          e.cd -= dt;
+          e.think -= dt;
+          if (e.ability === 'heal' || e.ability === 'aura') {
+            e.pulse -= dt;
+            if (e.pulse <= 0) {
+              e.pulse += 0.5;
+              if (e.ability === 'heal') {
+                var weakest = null, low = 0.999;
+                for (t = 0; t < F.length; t++) {
+                  var ally = F[t];
+                  if (ally.hp <= 0 || ally.hp / ally.maxHp >= low) continue;
+                  if (Math.hypot(ally.x - e.x, ally.y - e.y) > ABILITY.heal.reach) continue;
+                  low = ally.hp / ally.maxHp;
+                  weakest = ally;
+                }
+                if (weakest) {
+                  weakest.hp = Math.min(weakest.maxHp, weakest.hp + e.dmg * ABILITY.heal.share * 0.5);
+                  if (ev) ev.push({ k: 'heal', side: i, x: weakest.x, y: weakest.y });
+                }
+              } else {
+                for (t = 0; t < C.length; t++) {
+                  if (C[t].hp > 0 && Math.hypot(C[t].x - e.x, C[t].y - e.y) < ABILITY.aura.reach + C[t].r) {
+                    hurt(C[t], e.dmg * ABILITY.aura.share * 0.5, 'toxin');
+                    C[t].weak = 0.7;
+                  }
+                }
+              }
+            }
+          }
+          if (e.think <= 0 || !e.target || e.target.hp <= 0) {
+            e.think = 0.3;
+            e.target = nearest(C, e.x, e.y, inLane ? Math.max(120, e.range + 30) : 9999);
+          }
+          if (!e.target) {
+            walk(e, e.hx, e.hy, dt);
+          } else if (gap(e, e.target) > e.range) {
+            walk(e, e.target.x, e.target.y, dt);
+          } else if (e.cd <= 0) {
+            e.cd = 1 / e.rate;
+            if (e.range > 40) {
+              s.shots.push({ from: e, target: e.target, x: e.x, y: e.y, px: e.x, py: e.y, spd: 330, atk: e.atk, team: 0 });
+              if (ev) ev.push({ k: 'shoot', side: i });
+            } else {
+              strikeFromFighter(s, e, e.target, ev, i);
+            }
+          }
+        }
+
+        // Swarm and mercenaries
+        for (k = 0; k < C.length; k++) {
+          e = C[k];
+          e.px = e.x; e.py = e.y;
+          if (e.hp <= 0) continue;
+          e.cd -= dt;
+          e.think -= dt;
+          if (e.weak > 0) e.weak -= dt;
+          if (e.poisonTime > 0) {
+            e.poisonTime -= dt;
+            hurt(e, e.poison * dt, 'toxin');
+            if (e.poisonTime <= 0) e.poison = 0;
+          }
+          if (e.think <= 0 || (e.target && e.target.hp <= 0)) {
+            e.think = 0.3;
+            e.target = e.y < FRONT ? null : nearest(F, e.x, e.y, Math.max(95, e.range + 20));
+          }
+          if (e.target) {
+            if (gap(e, e.target) > e.range) {
+              walk(e, e.target.x, e.target.y, dt);
+            } else if (e.cd <= 0) {
+              e.cd = 1 / e.rate;
+              if (e.range > 40) {
+                s.shots.push({ from: e, target: e.target, x: e.x, y: e.y, px: e.x, py: e.y, spd: 280, atk: e.atk, team: 1 });
+              } else {
+                strikeFromCreep(s, e, e.target, ev, i);
+              }
+            }
+            continue;
+          }
+          var dc = Math.hypot(LANE.coreX - e.x, LANE.coreY - e.y) - LANE.coreR - e.r;
+          if (e.y > LANE.bottom && !e.leaked) {
+            e.leaked = true;
+            s.leaks++;
+            s.stats.leaks++;
+            other.gold += e.bounty * 0.5;
+            other.stats.bonus += e.bounty * 0.5;
+            if (ev) ev.push({ k: 'leak', side: i, x: e.x, y: e.y });
+          }
+          if (dc > e.range) {
+            if (e.y < LANE.bottom) walk(e, e.x, LANE.bottom + 20, dt);
+            else walk(e, LANE.coreX, LANE.coreY, dt);
+          } else if (e.cd <= 0) {
+            e.cd = 1 / e.rate;
+            s.core.hp -= e.dmg / coreShell(n);
+            if (ev) ev.push({ k: 'core', side: i, x: LANE.coreX, y: LANE.coreY });
+          }
+        }
+
+        // Reactor core
+        s.core.cd -= dt;
+        if (s.core.cd <= 0) {
+          t = nearest(C, LANE.coreX, LANE.coreY, 135);
+          if (t) {
+            s.core.cd = 0.6;
+            var hit = coreDamage(s.core, n);
+            t.hp -= hit;
+            for (k = 0; k < C.length; k++) {
+              if (C[k] !== t && C[k].hp > 0 && Math.hypot(C[k].x - t.x, C[k].y - t.y) < 45) C[k].hp -= hit * 0.5;
+            }
+            if (ev) ev.push({ k: 'beam', side: i, x: LANE.coreX, y: LANE.coreY, x2: t.x, y2: t.y, core: true });
+          }
+        }
+
+        // Shots
+        for (k = s.shots.length - 1; k >= 0; k--) {
+          var p = s.shots[k];
+          p.px = p.x; p.py = p.y;
+          if (p.target.hp <= 0) { s.shots.splice(k, 1); continue; }
+          var dx = p.target.x - p.x, dy = p.target.y - p.y, d = Math.sqrt(dx * dx + dy * dy);
+          if (d <= p.spd * dt + 4) {
+            if (p.team === 0) strikeFromFighter(s, p.from, p.target, ev, i);
+            else strikeFromCreep(s, p.from, p.target, ev, i);
+            s.shots.splice(k, 1);
+          } else {
+            p.x += dx / d * p.spd * dt;
+            p.y += dy / d * p.spd * dt;
+          }
+        }
+
+        // The fallen
+        for (k = C.length - 1; k >= 0; k--) {
+          if (C[k].hp > 0) continue;
+          if (!C[k].leaked) s.gold += C[k].bounty;
+          s.stats.kills++;
+          if (ev) ev.push({ k: 'die', side: i, x: C[k].x, y: C[k].y, foe: true });
+          C.splice(k, 1);
+        }
+        for (k = F.length - 1; k >= 0; k--) {
+          if (F[k].hp > 0) continue;
+          if (ev) ev.push({ k: 'die', side: i, x: F[k].x, y: F[k].y });
+          F.splice(k, 1);
+        }
+
+        spread(F, dt);
+        spread(C, dt);
+        s.cleared = s.spawn.length === 0 && C.length === 0;
+      }
+
+      function startWave(g) {
+        if (g.phase !== 'build') return false;
+        var a = g.sides[0], b = g.sides[1];
+        g.report = null;
+        a.received = b.queue;
+        b.received = a.queue;
+        a.stats.sent += a.queue.length;
+        b.stats.sent += b.queue.length;
+        a.queue = [];
+        b.queue = [];
+        // The same positions for both lanes: nobody gets the luckier swarm.
+        var twin = { rng: g.rng };
+        prepareLane(a, g.wave, a.received, g);
+        prepareLane(b, g.wave, b.received, twin);
+        a.goldBefore = a.gold;
+        b.goldBefore = b.gold;
+        g.phase = 'battle';
+        return true;
+      }
+
+      function endWave(g) {
+        g.report = { wave: g.wave, sides: [] };
+        g.sides.forEach(function (s) {
+          var essence = s.workers * WORKER_YIELD;
+          var heal = Math.min(coreMax(s.core) - s.core.hp, coreRegen(s.core));
+          var bounty = Math.round(s.gold - s.goldBefore);
+          s.gold = Math.round(s.gold + s.income);
+          s.essence += essence;
+          s.core.hp += heal;
+          s.fighters = [];
+          s.shots = [];
+          s.units.forEach(function (u) { u.fresh = 0; });
+          g.report.sides.push({ income: s.income, bounty: bounty, essence: essence, leaks: s.leaks });
+        });
+        g.wave++;
+        g.phase = 'build';
+        g.events.push({ k: 'wave-end' });
+      }
+
+      function step(g, dt) {
+        if (g.phase !== 'battle') return;
+        var a = g.sides[0], b = g.sides[1], ev = g.events;
+        if (!a.cleared) stepLane(a, b, g.wave, dt, ev, 0);
+        if (!b.cleared) stepLane(b, a, g.wave, dt, ev, 1);
+        if (a.core.hp <= 0 || b.core.hp <= 0) {
+          a.core.hp = Math.max(0, a.core.hp);
+          b.core.hp = Math.max(0, b.core.hp);
+          g.winner = a.core.hp > 0 ? 0 : (b.core.hp > 0 ? 1 : -1);
+          g.phase = 'over';
+          ev.push({ k: 'over' });
+        } else if (a.cleared && b.cleared) {
+          endWave(g);
+        }
+      }
+
+      /* ---------- computer opponent ---------- */
+
+      // Trial run of one lane, without touching the real game.
+      function rehearse(side, n, sends, salt) {
+        var copy = {
+          gold: 0, essence: 0, income: 0, workers: 0,
+          core: { hp: side.core.hp, attack: side.core.attack, armor: side.core.armor, regen: side.core.regen, cd: 0 },
+          units: side.units, stats: { kills: 0, leaks: 0, sent: 0, bonus: 0 }
+        };
+        var dummy = { gold: 0, stats: { bonus: 0 } };
+        prepareLane(copy, n, sends, { rng: 7919 * n + (salt || 0) });
+        var total = 0, left = 0;
+        copy.fighters.forEach(function (f) { total += f.maxHp; });
+        for (var t = 0; t < 900 && !copy.cleared && copy.core.hp > 0; t++) stepLane(copy, dummy, n, 0.1, null, 0);
+        copy.fighters.forEach(function (f) { left += Math.max(0, f.hp); });
+        return {
+          leaks: copy.leaks + (copy.core.hp <= 0 ? copy.spawn.length + 5 : 0),
+          coreLost: side.core.hp - Math.max(0, copy.core.hp),
+          dead: copy.core.hp <= 0,
+          health: total ? left / total : 0,
+          time: copy.t
+        };
+      }
+
+      function danger(res, side) {
+        return res.leaks * 0.6 + res.coreLost / side.core.hp * 12 + (res.dead ? 10 : 0) + (1 - res.health) * 1.5;
+      }
+
+      // A free cell that suits the unit: melee in front, ranged behind, from the middle outwards.
+      function chooseCell(side, type) {
+        var u = UNITS[type], rows = u.range > 40 ? [3, 4, 2, 5, 1, 0] : [1, 2, 0, 3, 4, 5];
+        if (type === 'moss') rows = [2, 3, 4, 1, 5, 0];
+        for (var a = 0; a < rows.length; a++) {
+          for (var d = 0; d <= 4; d++) {
+            var cols = d ? [4 - d, 4 + d] : [4];
+            for (var b = 0; b < cols.length; b++) if (!unitAt(side, cols[b], rows[a])) return { c: cols[b], r: rows[a] };
+          }
+        }
+        return null;
+      }
+
+      var AI = {
+        easy:   { tries: 1, slack: 5.0, workers: [1, 2, 2, 3, 3, 4, 4, 5], guess: 0,   press: false, waste: 0.35 },
+        normal: { tries: 3, slack: 2.4, workers: [2, 3, 4, 5, 6, 6, 7, 7], guess: 0.6, press: false, waste: 0.1 },
+        hard:   { tries: 8, far: 1,    slack: 1.6, workers: [3, 4, 6, 7, 8, 9, 9, 9], guess: 1,   press: true,  waste: 0 }
+      };
+
+      function typeScore(type, w) {
+        var u = UNITS[type];
+        return DAMAGE[u.atk][w.arm] / DAMAGE[w.atk][u.arm];
+      }
+
+      // The options worth a trial run: new units and upgrades, best match first.
+      function options(g, i, n, cfg) {
+        var s = g.sides[i], w = waveInfo(n), list = [];
+        UNIT_KEYS.forEach(function (type) {
+          if (UNITS[type].cost <= s.gold && chooseCell(s, type)) {
+            list.push({ build: type, cost: UNITS[type].cost, score: typeScore(type, w) });
+          }
+        });
+        s.units.forEach(function (u) {
+          var cost = upgradeCost(u);
+          if (cost <= s.gold) list.push({ upgrade: u.id, cost: cost, score: typeScore(u.type, w) * 1.05 });
+        });
+        list.forEach(function (o) { o.score *= 1 + (random(g) - 0.5) * (cfg.tries > 1 ? 0.3 : 1.2); });
+        list.sort(function (a, b) { return b.score - a.score; });
+        var seen = {};
+        return list.filter(function (o) {
+          var key = o.build || 'up' + unitById(s, o.upgrade).type + unitById(s, o.upgrade).level;
+          if (seen[key]) return false;
+          seen[key] = true;
+          return true;
+        }).slice(0, cfg.tries);
+      }
+
+      function apply(g, i, o) {
+        if (o.build) {
+          var cell = chooseCell(g.sides[i], o.build);
+          return cell && build(g, i, o.build, cell.c, cell.r);
+        }
+        return upgrade(g, i, o.upgrade);
+      }
+
+      function undo(g, i, o, made) {
+        var s = g.sides[i];
+        if (o.build) {
+          sell(g, i, made.id);
+        } else {
+          var u = unitById(s, o.upgrade);
+          u.level--; u.paid -= o.cost; u.fresh -= o.cost; s.gold += o.cost;
+        }
+      }
+
+      function guessSends(essence, n) {
+        var list = [], order = n > 7 ? ['behemoth', 'goliath', 'fiend', 'scout'] : ['goliath', 'fiend', 'scout'];
+        order.forEach(function (key) {
+          while (essence >= SENDS[key].cost && list.length < 8) { essence -= SENDS[key].cost; list.push(key); }
+        });
+        return list;
+      }
+
+      // Plans one build phase. A generator, so the page can spread the trial runs over several frames.
+      // How badly the lane would do: in the coming wave and, for a far-sighted opponent, two waves later.
+      function outlook(s, n, sends, cfg) {
+        var d = danger(rehearse(s, n, sends), s);
+        if (cfg.far) d += cfg.far * danger(rehearse(s, n + 2, sends), s);
+        return d;
+      }
+
+      function* plan(g, i) {
+        var cfg = AI[g.level] || AI.normal;
+        var s = g.sides[i], foe = g.sides[1 - i], n = g.wave;
+        // It sees the other lane as everybody does, but not what is being sent right now.
+        var expected = guessSends(foe.workers * WORKER_YIELD * cfg.guess + (n === 1 ? 20 * cfg.guess : 0), n);
+        var ahead, round, res, best, o, k, made, list;
+
+        for (ahead = 0; ahead < 2; ahead++) {
+          for (round = 0; round < 30; round++) {
+            res = rehearse(s, n + ahead, expected);
+            var now = outlook(s, n + ahead, expected, cfg);
+            yield;
+            if (danger(res, s) <= cfg.slack * (ahead ? 1.6 : 1)) break;
+            list = options(g, i, n + ahead, cfg);
+            if (!list.length) break;
+            best = list[0];
+            if (list.length > 1) {
+              var gain = -Infinity;
+              for (k = 0; k < list.length; k++) {
+                o = list[k];
+                made = apply(g, i, o);
+                var after = outlook(s, n + ahead, expected, cfg);
+                undo(g, i, o, made);
+                yield;
+                var value = (now - after) / o.cost + o.score * 0.002;
+                if (value > gain) { gain = value; best = o; }
+              }
+            }
+            apply(g, i, best);
+          }
+          // Lane looks safe: put the rest into the economy first, then into the wave after.
+          if (ahead === 0) {
+            var goal = cfg.workers[Math.min(n, cfg.workers.length) - 1];
+            while (s.workers < goal && n < 12 && buyWorker(g, i)) { /* keep buying */ }
+            if (random(g) < cfg.waste) break;
+          }
+        }
+
+        // Essence: core, pressure or income
+        var hurtCore = s.core.hp / coreMax(s.core) < 0.65;
+        if (hurtCore) {
+          var part = s.core.armor <= s.core.regen ? 'armor' : 'regen';
+          if (!upgradeCore(g, i, part)) upgradeCore(g, i, 'attack');
+        }
+        if (cfg.press) {
+          var strike = guessSends(s.essence, 9);
+          res = rehearse(foe, n, strike, 1);
+          yield;
+          var calm = rehearse(foe, n, [], 1);
+          yield;
+          if (strike.length && (res.dead || res.coreLost - calm.coreLost > foe.core.hp * 0.12)) {
+            strike.forEach(function (key) { send(g, i, key); });
+          } else if (n % 4 !== 3 || s.essence > 260) {
+            while (send(g, i, s.essence % 40 >= 20 ? 'scout' : 'fiend') || send(g, i, 'scout')) { /* income */ }
+          }
+        } else if (random(g) >= cfg.waste) {
+          var big = n > 4 && random(g) < 0.4;
+          if (big) while (send(g, i, 'behemoth') || send(g, i, 'goliath')) { /* pressure */ }
+          while (send(g, i, random(g) < 0.5 ? 'fiend' : 'scout') || send(g, i, 'scout')) { /* income */ }
+        }
+      }
+
+      function planNow(g, i) {
+        var it = plan(g, i);
+        while (!it.next().done) { /* run to the end */ }
+      }
+
+      return {
+        STEP: STEP, MAX_WAVES: MAX_WAVES, LANE: LANE, DAMAGE: DAMAGE, ABILITY: ABILITY,
+        UNITS: UNITS, UNIT_KEYS: UNIT_KEYS, SENDS: SENDS, SEND_KEYS: SEND_KEYS,
+        CORE_UPGRADES: CORE_UPGRADES, CORE_MAX: CORE_MAX, MAX_LEVEL: MAX_LEVEL, WORKER_YIELD: WORKER_YIELD,
+        newGame: newGame, waveInfo: waveInfo, unitStats: unitStats, cellPos: cellPos,
+        unitAt: unitAt, unitById: unitById, upgradeCost: upgradeCost, sellValue: sellValue,
+        workerCost: workerCost, coreCost: coreCost, coreMax: coreMax, coreRegen: coreRegen,
+        build: build, upgrade: upgrade, sell: sell, buyWorker: buyWorker, send: send, unsend: unsend,
+        upgradeCore: upgradeCore, startWave: startWave, step: step, rehearse: rehearse, plan: plan, planNow: planNow
+      };
+    })();
+  </script>
+
+  <script id="page">
+    (function () {
+      'use strict';
+      var E = BioEngine, LANE = E.LANE;
+      var $ = function (id) { return document.getElementById(id); };
+
+      /* ---------- storage and settings ---------- */
+
+      function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+      function write(key, value) {
+        try {
+          if (value === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, value);
+        } catch (e) { /* storage blocked: the game works, it just does not remember */ }
+      }
+      function readJson(key) { try { return JSON.parse(read(key)); } catch (e) { return null; } }
+
+      var lang = 'de';
+      try { lang = localStorage.getItem('manualai_lang') === 'en' ? 'en' : 'de'; } catch (e) { /* default */ }
+      var soundEnabled = read('manualai_sound') !== 'false';
+      var theme = document.documentElement.getAttribute('data-theme');
+      var SAVE_KEY = 'manualai_biomancer_save', RECORD_KEY = 'manualai_biomancer_record', SPEED_KEY = 'manualai_biomancer_speed';
+      var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+      /* ---------- texts ---------- */
+
+      var I18N = {
+        de: {
+          title: 'Biomancer Garrison — Legion TD Taktik | manualAI',
+          toHub: 'Zurück zu manualAI', help: 'Anleitung', langLabel: 'Auf Englisch wechseln', soundLabel: 'Ton an oder aus', themeLabel: 'Hell oder dunkel',
+          arena: 'Spielfeld', shop: 'Ausbau', you: 'Du', rival: 'Rivale', computer: '(Computer)', wave: 'Welle', overtime: 'Überzeit',
+          gold: 'Gold', essence: 'Essenz', income: 'Einkommen', tabUnits: 'Bauen', tabSends: 'Söldner', tabCore: 'Kern',
+          canvasLabel: 'Deine Bahn. Pfeiltasten bewegen das Feld, Eingabe baut oder wählt aus.',
+          sub: function (s) { return '+' + s.income + ' Gold · ' + s.workers + (s.workers === 1 ? ' Extraktor' : ' Extraktoren'); },
+          startWave: function (n) { return 'Welle ' + n + ' starten'; }, running: 'Welle läuft', speed: 'Spieltempo',
+          keys: '<kbd>1</kbd>–<kbd>6</kbd> Einheit · <kbd>Pfeile</kbd> Feld · <kbd>Enter</kbd> bauen · <kbd>U</kbd> aufrüsten · <kbd>X</kbd> verkaufen · <kbd>Leertaste</kbd> Welle · <kbd>T</kbd> Tempo',
+          units: {
+            thorn: ['Dornen\u00adwächter', 'Nahkampf. Dornenhaut: ein Viertel jedes Nahkampftreffers geht an den Angreifer zurück.'],
+            spore: ['Sporen-Speier', 'Fernkampf. Vergiftet: 3 Sekunden lang zusätzlicher Schaden.'],
+            needle: ['Nadel\u00adranke', 'Große Reichweite. Durchschuss: trifft einen zweiten Gegner in der Nähe.'],
+            chitin: ['Chitin-Koloss', 'Zäher Nahkampf. Flächenhieb: trifft alle Gegner rund um das Ziel.'],
+            moss: ['Heilmoos', 'Fernkampf. Heilt laufend die am schwersten verletzte Einheit in der Nähe.'],
+            hydra: ['Säure-Hydra', 'Fernkampf. Säure-Aura: verätzt nahe Gegner, sie erleiden 15 % mehr Schaden.']
+          },
+          sends: {
+            scout: ['Schwirrdrohne', 'Schnell und schwach. Viel Einkommen je Essenz.'],
+            fiend: ['Gift-Skorpion', 'Greift aus der Ferne an.'],
+            goliath: ['Bio-Goliath', 'Zäher Brocken für die erste Reihe.'],
+            behemoth: ['Mutanten-Leviathan', 'Trifft mehrere Einheiten auf einmal. Wenig Einkommen, viel Druck.']
+          },
+          core: {
+            attack: ['Kernstrahl', 'Der Kern trifft härter.'],
+            armor: ['Kernhülle', 'Mehr Leben, sofort aufgefüllt.'],
+            regen: ['Kernheilung', 'Mehr Heilung nach jeder Welle.']
+          },
+          worker: ['Extraktor', function (n) { return '+' + n + ' Essenz nach jeder Welle.'; }],
+          waves: ['Blattläufer', 'Schlickkriecher', 'Panzerasseln', 'Giftmotten', 'Modermutter', 'Splitterkrebse', 'Speiquallen', 'Wurzelbeißer', 'Rammkäfer', 'Zwillingslarven', 'Gallertriesen', 'Stachelschützen', 'Rostzangen', 'Gischtschwarm', 'Der Altwurm'],
+          atk: { thorn: 'Dorn', toxin: 'Gift', crush: 'Wucht' }, arm: { hide: 'Haut', shell: 'Panzer', slime: 'Schleim' },
+          traits: { fast: 'schnell', swarm: 'Schwarm', ranged: 'schießt', boss: 'Boss', bosses: '2 Bosse' },
+          previewBody: function (arm, atk) { return 'Körper <b>' + arm + '</b>: schwach gegen <b>' + atk + '</b>.'; },
+          previewAttack: function (atk, arm) { return 'Angriff <b>' + atk + '</b>: trifft <b>' + arm + '</b> hart.'; },
+          strong: 'stark', weak: 'schwach', level: 'Stufe', life: 'Leben', damage: 'Schaden', max: 'max.',
+          upgrade: function (c) { return 'Aufrüsten · ' + c + ' Gold'; }, topLevel: 'Höchste Stufe', sell: function (c) { return 'Verkaufen · +' + c; },
+          close: 'Schließen',
+          ess: 'Ess.', perWave: function (n) { return '+' + n + ' Einkommen'; }, coreLevel: function (a, b) { return a + ' / ' + b; },
+          sendNote: 'Söldner laufen mit der nächsten Welle auf der Bahn des Rivalen mit und werden mit jeder Welle stärker. Dein Einkommen steigt dauerhaft.',
+          coreNote: 'Kern-Ausbau kostet Essenz und erhöht dein Einkommen ebenfalls, aber er setzt den Rivalen nicht unter Druck.',
+          queued: 'Zurücknehmen:', takeBack: function (n) { return n + ' zurücknehmen'; },
+          coreHint: 'Extraktor: jede Welle mehr Essenz. Strahl trifft härter, Hülle bringt Leben, Heilung wirkt nach jeder Welle. Jeder Kern-Ausbau bringt auch 5 Einkommen.',
+          sendHint: 'Söldner greifen den Rivalen in der nächsten Welle an. Dein Einkommen steigt dauerhaft.',
+          noGold: 'Zu wenig Gold', noEssence: 'Zu wenig Essenz', onlyBuild: 'Bauen geht nur zwischen den Wellen',
+          waveStart: function (n, name) { return 'Welle ' + n + ': ' + name; }, incoming: function (t) { return 'Rivale schickt: ' + t; }, noSends: 'Keine Söldner vom Rivalen',
+          waveDone: function (n) { return 'Welle ' + n + ' vorbei'; },
+          waveSum: function (r) { return '+' + r.income + ' Einkommen, +' + r.bounty + ' Beute, +' + r.essence + ' Essenz'; },
+          leaks: function (n) { return n ? ', ' + n + ' durchgelassen' : ', nichts durchgelassen'; },
+          cell: function (r, c) { return 'Reihe ' + r + ', Spalte ' + c; }, free: 'frei', built: 'gebaut', upgraded: 'aufgerüstet', sold: 'verkauft', sent: 'geht mit der nächsten Welle los',
+          startTitle: 'Zwei Bahnen, zwei Reaktorkerne',
+          startText: 'Dieselbe Welle trifft dich und deinen Rivalen. Baue Verteidiger, schicke Söldner auf die andere Bahn und halte deinen Kern länger am Leben als er seinen.',
+          levelLegend: 'Wie stark soll der Computer sein?', easy: 'Leicht', normal: 'Normal', hard: 'Schwer',
+          easyText: 'Baut eher zufällig und wirtschaftet langsam.', normalText: 'Achtet auf die nächste Welle und baut sein Einkommen auf.', hardText: 'Plant voraus und schlägt zu, wenn deine Bahn wackelt.',
+          newGame: 'Neue Partie', resume: function (n) { return 'Weiter ab Welle ' + n; },
+          record: function (w, l) { return 'Bisher auf diesem Gerät: ' + w + (w === 1 ? ' Sieg, ' : ' Siege, ') + l + (l === 1 ? ' Niederlage.' : ' Niederlagen.'); },
+          helpTitle: 'So spielst du', gotIt: 'Alles klar', restart: 'Partie neu beginnen', again: 'Noch eine Partie',
+          helpBody: '<ol><li><b>Bauen:</b> Einheit wählen, freies Feld antippen. Tippst du eine Einheit an, kannst du sie aufrüsten oder verkaufen. In derselben Runde gibt es alles zurück, später 70 %.</li>' +
+            '<li><b>Welle:</b> Sie startet erst, wenn du es sagst. Danach stehen alle Einheiten geheilt wieder da, auch gefallene.</li>' +
+            '<li><b>Söldner:</b> Essenz kommt aus Extraktoren. Söldner greifen den Rivalen an und erhöhen dein Einkommen für den Rest der Partie.</li>' +
+            '<li><b>Kern:</b> Er schießt mit. Was durchkommt, bringt dir keine Beute, dem Rivalen aber die Hälfte.</li>' +
+            '<li><b>Ende:</b> Es verliert, wessen Kern zuerst fällt. Nach Welle 15 beginnt die Überzeit, dann werden die Wellen schnell stärker.</li></ol>' +
+            '<h3>Wer trifft wen?</h3>',
+          helpAfter: '<p class="note">Der Rivale ist ein einfaches Computerprogramm. Er spielt nach denselben Regeln wie du, mit demselben Startgold, und sieht nicht, welche Söldner du gerade schickst. Dein Spielstand bleibt nur auf diesem Gerät.</p>',
+          attackHead: 'Angriff', factor: function (v) { return v > 1 ? '+40 %' : (v < 1 ? '−30 %' : 'normal'); },
+          win: 'Gewonnen', lose: 'Verloren', draw: 'Unentschieden',
+          winText: 'Der Kern deines Rivalen ist gefallen, deiner steht.', loseText: 'Dein Reaktorkern ist gefallen.', drawText: 'Beide Kerne sind im selben Augenblick gefallen.',
+          stats: function (w, a, b) { return ['Erreicht: Welle ' + w, 'Einkommen: ' + a.income + ' (Rivale ' + b.income + ')', 'Söldner geschickt: ' + a.stats.sent + ' (Rivale ' + b.stats.sent + ')', 'Durchgelassen: ' + a.stats.leaks + ' (Rivale ' + b.stats.leaks + ')']; }
+        },
+        en: {
+          title: 'Biomancer Garrison — Legion TD Tactics | manualAI',
+          toHub: 'Back to manualAI', help: 'How to play', langLabel: 'Switch to German', soundLabel: 'Sound on or off', themeLabel: 'Light or dark',
+          arena: 'Playing field', shop: 'Build menu', you: 'You', rival: 'Rival', computer: '(computer)', wave: 'Wave', overtime: 'Overtime',
+          gold: 'Gold', essence: 'Essence', income: 'Income', tabUnits: 'Build', tabSends: 'Mercenaries', tabCore: 'Core',
+          canvasLabel: 'Your lane. Arrow keys move the cell, Enter builds or selects.',
+          sub: function (s) { return '+' + s.income + ' gold · ' + s.workers + (s.workers === 1 ? ' extractor' : ' extractors'); },
+          startWave: function (n) { return 'Start wave ' + n; }, running: 'Wave running', speed: 'Game speed',
+          keys: '<kbd>1</kbd>–<kbd>6</kbd> unit · <kbd>Arrows</kbd> cell · <kbd>Enter</kbd> build · <kbd>U</kbd> upgrade · <kbd>X</kbd> sell · <kbd>Space</kbd> wave · <kbd>T</kbd> speed',
+          units: {
+            thorn: ['Thorn Warden', 'Melee. Thorn skin: a quarter of every melee hit goes back to the attacker.'],
+            spore: ['Spore Spitter', 'Ranged. Poisons: extra damage for 3 seconds.'],
+            needle: ['Needle Vine', 'Long range. Piercing shot: also hits a second enemy nearby.'],
+            chitin: ['Chitin Colossus', 'Tough melee. Sweep: hits every enemy around the target.'],
+            moss: ['Mending Moss', 'Ranged. Keeps healing the most injured unit nearby.'],
+            hydra: ['Acid Hydra', 'Ranged. Acid aura: burns enemies nearby, they take 15% more damage.']
+          },
+          sends: {
+            scout: ['Buzz Drone', 'Fast and weak. High income per essence.'],
+            fiend: ['Venom Scorpion', 'Attacks from a distance.'],
+            goliath: ['Bio Goliath', 'A tough lump for the front row.'],
+            behemoth: ['Mutant Leviathan', 'Hits several units at once. Low income, high pressure.']
+          },
+          core: {
+            attack: ['Core beam', 'The core hits harder.'],
+            armor: ['Core shell', 'More health, filled up at once.'],
+            regen: ['Core healing', 'More healing after every wave.']
+          },
+          worker: ['Extractor', function (n) { return '+' + n + ' essence after every wave.'; }],
+          waves: ['Leaf Runners', 'Silt Crawlers', 'Armoured Woodlice', 'Venom Moths', 'Mother Mould', 'Shard Crabs', 'Spitting Jellies', 'Root Biters', 'Ram Beetles', 'Twin Larvae', 'Gel Giants', 'Quill Shooters', 'Rust Pincers', 'Foam Swarm', 'The Old Worm'],
+          atk: { thorn: 'Thorn', toxin: 'Toxin', crush: 'Crush' }, arm: { hide: 'Hide', shell: 'Shell', slime: 'Slime' },
+          traits: { fast: 'fast', swarm: 'swarm', ranged: 'shoots', boss: 'boss', bosses: '2 bosses' },
+          previewBody: function (arm, atk) { return '<b>' + arm + '</b> body: weak to <b>' + atk + '</b>.'; },
+          previewAttack: function (atk, arm) { return '<b>' + atk + '</b> attack: hits <b>' + arm + '</b> hard.'; },
+          strong: 'strong', weak: 'weak', level: 'Level', life: 'Health', damage: 'Damage', max: 'max.',
+          upgrade: function (c) { return 'Upgrade · ' + c + ' gold'; }, topLevel: 'Top level', sell: function (c) { return 'Sell · +' + c; },
+          close: 'Close',
+          ess: 'ess.', perWave: function (n) { return '+' + n + ' income'; }, coreLevel: function (a, b) { return a + ' / ' + b; },
+          sendNote: 'Mercenaries join the next wave in your rival’s lane and grow stronger with every wave. Your income rises for good.',
+          coreNote: 'Core upgrades cost essence and raise your income too, but they put no pressure on your rival.',
+          queued: 'Take back:', takeBack: function (n) { return 'Take back ' + n; },
+          coreHint: 'Extractor: more essence every wave. Beam hits harder, shell adds health, healing works after every wave. Each core upgrade also brings 5 income.',
+          sendHint: 'Mercenaries attack your rival in the next wave. Your income rises for good.',
+          noGold: 'Not enough gold', noEssence: 'Not enough essence', onlyBuild: 'You can only build between waves',
+          waveStart: function (n, name) { return 'Wave ' + n + ': ' + name; }, incoming: function (t) { return 'Your rival sends: ' + t; }, noSends: 'No mercenaries from your rival',
+          waveDone: function (n) { return 'Wave ' + n + ' is over'; },
+          waveSum: function (r) { return '+' + r.income + ' income, +' + r.bounty + ' bounty, +' + r.essence + ' essence'; },
+          leaks: function (n) { return n ? ', ' + n + ' got through' : ', nothing got through'; },
+          cell: function (r, c) { return 'Row ' + r + ', column ' + c; }, free: 'free', built: 'built', upgraded: 'upgraded', sold: 'sold', sent: 'leaves with the next wave',
+          startTitle: 'Two lanes, two reactor cores',
+          startText: 'The same wave hits you and your rival. Build defenders, send mercenaries into the other lane and keep your core alive longer than theirs.',
+          levelLegend: 'How strong should the computer be?', easy: 'Easy', normal: 'Normal', hard: 'Hard',
+          easyText: 'Builds rather randomly and grows slowly.', normalText: 'Looks at the next wave and builds up income.', hardText: 'Plans ahead and strikes when your lane is shaky.',
+          newGame: 'New game', resume: function (n) { return 'Continue at wave ' + n; },
+          record: function (w, l) { return 'On this device so far: ' + w + (w === 1 ? ' win, ' : ' wins, ') + l + (l === 1 ? ' loss.' : ' losses.'); },
+          helpTitle: 'How to play', gotIt: 'Got it', restart: 'Restart game', again: 'Play again',
+          helpBody: '<ol><li><b>Build:</b> choose a unit, tap a free cell. Tap a unit to upgrade or sell it. In the same round you get everything back, later 70%.</li>' +
+            '<li><b>Wave:</b> it only starts when you say so. Afterwards all units are back in place and healed, even the fallen.</li>' +
+            '<li><b>Mercenaries:</b> extractors bring essence. Mercenaries attack your rival and raise your income for the rest of the game.</li>' +
+            '<li><b>Core:</b> it shoots too. Whatever gets through brings you no bounty, but gives half of it to your rival.</li>' +
+            '<li><b>End:</b> whoever loses their core first loses the game. After wave 15 comes overtime, and the waves quickly grow stronger.</li></ol>' +
+            '<h3>What beats what?</h3>',
+          helpAfter: '<p class="note">Your rival is a simple computer program. It plays by the same rules as you, with the same starting gold, and cannot see which mercenaries you are sending. Your saved game stays on this device only.</p>',
+          attackHead: 'Attack', factor: function (v) { return v > 1 ? '+40%' : (v < 1 ? '−30%' : 'normal'); },
+          win: 'You won', lose: 'You lost', draw: 'Draw',
+          winText: 'Your rival’s core has fallen, yours still stands.', loseText: 'Your reactor core has fallen.', drawText: 'Both cores fell at the same moment.',
+          stats: function (w, a, b) { return ['Reached: wave ' + w, 'Income: ' + a.income + ' (rival ' + b.income + ')', 'Mercenaries sent: ' + a.stats.sent + ' (rival ' + b.stats.sent + ')', 'Got through: ' + a.stats.leaks + ' (rival ' + b.stats.leaks + ')']; }
+        }
+      };
+      function t() { return I18N[lang]; }
+
+      /* ---------- sound ---------- */
+
+      var audioCtx = null, lastSound = {};
+      var SOUNDS = {
+        build: ['sine', 260, 520, 0.12, 0.16], sell: ['sine', 420, 210, 0.12, 0.12], hit: ['triangle', 150, 70, 0.07, 0.07],
+        shoot: ['sine', 640, 300, 0.08, 0.04], leak: ['sawtooth', 220, 90, 0.25, 0.16], core: ['square', 110, 60, 0.12, 0.08],
+        win: ['sine', 330, 660, 0.4, 0.2], lose: ['sine', 300, 110, 0.6, 0.2], wave: ['triangle', 196, 294, 0.3, 0.16], no: ['square', 140, 120, 0.08, 0.05]
+      };
+      function playSound(name) {
         if (!soundEnabled) return;
+        var stamp = performance.now();
+        if (stamp - (lastSound[name] || -999) < 70) return;
+        lastSound[name] = stamp;
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           if (audioCtx.state === 'suspended') audioCtx.resume();
-          var now = audioCtx.currentTime;
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          var s = SOUNDS[name], at = audioCtx.currentTime, osc = audioCtx.createOscillator(), vol = audioCtx.createGain();
+          osc.type = s[0];
+          osc.frequency.setValueAtTime(s[1], at);
+          osc.frequency.exponentialRampToValueAtTime(s[2], at + s[3]);
+          vol.gain.setValueAtTime(s[4], at);
+          vol.gain.exponentialRampToValueAtTime(0.001, at + s[3]);
+          osc.connect(vol); vol.connect(audioCtx.destination);
+          osc.start(at); osc.stop(at + s[3]);
+        } catch (e) { /* no audio available */ }
+      }
 
-          if (type === 'build') {
-            osc.frequency.setValueAtTime(260, now);
-            osc.frequency.exponentialRampToValueAtTime(520, now + 0.12);
-            gain.gain.setValueAtTime(0.2, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-            osc.start(now); osc.stop(now + 0.12);
-          } else if (type === 'hit') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(140, now);
-            osc.frequency.exponentialRampToValueAtTime(60, now + 0.08);
-            gain.gain.setValueAtTime(0.18, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-            osc.start(now); osc.stop(now + 0.08);
-          } else if (type === 'shoot') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(600, now);
-            osc.frequency.exponentialRampToValueAtTime(220, now + 0.1);
-            gain.gain.setValueAtTime(0.12, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-            osc.start(now); osc.stop(now + 0.1);
-          } else if (type === 'leak') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(220, now);
-            osc.frequency.exponentialRampToValueAtTime(90, now + 0.25);
-            gain.gain.setValueAtTime(0.3, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-            osc.start(now); osc.stop(now + 0.25);
-          } else if (type === 'win') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(330, now);
-            osc.frequency.setValueAtTime(440, now + 0.1);
-            osc.frequency.setValueAtTime(660, now + 0.2);
-            gain.gain.setValueAtTime(0.25, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-            osc.start(now); osc.stop(now + 0.4);
+      /* ---------- state of the page ---------- */
+
+      var game = E.newGame('normal', 1), planning = null, started = false;
+      var buildType = 'thorn', picked = null, tab = 'units', lastSend = null, view = 0, cursor = { c: 4, r: 2, on: false }, hover = null;
+      var speed = Math.min(3, Math.max(1, parseInt(read(SPEED_KEY), 10) || 1));
+      var sparks = [], uiDirty = true, toastTimer = 0;
+      var canvas = $('gameCanvas'), ctx = canvas.getContext('2d');
+
+      function me() { return game.sides[0]; }
+      function foe() { return game.sides[1]; }
+      function say(text) { $('live').textContent = text; }
+      function toast(title, text, ms) {
+        $('toastTitle').textContent = title;
+        $('toastText').textContent = text || '';
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, ms || 1600);
+        say(title + '. ' + (text || ''));
+      }
+      function refuse(text) { playSound('no'); toast(text, '', 1100); }
+
+      function save() {
+        if (game.phase !== 'build' || !started) return;
+        game.events = [];
+        write(SAVE_KEY, JSON.stringify(game));
+      }
+      function loadSave() {
+        var g = readJson(SAVE_KEY);
+        var ok = g && g.v === 2 && g.phase === 'build' && g.sides && g.sides.length === 2 && g.sides.every(function (s) {
+          return s.core && isFinite(s.core.hp) && isFinite(s.gold) && Array.isArray(s.units) && s.units.every(function (u) { return E.UNITS[u.type]; });
+        });
+        return ok ? g : null;
+      }
+
+      function beginBuildPhase() {
+        planning = game.planned === game.wave ? null : E.plan(game, 1);
+        uiDirty = true;
+        save();
+      }
+      // The computer plans in small slices so the picture never stutters.
+      function planSlice(budget) {
+        if (!planning) return;
+        var end = performance.now() + budget;
+        while (performance.now() < end) {
+          if (planning.next().done) {
+            planning = null;
+            game.planned = game.wave;
+            uiDirty = true;
+            save();
+            return;
           }
-        } catch (e) {}
-      }
-
-      // Settings toggles
-      var soundBtn = document.getElementById('soundToggle');
-      function updateSoundBtn() {
-        soundBtn.textContent = soundEnabled ? '🔊 Ton' : '🔇 Stumm';
-      }
-      updateSoundBtn();
-      soundBtn.addEventListener('click', function() {
-        soundEnabled = !soundEnabled;
-        localStorage.setItem('manualai_sound', soundEnabled ? 'true' : 'false');
-        updateSoundBtn();
-      });
-
-      var lang = localStorage.getItem('manualai_lang') || 'de';
-      var langBtn = document.getElementById('langToggle');
-      var I18N = {
-        de: {
-          round: 'Welle', gold: 'Gold', essence: 'Synthese', income: 'Einkommen',
-          reactorCore: 'Reaktorkern', bioUnits: 'Bio-Verteidiger',
-          synthesizers: 'Synthese-Extraktoren', mercenaries: 'Söldner-Entsendungen',
-          startWave: '⚔️ Welle starten', waveInProgress: '⏳ Welle läuft...',
-          waveComplete: 'Welle abgewehrt! Einkommen gutgeschrieben.',
-          gameOver: 'Reaktorkern zerstört! Spiel vorbei.',
-          victory: 'Sieg! Alle 15 Schwärme überstanden!'
-        },
-        en: {
-          round: 'Wave', gold: 'Gold', essence: 'Essence', income: 'Income',
-          reactorCore: 'Reactor Core', bioUnits: 'Bio-Guardians',
-          synthesizers: 'Essence Extractors', mercenaries: 'Mercenary Dispatches',
-          startWave: '⚔️ Start Wave', waveInProgress: '⏳ Wave in Progress...',
-          waveComplete: 'Wave Defeated! Income added.',
-          gameOver: 'Reactor Core breached! Game Over.',
-          victory: 'Victory! All 15 swarms repelled!'
         }
-      };
-      function updateLang() {
-        var t = I18N[lang] || I18N.de;
-        document.querySelectorAll('[data-i18n]').forEach(function(el) {
-          var k = el.getAttribute('data-i18n');
-          if (t[k]) el.textContent = t[k];
-        });
-      }
-      updateLang();
-      langBtn.addEventListener('click', function() {
-        lang = lang === 'de' ? 'en' : 'de';
-        localStorage.setItem('manualai_lang', lang);
-        updateLang();
-      });
-
-      var themeBtn = document.getElementById('themeToggle');
-      var curTheme = localStorage.getItem('manualai_theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', curTheme);
-      themeBtn.addEventListener('click', function() {
-        curTheme = curTheme === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', curTheme);
-        localStorage.setItem('manualai_theme', curTheme);
-      });
-
-      // Game Data & Units
-      var UNIT_DEFS = {
-        thorn: { name: 'Dornenwächter', cost: 50, hp: 180, dmg: 18, range: 45, spd: 1.0, color: '#22c55e', type: 'melee' },
-        spore: { name: 'Sporen-Speier', cost: 80, hp: 120, dmg: 28, range: 170, spd: 0.9, color: '#f59e0b', type: 'ranged' },
-        chitin: { name: 'Chitin-Koloss', cost: 140, hp: 450, dmg: 32, range: 50, spd: 0.7, color: '#06b6d4', type: 'tank' },
-        hydra: { name: 'Säure-Hydra', cost: 220, hp: 380, dmg: 64, range: 140, spd: 1.1, color: '#a855f7', type: 'elite' }
-      };
-
-      var SEND_DEFS = {
-        scout: { name: 'Hetzer-Drohne', cost: 20, inc: 2 },
-        fiend: { name: 'Gift-Skorpion', cost: 40, inc: 5 },
-        goliath: { name: 'Bio-Goliath', cost: 80, inc: 12 },
-        behemoth: { name: 'Mutanten-Leviathan', cost: 150, inc: 25 }
-      };
-
-      // Game State
-      var wave = 1;
-      var maxWaves = 15;
-      var gold = 180;
-      var essence = 40;
-      var income = 18;
-      var workers = 1;
-      var coreHp = 100;
-      var waveRunning = false;
-      var selectedUnitType = 'thorn';
-
-      // Arena Grid (44x27 tiles at 20px)
-      var canvas = document.getElementById('gameCanvas');
-      var ctx = canvas.getContext('2d');
-      var TILE = 20;
-      var COLS = Math.floor(canvas.width / TILE);
-      var ROWS = Math.floor(canvas.height / TILE);
-
-      // Lanes & Core Position
-      // Lane spawns from top (Y: 0), units placed in player zone (Y: 140 to 420)
-      // Core is at bottom center (Y: 500)
-      var coreX = canvas.width / 2;
-      var coreY = canvas.height - 35;
-      var coreRadius = 30;
-
-      var defenders = [];
-      var creeps = [];
-      // Creeps of the running wave that have not entered the lane yet.
-      var spawnQueue = [];
-      var spawnTimer = 0;
-      var projectiles = [];
-      var particles = [];
-      // Respect the system setting "reduce motion": skip decorative hit/spark effects.
-      // The game loop, movement and timers keep running unchanged.
-      var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-
-      // UI Display Elements
-      var dispWave = document.getElementById('dispWave');
-      var dispGold = document.getElementById('dispGold');
-      var dispEssence = document.getElementById('dispEssence');
-      var dispIncome = document.getElementById('dispIncome');
-      var dispCoreHp = document.getElementById('dispCoreHp');
-      var dispWorkers = document.getElementById('dispWorkers');
-      var btnStartWave = document.getElementById('btnStartWave');
-      var btnWaveText = document.getElementById('btnWaveText');
-      var btnBuyWorker = document.getElementById('btnBuyWorker');
-      var roundAnnouncement = document.getElementById('roundAnnouncement');
-      var annTitle = document.getElementById('annTitle');
-      var annSub = document.getElementById('annSub');
-
-      function updateStatsUI() {
-        dispWave.textContent = wave + ' / ' + maxWaves;
-        dispGold.textContent = gold;
-        dispEssence.textContent = essence;
-        dispIncome.textContent = '+' + income;
-        dispCoreHp.textContent = Math.max(0, Math.round(coreHp)) + '%';
-        dispWorkers.textContent = workers;
-        btnBuyWorker.disabled = gold < 50;
-
-        document.querySelectorAll('.unit-card').forEach(function(card) {
-          var u = card.getAttribute('data-unit');
-          if (gold < UNIT_DEFS[u].cost) card.classList.add('disabled');
-          else card.classList.remove('disabled');
-        });
-
-        document.querySelectorAll('.send-card').forEach(function(card) {
-          var s = card.getAttribute('data-send');
-          if (essence < SEND_DEFS[s].cost) card.classList.add('disabled');
-          else card.classList.remove('disabled');
-        });
+        uiDirty = true;
       }
 
-      // Unit selection
-      document.querySelectorAll('.unit-card').forEach(function(card) {
-        card.addEventListener('click', function() {
-          var u = this.getAttribute('data-unit');
-          selectedUnitType = u;
-          document.querySelectorAll('.unit-card').forEach(function(c) { c.classList.remove('active'); });
-          card.classList.add('active');
-        });
-      });
-      document.querySelector('.unit-card[data-unit="thorn"]').classList.add('active');
+      function newGame(level) {
+        game = E.newGame(level, (Date.now() ^ (Math.random() * 0x7fffffff)) | 0);
+        openGame();
+      }
+      function openGame() {
+        started = true;
+        picked = null;
+        buildType = 'thorn';
+        view = 0;
+        sparks = [];
+        showTab('units');
+        beginBuildPhase();
+        layout();
+        if (!dual) window.scrollTo(0, document.querySelector('.topbar').offsetHeight);
+      }
 
-      // Buy Worker
-      btnBuyWorker.addEventListener('click', function() {
-        if (gold >= 50) {
-          gold -= 50;
-          workers++;
-          playSound('build');
-          updateStatsUI();
-        }
-      });
+      /* ---------- actions ---------- */
 
-      // Send Mercenary
-      document.querySelectorAll('.send-card').forEach(function(card) {
-        card.addEventListener('click', function() {
-          var s = this.getAttribute('data-send');
-          var def = SEND_DEFS[s];
-          if (essence >= def.cost) {
-            essence -= def.cost;
-            income += def.inc;
-            playSound('build');
-            showAnnouncement('SÖLDNER ENTSANDT!', '+' + def.inc + ' Gold Einkommen dauerhaft', 1200);
-            updateStatsUI();
-          }
-        });
-      });
+      function canBuildNow() {
+        if (game.phase === 'build') return true;
+        refuse(t().onlyBuild);
+        return false;
+      }
+      function done(sound, text) {
+        playSound(sound);
+        if (text) say(text);
+        uiDirty = true;
+        save();
+      }
+      function tryBuild(c, r) {
+        if (!canBuildNow()) return;
+        if (me().gold < E.UNITS[buildType].cost) { refuse(t().noGold); return; }
+        if (E.build(game, 0, buildType, c, r)) done('build', t().units[buildType][0] + ' ' + t().built);
+      }
+      function tryUpgrade() {
+        var u = pickedUnit();
+        if (!u || picked.side !== 0 || !canBuildNow() || u.level >= E.MAX_LEVEL) return;
+        if (E.upgrade(game, 0, u.id)) done('build', t().units[u.type][0] + ' ' + t().upgraded + ', ' + t().level + ' ' + u.level);
+        else refuse(t().noGold);
+      }
+      function trySell() {
+        var u = pickedUnit();
+        if (!u || picked.side !== 0 || !canBuildNow()) return;
+        E.sell(game, 0, u.id);
+        picked = null;
+        done('sell', t().units[u.type][0] + ' ' + t().sold);
+      }
+      function pickedUnit() { return picked ? E.unitById(game.sides[picked.side], picked.id) : null; }
 
-      // Canvas Interaction: Place Defender (supports mouse and mobile touch)
-      function handleCanvasInput(clientX, clientY) {
-        if (waveRunning) return;
-        var rect = canvas.getBoundingClientRect();
-        var scaleX = canvas.width / rect.width;
-        var scaleY = canvas.height / rect.height;
-        var x = (clientX - rect.left) * scaleX;
-        var y = (clientY - rect.top) * scaleY;
-
-        // Valid build zone: Y between 160 and 460
-        if (y < 160 || y > 460) return;
-
-        var def = UNIT_DEFS[selectedUnitType];
-        if (gold >= def.cost) {
-          // Check collision with other defenders
-          var overlap = defenders.some(function(d) {
-            var dx = d.x - x, dy = d.y - y;
-            return Math.sqrt(dx*dx + dy*dy) < 26;
-          });
-          if (overlap) return;
-
-          gold -= def.cost;
-          defenders.push({
-            type: selectedUnitType,
-            x: x, y: y,
-            hp: def.hp, maxHp: def.hp,
-            dmg: def.dmg, range: def.range,
-            spd: def.spd,
-            cooldown: 0,
-            color: def.color,
-            target: null
-          });
-          playSound('build');
-          updateStatsUI();
+      function useCell(side, c, r) {
+        var u = E.unitAt(game.sides[side], c, r);
+        if (u) {
+          picked = { side: side, id: u.id };
+          say(t().units[u.type][0] + ', ' + t().level + ' ' + u.level);
+          uiDirty = true;
+        } else if (pickedUnit()) {
+          picked = null;
+          uiDirty = true;
+        } else if (side === 0) {
+          tryBuild(c, r);
         }
       }
 
-      canvas.addEventListener('click', function(e) {
-        handleCanvasInput(e.clientX, e.clientY);
-      });
-      canvas.addEventListener('touchstart', function(e) {
-        if (e.touches && e.touches[0]) {
-          e.preventDefault();
-          handleCanvasInput(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: false });
-
-      // Spawn Creep Wave
       function startWave() {
-        if (waveRunning || coreHp <= 0 || wave > maxWaves) return;
-        waveRunning = true;
-        btnStartWave.disabled = true;
-        btnWaveText.textContent = lang === 'en' ? '⏳ Wave in Progress...' : '⏳ Welle läuft...';
+        if (!started || game.phase !== 'build') return;
+        while (planning) planSlice(1000);
+        write(SAVE_KEY, JSON.stringify(game));
+        picked = null;
+        E.startWave(game);
+        looked = false;
+        var counts = {};
+        me().received.forEach(function (k) { counts[k] = (counts[k] || 0) + 1; });
+        var text = Object.keys(counts).map(function (k) { return counts[k] + ' × ' + t().sends[k][0]; }).join(', ');
+        toast(t().waveStart(game.wave, t().waves[E.waveInfo(game.wave).index]), text ? t().incoming(text) : t().noSends, 2200);
+        playSound('wave');
+        uiDirty = true;
+      }
 
-        showAnnouncement(
-          (lang === 'en' ? 'WAVE ' : 'WELLE ') + wave,
-          (lang === 'en' ? 'Mutant swarm advancing!' : 'Mutanten-Schwarm rückt vor!'),
-          1600
-        );
+      function finish() {
+        write(SAVE_KEY, null);
+        started = false;
+        var rec = readJson(RECORD_KEY) || {}, level = rec[game.level] || { w: 0, l: 0 };
+        if (game.winner === 0) level.w++;
+        else if (game.winner === 1) level.l++;
+        rec[game.level] = level;
+        write(RECORD_KEY, JSON.stringify(rec));
+        playSound(game.winner === 0 ? 'win' : 'lose');
+        renderEnd();
+        setTimeout(function () { if (game.phase === 'over') open($('endDialog')); }, 900);
+      }
 
-        creeps = [];
-        spawnQueue = [];
-        spawnTimer = 0;
-        var creepCount = 8 + wave * 4;
-        var baseHp = 50 + wave * 38;
-        var baseDmg = 10 + wave * 4;
-        var bounty = Math.max(3, Math.round(18 / (wave + 1)));
+      /* ---------- side panel and texts ---------- */
 
-        for (var i = 0; i < creepCount; i++) {
-          spawnQueue.push({
-            x: 60 + Math.random() * (canvas.width - 120),
-            y: -20,
-            hp: baseHp, maxHp: baseHp,
-            dmg: baseDmg,
-            spd: 1.1 + (wave % 3 === 0 ? 0.4 : 0),
-            bounty: bounty,
-            color: wave % 5 === 0 ? '#ef4444' : (wave % 2 === 0 ? '#ec4899' : '#eab308'),
-            target: null,
-            cooldown: 0
-          });
+      function open(dialog) { if (!dialog.open) dialog.showModal(); }
+
+      function applyLang() {
+        document.documentElement.lang = lang;
+        document.title = t().title;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t()[el.getAttribute('data-i18n')]; });
+        document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+          var text = t()[el.getAttribute('data-i18n-aria')];
+          el.setAttribute('aria-label', text);
+          if (el.tagName !== 'CANVAS' && el.tagName !== 'SECTION' && el.tagName !== 'ASIDE') el.title = text;
+        });
+        $('langToggle').textContent = lang === 'de' ? 'EN' : 'DE';
+        $('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+        $('soundToggle').setAttribute('aria-pressed', String(soundEnabled));
+        $('keys').innerHTML = t().keys;
+        var kinds = Object.keys(E.DAMAGE), bodies = Object.keys(E.DAMAGE.thorn);
+        $('helpBody').innerHTML = t().helpBody + '<table><tr><th>' + t().attackHead + '</th>' +
+          bodies.map(function (b) { return '<th>' + t().arm[b] + '</th>'; }).join('') + '</tr>' +
+          kinds.map(function (k) {
+            return '<tr><th>' + t().atk[k] + '</th>' + bodies.map(function (b) {
+              var v = E.DAMAGE[k][b];
+              return '<td class="' + (v > 1 ? 'good' : v < 1 ? 'bad' : '') + '">' + t().factor(v) + '</td>';
+            }).join('') + '</tr>';
+          }).join('') + '</table>' + t().helpAfter;
+        buildShop();
+        renderStart();
+        if (game.phase === 'over') renderEnd();
+        uiDirty = true;
+      }
+
+      function renderStart() {
+        var g = loadSave(), rec = readJson(RECORD_KEY) || {}, w = 0, l = 0;
+        Object.keys(rec).forEach(function (k) { w += rec[k].w || 0; l += rec[k].l || 0; });
+        $('record').textContent = w + l ? t().record(w, l) : '';
+        $('btnContinue').hidden = !g;
+        if (g) $('btnContinue').textContent = t().resume(g.wave);
+      }
+      function renderEnd() {
+        var key = game.winner === 0 ? 'win' : game.winner === 1 ? 'lose' : 'draw';
+        $('endTitle').textContent = t()[key];
+        $('endText').textContent = t()[key + 'Text'];
+        $('endStats').innerHTML = t().stats(game.wave, me(), foe()).map(function (x) { return '<li>' + x + '</li>'; }).join('');
+      }
+
+      function card(attrs, inner) { return '<button type="button" class="card" ' + attrs + '>' + inner + '</button>'; }
+      function buildShop() {
+        $('unitGrid').innerHTML = E.UNIT_KEYS.map(function (k) {
+          return card('data-unit="' + k + '"', '<canvas width="80" height="80" aria-hidden="true"></canvas><span class="name">' + t().units[k][0] +
+            '</span><span class="fit"></span><span class="price num">' + E.UNITS[k].cost + '</span><span class="desc">' + t().units[k][1] + ' ' +
+            t().atk[E.UNITS[k].atk] + ' · ' + t().arm[E.UNITS[k].arm] + '</span>');
+        }).join('');
+        $('sendGrid').innerHTML = E.SEND_KEYS.map(function (k) {
+          return card('data-send="' + k + '"', '<canvas width="80" height="80" aria-hidden="true"></canvas><span class="name">' + t().sends[k][0] +
+            '</span><span class="price ess num">' + E.SENDS[k].cost + ' ' + t().ess + '</span><span class="inc num" aria-hidden="true">+' + E.SENDS[k].income + '</span><span class="desc"><b>' + t().perWave(E.SENDS[k].income) + '.</b> ' +
+            t().sends[k][1] + ' ' + t().atk[E.SENDS[k].atk] + ' · ' + t().arm[E.SENDS[k].arm] + '</span>');
+        }).join('');
+        var glyphs = { attack: '✺', armor: '⬡', regen: '❋' };
+        $('coreGrid').innerHTML = card('data-worker="1"', '<span class="glyph" aria-hidden="true">⚗</span><span class="name">' + t().worker[0] + '<span class="short" aria-hidden="true"> ⚗</span>' +
+          ' <span class="lvl"></span></span><span class="price num"></span><span class="desc">' + t().worker[1](E.WORKER_YIELD) + '</span>') +
+          Object.keys(E.CORE_UPGRADES).map(function (k) {
+            return card('data-core="' + k + '"', '<span class="glyph" aria-hidden="true">' + glyphs[k] + '</span><span class="name">' + t().core[k][0] +
+              ' <span class="lvl"></span></span><span class="price ess num"></span><span class="desc"><b>' + t().perWave(E.CORE_UPGRADES[k].income) + '.</b> ' + t().core[k][1] + '</span>');
+          }).join('');
+        document.querySelectorAll('.card canvas').forEach(function (cv) {
+          var c = cv.getContext('2d'), key = cv.parentNode.getAttribute('data-unit'), send = cv.parentNode.getAttribute('data-send');
+          c.clearRect(0, 0, 80, 80);
+          c.save();
+          c.translate(40, 42);
+          c.translate(0, send === 'fiend' || send === 'behemoth' ? 9 : 0);
+          c.scale(send && send !== 'goliath' ? 1.7 : 2.1, send && send !== 'goliath' ? 1.7 : 2.1);
+          if (key) drawUnit(c, key, 13, 0);
+          else drawSend(c, send, 12, 0);
+          c.restore();
+        });
+      }
+
+      function subLine(s) { return '<span class="long">' + t().sub(s) + '</span><span class="short">+' + s.income + ' ' + t().gold + ' · ' + s.workers + ' ⚗</span>'; }
+      function percent(side) { return Math.max(0, Math.min(100, side.core.hp / E.coreMax(side.core) * 100)); }
+      function fit(value) { return value > 1 ? 'good' : value < 1 ? 'bad' : ''; }
+
+      function renderUi() {
+        uiDirty = false;
+        var s = me(), f = foe(), building = game.phase === 'build' && started, w = E.waveInfo(game.wave);
+        $('dispGold').textContent = Math.floor(s.gold);
+        $('dispEssence').textContent = s.essence;
+        $('dispIncome').textContent = '+' + s.income;
+        $('dispCoreHp').textContent = Math.ceil(Math.max(0, s.core.hp));
+        $('dispFoeHp').textContent = Math.ceil(Math.max(0, f.core.hp));
+        $('barMe').style.width = percent(s) + '%';
+        $('barFoe').style.width = percent(f) + '%';
+        $('subMe').innerHTML = subLine(s);
+        $('subFoe').innerHTML = subLine(f);
+        $('viewMe').setAttribute('aria-label', t().you + ': ' + $('dispCoreHp').textContent + ' ' + t().life + ', ' + t().sub(s));
+        $('viewFoe').setAttribute('aria-label', t().rival + ' ' + t().computer + ': ' + $('dispFoeHp').textContent + ' ' + t().life + ', ' + t().sub(f));
+        document.querySelector('.wave-no small').textContent = w.over ? t().overtime : t().wave;
+        $('dispWave').textContent = w.over ? '+' + (game.wave - E.MAX_WAVES) : game.wave + ' / ' + E.MAX_WAVES;
+        $('btnStartWave').disabled = !building;
+        $('btnStartWave').textContent = game.phase === 'battle' ? t().running : t().startWave(game.wave);
+        $('btnSpeed').textContent = speed + '×';
+        $('btnSpeed').setAttribute('aria-label', t().speed + ': ' + speed + '×');
+        $('viewMe').classList.toggle('viewing', view === 0);
+        $('viewFoe').classList.toggle('viewing', view === 1);
+        $('viewMe').disabled = $('viewFoe').disabled = dual;
+        if (!dual) {
+          $('viewMe').setAttribute('aria-pressed', String(view === 0));
+          $('viewFoe').setAttribute('aria-pressed', String(view === 1));
+        }
+
+        document.querySelectorAll('[data-unit]').forEach(function (el) {
+          var k = el.getAttribute('data-unit'), u = E.UNITS[k], badge = el.querySelector('.fit'), v = fit(E.DAMAGE[u.atk][w.arm]);
+          el.setAttribute('aria-pressed', String(k === buildType && !pickedUnit()));
+          el.classList.toggle('poor', s.gold < u.cost);
+          badge.className = 'fit ' + v;
+          badge.innerHTML = v ? (v === 'good' ? '▲' : '▼') + '<span> ' + (v === 'good' ? t().strong : t().weak) + '</span>' : '';
+        });
+        document.querySelectorAll('[data-send]').forEach(function (el) {
+          el.classList.toggle('poor', s.essence < E.SENDS[el.getAttribute('data-send')].cost);
+          el.disabled = !building;
+        });
+        document.querySelectorAll('[data-core]').forEach(function (el) {
+          var k = el.getAttribute('data-core'), cost = E.coreCost(s, k);
+          el.querySelector('.lvl').textContent = t().coreLevel(s.core[k], E.CORE_MAX);
+          el.querySelector('.price').textContent = isFinite(cost) ? cost + ' ' + t().ess : t().max;
+          el.classList.toggle('poor', s.essence < cost);
+          el.disabled = !building || !isFinite(cost);
+        });
+        var wk = document.querySelector('[data-worker]'), wc = E.workerCost(s);
+        wk.querySelector('.lvl').textContent = '× ' + s.workers;
+        wk.querySelector('.price').textContent = isFinite(wc) ? wc : t().max;
+        wk.classList.toggle('poor', s.gold < wc);
+        wk.disabled = !building || !isFinite(wc);
+
+        $('queue').innerHTML = queueHtml(s);
+
+        renderPreview(w, building);
+        renderInspector(building);
+      }
+
+      // One button per kind; a tap takes one of them back.
+      function queueHtml(s) {
+        if (!s.queue.length) return '';
+        return '<span>' + t().queued + '</span>' + E.SEND_KEYS.filter(function (k) { return s.queue.indexOf(k) >= 0; }).map(function (k) {
+          var n = s.queue.filter(function (x) { return x === k; }).length;
+          return '<button type="button" data-queue="' + k + '" aria-label="' + t().takeBack(t().sends[k][0]) + '">' + n + ' × ' + t().sends[k][0] + ' ✕</button>';
+        }).join('');
+      }
+
+      function renderPreview(w, building) {
+        $('preview').hidden = !building;
+        if (!building) return;
+        var traits = [];
+        if (w.boss) traits.push(w.boss > 1 ? t().traits.bosses : t().traits.boss);
+        if (w.ranged) traits.push(t().traits.ranged);
+        if (w.spd >= 55) traits.push(t().traits.fast);
+        if (w.count >= 18) traits.push(t().traits.swarm);
+        var weakTo = Object.keys(E.DAMAGE).filter(function (k) { return E.DAMAGE[k][w.arm] > 1; })[0];
+        var hits = Object.keys(E.DAMAGE.thorn).filter(function (b) { return E.DAMAGE[w.atk][b] > 1; })[0];
+        $('preview').innerHTML = '<strong>' + w.count + ' × ' + t().waves[w.index] + (traits.length ? ' (' + traits.join(', ') + ')' : '') + '</strong>' +
+          '<p>' + t().previewBody(t().arm[w.arm], t().atk[weakTo]) + ' ' + t().previewAttack(t().atk[w.atk], t().arm[hits]) + '</p>';
+      }
+
+      function kinds(def) { return t().atk[def.atk] + ' · ' + t().arm[def.arm]; }
+
+      function renderInspector(building) {
+        var box = $('inspector'), u = pickedUnit(), html = '';
+        if (!u) picked = null;
+        if (u) {
+          var st = E.unitStats(u.type, u.level);
+          html = '<button class="close" type="button" data-act="close" aria-label="' + t().close + '">✕</button><h3>' + t().units[u.type][0] +
+            ' · ' + t().level + ' ' + u.level + '</h3><p>' + t().life + ' ' + Math.round(st.hp) + ' · ' + t().damage + ' ' + Math.round(st.dmg) +
+            ' · ' + kinds(st) + '</p><p>' + t().units[u.type][1] + '</p>';
+          if (picked.side === 0 && building) {
+            var cost = E.upgradeCost(u);
+            html += '<div class="inspector-actions"><button class="up" type="button" data-act="up"' + (me().gold < cost ? ' disabled' : '') + '>' +
+              (isFinite(cost) ? t().upgrade(cost) : t().topLevel) + '</button><button type="button" data-act="sell">' + t().sell(E.sellValue(u)) + '</button></div>';
+          }
+        } else if (!dual && building && view === 0) {
+          // The small tiles on a phone carry no text, so the board explains the open tab.
+          if (tab === 'units') html = '<p><b>' + t().units[buildType][0] + '.</b> ' + t().units[buildType][1] + ' ' + kinds(E.UNITS[buildType]) + '</p>';
+          else if (tab === 'core') html = '<p>' + t().coreHint + '</p>';
+          else {
+            html = '<p>' + (lastSend ? '<b>' + t().sends[lastSend][0] + '.</b> ' + t().sends[lastSend][1] + ' ' + kinds(E.SENDS[lastSend]) : t().sendHint) + '</p>' +
+              (me().queue.length ? '<div class="queue">' + queueHtml(me()) + '</div>' : '');
+          }
+        }
+        box.hidden = !html;
+        box.classList.toggle('hint', !u);
+        box.classList.toggle('at-foe', !!u && picked.side === 1);
+        // Keep the focus when the box is redrawn under a keyboard user.
+        var act = box.contains(document.activeElement) ? document.activeElement.getAttribute('data-act') : null;
+        box.innerHTML = html;
+        if (act) (box.querySelector('[data-act="' + act + '"]:not(:disabled)') || canvas).focus();
+      }
+
+      function showTab(name, focus) {
+        tab = name;
+        view = 0;
+        picked = null;
+        lastSend = null;
+        uiDirty = true;
+        ['units', 'sends', 'core'].forEach(function (k) {
+          var on = k === name;
+          $('tab-' + k).setAttribute('aria-selected', String(on));
+          $('tab-' + k).tabIndex = on ? 0 : -1;
+          $('panel-' + k).hidden = !on;
+          if (on && focus) $('tab-' + k).focus();
+        });
+      }
+
+      /* ---------- drawing ---------- */
+
+      var dual = false, scale = 1, ground = null, GAP = 20;
+      var INKS = {
+        light: { ground: '#d9dfc6', ground2: '#cfd7ba', edge: '#a9b795', mist: '#c3cfb4', gap: '#ece5d6', pool: '#b8c9ac', line: 'rgba(29,41,37,.55)', bar: 'rgba(29,41,37,.28)', text: '#1d2925', good: '#286d59', bad: '#b4452a' },
+        dark:  { ground: '#1d2e26', ground2: '#22352c', edge: '#3a5446', mist: '#17251f', gap: '#121916', pool: '#29453a', line: 'rgba(6,12,9,.75)', bar: 'rgba(0,0,0,.5)', text: '#f0f4f1', good: '#62bd9f', bad: '#ec7f5f' }
+      };
+      var KIND = { thorn: '#4f9e63', toxin: '#d8a02f', crush: '#5b8fa8' };
+
+      function inks() { return INKS[theme] || INKS.dark; }
+      function circle(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); }
+      function eyes(c, x, y, s, dy) {
+        c.fillStyle = '#fdfbf4';
+        circle(c, x - s, y, s * 0.75); c.fill(); circle(c, x + s, y, s * 0.75); c.fill();
+        c.fillStyle = '#17211c';
+        circle(c, x - s, y + dy, s * 0.38); c.fill(); circle(c, x + s, y + dy, s * 0.38); c.fill();
+      }
+      function paint(c, fill) { c.fillStyle = fill; c.fill(); c.stroke(); }
+
+      // Defenders. All drawn around 0/0, looking up the lane.
+      function drawUnit(c, type, r, wob) {
+        var i, a;
+        c.lineWidth = 1.4;
+        c.strokeStyle = 'rgba(16,26,20,.75)';
+        c.lineJoin = 'round';
+        if (type === 'thorn') {
+          c.beginPath();
+          for (i = 0; i < 16; i++) {
+            a = i / 16 * Math.PI * 2 + wob * 0.12;
+            c.lineTo(Math.cos(a) * r * (i % 2 ? 0.78 : 1.25), Math.sin(a) * r * (i % 2 ? 0.78 : 1.25));
+          }
+          c.closePath();
+          paint(c, '#3f8a54');
+          circle(c, 0, 0, r * 0.68); paint(c, '#7cc07f');
+          eyes(c, 0, -r * 0.12, r * 0.27, -r * 0.09);
+        } else if (type === 'spore') {
+          c.beginPath(); c.ellipse(0, r * 0.5, r * 0.52, r * 0.7, 0, 0, Math.PI * 2); paint(c, '#f0e2c0');
+          c.beginPath(); c.arc(0, -r * 0.05 + wob * 0.6, r * 1.1, Math.PI, 0); c.quadraticCurveTo(0, r * 0.45, -r * 1.1, -r * 0.05 + wob * 0.6); paint(c, '#dd9b32');
+          c.fillStyle = '#fbeec8';
+          circle(c, -r * 0.5, -r * 0.45, r * 0.19); c.fill(); circle(c, r * 0.15, -r * 0.75, r * 0.17); c.fill(); circle(c, r * 0.62, -r * 0.35, r * 0.14); c.fill();
+          eyes(c, 0, r * 0.52, r * 0.2, -r * 0.05);
+        } else if (type === 'needle') {
+          c.strokeStyle = '#2f6b46'; c.lineWidth = 2;
+          for (i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * r * 0.2, -r * 0.3); c.lineTo(i * r * 0.5, -r * 1.35 + Math.abs(i) * r * 0.2 - wob * 0.6); c.stroke(); }
+          c.strokeStyle = 'rgba(16,26,20,.75)'; c.lineWidth = 1.4;
+          c.beginPath(); c.ellipse(0, r * 0.2, r * 0.66, r * 0.95, 0, 0, Math.PI * 2); paint(c, '#63ab72');
+          c.strokeStyle = 'rgba(20,60,38,.5)'; c.beginPath(); c.moveTo(0, r * 0.55); c.lineTo(0, r * 1.05); c.stroke();
+          eyes(c, 0, r * 0.05, r * 0.25, -r * 0.08);
+          c.fillStyle = '#e58a6c'; circle(c, 0, -r * 0.68, r * 0.24); c.fill();
+        } else if (type === 'chitin') {
+          c.beginPath(); c.moveTo(-r * 0.4, -r * 0.8); c.quadraticCurveTo(-r * 0.9, -r * 1.3, -r * 0.25, -r * 1.25 - wob * 0.5);
+          c.moveTo(r * 0.4, -r * 0.8); c.quadraticCurveTo(r * 0.9, -r * 1.3, r * 0.25, -r * 1.25 - wob * 0.5);
+          c.lineWidth = 2.4; c.strokeStyle = '#2b4a5a'; c.stroke();
+          c.lineWidth = 1.4; c.strokeStyle = 'rgba(16,26,20,.8)';
+          c.beginPath();
+          for (i = 0; i < 6; i++) { a = i / 6 * Math.PI * 2 + Math.PI / 6; c.lineTo(Math.cos(a) * r * 1.08, Math.sin(a) * r * 1.08); }
+          c.closePath(); paint(c, '#4d7f99');
+          c.beginPath(); c.moveTo(0, -r * 0.25); c.lineTo(0, r); c.moveTo(-r * 0.9, r * 0.05); c.lineTo(r * 0.9, r * 0.05); c.stroke();
+          eyes(c, 0, -r * 0.45, r * 0.24, -r * 0.08);
+        } else if (type === 'moss') {
+          c.beginPath();
+          for (i = 0; i < 9; i++) { a = i / 9 * Math.PI * 2; c.moveTo(Math.cos(a) * r * 0.75 + r * 0.42, Math.sin(a) * r * 0.75); c.arc(Math.cos(a) * r * 0.75, Math.sin(a) * r * 0.75, r * 0.42, 0, Math.PI * 2); }
+          c.stroke(); c.fillStyle = '#a3c777'; c.fill();
+          circle(c, 0, 0, r * 0.85); c.fill();
+          c.fillStyle = '#fdf6e0'; c.fillRect(-r * 0.12, r * 0.18, r * 0.24, r * 0.62); c.fillRect(-r * 0.31, r * 0.37, r * 0.62, r * 0.24);
+          eyes(c, 0, -r * 0.22, r * 0.25, -r * 0.08);
+        } else {
+          c.lineCap = 'round';
+          for (i = -1; i <= 1; i++) {
+            c.beginPath(); c.moveTo(i * r * 0.3, r * 0.4); c.quadraticCurveTo(i * r * 1.1, -r * 0.2, i * r * 0.78, -r * 0.8 + Math.abs(i) * r * 0.25 + (i ? wob * i * 0.5 : wob * 0.4));
+            c.lineWidth = r * 0.42; c.strokeStyle = 'rgba(16,26,20,.75)'; c.stroke();
+            c.lineWidth = r * 0.3; c.strokeStyle = '#2f8576'; c.stroke();
+          }
+          c.lineWidth = 1.4; c.strokeStyle = 'rgba(16,26,20,.75)';
+          c.beginPath(); c.ellipse(0, r * 0.5, r * 0.85, r * 0.62, 0, 0, Math.PI * 2); paint(c, '#2f8576');
+          for (i = -1; i <= 1; i++) {
+            var hx = i * r * 0.78, hy = -r * 0.85 + Math.abs(i) * r * 0.25 + (i ? wob * i * 0.5 : wob * 0.4);
+            circle(c, hx, hy, r * 0.34); paint(c, '#55b59c');
+            eyes(c, hx, hy, r * 0.12, -r * 0.05);
+          }
         }
       }
 
-      btnStartWave.addEventListener('click', startWave);
-
-      function showAnnouncement(title, sub, duration) {
-        annTitle.textContent = title;
-        annSub.textContent = sub;
-        roundAnnouncement.classList.add('show');
-        setTimeout(function() {
-          roundAnnouncement.classList.remove('show');
-        }, duration || 1500);
+      // The swarm: the outline shows the body kind, the colour changes from wave to wave.
+      function drawCreep(c, e, wob) {
+        var r = e.r, i, a, tint = (e.key * 23) % 40;
+        c.lineWidth = 1.4;
+        c.strokeStyle = 'rgba(30,14,10,.8)';
+        c.lineJoin = 'round';
+        if (e.arm === 'hide') {
+          c.lineWidth = 2;
+          for (i = -1; i <= 1; i += 2) for (a = -1; a <= 1; a++) { c.beginPath(); c.moveTo(i * r * 0.6, a * r * 0.45); c.lineTo(i * r * 1.25, a * r * 0.55 + wob * a); c.stroke(); }
+          c.lineWidth = 1.4;
+          c.beginPath(); c.moveTo(0, r * 1.05); c.bezierCurveTo(r * 1.15, r * 0.7, r * 0.8, -r, 0, -r); c.bezierCurveTo(-r * 0.8, -r, -r * 1.15, r * 0.7, 0, r * 1.05);
+          paint(c, 'hsl(' + (4 + tint * 0.5) + ',58%,62%)');
+        } else if (e.arm === 'shell') {
+          c.beginPath();
+          for (i = 0; i < 6; i++) { a = i / 6 * Math.PI * 2 + Math.PI / 6; c.lineTo(Math.cos(a) * r * 1.1, Math.sin(a) * r * 1.1); }
+          c.closePath(); paint(c, 'hsl(' + (22 + tint * 0.6) + ',34%,46%)');
+          c.beginPath(); c.moveTo(-r * 0.75, -r * 0.3); c.lineTo(r * 0.75, -r * 0.3); c.moveTo(-r * 0.9, r * 0.08); c.lineTo(r * 0.9, r * 0.08); c.stroke();
+        } else {
+          c.beginPath();
+          c.moveTo(-r, r * 0.3); c.bezierCurveTo(-r * 1.2 - wob * 0.4, -r * 1.1, r * 1.2 + wob * 0.4, -r * 1.1, r, r * 0.3); c.bezierCurveTo(r * 0.9, r * 1.25, -r * 0.9, r * 1.25, -r, r * 0.3);
+          paint(c, 'hsl(' + (262 + tint) + ',36%,62%)');
+          c.fillStyle = 'rgba(255,255,255,.35)'; circle(c, -r * 0.35, -r * 0.4, r * 0.22); c.fill();
+        }
+        if (e.range > 40) { circle(c, 0, r * 0.85, r * 0.3); paint(c, KIND[e.atk]); }
+        if (e.boss) {
+          c.beginPath(); c.moveTo(-r * 0.7, -r * 0.75); c.lineTo(-r * 0.95, -r * 1.4); c.lineTo(-r * 0.3, -r * 0.95); c.lineTo(0, -r * 1.5); c.lineTo(r * 0.3, -r * 0.95); c.lineTo(r * 0.95, -r * 1.4); c.lineTo(r * 0.7, -r * 0.75);
+          paint(c, '#e9c25e');
+        }
+        eyes(c, 0, r * 0.32, r * 0.26, r * 0.09);
       }
 
-      // Keyboard Controls
-      window.addEventListener('keydown', function(e) {
-        if (e.key === ' ' || e.code === 'Space') {
-          e.preventDefault();
-          if (!waveRunning && coreHp > 0) startWave();
-        } else if (e.key === '1') {
-          document.querySelector('.unit-card[data-unit="thorn"]').click();
-        } else if (e.key === '2') {
-          document.querySelector('.unit-card[data-unit="spore"]').click();
-        } else if (e.key === '3') {
-          document.querySelector('.unit-card[data-unit="chitin"]').click();
-        } else if (e.key === '4') {
-          document.querySelector('.unit-card[data-unit="hydra"]').click();
+      function drawSend(c, key, r, wob) {
+        var i;
+        c.lineWidth = 1.5;
+        c.strokeStyle = 'rgba(30,14,10,.85)';
+        c.lineJoin = 'round';
+        if (key === 'scout') {
+          c.fillStyle = 'rgba(255,255,255,.6)';
+          c.beginPath(); c.ellipse(-r * 0.95, -r * 0.2, r * 0.75, r * 0.32, 0.5 + wob * 0.15, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.beginPath(); c.ellipse(r * 0.95, -r * 0.2, r * 0.75, r * 0.32, -0.5 - wob * 0.15, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.beginPath(); c.moveTo(0, r * 1.2); c.lineTo(r * 0.7, -r * 0.6); c.lineTo(-r * 0.7, -r * 0.6); c.closePath(); paint(c, '#d9694a');
+          eyes(c, 0, 0, r * 0.24, r * 0.08);
+        } else if (key === 'fiend') {
+          c.beginPath(); c.moveTo(0, -r * 0.5); c.quadraticCurveTo(r * 1.1, -r * 1.5, r * 0.35, -r * 1.6 + wob * 0.4); c.lineWidth = r * 0.3; c.strokeStyle = '#7b4a2e'; c.stroke();
+          c.fillStyle = KIND.toxin; circle(c, r * 0.3, -r * 1.55 + wob * 0.4, r * 0.24); c.fill();
+          c.lineWidth = 1.5; c.strokeStyle = 'rgba(30,14,10,.85)';
+          for (i = -1; i <= 1; i += 2) { circle(c, i * r * 0.95, r * 0.65, r * 0.36); paint(c, '#a5623c'); }
+          c.beginPath(); c.ellipse(0, 0, r * 0.8, r, 0, 0, Math.PI * 2); paint(c, '#a5623c');
+          eyes(c, 0, r * 0.4, r * 0.23, r * 0.08);
+        } else if (key === 'goliath') {
+          for (i = -1; i <= 1; i += 2) { c.beginPath(); c.ellipse(i * r * 0.98, r * 0.25, r * 0.36, r * 0.66, i * 0.2, 0, Math.PI * 2); paint(c, '#a34a35'); }
+          c.beginPath(); c.ellipse(0, 0, r * 0.9, r * 0.95, 0, 0, Math.PI * 2); paint(c, '#c2604a');
+          c.beginPath(); c.moveTo(-r * 0.4, r * 0.62); c.lineTo(r * 0.4, r * 0.62); c.stroke();
+          eyes(c, 0, r * 0.18, r * 0.24, r * 0.08);
+        } else {
+          for (i = 2; i >= 0; i--) { circle(c, Math.sin(i * 1.4 + wob * 0.4) * r * 0.25, -r * 0.55 * i + r * 0.15, r * (0.85 - i * 0.15)); paint(c, i % 2 ? '#7d5aa0' : '#6a4a8c'); }
+          c.beginPath(); c.moveTo(-r * 0.75, 0); c.lineTo(-r * 1.3, -r * 0.45); c.lineTo(-r * 0.65, -r * 0.4); c.moveTo(r * 0.75, 0); c.lineTo(r * 1.3, -r * 0.45); c.lineTo(r * 0.65, -r * 0.4); paint(c, '#d9694a');
+          eyes(c, 0, r * 0.35, r * 0.26, r * 0.09);
         }
-      });
+      }
 
-      // Game Loop
-      var lastTime = performance.now();
-      var essenceAccum = 0;
-
-      function update(dt) {
-        // Economy ticks during wave
-        if (waveRunning) {
-          essenceAccum += dt * (workers * 1.5);
-          if (essenceAccum >= 1) {
-            essence += Math.floor(essenceAccum);
-            essenceAccum %= 1;
-            updateStatsUI();
-          }
+      function layout() {
+        dual = window.innerWidth > 900;
+        $('board').classList.toggle('dual', dual);
+        var logicalW = dual ? LANE.w * 2 + GAP : LANE.w, room = $('stage').clientWidth, maxH;
+        if (dual) {
+          maxH = Math.max(380, window.innerHeight - 290);
+        } else {
+          // The top bar may scroll away, the rest should fit on one screen.
+          var used = document.querySelector('.duel').offsetHeight + document.querySelector('.tabs').offsetHeight +
+            72 + document.querySelector('.dock').offsetHeight + 40;
+          maxH = Math.max(330, window.innerHeight - used);
         }
+        var w = Math.floor(Math.min(room, maxH * logicalW / LANE.h)), h = Math.round(w * LANE.h / logicalW);
+        var ratio = Math.min(2, window.devicePixelRatio || 1);
+        $('board').style.width = w + 2 + 'px';
+        $('board').style.height = h + 2 + 'px';
+        canvas.width = Math.round(w * ratio);
+        canvas.height = Math.round(h * ratio);
+        scale = canvas.width / logicalW;
+        paintGround();
+        uiDirty = true;
+      }
 
-        // Let the next creep of the wave enter the lane
-        if (waveRunning && spawnQueue.length > 0) {
-          spawnTimer -= dt;
-          if (spawnTimer <= 0) {
-            creeps.push(spawnQueue.shift());
-            spawnTimer += 0.6;
-          }
+      function paintGround() {
+        var k = inks(), g, c, r;
+        ground = document.createElement('canvas');
+        ground.width = Math.round(LANE.w * scale);
+        ground.height = Math.round(LANE.h * scale);
+        g = ground.getContext('2d');
+        g.scale(scale, scale);
+        g.fillStyle = k.mist; g.fillRect(0, 0, LANE.w, LANE.h);
+        g.fillStyle = k.ground; g.fillRect(0, LANE.top, LANE.w, LANE.bottom - LANE.top);
+        g.fillStyle = k.ground2;
+        for (r = 0; r < LANE.rows; r++) for (c = 0; c < LANE.cols; c++) if ((r + c) % 2) g.fillRect(c * LANE.cell, LANE.top + r * LANE.cell, LANE.cell, LANE.cell);
+        g.strokeStyle = k.edge; g.lineWidth = 1.5; g.setLineDash([6, 6]);
+        g.beginPath(); g.moveTo(0, LANE.top); g.lineTo(LANE.w, LANE.top); g.moveTo(0, LANE.bottom); g.lineTo(LANE.w, LANE.bottom); g.stroke();
+        g.setLineDash([]);
+        g.fillStyle = k.pool;
+        g.beginPath(); g.ellipse(LANE.coreX, LANE.coreY + 6, 120, 62, 0, 0, Math.PI * 2); g.fill();
+        // A few blades of grass, always in the same place
+        g.strokeStyle = k.edge; g.lineWidth = 1.2;
+        for (c = 0; c < 46; c++) {
+          var x = (c * 97) % LANE.w, y = (c * 61) % LANE.h;
+          if (y > LANE.top - 8 && y < LANE.bottom + 4) continue;
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y - 6); g.moveTo(x, y); g.lineTo(x + 2, y - 7); g.stroke();
         }
+      }
 
-        // Creeps movement & combat
-        for (var cIdx = creeps.length - 1; cIdx >= 0; cIdx--) {
-          var c = creeps[cIdx];
-          if (c.cooldown > 0) c.cooldown -= dt;
+      function bar(c, x, y, w, part, color) {
+        c.fillStyle = inks().bar; c.fillRect(x - w / 2, y, w, 3.5);
+        c.fillStyle = color; c.fillRect(x - w / 2, y, w * Math.max(0, Math.min(1, part)), 3.5);
+      }
 
-          // Find closest defender in aggro range
-          var nearestDef = null;
-          var minDist = 9999;
-          for (var dIdx = 0; dIdx < defenders.length; dIdx++) {
-            var d = defenders[dIdx];
-            var dist = Math.hypot(d.x - c.x, d.y - c.y);
-            if (dist < minDist) {
-              minDist = dist;
-              nearestDef = d;
-            }
-          }
+      function drawCore(c, side, now) {
+        var k = inks(), part = percent(side) / 100, r = LANE.coreR, petals = 6 + side.core.attack + side.core.armor + side.core.regen, i, a;
+        var pulse = reduceMotion.matches ? 0 : Math.sin(now / 500) * 1.5;
+        c.save();
+        c.translate(LANE.coreX, LANE.coreY);
+        c.strokeStyle = k.line; c.lineWidth = 1.3;
+        for (i = 0; i < petals; i++) {
+          a = i / petals * Math.PI * 2 - Math.PI / 2;
+          c.save(); c.rotate(a); c.beginPath(); c.ellipse(r * 0.92 + pulse * 0.4, 0, r * 0.42, r * 0.24, 0, 0, Math.PI * 2);
+          paint(c, i % 2 ? '#e8d9b0' : '#8fbf8a'); c.restore();
+        }
+        circle(c, 0, 0, r * 0.72); paint(c, '#1f4a3c');
+        c.fillStyle = part > 0.5 ? '#7fe0b4' : part > 0.25 ? '#f0bd55' : '#f07a58';
+        circle(c, 0, 0, r * 0.36 + pulse); c.fill();
+        c.lineWidth = 4; c.strokeStyle = k.bar; circle(c, 0, 0, r * 1.5); c.stroke();
+        c.strokeStyle = part > 0.35 ? k.good : k.bad; c.beginPath(); c.arc(0, 0, r * 1.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * part); c.stroke();
+        c.restore();
+      }
 
-          if (nearestDef && minDist < 35) {
-            // Melee clash with defender
-            if (c.cooldown <= 0) {
-              nearestDef.hp -= c.dmg;
-              c.cooldown = 1.0;
-              playSound('hit');
-              particles.push({ x: nearestDef.x, y: nearestDef.y, color: '#ef4444', life: 0.3 });
-            }
-          } else {
-            // March toward Core
-            var targetX = coreX;
-            var targetY = coreY;
-            var angle = Math.atan2(targetY - c.y, targetX - c.x);
-            c.x += Math.cos(angle) * c.spd * 45 * dt;
-            c.y += Math.sin(angle) * c.spd * 45 * dt;
+      function drawDefender(c, type, level, x, y, wob) {
+        var r = E.UNITS[type].r * (1 + (level - 1) * 0.12), i;
+        c.fillStyle = 'rgba(0,0,0,.16)';
+        c.beginPath(); c.ellipse(x, y + r * 0.95, r * 0.95, r * 0.32, 0, 0, Math.PI * 2); c.fill();
+        c.save(); c.translate(x, y); drawUnit(c, type, r, wob); c.restore();
+        for (i = 1; i < level; i++) {
+          circle(c, x - (level - 2) * 4 + (i - 1) * 8, y + r + 4, 2.8);
+          c.fillStyle = '#f2c95c'; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(16,26,20,.8)'; c.stroke();
+        }
+      }
 
-            // Check if breached Core (leak!)
-            if (Math.hypot(c.x - coreX, c.y - coreY) < coreRadius + 10) {
-              coreHp -= 4;
-              playSound('leak');
-              particles.push({ x: coreX, y: coreY, color: '#ef4444', life: 0.5 });
-              creeps.splice(cIdx, 1);
-              updateStatsUI();
+      function drawLane(i, ox, now, alpha) {
+        var s = game.sides[i], c = ctx, k = inks(), battle = game.phase !== 'build', p, u, e, x, y;
+        c.save();
+        c.beginPath(); c.rect(ox, 0, LANE.w, LANE.h); c.clip();
+        c.translate(ox, 0);
+        c.drawImage(ground, 0, 0, LANE.w, LANE.h);
+        drawCore(c, s, now);
 
-              if (coreHp <= 0) {
-                coreHp = 0;
-                waveRunning = false;
-                showAnnouncement(
-                  lang === 'en' ? 'DEFEAT' : 'NIEDERLAGE',
-                  lang === 'en' ? 'Reactor Core destroyed!' : 'Reaktorkern zerstört!',
-                  4000
-                );
-                return;
+        var chosen = pickedUnit();
+        if (!battle) {
+          if (i === 0 && started) {
+            var cell = cursor.on ? cursor : hover;
+            if (cell && !E.unitAt(s, cell.c, cell.r)) {
+              p = E.cellPos(cell.c, cell.r);
+              c.strokeStyle = me().gold >= E.UNITS[buildType].cost ? k.good : k.bad; c.lineWidth = 2;
+              c.strokeRect(p.x - 19, p.y - 19, 38, 38);
+              if (!chosen) {
+                c.globalAlpha = 0.5; drawDefender(c, buildType, 1, p.x, p.y, 0); c.globalAlpha = 0.35;
+                if (E.UNITS[buildType].range > 40) { circle(c, p.x, p.y, E.UNITS[buildType].range + 12); c.stroke(); }
+                c.globalAlpha = 1;
               }
-              continue;
+            } else if (cell && cursor.on) {
+              p = E.cellPos(cell.c, cell.r); c.strokeStyle = k.good; c.lineWidth = 2; c.strokeRect(p.x - 19, p.y - 19, 38, 38);
             }
           }
-        }
-
-        // Defenders combat
-        for (var dIdx2 = defenders.length - 1; dIdx2 >= 0; dIdx2--) {
-          var def2 = defenders[dIdx2];
-          if (def2.hp <= 0) {
-            particles.push({ x: def2.x, y: def2.y, color: '#22c55e', life: 0.4 });
-            defenders.splice(dIdx2, 1);
-            continue;
-          }
-
-          if (def2.cooldown > 0) def2.cooldown -= dt;
-
-          // Target selection
-          var closestCreep = null;
-          var closestDist = def2.range;
-          for (var ci = 0; ci < creeps.length; ci++) {
-            var cr = creeps[ci];
-            var cd = Math.hypot(cr.x - def2.x, cr.y - def2.y);
-            if (cd < closestDist) {
-              closestDist = cd;
-              closestCreep = cr;
+          for (e = 0; e < s.units.length; e++) {
+            u = s.units[e]; p = E.cellPos(u.c, u.r);
+            if (u === chosen && picked.side === i) {
+              c.strokeStyle = k.good; c.lineWidth = 2.5; c.strokeRect(p.x - 19, p.y - 19, 38, 38);
+              if (E.UNITS[u.type].range > 40) { c.globalAlpha = 0.4; circle(c, p.x, p.y, E.UNITS[u.type].range + 12); c.stroke(); c.globalAlpha = 1; }
             }
+            drawDefender(c, u.type, u.level, p.x, p.y, reduceMotion.matches ? 0 : Math.sin(now / 420 + u.id) * 1.2);
           }
-
-          if (closestCreep && def2.cooldown <= 0) {
-            def2.cooldown = 1.0 / def2.spd;
-            if (def2.type === 'ranged' || def2.type === 'elite') {
-              projectiles.push({
-                x: def2.x, y: def2.y,
-                target: closestCreep,
-                dmg: def2.dmg,
-                color: def2.color,
-                spd: 280
-              });
-              playSound('shoot');
-            } else {
-              // Melee strike
-              closestCreep.hp -= def2.dmg;
-              playSound('hit');
-              particles.push({ x: closestCreep.x, y: closestCreep.y, color: '#eab308', life: 0.2 });
-            }
+        } else {
+          for (e = 0; e < s.fighters.length; e++) {
+            u = s.fighters[e]; x = u.px + (u.x - u.px) * alpha; y = u.py + (u.y - u.py) * alpha;
+            if (u.ability === 'aura') { c.fillStyle = 'rgba(216,160,47,.12)'; circle(c, x, y, E.ABILITY.aura.reach); c.fill(); }
+            drawDefender(c, u.type, u.level, x, y, reduceMotion.matches ? 0 : Math.sin(now / 160 + u.unit) * 1.4);
+            if (u.hp < u.maxHp) bar(c, x, y - u.r - 9, 26, u.hp / u.maxHp, k.good);
           }
-        }
-
-        // Projectiles
-        for (var pIdx = projectiles.length - 1; pIdx >= 0; pIdx--) {
-          var p = projectiles[pIdx];
-          var pDist = Math.hypot(p.target.x - p.x, p.target.y - p.y);
-          if (pDist < 12 || p.target.hp <= 0) {
-            if (p.target.hp > 0) {
-              p.target.hp -= p.dmg;
-              playSound('hit');
-              particles.push({ x: p.target.x, y: p.target.y, color: p.color, life: 0.25 });
-            }
-            projectiles.splice(pIdx, 1);
-            continue;
+          for (e = 0; e < s.creeps.length; e++) {
+            u = s.creeps[e]; x = u.px + (u.x - u.px) * alpha; y = u.py + (u.y - u.py) * alpha;
+            var wob = reduceMotion.matches ? 0 : Math.sin(now / 110 + e) * 1.6;
+            if (u.kind === 'send') { c.strokeStyle = k.bad; c.lineWidth = 2; circle(c, x, y, u.r * 1.55); c.stroke(); }
+            if (u.poisonTime > 0) { c.fillStyle = 'rgba(216,160,47,.35)'; circle(c, x, y, u.r * 1.4); c.fill(); }
+            c.save(); c.translate(x, y);
+            if (u.kind === 'send') drawSend(c, u.key, u.r, wob); else drawCreep(c, u, wob);
+            c.restore();
+            if (u.hp < u.maxHp) bar(c, x, y - u.r * (u.boss ? 1.6 : 1) - 8, u.boss ? 44 : 22, u.hp / u.maxHp, k.bad);
           }
-          var pAngle = Math.atan2(p.target.y - p.y, p.target.x - p.x);
-          p.x += Math.cos(pAngle) * p.spd * dt;
-          p.y += Math.sin(pAngle) * p.spd * dt;
-        }
-
-        // Creep death check
-        for (var k = creeps.length - 1; k >= 0; k--) {
-          var creep = creeps[k];
-          if (creep.hp <= 0) {
-            gold += creep.bounty;
-            particles.push({ x: creep.x, y: creep.y, color: '#22c55e', life: 0.35 });
-            creeps.splice(k, 1);
-            updateStatsUI();
+          for (e = 0; e < s.shots.length; e++) {
+            u = s.shots[e]; x = u.px + (u.x - u.px) * alpha; y = u.py + (u.y - u.py) * alpha;
+            circle(c, x, y, 3.6); c.fillStyle = KIND[u.atk]; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(16,26,20,.7)'; c.stroke();
           }
         }
 
-        // Particles
-        for (var pi = particles.length - 1; pi >= 0; pi--) {
-          particles[pi].life -= dt;
-          if (particles[pi].life <= 0) particles.splice(pi, 1);
-        }
-
-        // Wave End Check: only once every creep has entered the lane and is gone
-        if (waveRunning && spawnQueue.length === 0 && creeps.length === 0) {
-          waveRunning = false;
-          gold += income;
-          playSound('win');
-          showAnnouncement(
-            (lang === 'en' ? 'WAVE ' : 'WELLE ') + wave + (lang === 'en' ? ' CLEARED!' : ' BESTANDEN!'),
-            '+' + income + ' Gold ' + (lang === 'en' ? 'Income added' : 'Einkommen gutgeschrieben'),
-            2000
-          );
-          wave++;
-          if (wave > maxWaves) {
-            showAnnouncement(
-              lang === 'en' ? 'VICTORY!' : 'SIEG!',
-              lang === 'en' ? 'You survived all 15 swarms!' : 'Du hast alle 15 Schwärme bezwungen!',
-              5000
-            );
+        for (e = 0; e < sparks.length; e++) {
+          u = sparks[e];
+          if (u.side !== i) continue;
+          var life = u.life / u.max;
+          c.globalAlpha = Math.max(0, life);
+          if (u.k === 'beam') {
+            c.strokeStyle = u.core ? '#7fe0b4' : KIND.thorn; c.lineWidth = u.core ? 3 : 2;
+            c.beginPath(); c.moveTo(u.x, u.y); c.lineTo(u.x2, u.y2); c.stroke();
+          } else if (u.k === 'ring') {
+            c.strokeStyle = u.foe ? k.bad : KIND.crush; c.lineWidth = 2; circle(c, u.x, u.y, u.r * (1 - life * 0.6)); c.stroke();
+          } else if (u.k === 'heal') {
+            c.fillStyle = k.good; c.font = 'bold 14px sans-serif'; c.textAlign = 'center'; c.fillText('+', u.x, u.y - 14 - (1 - life) * 12);
+          } else if (u.k === 'leak' || u.k === 'core') {
+            c.strokeStyle = k.bad; c.lineWidth = 4; circle(c, LANE.coreX, LANE.coreY, LANE.coreR * 1.5 + (1 - life) * 12); c.stroke();
           } else {
-            btnStartWave.disabled = false;
-            btnWaveText.textContent = lang === 'en' ? '⚔️ Start Wave ' + wave : '⚔️ Welle ' + wave + ' starten';
+            c.fillStyle = u.k === 'die' ? (u.foe ? k.bad : k.good) : KIND[u.atk]; circle(c, u.x, u.y, (u.k === 'die' ? 14 : 6) * (1 - life * 0.6)); c.fill();
           }
-          updateStatsUI();
+          c.globalAlpha = 1;
+        }
+        c.restore();
+      }
+
+      function draw(now, alpha) {
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        if (dual) {
+          ctx.fillStyle = inks().gap; ctx.fillRect(LANE.w, 0, GAP, LANE.h);
+          drawLane(0, 0, now, alpha);
+          drawLane(1, LANE.w + GAP, now, alpha);
+        } else {
+          drawLane(view, 0, now, alpha);
         }
       }
 
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      /* ---------- game loop ---------- */
 
-        // Grid lines (subtle bio-circuit pattern)
-        ctx.strokeStyle = 'rgba(30, 58, 50, 0.4)';
-        ctx.lineWidth = 1;
-        for (var x = 0; x < canvas.width; x += 40) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-        }
-        for (var y = 0; y < canvas.height; y += 40) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-        }
+      var LIFE = { hit: 0.2, die: 0.35, beam: 0.16, ring: 0.3, heal: 0.6, leak: 0.5, core: 0.25 };
+      var VOICE = { hit: 'hit', shoot: 'shoot', leak: 'leak', core: 'core' };
 
-        // Build Zone Highlight
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.04)';
-        ctx.fillRect(0, 160, canvas.width, 300);
-        ctx.strokeStyle = 'rgba(34, 197, 94, 0.2)';
-        ctx.strokeRect(0, 160, canvas.width, 300);
-
-        // Core Reactor (King)
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(coreX, coreY, coreRadius, 0, Math.PI * 2);
-        ctx.fillStyle = coreHp > 50 ? '#059669' : (coreHp > 25 ? '#d97706' : '#dc2626');
-        ctx.fill();
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Core pulsating ring
-        var pulse = reduceMotion.matches ? 4 : (Math.sin(performance.now() * 0.004) + 1) * 4;
-        ctx.beginPath();
-        ctx.arc(coreX, coreY, coreRadius + pulse, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(34, 197, 94, 0.4)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('CORE', coreX, coreY + 4);
-        ctx.restore();
-
-        // Defenders
-        defenders.forEach(function(d) {
-          ctx.save();
-          // Draw range circle if hovered or selected
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, 14, 0, Math.PI * 2);
-          ctx.fillStyle = d.color;
-          ctx.fill();
-          ctx.strokeStyle = '#fff';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          // Health bar
-          var barW = 24;
-          var pct = Math.max(0, d.hp / d.maxHp);
-          ctx.fillStyle = 'rgba(0,0,0,0.6)';
-          ctx.fillRect(d.x - barW/2, d.y - 22, barW, 4);
-          ctx.fillStyle = pct > 0.4 ? '#22c55e' : '#ef4444';
-          ctx.fillRect(d.x - barW/2, d.y - 22, barW * pct, 4);
-          ctx.restore();
+      function drain() {
+        var list = game.events;
+        if (!list.length) return;
+        game.events = [];
+        list.forEach(function (ev) {
+          if (ev.k === 'wave-end') {
+            var r = game.report;
+            toast(t().waveDone(r.wave), t().waveSum(r.sides[0]) + t().leaks(r.sides[0].leaks), 2600);
+            playSound('win');
+            view = 0;
+            beginBuildPhase();
+          } else if (ev.k === 'over') {
+            finish();
+          } else {
+            if (VOICE[ev.k] && ev.side === 0) playSound(VOICE[ev.k]);
+            var essential = ev.k === 'beam' || ev.k === 'leak' || ev.k === 'core';
+            if (LIFE[ev.k] && sparks.length < 160 && (!reduceMotion.matches || essential)) {
+              ev.life = ev.max = LIFE[ev.k];
+              sparks.push(ev);
+            }
+          }
         });
-
-        // Creeps
-        creeps.forEach(function(c) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(c.x, c.y, 11, 0, Math.PI * 2);
-          ctx.fillStyle = c.color;
-          ctx.fill();
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          // Health bar
-          var barW2 = 20;
-          var pct2 = Math.max(0, c.hp / c.maxHp);
-          ctx.fillStyle = 'rgba(0,0,0,0.6)';
-          ctx.fillRect(c.x - barW2/2, c.y - 17, barW2, 3);
-          ctx.fillStyle = '#ef4444';
-          ctx.fillRect(c.x - barW2/2, c.y - 17, barW2 * pct2, 3);
-          ctx.restore();
-        });
-
-        // Projectiles
-        projectiles.forEach(function(p) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.fill();
-          ctx.restore();
-        });
-
-        // Particles
-        if (!reduceMotion.matches) particles.forEach(function(pt) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 6 * pt.life, 0, Math.PI * 2);
-          ctx.fillStyle = pt.color;
-          ctx.fill();
-          ctx.restore();
-        });
+        uiDirty = true;
       }
 
+      var last = performance.now(), acc = 0, sinceUi = 0, looked = false;
       function loop(now) {
-        var dt = Math.min(0.1, (now - lastTime) / 1000);
-        lastTime = now;
-        update(dt);
-        draw();
+        var dt = Math.min(0.1, Math.max(0, (now - last) / 1000)), i;
+        last = now;
+        if (game.phase === 'battle') {
+          if (!document.querySelector('dialog[open]')) {
+            // Own lane is clear: do not make the person wait for the other one.
+            if (me().cleared && !dual && !looked) { view = 1; looked = true; uiDirty = true; }
+            acc += dt * (me().cleared ? Math.max(3, speed) : speed);
+            while (acc >= E.STEP && game.phase === 'battle') { E.step(game, E.STEP); acc -= E.STEP; }
+          }
+          sinceUi += dt;
+          if (sinceUi > 0.2) { sinceUi = 0; uiDirty = true; }
+        } else {
+          acc = 0;
+          planSlice(6);
+        }
+        drain();
+        for (i = sparks.length - 1; i >= 0; i--) {
+          sparks[i].life -= dt;
+          if (sparks[i].life <= 0) sparks.splice(i, 1);
+        }
+        if (uiDirty) renderUi();
+        draw(now, Math.min(1, acc / E.STEP));
         requestAnimationFrame(loop);
       }
-      requestAnimationFrame(loop);
 
-      updateStatsUI();
+      /* ---------- input ---------- */
+
+      function cellFromEvent(e) {
+        var box = canvas.getBoundingClientRect(), logicalW = dual ? LANE.w * 2 + GAP : LANE.w;
+        var x = (e.clientX - box.left) / box.width * logicalW, y = (e.clientY - box.top) / box.height * LANE.h, side = view;
+        if (dual) {
+          side = x > LANE.w + GAP / 2 ? 1 : 0;
+          if (side) x -= LANE.w + GAP;
+        }
+        var c = Math.floor(x / LANE.cell), r = Math.floor((y - LANE.top) / LANE.cell);
+        if (c < 0 || c >= LANE.cols || r < 0 || r >= LANE.rows) return null;
+        return { side: side, c: c, r: r };
+      }
+      canvas.addEventListener('click', function (e) {
+        var cell = cellFromEvent(e);
+        cursor.on = false;
+        if (cell) useCell(cell.side, cell.c, cell.r);
+        else if (picked) { picked = null; uiDirty = true; }
+      });
+      canvas.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        var cell = cellFromEvent(e);
+        hover = cell && cell.side === 0 ? cell : null;
+        cursor.on = false;
+      });
+      canvas.addEventListener('pointerleave', function () { hover = null; });
+      canvas.addEventListener('blur', function () { cursor.on = false; });
+
+      $('unitGrid').addEventListener('click', function (e) {
+        var el = e.target.closest('[data-unit]');
+        if (el) chooseType(el.getAttribute('data-unit'));
+      });
+      function chooseType(k) {
+        buildType = k;
+        picked = null;
+        view = 0;
+        if (tab !== 'units') showTab('units');
+        say(t().units[k][0] + ', ' + E.UNITS[k].cost + ' ' + t().gold + '. ' + t().units[k][1]);
+        uiDirty = true;
+      }
+      $('sendGrid').addEventListener('click', function (e) {
+        var el = e.target.closest('[data-send]');
+        if (!el) return;
+        var k = el.getAttribute('data-send');
+        lastSend = k;
+        uiDirty = true;
+        if (E.send(game, 0, k)) done('build', t().sends[k][0] + ' ' + t().sent);
+        else refuse(t().noEssence);
+      });
+      function takeBack(e) {
+        var el = e.target.closest('[data-queue]');
+        if (el && E.unsend(game, 0, me().queue.lastIndexOf(el.getAttribute('data-queue')))) done('sell');
+      }
+      $('queue').addEventListener('click', takeBack);
+      $('inspector').addEventListener('click', takeBack);
+      $('coreGrid').addEventListener('click', function (e) {
+        var el = e.target.closest('.card');
+        if (!el) return;
+        var k = el.getAttribute('data-core');
+        if (k) {
+          if (E.upgradeCore(game, 0, k)) done('build', t().core[k][0] + ' ' + t().upgraded);
+          else refuse(t().noEssence);
+        } else if (E.buyWorker(game, 0)) done('build', t().worker[0] + ' ' + t().built);
+        else refuse(t().noGold);
+      });
+      $('inspector').addEventListener('click', function (e) {
+        var el = e.target.closest('[data-act]');
+        if (!el) return;
+        var act = el.getAttribute('data-act');
+        if (act === 'up') tryUpgrade();
+        else if (act === 'sell') trySell();
+        else { picked = null; uiDirty = true; canvas.focus({ preventScroll: true }); }
+      });
+      ['units', 'sends', 'core'].forEach(function (k, i, all) {
+        $('tab-' + k).addEventListener('click', function () { showTab(k); });
+        $('tab-' + k).addEventListener('keydown', function (e) {
+          var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (d) { e.preventDefault(); showTab(all[(i + d + all.length) % all.length], true); }
+        });
+      });
+      $('viewMe').addEventListener('click', function () { view = 0; looked = true; picked = null; uiDirty = true; });
+      $('viewFoe').addEventListener('click', function () { view = 1; looked = true; picked = null; uiDirty = true; });
+      $('btnStartWave').addEventListener('click', startWave);
+      $('btnSpeed').addEventListener('click', nextSpeed);
+      function nextSpeed() { speed = speed % 3 + 1; write(SPEED_KEY, String(speed)); uiDirty = true; }
+
+      window.addEventListener('keydown', function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+        var onControl = e.target.closest && e.target.closest('button, a, input'), key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        if (key === ' ') {
+          if (onControl) return;
+          e.preventDefault();
+          startWave();
+        } else if (key >= '1' && key <= String(E.UNIT_KEYS.length)) {
+          chooseType(E.UNIT_KEYS[+key - 1]);
+          canvas.focus({ preventScroll: true });
+        } else if (key === 'u') tryUpgrade();
+        else if (key === 'x') trySell();
+        else if (key === 't') nextSpeed();
+        else if (key === 'Escape') { picked = null; uiDirty = true; }
+        else if (document.activeElement === canvas) {
+          var move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
+          if (move) {
+            e.preventDefault();
+            if (cursor.on) {
+              cursor.c = Math.max(0, Math.min(LANE.cols - 1, cursor.c + move[0]));
+              cursor.r = Math.max(0, Math.min(LANE.rows - 1, cursor.r + move[1]));
+            }
+            cursor.on = true;
+            var u = E.unitAt(me(), cursor.c, cursor.r);
+            say(t().cell(cursor.r + 1, cursor.c + 1) + ': ' + (u ? t().units[u.type][0] + ', ' + t().level + ' ' + u.level : t().free));
+          } else if (key === 'Enter') {
+            e.preventDefault();
+            if (cursor.on) useCell(0, cursor.c, cursor.r);
+            else cursor.on = true;
+          }
+        }
+      });
+
+      $('langToggle').addEventListener('click', function () {
+        lang = lang === 'de' ? 'en' : 'de';
+        try { localStorage.setItem('manualai_lang', lang); } catch (e) { /* not stored */ }
+        applyLang();
+        layout();
+      });
+      $('soundToggle').addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        write('manualai_sound', soundEnabled ? 'true' : 'false');
+        $('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+        $('soundToggle').setAttribute('aria-pressed', String(soundEnabled));
+        playSound('build');
+      });
+      $('themeToggle').addEventListener('click', function () {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        write('manualai_theme', theme);
+        paintGround();
+      });
+
+      $('helpToggle').addEventListener('click', function () { open($('helpDialog')); });
+      $('btnHelpClose').addEventListener('click', function () { $('helpDialog').close(); });
+      $('btnRestart').addEventListener('click', function () { $('helpDialog').close(); renderStart(); open($('startDialog')); });
+      $('btnNewGame').addEventListener('click', function () {
+        $('startDialog').close();
+        newGame(document.querySelector('input[name="level"]:checked').value);
+      });
+      $('btnContinue').addEventListener('click', function () {
+        var g = loadSave();
+        $('startDialog').close();
+        if (g && !(started && game.phase === 'battle')) { game = g; openGame(); }
+      });
+      // Escape closes the start window: go on with what is there, or start a normal game.
+      $('startDialog').addEventListener('cancel', function () { if (!started) { var g = loadSave(); if (g) { game = g; openGame(); } else newGame('normal'); } });
+      $('btnAgain').addEventListener('click', function () { $('endDialog').close(); });
+      $('endDialog').addEventListener('close', function () { renderStart(); open($('startDialog')); });
+      window.addEventListener('resize', layout);
+
+      applyLang();
+      layout();
+      requestAnimationFrame(loop);
+      open($('startDialog'));
     })();
   </script>
 </body>
