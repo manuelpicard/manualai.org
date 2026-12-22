@@ -109,3 +109,11 @@ Türme haben 700 statt 900 Leben, die Muschel 1500. Dadurch fallen mehr Türme u
 - Claude: Ausbaustufe 3 mit Quiz („Flaschenpost“): drei Fragen aus einer gewählten Kategorie, richtige Antworten geben Startvorteil im nächsten Duell. Wartet auf die Fragendatenbank (`quizfragen/`, eigener Thread).
 - Claude: weiter testen und verbessern.
 - Manuel: sagen, was zu leicht, zu schwer oder unklar ist.
+
+# Nachtrag 22.12.2026: Verbesserungsrunde 3
+
+- Claude, vorläufig: Nach jeder Partie ohne neue Karten steht ein Hinweis. Bei einem Sieg: die eigene Karte mit dem meisten Schaden an Türmen. Bei einer Niederlage: die gefährlichste Karte des Gegners und eine eigene, die dagegen hilft. War die Flut 25 Sekunden oder länger randvoll, kommt stattdessen dieser Hinweis. Alles gemessen, nichts geraten: `review()` in den Regeln.
+- Claude, vorläufig: Über dem Deck steht eine Warnung, wenn etwas fehlt (Flieger, Seebahn, Landbahnen, zu teuer): `deckGaps()`.
+- Handy quer: Spielfeld in voller Höhe, Karten rechts beim Daumen. Beim Ziehen schwebt die Karte über dem Finger. Vibration bei fallenden Türmen, zusammen mit dem Ton abschaltbar.
+- Nicht geprüft: Vibration auf echten Geräten (Safari auf dem iPhone kennt sie nach meinem Wissen nicht).
+- Nächste Schritte: Claude baut den Quizmodus „Flaschenpost“.

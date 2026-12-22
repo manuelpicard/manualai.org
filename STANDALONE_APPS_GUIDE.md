@@ -13,7 +13,7 @@ Each app folder also holds `manifest.webmanifest`, `sw.js` and `icons/`, which m
 ### 1. pwnd (Pond Village Base Builder)
 - **Directory**: `/apps/pwnd/`
 - **Main Files**:
-  - `apps/pwnd/index.html`: The whole base builder: rules (`pwnd-engine`), texts, canvas art, sound and UI.
+  - `apps/pwnd/index.html`: The whole base builder: rules (`pwnd-engine`), texts, canvas art, quiz questions (`quiz-questions`), sound and UI.
   - `apps/pwnd/quiz/index.html`: The earlier quiz battle as its own page, linked from the game menu.
   - `apps/pwnd/pwnd-ai-questions.json`: Local question and scenario bank.
   - `api/pwnd-question.js`: Backend handler for adaptive dynamic questions.

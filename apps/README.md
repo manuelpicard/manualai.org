@@ -24,7 +24,7 @@ apps/
 1. **`pwnd/`**
    - **Type**: Base Builder in a Pond (village, animals, attacks on computer villages)
    - **Entrypoint**: `apps/pwnd/index.html`, quiz battle: `apps/pwnd/quiz/index.html`
-   - **Features**: 28×28 grid, 15 buildings plus walls, build times, 7 trainable animals, 12 fox villages, raids on generated computer villages, fox visits while away, replays, save file. All opponents are played by the computer.
+   - **Features**: 28×28 grid, 15 buildings plus walls, build times, 7 trainable animals, 12 fox villages, raids on generated computer villages, fox visits while away, quiz duel against the fox (question block `quiz-questions`), replays, save file. All opponents are played by the computer.
    - **Key Assets**: `pwnd-ai-questions.json` (used by `api/pwnd-question.js`)
    - **Server-authoritative rebuild**: `apps/pwnd/rebuild/` contains the full Node/MySQL game, deterministic engines, migrations, tests, approved plan and AI handoff. It is separate from the static game above. See `apps/pwnd/rebuild/README.md` and `apps/pwnd/rebuild/ai-context/AI_HANDOFF.md`.
 

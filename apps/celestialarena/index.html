@@ -177,6 +177,14 @@
     .announce[data-tone="gold"] b { color: var(--gold); }
     .hint { position: absolute; left: 14px; top: 14px; max-width: min(56%, 330px); padding: 8px 13px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); font-size: .85rem; pointer-events: none; }
 
+    .chip { position: absolute; left: 12px; top: 12px; padding: 7px 12px; border-radius: 11px; background: var(--glass); border: 1px solid var(--gold); color: var(--gold); font-size: .82rem; font-weight: 700; pointer-events: none; }
+    .chip.good { border-color: var(--green); color: var(--green); }
+    .chip:not([hidden]) ~ .hint { top: 56px; }
+    .announce.on ~ .hint { visibility: hidden; }
+    .quick { position: absolute; left: 50%; bottom: 166px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 15px; background: var(--green); color: var(--green-ink); font-weight: 700; font-size: .92rem; white-space: nowrap; max-width: calc(100% - 24px); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); touch-action: manipulation; }
+    .quick span { overflow: hidden; text-overflow: ellipsis; }
+    .quick b { padding-left: 9px; border-left: 1px solid currentColor; }
+
     /* Dock with health and abilities */
     .dock { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: grid; gap: 8px; padding: 10px 12px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); width: min(calc(100% - 24px), 470px); }
     .vital { position: relative; height: 20px; border-radius: 10px; background: rgba(0, 0, 0, .3); overflow: hidden; }
@@ -187,7 +195,7 @@
     .vital b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 .76rem/1 var(--mono); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
     .xp { height: 4px; border-radius: 4px; background: var(--card-2); overflow: hidden; }
     .xp i { display: block; height: 100%; width: 0; background: var(--gold); }
-    .acts { display: flex; justify-content: center; gap: 9px; align-items: flex-end; }
+    .acts { display: flex; justify-content: center; gap: 9px; align-items: flex-end; order: -1; }
     .slot { position: relative; width: 58px; }
     .act { position: relative; width: 58px; height: 58px; border-radius: 15px; border: 1px solid var(--line-strong); background: var(--card); display: grid; place-items: center; overflow: hidden; touch-action: manipulation; }
     .act svg.i { width: 29px; height: 29px; }
@@ -292,7 +300,9 @@
       .side .rival { order: 3; }
       .shopbtn { display: grid; }
       .dock { width: auto; }
-      .hint { top: auto; bottom: 122px; left: 50%; transform: translateX(-50%); max-width: 90%; width: max-content; text-align: center; }
+      .hint { left: 10px; top: 10px; max-width: min(calc(100% - 146px), 330px); }
+      .chip { left: 10px; top: 10px; }
+      .chip:not([hidden]) ~ .hint { top: 54px; }
     }
     @media (max-width: 700px) {
       .bar { padding: 7px 8px; gap: 6px; }
@@ -332,10 +342,10 @@
       .dock .vital, .dock .xp { pointer-events: none; }
       .acts { justify-content: flex-end; flex-wrap: wrap; gap: 16px 9px; margin-left: auto; max-width: 200px; order: -1; }
       .stick { bottom: calc(52px + env(safe-area-inset-bottom)); }
-      .hint { bottom: 208px; }
+      .quick { bottom: calc(222px + env(safe-area-inset-bottom)); }
     }
     @media (pointer: coarse) and (min-width: 701px) {
-      .acts { max-width: none; } .hint { bottom: 122px; }
+      .acts { max-width: none; } .quick { bottom: 134px; }
     }
     @media (max-height: 520px) {
       .bar { padding: 2px 10px; } .score { padding: 4px 12px; } .clock small { display: none; }
@@ -375,6 +385,8 @@
       <div class="view" id="view">
         <canvas id="arenaCanvas" tabindex="0" role="application" data-ta="canvas"></canvas>
         <div class="announce" id="announce" role="status" aria-live="polite"><div><b></b><span></span></div></div>
+        <div class="chip num" id="chip" hidden></div>
+        <button class="quick" id="quick" type="button" hidden></button>
         <div class="hint" id="hint" hidden></div>
         <div class="stick" id="stick" aria-hidden="true"><i></i></div>
         <div class="dock" id="dock" hidden>
@@ -454,7 +466,12 @@
         maxLevel: 15, maxRank: 4, ultimateLevel: 3,
         recall: 2.5, sanctuary: 150, slots: 6, sellRate: 0.5,
         tomeStat: 3, tomeCost: 110, tomeStep: 15,
-        aggro: 125, leash: 340
+        aggro: 125, leash: 340,
+        // One event per hunt, from the second hunt on
+        eventFrom: 30, eventSpread: 14,
+        rainTime: 16, rainEvery: 0.8, coinStay: 14, coinGold: 13, coinStep: 4,
+        raceTime: 32, raceHold: 2.5, raceReach: 72, blessDmg: 0.15, blessSpeed: 0.1,
+        doubleTime: 25
       };
 
       var HOMES = [{ x: 175, y: 620 }, { x: 1825, y: 620 }];
@@ -491,6 +508,9 @@
       camp(1000, 170, 4, ['strider', 'ember']);
       camp(1000, 1070, 4, ['strider', 'ember']);
       camp(1000, 620, 5, ['boss']);
+
+      var EVENTS = ['rain', 'race', 'double'];
+      var LANTERNS = [{ x: 1000, y: 345 }, { x: 1000, y: 895 }];
 
       // Heroes. grow = attribute gain per level.
       var HEROES = {
@@ -550,6 +570,7 @@
         hard:   { think: 0.15, dodge: 0.85, gain: 1.15,    gank: 1.08, skill: 1 }
       };
 
+      var NEVER = 1e9; // not Infinity, because a stored match goes through JSON
       function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
       function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
       function xpNeed(level) { return 80 + 62 * (level - 1); }
@@ -576,10 +597,10 @@
           level: 1, xp: 0, gold: RULES.startGold, str: b.str, agi: b.agi, int: b.int,
           tomes: { str: 0, agi: 0, int: 0 }, items: [], ranks: { q: 0, e: 0, r: 0 }, points: 1,
           cds: { q: 0, e: 0, r: 0 }, atkCd: 0, atkSlow: 0, swing: 0,
-          slow: 1, slowT: 0, stunT: 0, shield: 0, shieldT: 0, buffR: 0, windT: 0, windDmg: 0, dash: null,
-          target: null, moveTo: null, mx: 0, my: 0, moving: false,
+          slow: 1, slowT: 0, stunT: 0, shield: 0, shieldT: 0, buffR: 0, windT: 0, windDmg: 0, dash: null, bless: false,
+          target: null, auto: false, moveTo: null, mx: 0, my: 0, moving: false,
           recallT: 0, dead: false, respawnT: 0, calm: 99, saveCd: 0, hurtBy: null,
-          tally: { kills: 0, deaths: 0, monsters: 0, bosses: 0, duels: 0, earned: 0 }
+          tally: { kills: 0, deaths: 0, monsters: 0, bosses: 0, duels: 0, earned: 0, events: 0 }
         };
         h.hp = stats(h).maxHp;
         return h;
@@ -614,7 +635,8 @@
           ring: RULES.pitRadius, lives: [lives, lives], startLives: lives, winner: null, lastDuel: null, warned: false,
           difficulty: LEVELS[opt.difficulty] ? opt.difficulty : 'normal',
           heroes: [makeHero(0, opt.hero || 'ilvar'), makeHero(1, opt.rival || 'sira')],
-          monsters: [], camps: [], shots: [], zones: [], drops: [], events: [], nextId: 1, ai: [null, null]
+          monsters: [], camps: [], shots: [], zones: [], drops: [], coins: [], events: [], nextId: 1, ai: [null, null],
+          happening: null, happeningIn: NEVER, happeningBag: []
         };
         state.camps = CAMPS.map(function (c, i) {
           return { index: i, x: c.x, y: c.y, tier: c.tier, list: c.list, alive: 0, respawn: 0, cleared: 0 };
@@ -643,6 +665,7 @@
           if (h.id === 'ilvar') { s.dmg *= 1 + b.r.dmg[rank]; s.steal += b.r.steal; s.armor += b.r.armor; }
           if (h.id === 'sira') { s.as += b.r.speed[rank]; s.speed *= 1 + b.r.move; }
         }
+        if (h.bless) { s.dmg *= 1 + RULES.blessDmg; s.power *= 1 + RULES.blessDmg; s.speed *= 1 + RULES.blessSpeed; }
         s.cdr = Math.min(0.45, s.cdr);
         s.every = b.every / (1 + s.as);
         s.cut = s.armor * 0.05 / (1 + s.armor * 0.05);
@@ -823,7 +846,7 @@
           emit(state, 'fall', { x: unit.x, y: unit.y, monster: unit.type });
           if (source && source.kind === 'hero') {
             source.tally.monsters++;
-            earn(state, source, unit.gold, unit.xp, unit);
+            earn(state, source, unit.gold * (state.happening && state.happening.kind === 'double' ? 2 : 1), unit.xp, unit);
             if (source.target === unit.uid) source.target = null;
           }
           if (c.alive <= 0) {
@@ -991,7 +1014,7 @@
       }
       function orderAttack(state, side, uid) {
         var h = state.heroes[side];
-        h.target = uid; h.moveTo = null;
+        h.target = uid; h.moveTo = null; h.auto = false;
       }
       function attackNearest(state, side) {
         var foe = pickFoe(state, state.heroes[side], 420, true);
@@ -1083,8 +1106,10 @@
         if (!manual && !h.moveTo && !chosen && !state.ai[h.side]) {
           chosen = pickFoe(state, h, 250, false);
           if (chosen && chosen.kind === 'monster' && chosen.foe !== h.side) chosen = null;
-          if (chosen) h.target = chosen.uid;
+          if (chosen) { h.target = chosen.uid; h.auto = true; }
         }
+        // A target the hero picked alone is not followed across the map.
+        if (chosen && h.auto && dist(h, chosen) > 310) { chosen = null; h.target = null; }
         if (manual) h.moveTo = null;
         else if (h.moveTo) {
           dx = h.moveTo.x - h.x; dy = h.moveTo.y - h.y;
@@ -1268,6 +1293,7 @@
       function openDuel(state) {
         state.phase = 'duelIntro'; state.phaseT = RULES.duelIntro; state.duelNo++; state.duelTime = 0; state.ring = RULES.pitRadius;
         state.shots.length = 0; state.zones.length = 0; state.warned = false;
+        state.happening = null; state.happeningIn = NEVER; state.coins.length = 0;
         state.monsters.forEach(function (m) { if (m.state !== 'idle') { m.state = 'idle'; m.foe = null; m.x = m.hx; m.y = m.hy; m.hp = m.maxHp; m.slow = 1; m.slowT = 0; } });
         state.heroes.forEach(function (h) {
           revive(state, h);
@@ -1280,6 +1306,7 @@
         var a = state.heroes[0], b = state.heroes[1];
         var pa = a.dead ? 0 : a.hp / stats(a).maxHp, pb = b.dead ? 0 : b.hp / stats(b).maxHp;
         var winner = Math.abs(pa - pb) < 0.001 ? null : pa > pb ? 0 : 1;
+        a.bless = b.bless = false;
         state.lastDuel = { winner: winner, byTime: !a.dead && !b.dead, reward: 0 };
         if (winner !== null) {
           state.lives[1 - winner] = Math.max(0, state.lives[1 - winner] - RULES.duelLoss);
@@ -1310,6 +1337,7 @@
             var out = state.lives[0] <= 0 ? 1 : state.lives[1] <= 0 ? 0 : null;
             if (out !== null) { finish(state, out); return state; }
             state.phase = 'hunt'; state.duelIn = RULES.duelEvery;
+            state.happeningIn = RULES.eventFrom + random(state) * RULES.eventSpread;
             state.heroes.forEach(function (h) { revive(state, h); });
             emit(state, 'huntOn');
           }
@@ -1359,8 +1387,76 @@
           }
           return true;
         });
+        stepHappening(state, dt);
         if (state.duelIn <= 0) openDuel(state);
         return state;
+      }
+
+      // ---------- events during the hunt ----------
+      function startHappening(state, kind) {
+        if (!kind) {
+          if (!state.happeningBag.length) state.happeningBag = EVENTS.slice();
+          kind = state.happeningBag.splice(Math.floor(random(state) * state.happeningBag.length), 1)[0];
+        }
+        var e = { kind: kind, t: { rain: RULES.rainTime, race: RULES.raceTime, double: RULES.doubleTime }[kind] };
+        if (kind === 'rain') e.next = 0;
+        if (kind === 'race') { var l = LANTERNS[random(state) < 0.5 ? 0 : 1]; e.x = l.x; e.y = l.y; e.hold = [0, 0]; }
+        state.happening = e; state.happeningIn = NEVER;
+        emit(state, 'happening', { kind: kind });
+      }
+      function dropCoins(state) {
+        // Always in mirrored pairs, so the rain favours nobody.
+        for (var n = 0; n < 12; n++) {
+          var x = 560 + random(state) * 400, y = 190 + random(state) * 860;
+          if (Math.hypot(x - CENTER.x, y - CENTER.y) < 205) continue;
+          var blocked = OBSTACLES.some(function (o) { return Math.hypot(o.x - x, o.y - y) < o.r + 26; });
+          if (blocked) continue;
+          [x, WORLD.w - x].forEach(function (cx) { state.coins.push({ x: cx, y: y, t: 0, gold: RULES.coinGold + RULES.coinStep * state.duelNo }); });
+          return;
+        }
+      }
+      function stepHappening(state, dt) {
+        state.coins = state.coins.filter(function (c) {
+          c.t += dt;
+          if (c.t > RULES.coinStay) return false;
+          if (c.t < 0.45) return true;
+          for (var n = 0; n < 2; n++) {
+            var h = state.heroes[(n + state.tick) % 2];
+            if (h.dead || dist(h, c) > 44) continue;
+            earn(state, h, c.gold, 0, c);
+            emit(state, 'coin', { side: h.side, x: c.x, y: c.y });
+            return false;
+          }
+          return true;
+        });
+        var e = state.happening;
+        if (!e) {
+          state.happeningIn -= dt;
+          if (state.happeningIn <= 0) startHappening(state);
+          return;
+        }
+        e.t -= dt;
+        if (e.kind === 'rain') {
+          e.next -= dt;
+          if (e.next <= 0 && e.t > 0) { e.next = RULES.rainEvery; dropCoins(state); }
+        }
+        if (e.kind === 'race') {
+          var here = state.heroes.filter(function (h) { return !h.dead && dist(h, e) < RULES.raceReach; });
+          // With both heroes at the lantern nobody makes progress.
+          [0, 1].forEach(function (side) {
+            var alone = here.length === 1 && here[0].side === side;
+            e.hold[side] = alone ? e.hold[side] + dt : here.length === 2 ? e.hold[side] : Math.max(0, e.hold[side] - dt);
+          });
+          var winner = e.hold[0] >= RULES.raceHold ? 0 : e.hold[1] >= RULES.raceHold ? 1 : -1;
+          if (winner >= 0) {
+            state.heroes[winner].bless = true;
+            state.heroes[winner].tally.events++;
+            emit(state, 'bless', { side: winner, x: e.x, y: e.y });
+            state.happening = null;
+            return;
+          }
+        }
+        if (e.t <= 0) { state.happening = null; emit(state, 'happeningEnd', { kind: e.kind }); }
       }
 
       function separate(state) {
@@ -1491,7 +1587,26 @@
           h.target = null; h.moveTo = { x: drop.x, y: drop.y }; ai.goal = 'core'; return;
         }
 
-        // 4. Keep fighting the current camp, or choose the best one
+        // 4. Events: the lantern first, then coins on the way
+        var e = state.happening;
+        var engaged = state.monsters.some(function (m) { return m.state === 'fight' && m.foe === side && dist(m, h) < 260; });
+        if (e && e.kind === 'race' && share > 0.45 && !engaged && ai.level !== 'easy') {
+          var way = dist(h, e) / s.speed;
+          var taken = !foe.dead && dist(foe, e) < 160;
+          if (way + RULES.raceHold < e.t && way < 9 && !(taken && odds < 0.9)) {
+            ai.goal = 'race'; h.target = null;
+            if (taken && gap < 330) { battle(state, h, foe, ai, true); return; }
+            h.moveTo = dist(h, e) > 20 ? { x: e.x, y: e.y } : null;
+            return;
+          }
+        }
+        if (state.coins.length && share > 0.3 && !engaged) {
+          var coin = null, near = ai.level === 'easy' ? 160 : 330;
+          state.coins.forEach(function (c) { var d = dist(h, c); if (d < near && c.t + d / s.speed < RULES.coinStay) { near = d; coin = c; } });
+          if (coin) { ai.goal = 'coin'; h.target = null; h.moveTo = { x: coin.x, y: coin.y }; return; }
+        }
+
+        // 5. Keep fighting the current camp, or choose the best one
         var active = state.monsters.filter(function (m) { return m.state === 'fight' && m.foe === side && dist(m, h) < 330; });
         if (active.length) {
           active.sort(function (a, b) { return (a.hp + dist(a, h)) - (b.hp + dist(b, h)); });
@@ -1523,7 +1638,7 @@
         });
         if (!best) { if (share < 0.95) ai.goal = 'home'; else h.moveTo = { x: state.camps[side].x, y: state.camps[side].y }; return; }
         ai.camp = best.index;
-        var near = null;
+        near = null;
         state.monsters.forEach(function (m) { if (m.camp === best.index && (!near || dist(h, m) < dist(h, near))) near = m; });
         if (near && dist(h, near) < s.range + 180) { h.moveTo = null; h.target = near.uid; }
         else { h.target = null; h.moveTo = { x: best.x, y: best.y }; }
@@ -1600,7 +1715,7 @@
         createMatch: createMatch, step: step, stats: stats, xpNeed: xpNeed, quote: quote, value: value, tomePrice: tomePrice,
         buy: buy, sell: sell, buyTome: buyTome, canTrade: canTrade, canLearn: canLearn, learn: learn, cast: cast,
         orderMove: orderMove, orderAttack: orderAttack, attackNearest: attackNearest, recall: recall,
-        inSanctuary: inSanctuary, findUnit: findUnit, foesOf: foesOf, hurt: hurt, earn: earn, openDuel: openDuel, dist: dist
+        inSanctuary: inSanctuary, findUnit: findUnit, forecast: forecast, strength: strength, wish: wish, startHappening: startHappening, EVENTS: EVENTS, foesOf: foesOf, hurt: hurt, earn: earn, openDuel: openDuel, dist: dist
       };
     })();
   </script>
@@ -1654,15 +1769,20 @@
           byTime: 'Zeit abgelaufen, das meiste Leben zählt', aDeath: 'Du bist gefallen', aDeathSub: 'Das kostet 1 Leben. Zurück in {n} s', aKill: '{name} ist gefallen', aKillSub: 'Der Rivale verliert 1 Leben',
           aBoss: 'Nachtschlund besiegt', aBossMe: 'Heb den Sternkern auf', aBossFoe: '{name} war schneller. Der Sternkern liegt noch da', aCore: 'Sternkern aufgehoben', aCoreSub: 'Verbinde ihn mit einem kombinierten Gegenstand',
           aCoreFoe: '{name} hat einen Sternkern', aCoreFull: 'Tasche voll', aCoreFullSub: 'Mach einen Platz frei, dann kannst du den Kern aufheben', aBossUp: 'Der Nachtschlund ist zurück', aLevel: 'Stufe {n}', aLevelSub: 'Ein neuer Fähigkeitspunkt', aSave: 'Das Herz des Hains rettet dich',
+          aRain: 'Goldregen', aRainSub: 'Sammle die Münzen ein', aRace: 'Wettlauf zur Sternlaterne', aRaceSub: 'Wer dort 2,5 Sekunden allein steht, bekommt den Sternensegen', aDouble: 'Doppelte Beute', aDoubleSub: 'Monster geben 25 Sekunden lang doppelt Gold',
+          aBless: 'Sternensegen', aBlessSub: '+15 % Schaden und +10 % Tempo bis nach dem nächsten Duell', aBlessFoe: '{name} hat den Sternensegen', eRain: 'Goldregen', eRace: 'Sternlaterne', eDouble: 'Doppelte Beute', blessed: 'Gesegnet',
+          quick: '{item} kaufen', quickTome: '{item} lesen', nearStrong: '{name} ist in der Nähe und stärker als du.', nearEven: '{name} ist in der Nähe. Ihr seid etwa gleich stark.', nearWeak: '{name} ist in der Nähe und schwächer als du.',
+          hintDanger: 'Dieses Lager ist noch zu stark für dich. Such eines mit grünem Haken.',
           backIn: 'zurück in {n}', endWin: 'Das Kolosseum gehört dir', endWinText: '{name} hat keine Leben mehr. Du hast {n} übrig.', endLose: 'Diesmal gewinnt {name}', endLoseText: '{name} hat noch {n} Leben. Beim nächsten Mal kennst du seine Wege.',
           fTime: 'Dauer', fDuels: 'Duelle gewonnen', fKills: 'Rivalen besiegt', fMonsters: 'Monster erlegt', fBoss: 'Nachtschlund besiegt', fGold: 'Gold verdient', fLevel: 'Stufe',
           record: 'Deine Siege: leicht {e}, normal {n}, schwer {h}. Schnellster Sieg: {t}. Gespeichert nur auf diesem Gerät.', noRecord: 'Noch kein Sieg auf diesem Gerät.', none: 'noch keiner',
           how: ['<b>Bewegen:</b> <span class="keys"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> oder </span>auf den Boden tippen. Dein Held greift in Reichweite selbst an.',
             '<b>Fähigkeiten:</b> <span class="keys"><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd>, lernen mit <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. </span>Sie zielen von selbst.',
-            '<b>Heiligtum:</b> Dort heilst du und kaufst ein. Der Rückruf<span class="keys"> <kbd>T</kbd></span> bringt dich hin.',
+            '<b>Heiligtum:</b> Dort heilst du und kaufst ein. Der Rückruf<span class="keys"> <kbd>T</kbd></span> bringt dich hin.<span class="keys"> <kbd>F</kbd> kauft den Vorschlag.</span>',
             '<b>Leben:</b> Ein Tod kostet 1, ein verlorenes Duell 5. Wer bei 0 ist, hat verloren.',
             '<b>Nachtschlund:</b> Der Boss in der Mitte lässt einen Sternkern fallen. Damit baust du die stärksten Gegenstände.',
-            '<b>Rivale:</b> Er wird mit der Zeit stärker. Du siehst rechts oder im Laden, was er trägt.']
+            '<b>Lager:</b> Grüner Haken heißt machbar, gelb riskant, rot zu stark. Das ändert sich mit deiner Stärke.',
+            '<b>Ereignisse:</b> Goldregen, Wettlauf oder doppelte Beute kommen ab der zweiten Jagd.']
         },
         en: {
           back: 'Back to all manualAI apps', arena: 'Arena', canvas: 'Arena. Move with W A S D or the arrow keys, space bar attacks.',
@@ -1702,15 +1822,20 @@
           byTime: 'Time is up, most health wins', aDeath: 'You have fallen', aDeathSub: 'That costs 1 life. Back in {n} s', aKill: '{name} has fallen', aKillSub: 'Your rival loses 1 life',
           aBoss: 'Night Maw defeated', aBossMe: 'Pick up the star core', aBossFoe: '{name} was faster. The star core is still there', aCore: 'Star core picked up', aCoreSub: 'Join it with a combined item',
           aCoreFoe: '{name} has a star core', aCoreFull: 'Bag full', aCoreFullSub: 'Free a slot to pick up the core', aBossUp: 'The Night Maw is back', aLevel: 'Level {n}', aLevelSub: 'One new ability point', aSave: 'The Heart of the Grove saves you',
+          aRain: 'Gold rain', aRainSub: 'Pick up the coins', aRace: 'Race to the star lantern', aRaceSub: 'Stand there alone for 2.5 seconds to earn the star blessing', aDouble: 'Double bounty', aDoubleSub: 'Monsters give double gold for 25 seconds',
+          aBless: 'Star blessing', aBlessSub: '+15% damage and +10% speed until after the next duel', aBlessFoe: '{name} has the star blessing', eRain: 'Gold rain', eRace: 'Star lantern', eDouble: 'Double bounty', blessed: 'Blessed',
+          quick: 'Buy {item}', quickTome: 'Read {item}', nearStrong: '{name} is nearby and stronger than you.', nearEven: '{name} is nearby. You are about equally strong.', nearWeak: '{name} is nearby and weaker than you.',
+          hintDanger: 'This camp is still too strong for you. Look for one with a green tick.',
           backIn: 'back in {n}', endWin: 'The colosseum is yours', endWinText: '{name} has no lives left. You have {n} to spare.', endLose: '{name} wins this time', endLoseText: '{name} has {n} lives left. Next time you will know the moves.',
           fTime: 'Duration', fDuels: 'Duels won', fKills: 'Rivals defeated', fMonsters: 'Monsters hunted', fBoss: 'Night Maw defeated', fGold: 'Gold earned', fLevel: 'Level',
           record: 'Your wins: easy {e}, normal {n}, hard {h}. Fastest win: {t}. Stored on this device only.', noRecord: 'No win on this device yet.', none: 'none yet',
           how: ['<b>Move:</b> <span class="keys"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or </span>tap the ground. Your hero attacks anything in range.',
             '<b>Abilities:</b> <span class="keys"><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd>, learn with <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. </span>They aim on their own.',
-            '<b>Sanctuary:</b> heal and shop there. Recall<span class="keys"> <kbd>T</kbd></span> takes you home.',
+            '<b>Sanctuary:</b> heal and shop there. Recall<span class="keys"> <kbd>T</kbd></span> takes you home.<span class="keys"> <kbd>F</kbd> buys the suggestion.</span>',
             '<b>Lives:</b> a death costs 1, a lost duel costs 5. At 0 the match is over.',
             '<b>Night Maw:</b> the boss in the middle drops a star core. It builds the strongest items.',
-            '<b>Rival:</b> grows stronger over time. You can see what they carry next to the shop.']
+            '<b>Camps:</b> a green tick means doable, yellow risky, red too strong. That changes as you grow.',
+            '<b>Events:</b> gold rain, a race or double bounty appear from the second hunt on.']
         }
       };
       var NAMES = {
@@ -1832,6 +1957,7 @@
         if (saved.lives === 10 || saved.lives === 20) choice.lives = saved.lives;
       } catch (e) {}
       var tab = 'parts', pickedSlot = -1, ringTold = false, lastHint = '', whisper = null, dodgeTaught = 0, huntTaught = false;
+      var quickFor = null, nearTold = false;
       var fx = [], texts = [], shake = 0, cam = { x: 0, y: 0, z: 1 };
 
       // ---------- canvas set-up ----------
@@ -2035,6 +2161,20 @@
         }
       }
 
+      // How hard is each camp right now? 0 doable, 1 risky, 2 too strong
+      var danger = [], dangerT = 0, DANGER = ['#6fcf97', '#f0c457', '#e2563a'];
+      function readDanger() {
+        var h = match.heroes[0];
+        danger = match.camps.map(function (c) { if (c.alive <= 0 || h.dead) return -1; var loss = E.forecast(match, h, c).loss; return loss < 0.5 ? 0 : loss < 0.9 ? 1 : 2; });
+      }
+      function mark(c, x, y, kind, k) {
+        c.save(); c.translate(x, y); c.scale(k, k); disc(c, 0, 0, 11, 'rgba(14,20,18,.82)'); c.strokeStyle = DANGER[kind]; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 11, 0, TAU); c.stroke();
+        if (kind === 0) line(c, [[-4.5, 0], [-1, 4], [5, -4]], DANGER[0], 2.8);
+        else if (kind === 1) { line(c, [[0, -5.5], [0, 1.5]], DANGER[1], 3); disc(c, 0, 5.5, 1.7, DANGER[1]); }
+        else { line(c, [[-4, -4], [4, 4]], DANGER[2], 3); line(c, [[4, -4], [-4, 4]], DANGER[2], 3); }
+        c.restore();
+      }
+
       // ---------- drawing ----------
       function bar(x, y, w, h, share, color, back) { ctx.fillStyle = back || 'rgba(10,16,14,.72)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3, 3) : ctx.rect(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3); ctx.fill(); ctx.fillStyle = color; ctx.fillRect(x - w / 2, y, w * Math.max(0, Math.min(1, share)), h); }
 
@@ -2095,6 +2235,13 @@
         var aim = E.findUnit(match, me.target);
         if (aim) { c.save(); c.translate(aim.x, aim.y + 2); c.scale(1, 0.55); c.beginPath(); c.arc(0, 0, aim.r + 11, 0, TAU); c.strokeStyle = '#ec9274'; c.lineWidth = 3; c.setLineDash([9, 6]); c.stroke(); c.restore(); }
 
+        if (!cam.pit) {
+          match.camps.forEach(function (k, i) {
+            if (danger[i] === undefined || danger[i] < 0) return;
+            c.beginPath(); c.ellipse(k.x, k.y, k.tier === 5 ? 152 : 77, k.tier === 5 ? 122 : 61, 0, 0, TAU); c.strokeStyle = DANGER[danger[i]]; c.globalAlpha = 0.55; c.lineWidth = 3; c.setLineDash(danger[i] ? [12, 9] : []); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+          });
+          drawHappening(c, time, still);
+        }
         // Everything standing, sorted by depth
         var list = [];
         if (!cam.pit) {
@@ -2107,12 +2254,38 @@
         list.sort(function (a, b) { return a.y - b.y; });
         list.forEach(function (e) { c.save(); e.f(); c.restore(); });
 
+        if (!cam.pit) match.camps.forEach(function (k, i) { if (danger[i] >= 0) mark(c, k.x, k.y - { 1: 74, 2: 82, 3: 92, 4: 122, 5: 158 }[k.tier], danger[i], 1); });
         match.shots.forEach(function (p) { drawShot(c, p, time); });
         drawFx(c, dt, still);
         if (skin.night && !cam.pit) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = skin.night; c.fillRect(0, 0, W, H); }
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (!cam.pit) minimap(c);
+        if (!cam.pit) { pointers(c); minimap(c); }
         if (match.phase === 'duelIntro') { c.fillStyle = '#fff'; c.font = '700 64px ' + 'ui-serif, Georgia, serif'; c.textAlign = 'center'; c.lineWidth = 7; c.strokeStyle = 'rgba(16,22,20,.75)'; c.strokeText(Math.ceil(match.phaseT), W / 2, H * 0.46); c.fillText(Math.ceil(match.phaseT), W / 2, H * 0.46); }
+      }
+
+      function drawHappening(c, time, still) {
+        var e = match.happening;
+        if (e && e.kind === 'race') {
+          disc(c, e.x, e.y, E.RULES.raceReach, 'rgba(243,220,155,.2)'); c.beginPath(); c.arc(e.x, e.y, E.RULES.raceReach, 0, TAU); c.strokeStyle = '#f3dc9b'; c.lineWidth = 3; c.setLineDash([10, 8]); c.lineDashOffset = still ? 0 : -time * 22; c.stroke(); c.setLineDash([]);
+          e.hold.forEach(function (v, i) { if (v > 0) { c.beginPath(); c.arc(e.x, e.y, E.RULES.raceReach + 7 + i * 8, -TAU / 4, -TAU / 4 + TAU * Math.min(1, v / E.RULES.raceHold)); c.strokeStyle = TEAM[i].base; c.lineWidth = 7; c.stroke(); } });
+          c.save(); c.translate(e.x, e.y); ellipse(c, 0, 2, 14, 6, skin.shade); line(c, [[0, 0], [0, -44]], '#8b6b46', 4.5); line(c, [[0, -44], [12, -50]], '#8b6b46', 3.5);
+          var glow = still ? 1 : 1 + Math.sin(time * 4) * 0.12; disc(c, 12, -36, 19 * glow, 'rgba(243,220,155,.3)'); path(c, [[5, -44], [19, -44], [21, -30], [12, -24], [3, -30]], '#f3dc9b'); line(c, [[5, -44], [19, -44], [21, -30], [12, -24], [3, -30], [5, -44]], '#a97f2c', 1.8); c.restore();
+        }
+        match.coins.forEach(function (k) {
+          var fall = Math.max(0, 0.45 - k.t) / 0.45, left = E.RULES.coinStay - k.t; if (left < 3 && !still && Math.floor(time * 6) % 2) return;
+          c.save(); c.translate(k.x, k.y); ellipse(c, 0, 3, 9, 4, skin.shade); c.translate(0, -8 - (still ? 0 : fall * 160)); c.scale(still ? 1 : Math.abs(Math.cos(time * 2.4 + k.x)) * 0.75 + 0.25, 1); disc(c, 0, 0, 10, '#a97f2c'); disc(c, 0, 0, 8, '#f0c457'); disc(c, -1.5, -1.5, 3.4, '#ffe9ae'); c.restore();
+        });
+      }
+      // Small arrows at the edge for things worth walking to
+      function pointers(c) {
+        var list = match.drops.map(function (d) { return { x: d.x, y: d.y, color: '#fff3cf' }; }), e = match.happening;
+        if (e && e.kind === 'race') list.push({ x: e.x, y: e.y, color: '#f0c457' });
+        list.forEach(function (o) {
+          var x = (o.x - cam.x) * cam.z + W / 2, y = (o.y - cam.y) * cam.z + H / 2, bottom = touch.matches ? 215 : 130;
+          if (x > 10 && x < W - 10 && y > 10 && y < H - bottom) return;
+          var cx = W / 2, cy = (H - bottom) / 2, a = Math.atan2(y - cy, x - cx), k = Math.min((W / 2 - 30) / Math.abs(Math.cos(a) || 1e-6), (cy - 26) / Math.abs(Math.sin(a) || 1e-6));
+          c.save(); c.translate(cx + Math.cos(a) * k, cy + Math.sin(a) * k); disc(c, 0, 0, 17, 'rgba(14,20,18,.8)'); c.rotate(a); path(c, [[12, 0], [-6, -9], [-2, 0], [-6, 9]], o.color); c.restore();
+        });
       }
 
       function drawHero(c, h, time, still) {
@@ -2120,6 +2293,7 @@
         c.translate(h.x, h.y);
         ellipse(c, 0, 2, 19, 9, skin.shade);
         c.beginPath(); c.ellipse(0, 2, 22, 11, 0, 0, TAU); c.strokeStyle = tone.base; c.lineWidth = 3.5; c.stroke();
+        if (h.bless) { c.save(); c.translate(0, 2); c.scale(1, 0.5); for (var q = 0; q < 6; q++) { var qa = q / 6 * TAU + (still ? 0 : time * 0.9); disc(c, Math.cos(qa) * 34, Math.sin(qa) * 34, 4, '#f3dc9b'); } c.restore(); }
         if (h.buffR > 0) { c.beginPath(); c.ellipse(0, 2, 29, 15, 0, 0, TAU); c.strokeStyle = '#e2bd6b'; c.lineWidth = 2.5; c.setLineDash([7, 6]); c.lineDashOffset = still ? 0 : -time * 30; c.stroke(); c.setLineDash([]); }
         c.save(); if (Math.cos(h.face) < 0) c.scale(-1, 1);
         heroFigure(c, h.id, { t: time, moving: h.moving, swing: h.swing, still: still, big: h.id === 'ilvar' && h.buffR > 0 });
@@ -2177,7 +2351,9 @@
         var w = W < 700 ? 112 : 168, k = w / E.WORLD.w, h = E.WORLD.h * k, x = W - w - 12, y = 12;
         c.save(); c.translate(x, y); c.globalAlpha = 0.93; c.fillStyle = 'rgba(16,24,21,.86)'; c.beginPath(); c.roundRect ? c.roundRect(-4, -4, w + 8, h + 8, 9) : c.rect(-4, -4, w + 8, h + 8); c.fill(); c.globalAlpha = 1;
         E.HOMES.forEach(function (p, i) { disc(c, p.x * k, p.y * k, E.RULES.sanctuary * k, TEAM[i].deep); });
-        match.camps.forEach(function (p) { var on = p.alive > 0; disc(c, p.x * k, p.y * k, p.tier === 5 ? 6 : 1.8 + p.tier * 0.65, on ? (p.tier === 5 ? '#b38be0' : '#d9b56a') : 'rgba(255,255,255,.16)'); });
+        match.camps.forEach(function (p, i) { var on = p.alive > 0; if (p.tier === 5 && on) disc(c, p.x * k, p.y * k, 7, '#b38be0'); disc(c, p.x * k, p.y * k, p.tier === 5 ? 4.5 : 2 + p.tier * 0.6, on ? DANGER[Math.max(0, danger[i] || 0)] : 'rgba(255,255,255,.16)'); });
+        match.coins.forEach(function (d) { disc(c, d.x * k, d.y * k, 1.6, '#ffe9ae'); });
+        if (match.happening && match.happening.kind === 'race') { disc(c, match.happening.x * k, match.happening.y * k, 5, '#fff3cf'); disc(c, match.happening.x * k, match.happening.y * k, 3, '#a97f2c'); }
         match.drops.forEach(function (d) { disc(c, d.x * k, d.y * k, 3.5, '#fff3cf'); });
         match.heroes.forEach(function (q, i) { if (q.dead) return; disc(c, q.x * k, q.y * k, 5.5, '#fff'); disc(c, q.x * k, q.y * k, 4, i ? '#e2563a' : '#2fae86'); });
         var v = toWorld(0, 0), u = toWorld(W, H); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1; c.beginPath(); c.rect(0, 0, w, h); c.clip(); c.strokeRect(v.x * k, v.y * k, (u.x - v.x) * k, (u.y - v.y) * k);
@@ -2229,9 +2405,11 @@
             case 'bossDown': announce(t('aBoss'), mine ? t('aBossMe') : t('aBossFoe', { name: rivalName() }), 'gold', 3.2); break;
             case 'bossUp': announce(t('aBossUp'), '', '', 2); break;
             case 'core': if (mine) { announce(t('aCore'), t('aCoreSub'), 'gold', 3); chord('core', [659, 880, 1175], 0.35, 0.06); tab = 'combine'; } else announce(t('aCoreFoe', { name: rivalName() }), '', 'bad'); break;
+            case 'happening': var K = { rain: 'aRain', race: 'aRace', double: 'aDouble' }[e.kind]; announce(t(K), t(K + 'Sub'), 'gold', 3.4); chord('ev', [587, 740, 880], 0.3, 0.06); break;
+            case 'bless': if (mine) { announce(t('aBless'), t('aBlessSub'), 'good', 3.2); chord('bless', [523, 784, 1047], 0.4, 0.07); } else announce(t('aBlessFoe', { name: rivalName() }), t('aBlessSub'), 'bad', 3); fx.push({ ring: 1, x: e.x, y: e.y, r: 90, t: 0, life: 0.8, color: '#f3dc9b' }); break;
             case 'coreFull': if (mine) announce(t('aCoreFull'), t('aCoreFullSub'), ''); break;
             case 'duelWarn': announce(t('aWarn'), t('aWarnSub'), 'gold', 3); tone('warn', 440, 440, 0.25, 0.09, 'triangle'); tone('warn2', 440, 440, 0.25, 0.09, 'triangle', 0, 0.35); break;
-            case 'duelOpen': announce(t('aDuel', { n: e.no }), t('aDuelSub'), 'gold', 2.8); closeSheet(); fx = []; texts = []; ringTold = false; chord('horn', [196, 294, 392], 0.7, 0.09, 'sawtooth'); break;
+            case 'duelOpen': announce(t('aDuel', { n: e.no }), t('aDuelSub'), 'gold', 2.8); closeSheet(); fx = []; texts = []; danger = []; ringTold = false; chord('horn', [196, 294, 392], 0.7, 0.09, 'sawtooth'); break;
             case 'duelGo': announce(t('aGo'), '', 'gold', 1); tone('go', 590, 880, 0.3, 0.1, 'triangle'); break;
             case 'duelClose':
               var sub = e.winner === 0 ? t('aWinSub', { name: rivalName() }) : e.winner === 1 ? t('aLoseSub') : t('aDrawSub');
@@ -2339,12 +2517,16 @@
           set(a.plus, 'hidden', !E.canLearn(h, k));
         });
         ui.act.recall.b.classList.toggle('dim', duel || E.inSanctuary(h)); ui.act.shop.b.classList.toggle('live', E.canTrade(match, 0) && h.gold >= 150);
+        var ev = match.phase === 'hunt' && match.happening; set($('chip'), 'hidden', !ev && !h.bless); $('chip').classList.toggle('good', !ev && h.bless);
+        if (ev) set($('chip'), 'text', t({ rain: 'eRain', race: 'eRace', double: 'eDouble' }[ev.kind]) + ' ' + clockText(ev.t)); else if (h.bless) set($('chip'), 'text', t('blessed'));
+        var w = E.canTrade(match, 0) ? E.wish(h) : null, can = w && h.gold >= w.cost; set($('quick'), 'hidden', !can);
+        if (can) { quickFor = w; var label = w.item ? t('quick', { item: name(w.item) }) : t('quickTome', { item: t('tome_' + w.tome) }); set($('quick'), 'html', icon(w.item || w.tome) + '<span>' + label + '</span><b class="num">' + w.cost + '</b>'); }
+        var foeGap = r.dead || match.phase !== 'hunt' ? Infinity : E.dist(h, r);
+        if (foeGap > 700) nearTold = false; else if (foeGap < 470 && !nearTold && !h.dead) { nearTold = true; var odds = E.strength(h) / Math.max(1, E.strength(r)); say(t(odds > 1.25 ? 'nearWeak' : odds < 0.8 ? 'nearStrong' : 'nearEven', { name: name(r.id) })); }
         set($('hint'), 'text', hintText(h, s)); set($('hint'), 'hidden', !$('hint').textContent);
       }
       function firstWish(h) {
-        var plan = { ilvar: ['ring', 'blade', 'oakmail', 'twinsun'], sira: ['blade', 'twinsun', 'ring', 'oakmail'], neru: ['bowl', 'orbit', 'ring', 'oakmail'] }[h.id];
-        for (var i = 0; i < plan.length; i++) if (!h.items.some(function has(o) { return o === plan[i] || (E.ITEMS[o].from || []).some(has); })) return { id: plan[i], cost: E.quote(h, plan[i]).cost };
-        return null;
+        var w = E.wish(h); return w.item ? { id: w.item, cost: w.cost } : null;
       }
       function hintText(h, s) {
         if (whisper && performance.now() < whisper.until) return whisper.text;
@@ -2355,6 +2537,7 @@
         if (match.time < 40 && !h.items.length && w && h.gold >= w.cost && E.inSanctuary(h)) return t('hintBuy', { item: name(w.id) });
         if (!huntTaught && match.time < 45) return t('hintHunt');
         if (h.hp / s.maxHp < 0.3 && !E.inSanctuary(h)) return t('hintHeal');
+        if (match.duelNo < 3 && match.camps.some(function (c, i) { return danger[i] === 2 && E.dist(c, h) < 230; })) return t('hintDanger');
         if (match.duelNo < 2 && w && h.gold >= w.cost && !E.inSanctuary(h) && h.calm > 1.5) return t('hintHome', { item: name(w.id) });
         return '';
       }
@@ -2380,6 +2563,13 @@
         if (res !== 'ok') { say(t('r_' + res)); tone('no', 200, 150, 0.12, 0.06, 'triangle'); set($('place'), 'text', t('r_' + res)); setTimeout(function () { panel(); }, 1600); return; }
         react(); match.events.length = 0; pickedSlot = -1; panel(); hud();
       }
+      function quickBuy() {
+        if (!live() || !quickFor || $('quick').hidden) return;
+        var res = quickFor.item ? E.buy(match, 0, quickFor.item) : E.buyTome(match, 0, quickFor.tome);
+        if (res !== 'ok') { say(t('r_' + res)); return; }
+        react(); match.events.length = 0; hud(); panel();
+      }
+      $('quick').addEventListener('click', quickBuy);
       $('sellBtn').addEventListener('click', function () { if (!live() || pickedSlot < 0) return; var res = E.sell(match, 0, pickedSlot); if (res !== 'ok') say(t('r_' + res)); else { react(); match.events.length = 0; pickedSlot = -1; canvas.focus({ preventScroll: true }); } panel(); });
       function toggleSheet(on) { var el = $('side'); on = on === undefined ? !el.classList.contains('open') : on; el.classList.toggle('open', on); panel(); if (on) ui.tabs[tab].focus({ preventScroll: true }); else canvas.focus({ preventScroll: true }); }
       function closeSheet() { if ($('side').classList.contains('open')) toggleSheet(false); }
@@ -2399,6 +2589,7 @@
         else if (k === 'q' || k === 'e' || k === 'r') act(k);
         else if (k === '1' || k === '2' || k === '3') learn('qer'[k - 1]);
         else if (k === 't') act('recall');
+        else if (k === 'f') quickBuy();
         else if (k === 'b') { if (getComputedStyle($('sheetClose')).display === 'none') ui.tabs[tab].focus(); else toggleSheet(); }
       });
       window.addEventListener('keyup', function (e) { var k = KEY[e.key.toLowerCase()]; if (k) keys[k] = false; });
@@ -2473,7 +2664,7 @@
         enter(E.createMatch({ hero: choice.hero, rival: rivalId, difficulty: choice.level, lives: choice.lives, seed: Math.floor(Math.random() * 4294967295) }));
       }
       function enter(next, again) {
-        match = next; rivalId = match.heroes[1].id; running = true; paused = false; keys = {}; fx = []; texts = []; tab = 'parts'; pickedSlot = -1; whisper = null; dodgeTaught = again ? 2 : 0; huntTaught = !!again; cam.pit = null; ui.rowsFor = '';
+        match = next; rivalId = match.heroes[1].id; running = true; paused = false; keys = {}; fx = []; texts = []; tab = 'parts'; pickedSlot = -1; whisper = null; dodgeTaught = again ? 2 : 0; huntTaught = !!again; cam.pit = null; ui.rowsFor = ''; danger = []; nearTold = false; quickFor = null;
         $('side').classList.remove('open'); buildDock(); show(null); hud(); panel(); drawPauseBtn(); resize(); canvas.focus({ preventScroll: true }); tone('begin', 392, 784, 0.35, 0.08, 'triangle');
         if (again) setPause(true);
       }
@@ -2483,13 +2674,13 @@
       var SAVE = 'manualai_celestial_match', saveT = 0;
       function store() {
         if (!match || !running || match.phase === 'over') return;
-        try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, match: match })); } catch (e) {}
+        try { localStorage.setItem(SAVE, JSON.stringify({ v: 2, match: match })); } catch (e) {}
       }
       function forget() { try { localStorage.removeItem(SAVE); } catch (e) {} }
       function stored() {
         try {
           var s = JSON.parse(localStorage.getItem(SAVE) || 'null');
-          return s && s.v === 1 && s.match.heroes.length === 2 && E.HEROES[s.match.heroes[0].id] && E.HEROES[s.match.heroes[1].id] ? s.match : null;
+          return s && s.v === 2 && s.match.heroes.length === 2 && E.HEROES[s.match.heroes[0].id] && E.HEROES[s.match.heroes[1].id] ? s.match : null;
         } catch (e) { return null; }
       }
       function showStored() {
@@ -2556,7 +2747,7 @@
             E.step(match, STEP); match.played = (match.played || 0) + STEP;
             react();
           }
-          hud(); panelT += dt; if (panelT > 0.15) { panelT = 0; panel(); }
+          hud(); panelT += dt; if (panelT > 0.15) { panelT = 0; panel(); readDanger(); }
           saveT += dt; if (saveT > 8) { saveT = 0; store(); }
         }
         shake = Math.max(0, shake - dt * 40);

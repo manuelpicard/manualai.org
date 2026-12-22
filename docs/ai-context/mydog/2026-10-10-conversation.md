@@ -246,3 +246,19 @@ Die Sätze am Ende stammen aus früheren Entscheidungen: „Vielleicht doch ein 
 ### Nächste Schritte
 
 1. **Claude:** nächster Durchgang.
+
+## Nachtrag 22.12.2026, Stufe 4: Cats & Dogs mit jemandem ausprobieren
+
+- **Neu** (Claude, vorläufig): Auf Cats & Dogs kann man einen Link an jemanden schicken, den man kennt. Hat die andere Person einen der Tests gemacht, bekommen beide dieselben drei Fragen für ein Gespräch: zwei zu den größten Unterschieden und eine zur deutlichsten Gemeinsamkeit.
+- Es gibt bewusst **keine Prozentzahl** für Menschen. Das folgt der früheren Entscheidung, dass die Big Five nicht über die Partnerwahl bestimmen.
+- Der Link enthält fünf Persönlichkeitswerte und das Tier, keinen Namen. Gespeichert wird er unter `manualai_catsdogs_v1` im Feld `guest`. Allein öffnet er die Seite nicht: Ohne eigenes Ergebnis führt sie zu MyDog oder MyCat.
+- **Deploy:** GitHub meldet das Paket manchmal erst kurz nach dem Hochladen. Zweimal brach die Auslieferung deshalb ab. Der Ablauf wartet jetzt, bis das Paket gelistet ist.
+
+### Nicht geprüft
+
+- Das Teilen-Menü auf echten Handys.
+
+### Nächste Schritte
+
+1. **Claude:** nächster Durchgang.
+2. **Nutzer:** Anbieter für das Impressum nennen.

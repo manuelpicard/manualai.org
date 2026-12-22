@@ -31,6 +31,16 @@ Stand: 22.12.2026 · von Claude · Maßgeblich bleibt der Code auf `main`.
 
 Eingestellt mit simulierten Partien Computer gegen Computer. Ein Computerspieler auf „Normal“ gewinnt gegen „Leicht“ rund 9 von 10 Partien, gegen „Schwer“ rund 3 von 10. Kein Held gewinnt gegen einen anderen immer. Echte Menschen spielen anders, die Werte sind ein Anfang.
 
+## Nachtrag 22.12.2026: Ereignisse und Hilfen
+
+Alle Punkte: Claude, vorläufig.
+
+- Ab der zweiten Jagd kommt je Jagd ein Ereignis, wie im Vorbild, aber eigene Entwürfe: Goldregen (Münzen fallen spiegelgleich auf beiden Hälften), Wettlauf zur Sternlaterne (wer dort 2,5 Sekunden allein steht, bekommt bis nach dem nächsten Duell +15 % Schaden und +10 % Tempo), doppelte Beute (25 Sekunden doppeltes Gold). Der Rivale nutzt die Ereignisse auch.
+- Lager zeigen, ob der eigene Held sie gerade schafft: Haken, Ausrufezeichen oder Kreuz, dazu Farbe. Die Schätzung ist dieselbe, die auch der Rivale benutzt (`forecast`).
+- Schnellkauf: Im Heiligtum schlägt ein Knopf den nächsten sinnvollen Kauf vor (`wish`). Taste F.
+- Ein von selbst gewähltes Ziel wird höchstens 310 Einheiten weit verfolgt. Vorher lief der Held dem Rivalen bis nach Hause nach.
+- Gespeicherte Partien haben jetzt Version 2. Ältere werden verworfen.
+
 ## Nicht geprüft
 
 - Schwierigkeit mit echten Spielern.
@@ -39,5 +49,5 @@ Eingestellt mit simulierten Partien Computer gegen Computer. Ein Computerspieler
 
 ## Nächste Schritte
 
-- Claude: Zufallsereignisse und weitere Helden wie im Vorbild, danach Balance nachstellen.
+- Claude: weitere Helden und Gründe zum Wiederkommen, danach Balance nachstellen.
 - Manuel: eine Partie spielen und sagen, was zu leicht, zu schwer oder unklar ist.
