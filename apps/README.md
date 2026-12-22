@@ -10,10 +10,10 @@ apps/
 ├── fishroyale/       # 04. Three-Lane Real-Time Card Duel (sea lane + two land lanes)
 ├── TaubenVSKrähen/   # 05. Urban District Strategy (Pigeons vs. Crows)
 ├── biomancer/        # 06. Legion TD Adaptation (Bio-lane defense, King reactor & mercenary income)
-├── riftvanguard/     # 07. Hero Line Wars Adaptation (Portal defense, hero action & creep sends)
+├── riftvanguard/     # 07. Hero Line Wars Adaptation (Two lanes, three heroes, monster sends vs. computer)
 ├── malltd/           # 08. Shopping Mall TD Adaptation (Open-maze kiosks & shopper hordes)
 ├── citadelwars/      # 09. Castle Wars Adaptation (Dual fortress barracks & siege warfare)
-└── celestialarena/   # 10. Angel Arena Adaptation (Hero brawler, jungle creeps, stat tomes & pit duels)
+└── celestialarena/   # 10. Angel Arena Adaptation (Heroes, monster camps, item combining & duels vs. a computer rival)
 ```
 
 ---
@@ -42,7 +42,7 @@ apps/
 4. **`fishroyale/`**
    - **Type**: Real-Time Three-Lane Card Duel vs. Computer
    - **Entrypoint**: `apps/fishroyale/index.html`
-   - **Features**: One sea lane between two land lanes, 16 cards, deck of 8, refilling tide, 5 rivals, 2:30 matches with spring tide and storm surge. No accounts, purchases or loot.
+   - **Features**: One sea lane between two land lanes, 24 cards, deck of 8, refilling tide, 5 rivals with their own coasts, a solo league (Open Sea) and a daily rule (Tagesflut), 2:30 matches with spring tide and storm surge. No accounts, purchases or loot.
    - **Structure**: `<script id="engine">` holds the pure rules without DOM. `apps/test/fishroyale.test.mjs` loads it and plays whole matches.
 
 5. **`TaubenVSKrähen/`**
@@ -59,7 +59,8 @@ apps/
 
 7. **`riftvanguard/`** (Hero Line Wars Adaptation)
    - **Entrypoint**: `apps/riftvanguard/index.html`
-   - **Features**: Direct hero controls, active spell cooldowns, portal defense, 10s income timer, automated creep tug-of-war.
+   - **Features**: Two lanes against a computer opponent that plays by the same rules, three heroes with three spells each, 12 monsters in four tiers, income every 10 s, shop, win/lose/restart. Phone first.
+   - **Rules without DOM**: script block `#rift-engine`, tested headless in `apps/test/riftvanguard.test.mjs`. Background: `docs/ai-context/riftvanguard/`.
 
 8. **`malltd/`** (Shopping Mall TD Adaptation)
    - **Entrypoint**: `apps/malltd/index.html`
@@ -71,7 +72,8 @@ apps/
 
 10. **`celestialarena/`** (Angel Arena Adaptation)
     - **Entrypoint**: `apps/celestialarena/index.html`
-    - **Features**: Top-down WASD hero combat, neutral jungle camps, stat tome shop, scheduled 1v1 pit duels.
+    - **Features**: Hero arena against a computer rival: three heroes, monster camps and a boss, items that combine, tomes, shared lives and scheduled duels. One thumb or keyboard.
+    - **Rules**: `<script id="celestial-engine">` holds all rules without DOM access; `apps/test/celestialarena.test.mjs` plays whole matches with it.
 
 ---
 
