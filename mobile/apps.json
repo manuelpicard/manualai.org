@@ -51,13 +51,13 @@
     },
     {
       "folder": "mydog", "icon": "mydog", "name": "MyDog", "shortName": "MyDog", "package": "org.manualai.mydog",
-      "theme": "#fbf6ec", "background": "#fbf6ec", "category": "lifestyle", "offline": ["cats&dogs/"],
+      "theme": "#fbf6ec", "background": "#fbf6ec", "category": "lifestyle", "offline": ["cats&dogs/", "legal/privacy.html", "legal/impressum.html"],
       "de": "Welcher Hund passt zu dir? 30 Fragen, 18 Hunde. Spielerisch, ohne Konto.",
       "en": "Which dog suits you? 30 questions, 18 dogs. Playful, no account."
     },
     {
       "folder": "mycat", "icon": "mycat", "name": "MyCat", "shortName": "MyCat", "package": "org.manualai.mycat",
-      "theme": "#faf6f8", "background": "#faf6f8", "category": "lifestyle", "offline": ["cats&dogs/"],
+      "theme": "#faf6f8", "background": "#faf6f8", "category": "lifestyle", "offline": ["cats&dogs/", "legal/privacy.html", "legal/impressum.html"],
       "de": "Welche Katze passt zu dir? 30 Fragen, 18 Katzentypen. Spielerisch, ohne Konto.",
       "en": "Which cat suits you? 30 questions, 18 cat types. Playful, no account."
     }

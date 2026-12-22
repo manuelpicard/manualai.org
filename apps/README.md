@@ -11,7 +11,7 @@ apps/
 ├── TaubenVSKrähen/   # 05. Urban District Strategy (Pigeons vs. Crows)
 ├── biomancer/        # 06. Legion TD Adaptation (Bio-lane defense, King reactor & mercenary income)
 ├── riftvanguard/     # 07. Hero Line Wars Adaptation (Two lanes, three heroes, monster sends vs. computer)
-├── malltd/           # 08. Shopping Mall TD Adaptation (Open-maze kiosks & shopper hordes)
+├── malltd/           # 08. Shopping Maul Adaptation (Maze of shops against made-up authorities)
 ├── citadelwars/      # 09. Castle Wars Adaptation (Dual fortress barracks & siege warfare)
 └── celestialarena/   # 10. Angel Arena Adaptation (Heroes, monster camps, item combining & duels vs. a computer rival)
 ```
@@ -24,25 +24,27 @@ apps/
 1. **`pwnd/`**
    - **Type**: Base Builder in a Pond (village, animals, attacks on computer villages)
    - **Entrypoint**: `apps/pwnd/index.html`, quiz battle: `apps/pwnd/quiz/index.html`
-   - **Features**: 28×28 grid, 15 buildings plus walls, build times, 7 trainable animals, 12 fox villages, raids on generated computer villages, fox visits while away, quiz duel against the fox (question block `quiz-questions`), replays, save file. All opponents are played by the computer.
+   - **Features**: 28×28 grid, 16 buildings plus walls and 3 traps, build times, 7 trainable animals, 12 fox villages, raids on generated computer villages, fox visits while away, weather for attacks, hidden traps, quiz duel against the fox (question block `quiz-questions`), replays, save file. All opponents are played by the computer.
    - **Key Assets**: `pwnd-ai-questions.json` (used by `api/pwnd-question.js`)
    - **Server-authoritative rebuild**: `apps/pwnd/rebuild/` contains the full Node/MySQL game, deterministic engines, migrations, tests, approved plan and AI handoff. It is separate from the static game above. See `apps/pwnd/rebuild/README.md` and `apps/pwnd/rebuild/ai-context/AI_HANDOFF.md`.
 
 2. **`mydog/`**
    - **Type**: Two-Way Pet Matching (Canine)
    - **Entrypoint**: `apps/mydog/index.html`
+   - **Legal**: `apps/mydog/legal/privacy.html`, `apps/mydog/legal/impressum.html` (German). Update them whenever stored data or hosting changes.
    - **Features**: 14 everyday + 16 personality questions, two-way match engine ("it suits you" / "you suit it"), 18 breeds with own SVG art, favourites, swipe, share image, resume. Search as a pair (second person on the same phone or by link), compare saved pets, "what if" view for single answers.
 
 3. **`mycat/`**
    - **Type**: Two-Way Pet Matching (Feline)
    - **Entrypoint**: `apps/mycat/index.html`
+   - **Legal**: `apps/mycat/legal/privacy.html`, `apps/mycat/legal/impressum.html` (German). Update them whenever stored data or hosting changes.
    - **Features**: Same engine as MyDog with its own questions and 18 cat types, filter chips, optional import of the MyDog personality part. Same pair search, comparison and "what if" view.
    - **`cats&dogs/`**: Page where both results become one dating profile. In progress: no accounts, no server, no real people. Data is handed over only after consent, as aggregated values. Reachable only with a result from MyDog or MyCat, not linked in the hub.
 
 4. **`fishroyale/`**
    - **Type**: Real-Time Three-Lane Card Duel vs. Computer
    - **Entrypoint**: `apps/fishroyale/index.html`
-   - **Features**: One sea lane between two land lanes, 24 cards, deck of 8, refilling tide, 5 rivals with their own coasts, a solo league (Open Sea) and a daily rule (Tagesflut), 2:30 matches with spring tide and storm surge. No accounts, purchases or loot.
+   - **Features**: One sea lane between two land lanes, 24 cards, deck of 8, refilling tide, 5 rivals with their own coasts, a solo league (Open Sea), a daily rule (Tagesflut) and an optional quiz (Flaschenpost) that gives extra starting tide, 2:30 matches with spring tide and storm surge. No accounts, purchases or loot.
    - **Structure**: `<script id="engine">` holds the pure rules without DOM. `apps/test/fishroyale.test.mjs` loads it and plays whole matches.
 
 5. **`TaubenVSKrähen/`**
@@ -55,16 +57,16 @@ apps/
 ### Part 2: Tactical Warcraft III Custom Game Adaptations
 6. **`biomancer/`** (Legion TD Adaptation)
    - **Entrypoint**: `apps/biomancer/index.html`
-   - **Features**: Two lanes against a computer rival, 6 units with 3 levels, attack and body kinds, mercenary sends, income cycle, reactor core upgrades, 3 difficulty levels, saved game.
+   - **Features**: Two lanes against a computer rival, 12 units in two lines (garden, pond or a mix) with 3 levels, attack and body kinds, arena after waves 5, 10 and 15, mercenary sends, income cycle, reactor core upgrades, 3 difficulty levels, saved game.
 
 7. **`riftvanguard/`** (Hero Line Wars Adaptation)
    - **Entrypoint**: `apps/riftvanguard/index.html`
-   - **Features**: Two lanes against a computer opponent that plays by the same rules, three heroes with three spells each, 12 monsters in four tiers, income every 10 s, shop, win/lose/restart. Phone first.
+   - **Features**: Two lanes against a computer opponent that plays by the same rules, three heroes with three spells each, 12 monsters in four tiers, income every 10 s (6 s in short matches), shop, a climb of ten computer rivals with their own styles, short and long matches, running match survives a reload. Phone first.
    - **Rules without DOM**: script block `#rift-engine`, tested headless in `apps/test/riftvanguard.test.mjs`. Background: `docs/ai-context/riftvanguard/`.
 
-8. **`malltd/`** (Shopping Mall TD Adaptation)
+8. **`malltd/`** (Shopping Maul Adaptation)
    - **Entrypoint**: `apps/malltd/index.html`
-   - **Features**: Open 18x12 grid mazing, Espresso bar / Clearance rack / Segway security towers, BFS dynamic pathfinding.
+   - **Features**: Free mazing on a 17x11 grid (upright on phones), 6 shops with 3 levels plus wet floor signs, 20 rounds and 3 bonus rounds, bank with interest, saved game and local hall of fame. Rules (`MallEngine`) and texts (`MallText`) sit in their own script blocks and are tested in `apps/test/malltd.test.mjs`. Background: `docs/ai-context/malltd/`.
 
 9. **`citadelwars/`** (Castle Wars Adaptation)
    - **Entrypoint**: `apps/citadelwars/index.html`
@@ -79,7 +81,7 @@ apps/
 
 ## Repository-Organisation
 
-Die gemeinsamen Repository-Tests liegen unter `apps/test/`. App-spezifische Regressionstests liegen jeweils im Testordner der betreffenden App, zum Beispiel unter `apps/mycat/test/` und `apps/mydog/test/`.
+Die gemeinsamen Repository-Tests liegen unter `apps/test/`. `apps/test/handy.test.mjs` öffnet den Hub und jede App in einem Testbrowser in Handygröße (360 x 640) und prüft die gemeinsamen Regeln: Breite, Knopf- und Schriftgröße, Sprache, Hell/Dunkel, Ton, Zurück-Link, keine Browser-Dialoge. Was eine App noch nicht erfüllt, steht dort in der Liste `OPEN` und blockiert nicht. Wer es behebt, löscht den Eintrag im selben Pull Request. App-spezifische Regressionstests liegen jeweils im Testordner der betreffenden App, zum Beispiel unter `apps/mycat/test/` und `apps/mydog/test/`.
 
 Die Modell- und Agentenprojekte liegen außerhalb des App-Bereichs unter `AI Models/`. Dort befinden sich `AI Models/Orpheus/` und der reservierte Bereich `AI Models/KIoper/`.
 

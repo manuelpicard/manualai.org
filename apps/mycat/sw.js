@@ -4,7 +4,7 @@ const SCOPE = new URL(self.registration.scope).pathname;
 const PREFIX = 'handy-app:' + SCOPE + ':';
 const CACHE = PREFIX + 'v1';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png'];
-const EXTRA = ['cats&dogs/'];
+const EXTRA = ['cats&dogs/', 'legal/privacy.html', 'legal/impressum.html'];
 const WAIT_MS = 3000;
 
 self.addEventListener('install', (event) => {

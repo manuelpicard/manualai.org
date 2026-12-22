@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3efe5">
-  <meta name="description" content="manualAI — fünf eigenständige Erfahrungen für neugierige Köpfe.">
+  <meta name="description" content="manualAI — zehn eigenständige Erfahrungen für neugierige Köpfe.">
   <meta name="keywords" content="manualAI, manualai.org, KI, AI, pwnd, Teichdorf, Aufbauspiel, Quizbattle, MyDog, Hunderassen Test, Hundequiz, MyCat, Katzenprofile, Katzencharaktere, Fish Royale, Kartenduell, Echtzeit Strategie, Tauben vs Krähen, TaubenVSKrähen, pidgeons & crows, pigeons and crows, Strategiespiel, interaktive Spiele, KI Experimente, Neugier, Gamification">
   <meta property="og:title" content="manualAI — Wähle deine Erfahrung">
-  <meta property="og:description" content="manualAI — fünf eigenständige Erfahrungen für neugierige Köpfe.">
+  <meta property="og:description" content="manualAI — zehn eigenständige Erfahrungen für neugierige Köpfe.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="manualAI — Wähle deine Erfahrung">
-  <meta name="twitter:description" content="manualAI — fünf eigenständige Erfahrungen für neugierige Köpfe.">
+  <meta name="twitter:description" content="manualAI — zehn eigenständige Erfahrungen für neugierige Köpfe.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>manualAI — Wähle deine Erfahrung</title>
   <script>
@@ -37,13 +37,14 @@
       --paper: #f3efe5;
       --paper-deep: #e8e0d2;
       --ink: #1d2925;
-      --muted: #6c776f;
+      --muted: #566159;
       --line: rgba(29, 41, 37, .14);
       --line-strong: rgba(29, 41, 37, .24);
       --green: #286d59;
       --green-soft: #d8e8d8;
       --green-pale: #ecf2e8;
       --coral: #c66e50;
+      --coral-text: #964526;
       --coral-soft: #f1d8ca;
       --blue: #6c9da1;
       --cream: #fbf8f0;
@@ -64,6 +65,7 @@
       --green-soft: #1d362d;
       --green-pale: #152620;
       --coral: #e08365;
+      --coral-text: #f1987d;
       --coral-soft: #38241d;
       --blue: #81b7bb;
       --cream: #1e2824;
@@ -115,7 +117,7 @@
       gap: 16px;
     }
 
-    .wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+    .wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); text-decoration: none; }
     .wordmark-mark {
       display: grid;
       place-items: center;
@@ -137,8 +139,8 @@
       display: block;
     }
     .wordmark-name { font-size: 16px; font-weight: 800; letter-spacing: -.045em; }
-    .wordmark-name small { margin-left: 2px; color: var(--muted); font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .03em; }
-    .nav-note { display: flex; align-items: center; gap: 9px; color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .wordmark-name small { margin-left: 2px; color: var(--muted); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .03em; }
+    .nav-note { display: flex; align-items: center; gap: 9px; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
     .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px rgba(40,109,89,.1); }
 
 
@@ -147,12 +149,12 @@
       display: inline-flex;
       align-items: center;
       gap: 2px;
-      padding: 3px 5px;
+      padding: 2px;
       background: var(--paper-deep);
       border: 1px solid var(--line);
       border-radius: 999px;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: .04em;
       transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
@@ -166,13 +168,16 @@
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: .06em;
-      padding: 3px 8px;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0 8px;
       border-radius: 999px;
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
       transition: color .18s ease, background .18s ease, box-shadow .18s ease;
       line-height: 1.2;
     }
@@ -195,7 +200,7 @@
     }
     .lang-divider {
       color: var(--muted);
-      font-size: 9px;
+      font-size: 12px;
       opacity: .5;
       padding: 0 1px;
       user-select: none;
@@ -206,13 +211,14 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 4px 10px 4px 5px;
+      min-height: 44px;
+      padding: 4px 12px 4px 8px;
       background: var(--paper-deep);
       border: 1px solid var(--line);
       border-radius: 999px;
       color: var(--ink);
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: .04em;
       cursor: pointer;
@@ -291,7 +297,7 @@
     }
 
     .theme-toggle-label {
-      font-size: 10px;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: .08em;
       color: var(--muted);
@@ -390,6 +396,21 @@
     [data-theme="dark"] .tauben-kraehen-card .card-tag,
     [data-theme="dark"] .tauben-kraehen-card .card-glyph,
     [data-theme="dark"] .tauben-kraehen-card .launch { color: #97cd82; }
+    [data-theme="dark"] .biomancer-card .card-tag,
+    [data-theme="dark"] .biomancer-card .card-glyph,
+    [data-theme="dark"] .biomancer-card .launch { color: #6fd08c; }
+    [data-theme="dark"] .rift-card .card-tag,
+    [data-theme="dark"] .rift-card .card-glyph,
+    [data-theme="dark"] .rift-card .launch { color: #a3adff; }
+    [data-theme="dark"] .mall-card .card-tag,
+    [data-theme="dark"] .mall-card .card-glyph,
+    [data-theme="dark"] .mall-card .launch { color: #ff8fab; }
+    [data-theme="dark"] .citadel-card .card-tag,
+    [data-theme="dark"] .citadel-card .card-glyph,
+    [data-theme="dark"] .citadel-card .launch { color: #f0b35e; }
+    [data-theme="dark"] .celestial-card .card-tag,
+    [data-theme="dark"] .celestial-card .card-glyph,
+    [data-theme="dark"] .celestial-card .launch { color: #e6c65a; }
 
     .hero {
       display: grid;
@@ -398,7 +419,7 @@
       gap: clamp(38px, 8vw, 110px);
       padding: clamp(72px, 11vw, 136px) 0 80px;
     }
-    .kicker { margin: 0 0 20px; color: var(--coral); font-family: var(--mono); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .kicker { margin: 0 0 20px; color: var(--coral-text); font-family: var(--mono); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
     h1 { max-width: 720px; margin: 0; font-size: clamp(55px, 8.2vw, 105px); font-weight: 750; letter-spacing: -.085em; line-height: .88; text-wrap: balance; }
     h1 em { color: var(--green); font-style: normal; }
     .hero-copy { max-width: 510px; margin: 28px 0 0; color: var(--muted); font-size: clamp(17px, 2vw, 20px); line-height: 1.55; }
@@ -406,9 +427,9 @@
     .hero-aside::before, .hero-aside::after { content: ""; position: absolute; border: 1px solid rgba(40,109,89,.2); border-radius: 50%; transform: rotate(-18deg); pointer-events: none; }
     .hero-aside::before { width: 330px; height: 120px; right: -145px; bottom: 18px; }
     .hero-aside::after { width: 260px; height: 92px; right: -85px; bottom: 50px; border-color: rgba(198,110,80,.24); }
-    .aside-label { position: relative; z-index: 1; color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .aside-label { position: relative; z-index: 1; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
     .aside-title { position: relative; z-index: 1; max-width: 245px; margin: 42px 0 0; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.065em; line-height: .98; }
-    .aside-title span { color: var(--coral); }
+    .aside-title span { color: var(--coral-text); }
     .orbit-core { position: absolute; right: 35px; bottom: 40px; display: grid; place-items: center; width: 78px; height: 78px; border: 1px solid var(--green); border-radius: 50%; color: var(--green); font-size: 25px; }
     .orbit-core::before, .orbit-core::after { content: ""; position: absolute; border: 1px solid rgba(40,109,89,.26); border-radius: 50%; transform: rotate(55deg); }
     .orbit-core::before { width: 128px; height: 48px; }
@@ -417,7 +438,7 @@
 
     .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 15px; }
     .section-head h2 { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -.02em; }
-    .section-count { color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; }
+    .section-count { flex-shrink: 0; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .08em; }
     .app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .app-card {
       position: relative;
@@ -425,6 +446,7 @@
       min-height: 336px;
       flex-direction: column;
       justify-content: space-between;
+      gap: 20px;
       padding: clamp(24px, 3vw, 34px);
       overflow: hidden;
       border: 1px solid var(--line);
@@ -490,11 +512,11 @@
     .citadel-card { background: linear-gradient(145deg, #fef5e8, #fae2be); }
     .celestial-card { background: linear-gradient(145deg, #fefae8, #fbf0b5); }
 
-    .biomancer-card .card-tag, .biomancer-card .card-glyph, .biomancer-card .launch { color: #15803d; }
-    .rift-card .card-tag, .rift-card .card-glyph, .rift-card .launch { color: #4f46e5; }
-    .mall-card .card-tag, .mall-card .card-glyph, .mall-card .launch { color: #e11d48; }
-    .citadel-card .card-tag, .citadel-card .card-glyph, .citadel-card .launch { color: #b45309; }
-    .celestial-card .card-tag, .celestial-card .card-glyph, .celestial-card .launch { color: #a16207; }
+    .biomancer-card .card-tag, .biomancer-card .card-glyph, .biomancer-card .launch { color: #11652f; }
+    .rift-card .card-tag, .rift-card .card-glyph, .rift-card .launch { color: #4338ca; }
+    .mall-card .card-tag, .mall-card .card-glyph, .mall-card .launch { color: #b01239; }
+    .citadel-card .card-tag, .citadel-card .card-glyph, .citadel-card .launch { color: #8f4207; }
+    .celestial-card .card-tag, .celestial-card .card-glyph, .celestial-card .launch { color: #7d4c05; }
 
     /* Filter Bar Styles */
     .filter-bar {
@@ -507,9 +529,11 @@
       background: var(--paper);
       border: 1px solid var(--line-strong);
       color: var(--ink);
-      padding: 7px 16px;
+      min-height: 40px;
+      padding: 0 16px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 14px;
+      touch-action: manipulation;
       font-weight: 700;
       cursor: pointer;
       transition: all .2s ease;
@@ -536,11 +560,13 @@
       background: var(--green);
       color: #0b1210;
     }
+    /* Runs on phone and PC: that is the normal case and needs no label. */
+    .app-card[data-platform="universal"] .platform-pill { display: none; }
     .app-card.filtered-out {
       display: none !important;
     }
     .platform-pill {
-      font-size: 9px;
+      font-size: 12px;
       font-family: var(--mono);
       padding: 3px 7px;
       border-radius: 6px;
@@ -553,24 +579,25 @@
       background: rgba(255, 255, 255, 0.08);
       border-color: rgba(255, 255, 255, 0.12);
     }
-    .card-top, .card-bottom { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-    .card-index { color: var(--muted); font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
-    .card-tag { padding: 7px 9px; border: 1px solid currentColor; border-radius: 999px; color: var(--green); font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
-    .mydog-card .card-tag { color: var(--coral); }
-    .mycat-card .card-tag { color: #815aa9; }
-    .fishroyale-card .card-tag, .fishroyale-card .card-glyph, .fishroyale-card .launch { color: #187d73; }
-    .tauben-kraehen-card .card-tag, .tauben-kraehen-card .card-glyph, .tauben-kraehen-card .launch { color: #5f804e; }
+    .card-top, .card-bottom { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-index, .card-tag, .platform-pill { white-space: nowrap; }
+    .card-index { color: var(--muted); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .card-tag { padding: 7px 9px; border: 1px solid currentColor; border-radius: 999px; color: var(--green); font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    .mydog-card .card-tag { color: var(--coral-text); }
+    .mycat-card .card-tag { color: #6f4896; }
+    .fishroyale-card .card-tag, .fishroyale-card .card-glyph, .fishroyale-card .launch { color: #11645c; }
+    .tauben-kraehen-card .card-tag, .tauben-kraehen-card .card-glyph, .tauben-kraehen-card .launch { color: #466237; }
     .card-content { position: relative; z-index: 1; }
     .card-glyph { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 24px; border: 1px solid currentColor; border-radius: 18px; color: var(--green); font-size: 27px; }
-    .mydog-card .card-glyph { color: var(--coral); }
-    .mycat-card .card-glyph { color: #815aa9; }
+    .mydog-card .card-glyph { color: var(--coral-text); }
+    .mycat-card .card-glyph { color: #6f4896; }
     .tauben-kraehen-card .card-glyph { width: 56px; height: 56px; overflow: hidden; border: 0; border-radius: 50%; }
     .tauben-kraehen-card .card-glyph img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .app-card h3 { margin: 0 0 10px; font-size: clamp(32px, 4vw, 47px); letter-spacing: -.075em; line-height: .95; }
     .app-card p { max-width: 360px; margin: 0; color: rgba(29,41,37,.72); font-size: 15px; line-height: 1.52; }
     .launch { display: inline-flex; align-items: center; gap: 10px; color: var(--green); font-size: 13px; font-weight: 800; }
-    .mydog-card .launch { color: var(--coral); }
-    .mycat-card .launch { color: #815aa9; }
+    .mydog-card .launch { color: var(--coral-text); }
+    .mycat-card .launch { color: #6f4896; }
     .arrow { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid currentColor; border-radius: 50%; font-size: 17px; transition: transform .25s ease; }
     .app-card:hover .arrow, .app-card:focus-visible .arrow { transform: translateX(5px); }
 
@@ -652,36 +679,37 @@
       }
     }
 
-    footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 25px; color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: .03em; }
-    footer a { color: var(--ink); text-decoration: none; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 14px; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .03em; }
+    footer a { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink); text-decoration: none; }
     footer a:hover { color: var(--green); }
 
     @media (max-width: 960px) and (min-width: 761px) {
       .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 760px) {
-      main { width: min(100% - 34px, 620px); padding-top: 18px; }
+      main { width: min(100% - 34px, 620px); padding-top: 12px; }
+      .nav { gap: 12px; padding-bottom: 12px; }
       .nav-note { display: none; }
-      .nav-right { gap: 10px; }
-      .lang-btn { padding: 3px 6px; font-size: 10px; }
-      .hero { grid-template-columns: 1fr; gap: 34px; padding: 72px 0 58px; }
-      .hero-aside { min-height: 210px; }
-      .aside-title { margin-top: 32px; }
-      .app-grid { grid-template-columns: 1fr; }
-      .app-card { min-height: 290px; }
+      .nav-right { gap: 8px; }
+      .hero { display: block; padding: 32px 0 28px; }
+      .hero-aside { display: none; }
+      .kicker { margin-bottom: 12px; letter-spacing: .1em; }
+      h1 { font-size: clamp(38px, 12.5vw, 72px); line-height: .94; }
+      .hero-copy { margin-top: 16px; font-size: 16px; line-height: 1.5; }
+      /* Every app runs on a phone, so filtering by device is of no use there. */
+      .filter-bar { display: none; }
+      .app-grid { grid-template-columns: 1fr; gap: 12px; }
+      .app-card { min-height: 0; gap: 14px; padding: 18px 20px; border-radius: 22px; }
+      .card-content { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; column-gap: 14px; }
+      .card-glyph, .tauben-kraehen-card .card-glyph { width: 46px; height: 46px; margin: 0; }
+      .card-glyph { border-radius: 14px; font-size: 23px; }
+      .app-card h3 { margin: 0; font-size: 30px; letter-spacing: -.06em; }
+      .app-card p { grid-column: 1 / -1; margin-top: 12px; line-height: 1.45; }
+      .app-card:not([data-platform="desktop"]) .platform-pill { display: none; }
     }
     @media (max-width: 430px) {
-      .nav-right { gap: 6px; }
       .theme-toggle-label { display: none; }
-      .theme-toggle { padding: 4px; }
-      h1 { font-size: clamp(48px, 16vw, 72px); }
-      .hero { padding-top: 58px; }
-      .hero-copy { font-size: 16px; }
-      .hero-aside { min-height: 190px; padding: 22px; border-radius: 22px; }
-      .aside-title { max-width: 190px; font-size: 26px; }
-      .orbit-core { right: 22px; bottom: 30px; transform: scale(.82); }
-      .app-card { min-height: 275px; border-radius: 22px; }
-      footer { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .theme-toggle { padding: 0 6px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
@@ -826,7 +854,7 @@
         <span class="wordmark-name">manualAI<small>.org</small></span>
       </a>
       <div class="nav-right">
-        <span class="nav-note"><span class="live-dot" aria-hidden="true"></span> <span data-i18n="navNote">fünf erfahrungen · ein ort</span></span>
+        <span class="nav-note"><span class="live-dot" aria-hidden="true"></span> <span data-i18n="navNote">zehn erfahrungen · ein ort</span></span>
         <div class="lang-toggle" role="group" aria-label="Sprachauswahl / Language selection" id="lang-toggle">
           <button type="button" class="lang-btn active" data-lang="de" aria-pressed="true" title="Deutsch" aria-label="Deutsch">DE</button>
           <span class="lang-divider" aria-hidden="true">/</span>
@@ -865,15 +893,15 @@
     <section aria-labelledby="experiences-title">
       <div class="section-head">
         <h2 id="experiences-title" data-i18n="experiencesTitle">Wohin zieht es dich?</h2>
-        <span class="section-count" data-i18n="sectionCount">10 ERFAHRUNGEN</span>
+        <span class="section-count" id="section-count" role="status">10 ERFAHRUNGEN</span>
       </div>
 
       <!-- Device / Platform Filter Bar -->
-      <div class="filter-bar" role="group" aria-label="Plattform-Filter / Device filter" id="platform-filter">
-        <button type="button" class="filter-btn active" data-platform-filter="all" aria-pressed="true" data-i18n="filterAll">✨ Alle Spiele</button>
-        <button type="button" class="filter-btn" data-platform-filter="universal" aria-pressed="false" data-i18n="filterUniversal">🎮 Universal (Beides)</button>
-        <button type="button" class="filter-btn" data-platform-filter="mobile" aria-pressed="false" data-i18n="filterMobile">📱 Touch &amp; Mobil</button>
-        <button type="button" class="filter-btn" data-platform-filter="desktop" aria-pressed="false" data-i18n="filterDesktop">💻 Tastatur &amp; PC</button>
+      <div class="filter-bar" role="group" aria-label="Nach Gerät filtern" data-i18n-aria="filterAria" id="platform-filter">
+        <button type="button" class="filter-btn active" data-platform-filter="all" aria-pressed="true" data-i18n="filterAll">Alle</button>
+        <button type="button" class="filter-btn" data-platform-filter="universal" aria-pressed="false" data-i18n="filterUniversal">Handy + PC</button>
+        <button type="button" class="filter-btn" data-platform-filter="mobile" aria-pressed="false" data-i18n="filterMobile">Touch</button>
+        <button type="button" class="filter-btn" data-platform-filter="desktop" aria-pressed="false" data-i18n="filterDesktop">Tastatur</button>
       </div>
 
       <div class="app-grid">
@@ -940,14 +968,14 @@
           </div>
           <div class="card-bottom"><span class="launch"><span data-i18n="card7Launch">In den Rift</span> <span class="arrow" aria-hidden="true">→</span></span><span class="card-index" data-i18n="card7Badge">3 HELDEN</span></div>
         </a>
-        <a class="app-card mall-card" href="/malltd/index.html" data-experience-link="malltd" data-platform="mobile" tabindex="0" role="link" aria-label="MegaMall Rush TD: Mall Tower Defense starten" data-i18n-aria="card8Aria" data-index="7">
+        <a class="app-card mall-card" href="/malltd/index.html" data-experience-link="malltd" data-platform="mobile" tabindex="0" role="link" aria-label="MegaMall Rush: Tower Defense im Einkaufszentrum starten" data-i18n-aria="card8Aria" data-index="7">
           <div class="card-top"><span class="card-index" data-i18n="card8Index">08 · MALL TD</span><span class="platform-pill" data-i18n="pillMobile">📱 Touch</span><span class="card-tag" data-i18n="card8Tag">Mazing TD</span></div>
           <div class="card-content">
             <span class="card-glyph" aria-hidden="true">🛍️</span>
-            <h3>MegaMall TD</h3>
-            <p data-i18n="card8Desc">Baue ein offenes Kiosk-Labyrinth mit Espresso-Bars, 70%-Sale-Fallen und Segway-Security, um Schnäppchenjäger aufzuhalten.</p>
+            <h3>MegaMall Rush</h3>
+            <p data-i18n="card8Desc">Erfundene Ämter wollen deine Mall schließen. Schick sie durch ein Labyrinth aus Läden, verdiene an deiner Kundschaft und schaff es in die Ruhmeshalle.</p>
           </div>
-          <div class="card-bottom"><span class="launch"><span data-i18n="card8Launch">Mall sichern</span> <span class="arrow" aria-hidden="true">→</span></span><span class="card-index" data-i18n="card8Badge">12 WELLEN</span></div>
+          <div class="card-bottom"><span class="launch"><span data-i18n="card8Launch">Mall sichern</span> <span class="arrow" aria-hidden="true">→</span></span><span class="card-index" data-i18n="card8Badge">20 RUNDEN</span></div>
         </a>
         <a class="app-card citadel-card" href="/citadelwars/index.html" data-experience-link="citadelwars" data-platform="universal" tabindex="0" role="link" aria-label="Citadel Dominion: Castle Wars starten" data-i18n-aria="card9Aria" data-index="8">
           <div class="card-top"><span class="card-index" data-i18n="card9Index">09 · CASTLE WARS</span><span class="platform-pill" data-i18n="pillUniversal">🎮 Beides</span><span class="card-tag" data-i18n="card9Tag">Festung</span></div>
@@ -981,11 +1009,11 @@
         de: {
           htmlLang: 'de',
           metaTitle: 'manualAI — Wähle deine Erfahrung',
-          metaDesc: 'manualAI — fünf eigenständige Erfahrungen für neugierige Köpfe.',
+          metaDesc: 'manualAI — zehn eigenständige Erfahrungen für neugierige Köpfe.',
           metaKeywords: 'manualAI, manualai.org, KI, AI, pwnd, Teichdorf, Aufbauspiel, Quizbattle, MyDog, Hunderassen Test, Hundequiz, MyCat, Katzenprofile, Katzencharaktere, Fish Royale, Kartenduell, Echtzeit Strategie, Tauben vs Krähen, TaubenVSKrähen, pidgeons & crows, Strategiespiel, interaktive Spiele, KI Experimente, Neugier, Gamification',
           navAria: 'Hauptnavigation',
           wordmarkAria: 'manualAI Startseite',
-          navNote: 'fünf erfahrungen · ein ort',
+          navNote: 'zehn erfahrungen · ein ort',
           langToggleAria: 'Sprachauswahl / Language selection',
           themeToggleAria: 'Design umschalten (Hell/Dunkel)',
           themeTitleLight: 'Zu dunklem Design wechseln',
@@ -999,7 +1027,9 @@
           asideLabel: 'manualAI / 2026',
           asideTitle: 'Nicht mehr scrollen.<br><span>Einfach anfangen.</span>',
           experiencesTitle: 'Wohin zieht es dich?',
-          sectionCount: '5 WEGE',
+          sectionCount: '10 ERFAHRUNGEN',
+          sectionCountSome: '{n} VON 10',
+          filterAria: 'Nach Gerät filtern',
           card1Index: '01 · SPIEL',
           card1Tag: 'Spielbar',
           card1Desc: 'Baue dein Teichdorf, sammle Vorräte und zieh mit Fröschen, Ottern und Schildkröten gegen Computerdörfer.',
@@ -1030,13 +1060,13 @@
           card3Aria: 'MyCat: Katzen-Matching starten',
           card4Aria: 'Fish Royale: Kartenduell auf drei Bahnen starten',
           card5Aria: 'pidgeons & crows: Park-Strategiespiel starten',
-          filterAll: '✨ Alle Spiele',
-          filterUniversal: '🎮 Universal (Beides)',
-          filterMobile: '📱 Touch & Mobil',
-          filterDesktop: '💻 Tastatur & PC',
-          pillUniversal: '🎮 Beides',
-          pillMobile: '📱 Touch',
-          pillDesktop: '💻 Tastatur',
+          filterAll: 'Alle',
+          filterUniversal: 'Handy + PC',
+          filterMobile: 'Touch',
+          filterDesktop: 'Tastatur',
+          pillUniversal: 'Handy + PC',
+          pillMobile: 'Touch',
+          pillDesktop: 'Tastatur',
           card6Index: '06 · LEGION TD',
           card6Tag: 'Taktik',
           card6Desc: 'Dieselbe Welle trifft dich und deinen Computergegner. Baue lebende Verteidiger, schicke Söldner auf seine Bahn und halte deinen Reaktorkern länger am Leben.',
@@ -1051,10 +1081,10 @@
           card7Aria: 'Rift Vanguard: Hero Line Wars starten',
           card8Index: '08 · MALL TD',
           card8Tag: 'Mazing TD',
-          card8Desc: 'Baue ein offenes Kiosk-Labyrinth mit Espresso-Bars, 70%-Sale-Fallen und Segway-Security, um Schnäppchenjäger aufzuhalten.',
+          card8Desc: 'Erfundene Ämter wollen deine Mall schließen. Schick sie durch ein Labyrinth aus Läden, verdiene an deiner Kundschaft und schaff es in die Ruhmeshalle.',
           card8Launch: 'Mall sichern',
-          card8Badge: '12 WELLEN',
-          card8Aria: 'MegaMall Rush TD: Mall Tower Defense starten',
+          card8Badge: '20 RUNDEN',
+          card8Aria: 'MegaMall Rush: Tower Defense im Einkaufszentrum starten',
           card9Index: '09 · CASTLE WARS',
           card9Tag: 'Festung',
           card9Desc: 'Baue Kasernen hinter deinen Mauern, die alle 12s automatisch Heere rekrutieren. Zerstöre die feindliche Festung mit Meteoren und Belagerung.',
@@ -1071,11 +1101,11 @@
         en: {
           htmlLang: 'en',
           metaTitle: 'manualAI — Choose Your Experience',
-          metaDesc: 'manualAI — five distinct experiences for curious minds.',
+          metaDesc: 'manualAI — ten distinct experiences for curious minds.',
           metaKeywords: 'manualAI, manualai.org, AI, artificial intelligence, pwnd, pond village, base building game, quiz battle, MyDog, dog breed test, dog personality quiz, MyCat, cat personality profiles, feline characters, Fish Royale, card duel, three lanes, real-time strategy, pigeons and crows, pidgeons & crows, turn-based strategy, park conquest, interactive web experiences, curiosity',
           navAria: 'Main navigation',
           wordmarkAria: 'manualAI Homepage',
-          navNote: 'five experiences · one place',
+          navNote: 'ten experiences · one place',
           langToggleAria: 'Language selection / Sprachauswahl',
           themeToggleAria: 'Toggle theme (Light/Dark)',
           themeTitleLight: 'Switch to dark theme',
@@ -1088,8 +1118,10 @@
           asideAria: 'About manualAI',
           asideLabel: 'manualAI / 2026',
           asideTitle: 'Stop endless scrolling.<br><span>Just dive in.</span>',
-          experiencesTitle: 'Where does your curiosity lead?',
+          experiencesTitle: 'Where are you drawn to?',
           sectionCount: '10 EXPERIENCES',
+          sectionCountSome: '{n} OF 10',
+          filterAria: 'Filter by device',
           card1Index: '01 · GAME',
           card1Tag: 'Playable',
           card1Desc: 'Build your pond village, gather supplies and lead frogs, otters and turtles against computer villages.',
@@ -1120,13 +1152,13 @@
           card3Aria: 'Launch MyCat: find your cat match',
           card4Aria: 'Launch Fish Royale: Three-lane card duel',
           card5Aria: 'Launch pidgeons & crows: Park territory conquest game',
-          filterAll: '✨ All Games',
-          filterUniversal: '🎮 Universal (Both)',
-          filterMobile: '📱 Touch & Mobile',
-          filterDesktop: '💻 Keyboard & PC',
-          pillUniversal: '🎮 Both',
-          pillMobile: '📱 Touch',
-          pillDesktop: '💻 Keyboard',
+          filterAll: 'All',
+          filterUniversal: 'Phone + PC',
+          filterMobile: 'Touch',
+          filterDesktop: 'Keyboard',
+          pillUniversal: 'Phone + PC',
+          pillMobile: 'Touch',
+          pillDesktop: 'Keyboard',
           card6Index: '06 · LEGION TD',
           card6Tag: 'Tactics',
           card6Desc: 'The same wave hits you and your computer rival. Build living defenders, send mercenaries into their lane and keep your reactor core alive longer.',
@@ -1141,10 +1173,10 @@
           card7Aria: 'Launch Rift Vanguard: Hero Line Wars',
           card8Index: '08 · MALL TD',
           card8Tag: 'Mazing TD',
-          card8Desc: 'Construct an open kiosk maze with espresso bars, 70% sale traps, and Segway security to intercept shoppers.',
+          card8Desc: 'Made-up authorities want to close your mall. Send them through a maze of shops, earn from your customers and make it into the hall of fame.',
           card8Launch: 'Secure the Mall',
-          card8Badge: '12 WAVES',
-          card8Aria: 'Launch MegaMall Rush TD: Mall Tower Defense',
+          card8Badge: '20 ROUNDS',
+          card8Aria: 'Launch MegaMall Rush: shopping mall tower defense',
           card9Index: '09 · CASTLE WARS',
           card9Tag: 'Fortress',
           card9Desc: 'Build automated barracks behind your walls that auto-recruit armies every 12s. Shatter the enemy citadel with meteors and siege.',
@@ -1170,6 +1202,17 @@
       var twitterTitle = document.querySelector('meta[name="twitter:title"]');
       var twitterDesc = document.querySelector('meta[name="twitter:description"]');
       var langButtons = document.querySelectorAll('.lang-btn');
+
+      var sectionCount = document.getElementById('section-count');
+
+      // "10 experiences", or "7 of 10" while a device filter is active
+      function updateCount() {
+        if (!sectionCount) return;
+        var dict = I18N[getCurrentLang()] || I18N.de;
+        var all = document.querySelectorAll('.app-card').length;
+        var shown = document.querySelectorAll('.app-card:not(.filtered-out)').length;
+        sectionCount.textContent = shown === all ? dict.sectionCount : dict.sectionCountSome.replace('{n}', shown);
+      }
 
       function getCurrentTheme() {
         return document.documentElement.getAttribute('data-theme') || 'light';
@@ -1223,6 +1266,8 @@
           if (dict[key]) el.textContent = dict[key];
         });
 
+        updateCount();
+
         // Update HTML content
         document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
           var key = el.getAttribute('data-i18n-html');
@@ -1269,6 +1314,21 @@
           updateThemeUI(next, getCurrentLang());
         });
       }
+
+      // Settings are shared with the apps. Adopt what was changed there: after "back" the browser
+      // may show this page from memory, and another tab may have written to localStorage.
+      function syncSettings() {
+        try {
+          var theme = localStorage.getItem('manualai_theme');
+          if ((theme === 'dark' || theme === 'light') && theme !== getCurrentTheme()) {
+            document.documentElement.setAttribute('data-theme', theme);
+            updateThemeUI(theme, getCurrentLang());
+          }
+          var lang = localStorage.getItem('manualai_lang');
+          if ((lang === 'de' || lang === 'en') && lang !== getCurrentLang()) setLanguage(lang);
+        } catch (e) {}
+      }
+      window.addEventListener('storage', syncSettings);
 
       // Language buttons click handlers
       langButtons.forEach(function (btn) {
@@ -1421,12 +1481,14 @@
               card.classList.add('filtered-out');
             }
           });
+          updateCount();
         });
       });
 
       // Reset loading bar when returning via browser back/forward cache
-      window.addEventListener('pageshow', function () {
+      window.addEventListener('pageshow', function (e) {
         resetLoadingBar();
+        if (e.persisted) syncSettings();
         cardsToReveal.forEach(function (card) {
           card.classList.add('revealed');
           card.classList.add('is-visible');

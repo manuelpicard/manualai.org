@@ -117,3 +117,23 @@ Türme haben 700 statt 900 Leben, die Muschel 1500. Dadurch fallen mehr Türme u
 - Handy quer: Spielfeld in voller Höhe, Karten rechts beim Daumen. Beim Ziehen schwebt die Karte über dem Finger. Vibration bei fallenden Türmen, zusammen mit dem Ton abschaltbar.
 - Nicht geprüft: Vibration auf echten Geräten (Safari auf dem iPhone kennt sie nach meinem Wissen nicht).
 - Nächste Schritte: Claude baut den Quizmodus „Flaschenpost“.
+
+# Nachtrag 22.12.2026: Quiz „Flaschenpost“
+
+- 22.12.2026 (Manuel): Das Quizzen soll es auch in Fish Royale geben, mit der großen Fragendatenbank.
+- 22.12.2026 (Claude, vorläufig): Das Quiz ist ein eigener Modus und bremst das Duell nicht. Man wählt eine von drei Kategorien und beantwortet drei Fragen. Jede richtige Antwort gibt eine Flut mehr zum Start des nächsten Duells (höchstens drei). Flaschen zählen nicht zusammen, die bessere gilt. In der Tagesflut gilt der Rückenwind nicht, weil dort beide Seiten gleich starten.
+- 22.12.2026 (Claude, vorläufig): Keine Zeitbegrenzung. Nach jeder Antwort steht ein Erklärsatz.
+- 22.12.2026 (Claude, vorläufig): Die Schwierigkeit passt sich je Kategorie an. Neue Fragen kommen zuerst, danach die falsch beantworteten.
+- Aufbau: `<script id="quizlogic">` enthält die Auswahl ohne DOM, `<script type="application/json" id="questions">` die Fragen. Zum Start sind es 77 geprüfte Naturfragen (Teich und Ufer, Tiere, Wasser, Luft und Wetter, Sonne und Energie) aus dem Quiz von pwnd, dort steht zu jeder Frage die Quelle. Sie tragen schon die ids der großen Fragendatenbank (`quizfragen/`, eigener Thread). Liegt deren erste Lieferung auf `main`, wird der Block mit `quizfragen/export.mjs` ausgetauscht. Fragen nie in der App ändern, sondern in der Datenbank, dann neu einbetten.
+- Speicher: `fishroyale_save.quiz` (Rückenwind, Zähler, Niveau je Kategorie, gesehene und falsch beantwortete Fragen).
+- 22.12.2026 (Manuel): Begonnenes fertig machen, dann aufhören. Weitere Ausbaustufen sind damit nicht geplant.
+- Leistung: Zeichnen und Regeln brauchen rund 1 ms je Bild bei 46 Tieren (Chrome auf dem Server, ohne Handy gemessen). Kein Umbau nötig.
+
+## Nicht geprüft
+
+- Echte Telefone, Safari, Screenreader, Schwierigkeit mit echten Spielern.
+- Marken- und Wettbewerbsrecht vor einem kommerziellen Start (keine Rechtsberatung).
+
+## Nächste Schritte
+
+- Manuel: spielen und sagen, was zu leicht, zu schwer oder unklar ist. Claude arbeitet erst danach weiter.
